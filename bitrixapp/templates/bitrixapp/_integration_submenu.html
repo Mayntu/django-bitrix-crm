@@ -1,0 +1,21 @@
+<br/>
+<ul class="nav nav-tabs">
+  {% if user %}
+  <li class="nav-item">
+    <a class="nav-link {% if active_integrations %}active" aria-current="page{% endif %}" href="{% url "integration-edit" user_id=user.id %}">Пользователь</a>
+  </li>
+  {% endif %}
+  <li class="nav-item">
+    <a class="nav-link {% if active_parts %}active" aria-current="page{% endif %}" href="{% if profile_part %}
+    {% url "provider_part-edit" pk=profile_part.pk %}
+    {% else %}
+    {% if user.usertoken_set.first.provider_part.pk %} {% url "provider_part-edit" pk=user.usertoken_set.first.provider_part.pk %} {% endif %}
+    {% endif %}">Локальная установка</a>
+  </li>
+  {% if user %}
+  <li class="nav-item">
+    <a class="nav-link {% if active_log %}active" aria-current="page{% endif %}" href="{% url "api-request-log" user_id=user.id %}" tabindex="-1" aria-disabled="true">Журнал запросов API</a>
+  </li>
+  {% endif %}
+</ul>
+<br/>

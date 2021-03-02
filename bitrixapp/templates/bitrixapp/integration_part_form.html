@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+{% load static %}
+
+{% block extra_head %}
+
+{% endblock %}
+
+{% block content %}
+
+<h1 class="h2 mb-3 font-weight-normal">
+    {% if object %}
+    Локальная установка: {{ object.name }}
+    {% else %}
+    Добавить интеграцию
+    {% endif %}
+</h1>
+{% if object %}
+
+{% with user=object.usertoken_set.first.user active_parts=True%}
+    {% include "bitrixapp/_integration_submenu.html"%}
+{% endwith %}
+
+
+
+<div class='row'>
+    <p>Установочная ссылка:
+        <code>https://{{ request.META.HTTP_HOST }}{% url 'oauth2_callback_part_logged' codename='bx24' part_id=object.id %}</code>
+    </p>
+</div>
+{% endif %}
+<div class='row'>
+    <ol>
+        <li>Задайте имя интеграци</li>
+        <li>Задайте Provider как bx24</li>
+        <li>Задайте Token URL как https://ДОМЕН.bitrix24.ru/oauth/token/</li>
+        <li>Откройте ссылку https://ДОМЕН.bitrix24.ru/devops/section/standard/</li>
+        <li>Выберите "локальное приложение"</li>
+        <li>Выберите "серверное", скопируйте указанные выше ссылки "путь обработчика" и "путь установки", поставьте чекбокс
+            "использует только API", выберите права "CRM, Календарь, Чат и уведомления, Встраивание приложений"</li>
+        <li>Нажмите "сохранить"</li>
+        <li>Скопируйте сюда client_id и client_secret со страницы</li>
+        <li>Сохраните</li>
+        <li>Нажмите "переустановить" на портале</li>
+    </ol>
+</div>
+<form method="post" action="." class="form-signin">
+    {{ form|crispy }}
+    <button class="btn btn-lg btn-primary btn-block" type="submit" value="login">Сохранить</button>
+</form>
+
+{% endblock %}

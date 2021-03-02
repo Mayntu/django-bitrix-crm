@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+{% load static %}
+
+{% block extra_head %}
+
+{% endblock %}
+
+{% block content %}
+<h1 class="h2 mb-3 font-weight-normal">Локальные установки приложений</h1>
+<div class="row">
+    <a class="btn btn-primary btn-sm" href='{% url "provider_part-create"%}'>+ добавить локальную установку</a>
+</div>
+<br>
+<h2 class=" h3 mb-3 font-weight-normal">Созданные локальные установки</h2>
+<ul>
+    {% for profile_part in object_list %}
+    <li><a href='{% url "provider_part-edit" pk=profile_part.pk %}'>{{ profile_part.name }}</a> <a class="text-danger"
+            href='{% url "provider_part-delete" pk=profile_part.pk %}'>х </a> </li>
+    {% endfor %}
+</ul>
+
+{% endblock %}
