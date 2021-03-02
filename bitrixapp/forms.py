@@ -1,0 +1,17 @@
+from django import forms
+
+
+class BitrixEntrypointGETForm(forms.Form):
+    DOMAIN = forms.CharField()
+    PROTOCOL = forms.IntegerField()
+    LANG = forms.CharField()
+    APP_SID = forms.CharField()
+
+
+class BitrixEntrypointPOSTForm(forms.Form):
+    AUTH_ID = forms.CharField()
+    AUTH_EXPIRES = forms.IntegerField()
+    REFRESH_ID = forms.CharField()
+    member_id = forms.CharField()
+    status = forms.CharField()
+    PLACEMENT = forms.CharField()

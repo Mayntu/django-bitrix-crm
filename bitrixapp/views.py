@@ -1,15 +1,18 @@
-from datetime import datetime
+from dataclasses import dataclass
+from datetime import datetime, timedelta
 from logging import getLogger
-from typing import Any, Dict
+from typing import Any, Dict, Tuple
 from urllib.parse import urlparse
 
 from django.conf import settings
 from django.contrib.auth.mixins import PermissionRequiredMixin
 from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
 from django.db.models.query import QuerySet
 from django.http import Http404
-from django.shortcuts import redirect
+from django.shortcuts import redirect, get_object_or_404
 from django.urls.base import reverse_lazy
+from django.utils import timezone
 from django.views import View
 from django.views.generic import ListView
 from django.views.generic import edit
@@ -18,35 +21,46 @@ from oauth_client.views import OAuth2CallbackView
 from querystring_parser import parser
 from rest_framework_tracking.mixins import LoggingMixin
 
+from bitrixapp.forms import BitrixEntrypointGETForm, BitrixEntrypointPOSTForm
+
 logger = getLogger('integrations')
 
 
-class Oauth2SimplifiedView(View):
+@dataclass
+class Provider:
+    codename: str
+    client_id: str
+    client_secret: str
+    authorization_url: str
+    token_url: str
+    success_url: str
 
-    def post(self, request, *args, **kwargs):
-        logger.debug(f'Oauth simple view with: {kwargs}')
-        codename = kwargs['codename']
-        part_id = kwargs.get('part_id')
+
+class BaseEntrypoint(View):
+    http_method_names = ['post']
+
+    def get_provider(self) -> Tuple[Provider, ProviderPart]:
+        codename = self.kwargs['codename']
+        part_id = self.kwargs.get('part_id')
+
         try:
-            provider = settings.OAUTH2_PROVIDERS[codename]
-            if part_id:
-                part = ProviderPart.objects.get(pk=part_id)
-            else:
-                part = None
+            provider = Provider(codename=codename,
+                                **settings.OAUTH2_PROVIDERS[codename])
         except KeyError:
             logger.debug(
-                f'Provider {codename} not found in {settings.OAUTH2_PROVIDERS}')
+                f'Provider {codename} not found in '
+                f'{settings.OAUTH2_PROVIDERS}')
             raise Http404()
-        data = parser.parse(request.POST.urlencode())
-        access_token = data['auth']['access_token']
-        refresh_token = data['auth']['refresh_token']
-        endpoint = data['auth']['client_endpoint']
-        domain = data['auth']['domain']
-        scope = data['auth']['scope']
-        user_id = data['auth']['user_id']
-        expires_at = datetime.fromtimestamp(int(data['auth']['expires']))
 
-        user = request.user
+        if part_id:
+            part = ProviderPart.objects.get(pk=part_id)
+        else:
+            part = None
+
+        return provider, part
+
+    def hadle_user(self, user_id, domain):
+        user = self.request.user
         if user.is_anonymous:
             if settings.OAUTH_REGISTER_NEW:
                 username = f'{user_id}@{domain}'
@@ -56,12 +70,16 @@ class Oauth2SimplifiedView(View):
                     user = User.objects.create_user(username=username)
             else:
                 raise Http404
+        return user
+
+    def handle_user_token(self, access_token, endpoint, expires_at, part,
+                          provider, refresh_token, scope, user):
         try:
             user_token = UserToken.objects.get(user=user,
-                                               provider=codename)
+                                               provider=provider.codename)
             logger.debug('Current token found')
         except UserToken.DoesNotExist:
-            user_token = UserToken(user=user, provider=codename)
+            user_token = UserToken(user=user, provider=provider.codename)
             logger.debug('New token created')
         user_token.scope = scope
         user_token.expires_at = expires_at
@@ -71,12 +89,62 @@ class Oauth2SimplifiedView(View):
         user_token.provider_part = part
         user_token.save()
         user_token.refresh()
+
+
+class Oauth2SimplifiedView(BaseEntrypoint):
+
+    def post(self, request, *args, **kwargs):
+        logger.debug(f'Oauth simple view with: {kwargs}')
+
+        provider, part = self.get_provider()
+
+        data = parser.parse(request.POST.urlencode())
+        access_token = data['auth']['access_token']
+        refresh_token = data['auth']['refresh_token']
+        endpoint = data['auth']['client_endpoint']
+        domain = data['auth']['domain']
+        scope = data['auth']['scope']
+        user_id = data['auth']['user_id']
+        expires_at = datetime.fromtimestamp(int(data['auth']['expires']))
+
+        user = self.hadle_user(user_id, domain)
+        self.handle_user_token(access_token, endpoint, expires_at, part,
+                               provider, refresh_token, scope, user)
         return redirect(endpoint)
 
 
 class LoggedOAuth2CallbackView(LoggingMixin, OAuth2CallbackView):
     def get_success_url(self, user_token):
         return super().get_success_url(user_token)
+
+
+class BitrixEntrypoint(BaseEntrypoint):
+
+    def post(self, request, *args, **kwargs):
+        provider, part = self.get_provider()
+
+        get_form = BitrixEntrypointGETForm(data=request.GET)
+        if not get_form.is_valid():
+            raise ValidationError(str(get_form.errors))
+        get_data = get_form.cleaned_data
+
+        post_form = BitrixEntrypointPOSTForm(data=request.POST)
+        if not post_form.is_valid():
+            raise ValidationError(str(post_form.errors))
+        post_data = post_form.cleaned_data
+
+        access_token = post_data['AUTH_ID']
+        refresh_token = post_data['REFRESH_ID']
+        endpoint = get_data['DOMAIN']
+        domain = get_data['DOMAIN']
+        scope = ''
+        user_id = post_data['member_id']
+        expires_at = timezone.now() + timedelta(seconds=post_data['AUTH_EXPIRES'])
+
+        user = self.hadle_user(user_id, domain)
+        self.handle_user_token(access_token, endpoint, expires_at, part,
+                               provider, refresh_token, scope, user)
+        return redirect(endpoint)
 
 
 class IntegrationPartCreateView(PermissionRequiredMixin, edit.CreateView):
