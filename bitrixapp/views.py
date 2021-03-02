@@ -5,7 +5,7 @@ from typing import Any, Dict, Tuple
 from urllib.parse import urlparse
 
 from django.conf import settings
-from django.contrib.auth import get_user_model
+from django.contrib.auth import get_user_model, login
 from django.contrib.auth.mixins import PermissionRequiredMixin
 from django.core.exceptions import ValidationError
 from django.db.models.query import QuerySet
@@ -61,7 +61,7 @@ class BaseEntrypointView(View):
 
         return provider, part
 
-    def hadle_user(self, user_id, domain):
+    def get_user(self, user_id, domain):
         user = self.request.user
         if user.is_anonymous:
             if settings.OAUTH_REGISTER_NEW:
@@ -74,8 +74,8 @@ class BaseEntrypointView(View):
                 raise Http404
         return user
 
-    def handle_user_token(self, access_token, endpoint, expires_at, part,
-                          provider, refresh_token, scope, user):
+    def get_user_token(self, access_token, endpoint, expires_at, part,
+                       provider, refresh_token, scope, user):
         try:
             user_token = UserToken.objects.get(user=user,
                                                provider=provider.codename)
@@ -90,7 +90,13 @@ class BaseEntrypointView(View):
         user_token.endpoint = urlparse(endpoint).netloc
         user_token.provider_part = part
         user_token.save()
-        user_token.refresh()
+        return user_token
+
+    def process_setup(self):
+        pass
+
+    def process_response(self):
+        raise NotImplementedError()
 
 
 class Oauth2SimplifiedView(BaseEntrypointView):
@@ -109,9 +115,20 @@ class Oauth2SimplifiedView(BaseEntrypointView):
         user_id = data['auth']['user_id']
         expires_at = datetime.fromtimestamp(int(data['auth']['expires']))
 
-        user = self.hadle_user(user_id, domain)
-        self.handle_user_token(access_token, endpoint, expires_at, part,
-                               provider, refresh_token, scope, user)
+        user = self.get_user(user_id, domain)
+
+        user_token = self.get_user_token(
+            access_token, endpoint, expires_at, part, provider, refresh_token,
+            scope, user)
+        user_token.refresh()
+
+        self.process_setup()
+
+        return self.process_response()
+
+    def process_response(self):
+        data = parser.parse(self.request.POST.urlencode())
+        endpoint = data['auth']['client_endpoint']
         return redirect(endpoint)
 
 
@@ -121,6 +138,7 @@ class LoggedOAuth2CallbackView(LoggingMixin, OAuth2CallbackView):
 
 
 class BitrixEntrypointView(BaseEntrypointView):
+    new_setup = False
 
     def post(self, request, *args, **kwargs):
         provider, part = self.get_provider()
@@ -128,25 +146,37 @@ class BitrixEntrypointView(BaseEntrypointView):
         get_form = BitrixEntrypointGETForm(data=request.GET)
         if not get_form.is_valid():
             raise ValidationError(str(get_form.errors))
-        get_data = get_form.cleaned_data
+        self.get_data = get_form.cleaned_data
 
         post_form = BitrixEntrypointPOSTForm(data=request.POST)
         if not post_form.is_valid():
             raise ValidationError(str(post_form.errors))
-        post_data = post_form.cleaned_data
+        self.post_data = post_form.cleaned_data
 
-        access_token = post_data['AUTH_ID']
-        refresh_token = post_data['REFRESH_ID']
-        endpoint = get_data['DOMAIN']
-        domain = get_data['DOMAIN']
+        access_token = self.post_data['AUTH_ID']
+        refresh_token = self.post_data['REFRESH_ID']
+        endpoint = self.get_data['DOMAIN']
+        domain = self.get_data['DOMAIN']
         scope = ''
-        user_id = post_data['member_id']
-        expires_at = timezone.now() + timedelta(seconds=post_data['AUTH_EXPIRES'])
+        user_id = self.post_data['member_id']
+        expires_delta = timedelta(seconds=self.post_data['AUTH_EXPIRES'])
+        expires_at = timezone.now() + expires_delta
 
-        user = self.hadle_user(user_id, domain)
-        self.handle_user_token(access_token, endpoint, expires_at, part,
-                               provider, refresh_token, scope, user)
-        return redirect(endpoint)
+        user = self.get_user(user_id, domain)
+        if not request.user.is_authenticated:
+            login(request, user)
+
+        user_token = self.get_user_token(
+            access_token, endpoint, expires_at, part, provider, refresh_token,
+            scope, user)
+
+        if self.new_setup:
+            self.process_setup()
+
+        return self.process_response()
+
+    def process_response(self):
+        return redirect(self.get_data['DOMAIN'])
 
 
 class IntegrationPartCreateView(PermissionRequiredMixin, edit.CreateView):
