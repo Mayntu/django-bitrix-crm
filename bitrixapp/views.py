@@ -91,7 +91,7 @@ class IntegrationPartCreateView(PermissionRequiredMixin, edit.CreateView):
         return s
 
     def get_success_url(self):
-        return reverse_lazy('provider_part-edit',
+        return reverse_lazy('bitrixapp:provider_part-edit',
                             kwargs={'pk': self.object.id})
 
 
@@ -102,7 +102,7 @@ class IntegrationPartUpdateView(PermissionRequiredMixin, edit.UpdateView):
     fields = ['name', 'client_id', 'client_secret', 'token_url', 'provider']
 
     def get_success_url(self):
-        return reverse_lazy('provider_part-edit',
+        return reverse_lazy('bitrixapp:provider_part-edit',
                             kwargs={'pk': self.object.id})
 
 
@@ -111,7 +111,7 @@ class IntegrationPartDeleteView(LoggingMixin, PermissionRequiredMixin,
     permission_required = 'bitrixapp.integration_admin'
     template_name = 'bitrixapp/integration_confirm_delete.html'
     model = ProviderPart
-    success_url = reverse_lazy('provider_part-list')
+    success_url = reverse_lazy('bitrixapp:provider_part-list')
 
 
 class IntegratoinPartListView(LoggingMixin, PermissionRequiredMixin, ListView):

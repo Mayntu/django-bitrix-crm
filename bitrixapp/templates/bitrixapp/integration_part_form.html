@@ -17,7 +17,7 @@
 
         <div class='row'>
             <p>Установочная ссылка:
-                <code>https://{{ request.META.HTTP_HOST }}{% url 'oauth2_callback_part_logged' codename='bx24' part_id=object.id %}</code>
+                <code>https://{{ request.META.HTTP_HOST }}{% url 'bitrixapp:oauth2_callback_part_logged' codename='bx24' part_id=object.id %}</code>
             </p>
         </div>
     {% endif %}
