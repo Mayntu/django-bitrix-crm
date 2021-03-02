@@ -8,7 +8,7 @@
     <form method="post">
         {% csrf_token %}
         <p>Вы точно хотите удалить "{{ object }}"?</p>
-        <input type="submit" value="Подтверждаю">
+        <input class="btn btn-danger" type="submit" value="Подтверждаю">
     </form>
 
 {% endblock %}
