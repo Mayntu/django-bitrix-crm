@@ -109,7 +109,7 @@ class IntegrationPartUpdateView(PermissionRequiredMixin, edit.UpdateView):
 class IntegrationPartDeleteView(LoggingMixin, PermissionRequiredMixin,
                                 edit.DeleteView):
     permission_required = 'bitrixapp.integration_admin'
-    template_name = 'bitrixapp/confirm_delete.html'
+    template_name = 'bitrixapp/integration_confirm_delete.html'
     model = ProviderPart
     success_url = reverse_lazy('provider_part-list')
 
