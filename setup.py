@@ -8,6 +8,6 @@ setup(
     description='',
     author='Pavel Zhukov',
     author_email='gelios@gmail.com ',
-    url='https://github.com/hovel/django-bitirxapp',
-    packages=['bitirxapp'],
+    url='https://github.com/hovel/django-bitrixapp',
+    packages=['bitrixapp'],
 )
