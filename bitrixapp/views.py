@@ -5,12 +5,12 @@ from typing import Any, Dict, Tuple
 from urllib.parse import urlparse
 
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.contrib.auth.mixins import PermissionRequiredMixin
-from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.db.models.query import QuerySet
 from django.http import Http404
-from django.shortcuts import redirect, get_object_or_404
+from django.shortcuts import redirect
 from django.urls.base import reverse_lazy
 from django.utils import timezone
 from django.views import View
@@ -25,15 +25,17 @@ from bitrixapp.forms import BitrixEntrypointGETForm, BitrixEntrypointPOSTForm
 
 logger = getLogger('integrations')
 
+User = get_user_model()
+
 
 @dataclass
 class Provider:
     codename: str
-    client_id: str
-    client_secret: str
-    authorization_url: str
-    token_url: str
-    success_url: str
+    client_id: str = ''
+    client_secret: str = ''
+    authorization_url: str = ''
+    token_url: str = ''
+    success_url: str = ''
 
 
 class BaseEntrypointView(View):
