@@ -36,7 +36,7 @@ class Provider:
     success_url: str
 
 
-class BaseEntrypoint(View):
+class BaseEntrypointView(View):
     http_method_names = ['post']
 
     def get_provider(self) -> Tuple[Provider, ProviderPart]:
@@ -91,7 +91,7 @@ class BaseEntrypoint(View):
         user_token.refresh()
 
 
-class Oauth2SimplifiedView(BaseEntrypoint):
+class Oauth2SimplifiedView(BaseEntrypointView):
 
     def post(self, request, *args, **kwargs):
         logger.debug(f'Oauth simple view with: {kwargs}')
@@ -118,7 +118,7 @@ class LoggedOAuth2CallbackView(LoggingMixin, OAuth2CallbackView):
         return super().get_success_url(user_token)
 
 
-class BitrixEntrypoint(BaseEntrypoint):
+class BitrixEntrypointView(BaseEntrypointView):
 
     def post(self, request, *args, **kwargs):
         provider, part = self.get_provider()
