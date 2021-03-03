@@ -4,6 +4,7 @@ from logging import getLogger
 from typing import Any, Dict, Tuple
 from urllib.parse import urlparse
 
+from bitrix24 import Bitrix24
 from django.conf import settings
 from django.contrib.auth import get_user_model, login
 from django.contrib.auth.mixins import PermissionRequiredMixin
@@ -76,21 +77,18 @@ class BaseEntrypointView(View):
 
     def get_user_token(self, access_token, endpoint, expires_at, part,
                        provider, refresh_token, scope, user):
-        try:
-            user_token = UserToken.objects.get(user=user,
-                                               provider=provider.codename)
-            logger.debug('Current token found')
-        except UserToken.DoesNotExist:
-            user_token = UserToken(user=user, provider=provider.codename)
-            logger.debug('New token created')
-        user_token.scope = scope
-        user_token.expires_at = expires_at
-        user_token.access_token = access_token
-        user_token.refresh_token = refresh_token
-        user_token.endpoint = urlparse(endpoint).netloc
-        user_token.provider_part = part
-        user_token.save()
-        return user_token
+        endpoint = urlparse(endpoint).netloc
+        user_token, created = UserToken.objects.update_or_create(
+            user=user, provider=provider.codename, endpoint=endpoint,
+            defaults={
+                'scope': scope,
+                'expires_at': expires_at,
+                'access_token': access_token,
+                'refresh_token': refresh_token,
+                'endpoint': endpoint,
+                'provider_part': part
+            })
+        return user_token, created
 
     def process_setup(self):
         pass
@@ -104,7 +102,7 @@ class Oauth2SimplifiedView(BaseEntrypointView):
     def post(self, request, *args, **kwargs):
         logger.debug(f'Oauth simple view with: {kwargs}')
 
-        provider, part = self.get_provider()
+        self.provider, self.provider_part = self.get_provider()
 
         data = parser.parse(request.POST.urlencode())
         access_token = data['auth']['access_token']
@@ -117,9 +115,9 @@ class Oauth2SimplifiedView(BaseEntrypointView):
 
         user = self.get_user(user_id, domain)
 
-        user_token = self.get_user_token(
-            access_token, endpoint, expires_at, part, provider, refresh_token,
-            scope, user)
+        user_token, created = self.get_user_token(
+            access_token, endpoint, expires_at, self.provider_part,
+            self.provider, refresh_token, scope, user)
         user_token.refresh()
 
         self.process_setup()
@@ -138,10 +136,9 @@ class LoggedOAuth2CallbackView(LoggingMixin, OAuth2CallbackView):
 
 
 class BitrixEntrypointView(BaseEntrypointView):
-    new_setup = False
 
     def post(self, request, *args, **kwargs):
-        provider, part = self.get_provider()
+        self.provider, self.provider_part = self.get_provider()
 
         get_form = BitrixEntrypointGETForm(data=request.GET)
         if not get_form.is_valid():
@@ -158,7 +155,7 @@ class BitrixEntrypointView(BaseEntrypointView):
         endpoint = self.get_data['DOMAIN']
         domain = self.get_data['DOMAIN']
         scope = ''
-        user_id = self.post_data['member_id']
+        user_id = self.post_data['AUTH_ID']
         expires_delta = timedelta(seconds=self.post_data['AUTH_EXPIRES'])
         expires_at = timezone.now() + expires_delta
 
@@ -166,14 +163,23 @@ class BitrixEntrypointView(BaseEntrypointView):
         if not request.user.is_authenticated:
             login(request, user)
 
-        user_token = self.get_user_token(
-            access_token, endpoint, expires_at, part, provider, refresh_token,
-            scope, user)
+        user_token, created = self.get_user_token(
+            access_token, endpoint, expires_at, self.provider_part,
+            self.provider, refresh_token, scope, user)
 
-        if self.new_setup:
+        if created:
             self.process_setup()
 
         return self.process_response()
+
+    def get_user(self, user_id, domain):
+        bx24 = Bitrix24(domain,
+                        self.provider_part.client_id,
+                        self.provider_part.client_secret)
+
+        r = bx24.call_method('user.get', {'ID': user_id})
+        user_id = r['result']['ID']
+        return super().get_user(user_id, domain)
 
     def process_response(self):
         return redirect(self.get_data['DOMAIN'])
