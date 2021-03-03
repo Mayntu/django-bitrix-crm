@@ -11,10 +11,6 @@
         {% endif %}
     </h1>
     {% if object %}
-        {% with user=object.usertoken_set.first.user active_parts=True %}
-            {% include "bitrixapp/_integration_submenu.html" %}
-        {% endwith %}
-
         <div class='row'>
             <p>Установочная ссылка:
                 <code>https://{{ request.META.HTTP_HOST }}{% url 'bitrixapp:oauth2_callback_part_logged' codename='bx24' part_id=object.id %}</code>
