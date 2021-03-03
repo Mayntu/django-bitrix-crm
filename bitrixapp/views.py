@@ -174,10 +174,11 @@ class BitrixEntrypointView(BaseEntrypointView):
 
     def get_user(self, user_id, domain):
         bx24 = Bitrix24(domain,
-                        self.provider_part.client_id,
-                        self.provider_part.client_secret)
+                        client_id=self.provider_part.client_id,
+                        client_secret=self.provider_part.client_secret,
+                        access_token=user_id)
 
-        r = bx24.call_method('user.get', {'ID': user_id})
+        r = bx24.call_method('user.current')
         user_id = r['result']['ID']
         return super().get_user(user_id, domain)
 
