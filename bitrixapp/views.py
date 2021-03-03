@@ -161,7 +161,7 @@ class BitrixEntrypointView(BaseEntrypointView):
 
         user = self.get_user(user_id, domain)
         if not request.user.is_authenticated:
-            login(request, user)
+            login(request, user, backend='django.contrib.auth.backends.ModelBackend')
 
         user_token, created = self.get_user_token(
             access_token, endpoint, expires_at, self.provider_part,
