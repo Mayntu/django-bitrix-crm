@@ -1,10 +1,5 @@
 <br/>
 <ul class="nav nav-tabs">
-  {% if user %}
-  <li class="nav-item">
-    <a class="nav-link {% if active_integrations %}active" aria-current="page{% endif %}" href="{% url "bitrixapp:integration-edit" user_id=user.id %}">Пользователь</a>
-  </li>
-  {% endif %}
   <li class="nav-item">
     <a class="nav-link {% if active_parts %}active" aria-current="page{% endif %}" href="{% if profile_part %}
     {% url "bitrixapp:provider_part-edit" pk=profile_part.pk %}
