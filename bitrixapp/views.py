@@ -85,7 +85,8 @@ class BaseEntrypointView(View):
                 'access_token': access_token,
                 'refresh_token': refresh_token,
                 'endpoint': domain,
-                'provider_part': part
+                'provider_part': part,
+                'installation': True,
             })
         return user_token, created
 
