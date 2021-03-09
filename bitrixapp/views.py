@@ -78,14 +78,15 @@ class BaseEntrypointView(View):
     def get_user_token(self, access_token, domain, expires_at, part, provider,
                        refresh_token, scope, user):
         user_token, created = UserToken.objects.update_or_create(
-            user=user, provider=provider.codename, endpoint=domain,
+            user=user,
+            provider=provider.codename,
+            provider_part=part,
+            endpoint=domain,
             defaults={
                 'scope': scope,
                 'expires_at': expires_at,
                 'access_token': access_token,
                 'refresh_token': refresh_token,
-                'endpoint': domain,
-                'provider_part': part,
                 'installation': True,
             })
         return user_token, created
