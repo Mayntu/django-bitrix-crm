@@ -183,7 +183,7 @@ class BitrixEntrypointView(BaseEntrypointView):
         return super().get_user(user_id, domain)
 
     def process_response(self):
-        return redirect(self.get_data['DOMAIN'])
+        return redirect('/')
 
 
 class IntegrationPartCreateView(PermissionRequiredMixin, edit.CreateView):
