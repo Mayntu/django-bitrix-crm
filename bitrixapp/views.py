@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from logging import getLogger
 from typing import Any, Dict, Tuple
-from urllib.parse import urlparse
+from urllib.parse import urlunparse
 
 from bitrix24 import Bitrix24
 from django.conf import settings
@@ -75,17 +75,16 @@ class BaseEntrypointView(View):
                 raise Http404
         return user
 
-    def get_user_token(self, access_token, endpoint, expires_at, part,
-                       provider, refresh_token, scope, user):
-        endpoint = urlparse(endpoint).netloc
+    def get_user_token(self, access_token, domain, expires_at, part, provider,
+                       refresh_token, scope, user):
         user_token, created = UserToken.objects.update_or_create(
-            user=user, provider=provider.codename, endpoint=endpoint,
+            user=user, provider=provider.codename, endpoint=domain,
             defaults={
                 'scope': scope,
                 'expires_at': expires_at,
                 'access_token': access_token,
                 'refresh_token': refresh_token,
-                'endpoint': endpoint,
+                'endpoint': domain,
                 'provider_part': part
             })
         return user_token, created
@@ -116,7 +115,7 @@ class Oauth2SimplifiedView(BaseEntrypointView):
         user = self.get_user(user_id, domain)
 
         user_token, created = self.get_user_token(
-            access_token, endpoint, expires_at, self.provider_part,
+            access_token, domain, expires_at, self.provider_part,
             self.provider, refresh_token, scope, user)
         user_token.refresh()
 
@@ -152,7 +151,7 @@ class BitrixEntrypointView(BaseEntrypointView):
 
         access_token = self.post_data['AUTH_ID']
         refresh_token = self.post_data['REFRESH_ID']
-        endpoint = self.get_data['DOMAIN']
+        endpoint = urlunparse(('https', self.get_data['DOMAIN'], '', '', '', ''))
         domain = self.get_data['DOMAIN']
         scope = ''
         user_id = self.post_data['AUTH_ID']
@@ -164,7 +163,7 @@ class BitrixEntrypointView(BaseEntrypointView):
             login(request, user, backend='django.contrib.auth.backends.ModelBackend')
 
         user_token, created = self.get_user_token(
-            access_token, endpoint, expires_at, self.provider_part,
+            access_token, domain, expires_at, self.provider_part,
             self.provider, refresh_token, scope, user)
 
         if created:
