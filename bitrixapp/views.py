@@ -2,7 +2,6 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from logging import getLogger
 from typing import Any, Dict, Tuple
-from urllib.parse import urlunparse
 
 from bitrix24 import Bitrix24
 from django.conf import settings
@@ -17,7 +16,7 @@ from django.utils import timezone
 from django.views import View
 from django.views.generic import ListView
 from django.views.generic import edit
-from oauth_client.models import UserToken, ProviderPart
+from oauth_client.models import UserToken, ProviderPart, Integration
 from oauth_client.views import OAuth2CallbackView
 from querystring_parser import parser
 from rest_framework_tracking.mixins import LoggingMixin
@@ -62,11 +61,14 @@ class BaseEntrypointView(View):
 
         return provider, part
 
-    def get_user(self, user_id, domain):
+    def get_user(self, integration: Integration, user_id: int) -> User:
+        """
+        :param user_id: user id in bitrix
+        """
         user = self.request.user
         if user.is_anonymous:
             if settings.OAUTH_REGISTER_NEW:
-                username = f'{user_id}@{domain}'
+                username = f'{user_id}@{integration.endpoint}'
                 user = User.objects.filter(username=username).first()
                 if not user:
                     logger.debug(f'Registering new user: {username}')
@@ -75,19 +77,19 @@ class BaseEntrypointView(View):
                 raise Http404
         return user
 
-    def get_user_token(self, access_token, domain, expires_at, part, provider,
-                       refresh_token, scope, user):
+    def get_user_token(self, integration, access_token, expires_at, part,
+                       provider, refresh_token, scope, user):
         user_token, created = UserToken.objects.update_or_create(
             user=user,
             provider=provider.codename,
             provider_part=part,
-            endpoint=domain,
+            endpoint=integration.endpoint,
             defaults={
                 'scope': scope,
                 'expires_at': expires_at,
                 'access_token': access_token,
                 'refresh_token': refresh_token,
-                'installation': True,
+                'integration': integration,
             })
         return user_token, created
 
@@ -108,18 +110,24 @@ class Oauth2SimplifiedView(BaseEntrypointView):
         data = parser.parse(request.POST.urlencode())
         access_token = data['auth']['access_token']
         refresh_token = data['auth']['refresh_token']
-        endpoint = data['auth']['client_endpoint']
         domain = data['auth']['domain']
         scope = data['auth']['scope']
         user_id = data['auth']['user_id']
         expires_at = datetime.fromtimestamp(int(data['auth']['expires']))
 
-        user = self.get_user(user_id, domain)
+        integration, integration_created = Integration.objects \
+            .get_or_create(endpoint=domain)
 
-        user_token, created = self.get_user_token(
-            access_token, domain, expires_at, self.provider_part,
+        user = self.get_user(integration, user_id)
+
+        user_token, _ = self.get_user_token(
+            integration, access_token, expires_at, self.provider_part,
             self.provider, refresh_token, scope, user)
         user_token.refresh()
+
+        if integration_created:
+            integration.admin = user
+            integration.save()
 
         self.process_setup()
 
@@ -153,35 +161,36 @@ class BitrixEntrypointView(BaseEntrypointView):
 
         access_token = self.post_data['AUTH_ID']
         refresh_token = self.post_data['REFRESH_ID']
-        endpoint = urlunparse(('https', self.get_data['DOMAIN'], '', '', '', ''))
         domain = self.get_data['DOMAIN']
         scope = ''
-        user_id = self.post_data['AUTH_ID']
-        expires_delta = timedelta(seconds=self.post_data['AUTH_EXPIRES'])
-        expires_at = timezone.now() + expires_delta
-
-        user = self.get_user(user_id, domain)
-        if not request.user.is_authenticated:
-            login(request, user, backend='django.contrib.auth.backends.ModelBackend')
-
-        user_token, created = self.get_user_token(
-            access_token, domain, expires_at, self.provider_part,
-            self.provider, refresh_token, scope, user)
-
-        if created:
-            self.process_setup()
-
-        return self.process_response()
-
-    def get_user(self, user_id, domain):
         bx24 = Bitrix24(domain,
                         client_id=self.provider_part.client_id,
                         client_secret=self.provider_part.client_secret,
-                        access_token=user_id)
-
+                        access_token=access_token)
         r = bx24.call_method('user.current')
         user_id = r['result']['ID']
-        return super().get_user(user_id, domain)
+        expires_delta = timedelta(seconds=self.post_data['AUTH_EXPIRES'])
+        expires_at = timezone.now() + expires_delta
+
+        integration, integration_created = Integration.objects \
+            .get_or_create(endpoint=domain)
+
+        user = self.get_user(integration, user_id)
+        if not request.user.is_authenticated:
+            login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+
+        user_token, _ = self.get_user_token(
+            integration, access_token, expires_at, self.provider_part,
+            self.provider, refresh_token, scope, user)
+
+        if integration_created:
+            integration.admin = user
+            integration.save()
+
+        if integration_created:
+            self.process_setup()
+
+        return self.process_response()
 
     def process_response(self):
         return redirect('/')
