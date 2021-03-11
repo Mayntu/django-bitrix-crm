@@ -93,7 +93,7 @@ class BaseEntrypointView(View):
             })
         return user_token, created
 
-    def process_setup(self):
+    def process_setup(self, integration: Integration) -> None:
         pass
 
     def process_response(self):
@@ -129,7 +129,7 @@ class Oauth2SimplifiedView(BaseEntrypointView):
             integration.admin = user
             integration.save()
 
-        self.process_setup()
+        self.process_setup(integration)
 
         return self.process_response()
 
@@ -188,7 +188,7 @@ class BitrixEntrypointView(BaseEntrypointView):
             integration.save()
 
         if integration_created:
-            self.process_setup()
+            self.process_setup(integration)
 
         return self.process_response()
 
