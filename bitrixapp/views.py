@@ -3,7 +3,6 @@ from datetime import datetime, timedelta
 from logging import getLogger
 from typing import Any, Dict, Tuple
 
-from bitrix24 import Bitrix24
 from django.conf import settings
 from django.contrib.auth import get_user_model, login
 from django.contrib.auth.mixins import PermissionRequiredMixin
@@ -21,6 +20,7 @@ from oauth_client.views import OAuth2CallbackView
 from querystring_parser import parser
 from rest_framework_tracking.mixins import LoggingMixin
 
+from bitrixapp.bitrix24 import Bitrix24Throttled
 from bitrixapp.forms import BitrixEntrypointGETForm, BitrixEntrypointPOSTForm
 
 logger = getLogger('integrations')
@@ -163,10 +163,15 @@ class BitrixEntrypointView(BaseEntrypointView):
         refresh_token = self.post_data['REFRESH_ID']
         domain = self.get_data['DOMAIN']
         scope = ''
-        bx24 = Bitrix24(domain,
-                        client_id=self.provider_part.client_id,
-                        client_secret=self.provider_part.client_secret,
-                        access_token=access_token)
+        if self.provider_part:
+            client_id = self.provider_part.client_id
+            client_secret = self.provider_part.client_secret
+        else:
+            client_id = self.provider.client_id
+            client_secret = self.provider.client_secret
+        bx24 = Bitrix24Throttled(
+            domain, client_id=client_id, client_secret=client_secret,
+            access_token=access_token)
         r = bx24.call_method('user.current')
         user_id = r['result']['ID']
         expires_delta = timedelta(seconds=self.post_data['AUTH_EXPIRES'])
