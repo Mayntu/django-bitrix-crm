@@ -8,8 +8,9 @@ from django.contrib.auth import get_user_model, login
 from django.contrib.auth.mixins import PermissionRequiredMixin
 from django.core.exceptions import ValidationError
 from django.db.models.query import QuerySet
-from django.http import Http404
+from django.http import Http404, HttpResponse
 from django.shortcuts import redirect
+from django.template.response import TemplateResponse
 from django.urls.base import reverse_lazy
 from django.utils import timezone
 from django.views import View
@@ -96,7 +97,7 @@ class BaseEntrypointView(View):
     def process_setup(self, integration: Integration) -> None:
         pass
 
-    def process_response(self):
+    def process_response(self, integration: Integration) -> HttpResponse:
         raise NotImplementedError()
 
 
@@ -131,17 +132,12 @@ class Oauth2SimplifiedView(BaseEntrypointView):
 
         self.process_setup(integration)
 
-        return self.process_response()
+        return self.process_response(integration)
 
-    def process_response(self):
+    def process_response(self, integration: Integration) -> HttpResponse:
         data = parser.parse(self.request.POST.urlencode())
         endpoint = data['auth']['client_endpoint']
         return redirect(endpoint)
-
-
-class LoggedOAuth2CallbackView(LoggingMixin, OAuth2CallbackView):
-    def get_success_url(self, user_token):
-        return super().get_success_url(user_token)
 
 
 class BitrixEntrypointView(BaseEntrypointView):
@@ -195,10 +191,29 @@ class BitrixEntrypointView(BaseEntrypointView):
         if integration_created:
             self.process_setup(integration)
 
-        return self.process_response()
+        return self.process_response(integration)
 
-    def process_response(self):
-        return redirect('/')
+    def process_response(self, integration: Integration) -> HttpResponse:
+        if integration.is_installed:
+            return redirect(self.get_success_url())
+        # по-хорошему это надо делать скриптом после запуска
+        # BX24.installFinish(), но т.к. там никакой callback всё равно не
+        # предусмотрен, то пусть так пока
+        integration.is_installed = True
+        integration.save()
+        return TemplateResponse(
+            self.request,
+            'bitrixapp/install_integration.html',
+            {'integration': integration,
+             'success_url': self.get_success_url()})
+
+    def get_success_url(self) -> str:
+        return '/'
+
+
+class LoggedOAuth2CallbackView(LoggingMixin, OAuth2CallbackView):
+    def get_success_url(self, user_token):
+        return super().get_success_url(user_token)
 
 
 class IntegrationPartCreateView(PermissionRequiredMixin, edit.CreateView):
