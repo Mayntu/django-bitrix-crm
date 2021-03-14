@@ -4,7 +4,7 @@ from logging import getLogger
 from typing import Any, Dict, Tuple
 
 from django.conf import settings
-from django.contrib.auth import get_user_model, login
+from django.contrib.auth import get_user_model, login, logout
 from django.contrib.auth.mixins import PermissionRequiredMixin
 from django.core.exceptions import ValidationError
 from django.db.models.query import QuerySet
@@ -155,37 +155,46 @@ class BitrixEntrypointView(BaseEntrypointView):
             raise ValidationError(str(post_form.errors))
         self.post_data = post_form.cleaned_data
 
-        access_token = self.post_data['AUTH_ID']
-        refresh_token = self.post_data['REFRESH_ID']
         domain = self.get_data['DOMAIN']
-        scope = ''
         if self.provider_part:
             client_id = self.provider_part.client_id
             client_secret = self.provider_part.client_secret
         else:
             client_id = self.provider.client_id
             client_secret = self.provider.client_secret
+        access_token = self.post_data['AUTH_ID']
+        expires_in = self.post_data['AUTH_EXPIRES']
+        expires_at = timezone.now() + timedelta(seconds=expires_in)
+        refresh_token = self.post_data['REFRESH_ID']
+        scope = ''
+
         bx24 = Bitrix24Throttled(
             domain, client_id=client_id, client_secret=client_secret,
-            access_token=access_token)
+            access_token=access_token, expires_in=expires_in,
+            refresh_token=refresh_token, scope=scope)
+
         r = bx24.call_method('user.current')
         user_id = r['result']['ID']
-        expires_delta = timedelta(seconds=self.post_data['AUTH_EXPIRES'])
-        expires_at = timezone.now() + expires_delta
 
         integration, integration_created = Integration.objects \
             .get_or_create(endpoint=domain)
 
         user = self.get_user(integration, user_id)
+        if request.user != user:
+            logout(request)
         if not request.user.is_authenticated:
             login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+        session_expires_at = request.session.get_expiry_date(
+            modification=request.user.last_login)
+        if session_expires_at < expires_at:
+            request.session.set_expiry(expires_at)
 
         user_token, _ = self.get_user_token(
             integration, access_token, expires_at, self.provider_part,
-            self.provider, refresh_token, scope, user)
+            self.provider, refresh_token, scope, request.user)
 
         if integration_created:
-            integration.admin = user
+            integration.admin = request.user
             integration.save()
 
         if integration_created:
