@@ -66,16 +66,15 @@ class BaseEntrypointView(View):
         """
         :param user_id: user id in bitrix
         """
-        user = self.request.user
-        if user.is_anonymous:
+        username = f'{user_id}@{integration.endpoint}'
+        try:
+            user = User.objects.get(username=username)
+        except User.DoesNotExist:
             if settings.OAUTH_REGISTER_NEW:
-                username = f'{user_id}@{integration.endpoint}'
-                user = User.objects.filter(username=username).first()
-                if not user:
-                    logger.debug(f'Registering new user: {username}')
-                    user = User.objects.create_user(username=username)
+                logger.debug(f'Registering new user: {username}')
+                user = User.objects.create_user(username=username)
             else:
-                raise Http404
+                raise Http404()
         return user
 
     def get_user_token(self, integration, access_token, expires_at, part,
