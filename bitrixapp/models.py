@@ -7,7 +7,6 @@ class Deal(models.Model):
     bx_id = models.IntegerField(blank=True, null=True)
     title = models.CharField(max_length=1000, blank=True)
     assigned_by_id = models.IntegerField(blank=True, null=True)
-    additional_info = models.JSONField(blank=True)
 
     class Meta:
         pass

@@ -1,3 +1,8 @@
 from django.contrib import admin
 
-# Register your models here.
+from bitrixapp.models import Deal
+
+
+@admin.register(Deal)
+class DealAdmin(admin.ModelAdmin):
+    pass

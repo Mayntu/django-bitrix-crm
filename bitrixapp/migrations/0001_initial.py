@@ -20,7 +20,6 @@ class Migration(migrations.Migration):
                 ('bx_id', models.IntegerField(blank=True, null=True)),
                 ('title', models.CharField(blank=True, max_length=1000)),
                 ('assigned_by_id', models.IntegerField(blank=True, null=True)),
-                ('additional_info', models.JSONField(blank=True)),
                 ('integration', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='oauth_client.integration')),
             ],
         ),
