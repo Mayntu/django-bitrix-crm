@@ -1,0 +1,2 @@
+pybitrix24
+-e git+https://github.com/hovel/django-oauth-client.git#egg=oauth-client

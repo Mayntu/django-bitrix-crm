@@ -21,7 +21,7 @@ from oauth_client.views import OAuth2CallbackView
 from querystring_parser import parser
 from rest_framework_tracking.mixins import LoggingMixin
 
-from bitrixapp.bitrix24 import Bitrix24Throttled
+from bitrixapp.bitrix24 import Bitrix24
 from bitrixapp.forms import BitrixEntrypointGETForm, BitrixEntrypointPOSTForm
 
 logger = getLogger('integrations')
@@ -167,12 +167,10 @@ class BitrixEntrypointView(BaseEntrypointView):
         refresh_token = self.post_data['REFRESH_ID']
         scope = ''
 
-        bx24 = Bitrix24Throttled(
-            domain, client_id=client_id, client_secret=client_secret,
-            access_token=access_token, expires_in=expires_in,
-            refresh_token=refresh_token, scope=scope)
-
-        r = bx24.call_method('user.current')
+        bx24 = Bitrix24.from_credentials(
+            access_token=access_token, refresh_token=refresh_token,
+            hostname=domain, client_id=client_id, client_secret=client_secret)
+        r = bx24.call('user.current')
         user_id = r['result']['ID']
 
         integration, integration_created = Integration.objects \
