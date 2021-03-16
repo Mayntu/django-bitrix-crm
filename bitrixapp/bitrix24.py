@@ -1,10 +1,13 @@
 from datetime import timedelta
 from time import sleep
-from typing import Optional
+from typing import Optional, Union
+from urllib.parse import urljoin
 
 import pybitrix24
+import requests
+from django.conf import settings
 from django.utils import timezone
-from oauth_client.models import UserToken
+from oauth_client.models import UserToken, Integration
 
 
 class UserTokenMixin(pybitrix24.Bitrix24):
@@ -74,3 +77,48 @@ class Bitrix24(UserTokenMixin, ThrottleMixin):
 
     def call_method(self, method, params=None):
         return self.call(method, params)
+
+
+class BitrixBox:
+
+    def call(self, method, params=None):
+        """
+        Requests any Bitrix24 method with/out parameters. See:
+        https://training.bitrix24.com/rest_help/js_library/rest/callMethod.php
+        :param method: str Dot-noted method name
+        :param params: dict Request parameters
+        :return: dict Decoded response text
+        """
+        url = settings.BX_REST_HOOK
+
+        # query = {'auth': self.access_token}
+        url = urljoin(url, method)
+        try:
+            print(f'{url}-{params}')
+            r = requests.post(url, json=params, verify=False)
+        except requests.exceptions.RequestException as e:
+            raise e
+            r = None
+        try:
+            result = r.json()
+        except Exception as e:
+            raise e
+        return result
+
+    def call_method(self, method, params=None):
+        return self.call(method, params)
+
+
+def get_api(integration: Integration) -> Union[BitrixBox, Bitrix24, None]:
+    if settings.BITRIX_BOX:
+        return BitrixBox()
+
+    if not integration.admin:
+        return None
+    token = UserToken.objects \
+        .filter(user=integration.admin, integration=integration) \
+        .first()
+    if not token:
+        return None
+    api = Bitrix24.from_user_token(user_token=token)
+    return api
