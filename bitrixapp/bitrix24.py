@@ -90,7 +90,7 @@ class WebhookMixin:
             deal_bx_id = int(webhook_data['data']['FIELDS']['ID'])
             deal_info = self.get_deal(deal_bx_id)
             s = SyncDealSerializer(data=deal_info)
-            if not s.is_valid:
+            if not s.is_valid():
                 return
             data = s.validated_data.copy()
             bx_id = data.pop('bx_id')
