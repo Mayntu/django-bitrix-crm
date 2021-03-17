@@ -7,6 +7,7 @@ from django.conf import settings
 from django.contrib.auth import get_user_model, login, logout
 from django.contrib.auth.mixins import PermissionRequiredMixin
 from django.core.exceptions import ValidationError
+from django.core.signing import Signer
 from django.db.models.query import QuerySet
 from django.http import Http404, HttpResponse
 from django.shortcuts import redirect
@@ -19,10 +20,13 @@ from django.views.generic import edit
 from oauth_client.models import UserToken, ProviderPart, Integration
 from oauth_client.views import OAuth2CallbackView
 from querystring_parser import parser
+from rest_framework.response import Response
+from rest_framework.views import APIView
 from rest_framework_tracking.mixins import LoggingMixin
 
 from bitrixapp.bitrix24 import Bitrix24
 from bitrixapp.forms import BitrixEntrypointGETForm, BitrixEntrypointPOSTForm
+from bitrixapp.tasks import process_webhook
 
 logger = getLogger('integrations')
 
@@ -220,6 +224,21 @@ class BitrixEntrypointView(BaseEntrypointView):
 class LoggedOAuth2CallbackView(LoggingMixin, OAuth2CallbackView):
     def get_success_url(self, user_token):
         return super().get_success_url(user_token)
+
+
+class WebhookView(APIView):
+    authentication_classes = []
+    permission_classes = []
+
+    def post(self, request, *args, **kwargs):
+        webhook_data = parser.parse(request.POST.urlencode())
+        logger.debug(f'Webhook recieved: {webhook_data}')
+        signer = Signer()
+        signed_integration_id = self.kwargs['signed_integration_id']
+        integraion_id = int(signer.unsign(signed_integration_id))
+        process_webhook.delay(integraion_id=integraion_id,
+                              webhook_data=webhook_data)
+        return Response({'status': 'ok'})
 
 
 class IntegrationPartCreateView(PermissionRequiredMixin, edit.CreateView):

@@ -2,7 +2,8 @@ from django.urls import path
 
 from .views import LoggedOAuth2CallbackView, Oauth2SimplifiedView, \
     IntegratoinPartListView, IntegrationPartCreateView, \
-    IntegrationPartDeleteView, IntegrationPartUpdateView, BitrixEntrypointView
+    IntegrationPartDeleteView, IntegrationPartUpdateView, BitrixEntrypointView, \
+    WebhookView
 
 app_name = 'bitrixapp'
 urlpatterns = [
@@ -19,6 +20,10 @@ urlpatterns = [
     path('bitrix_entrypoint/<str:codename>/<int:part_id>/',
          BitrixEntrypointView.as_view(),
          name='bitrix_entrypoint_part'),
+
+    path('webhooks/bx24/<str:signed_integration_id>/',
+         WebhookView.as_view(),
+         name='webhook'),
 
     path('provider_parts/list/',
          IntegratoinPartListView.as_view(),

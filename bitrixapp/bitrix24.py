@@ -1,4 +1,5 @@
 from datetime import timedelta
+from logging import getLogger
 from time import sleep
 from typing import Optional, Union
 from urllib.parse import urljoin
@@ -6,11 +7,18 @@ from urllib.parse import urljoin
 import pybitrix24
 import requests
 from django.conf import settings
+from django.core.signing import Signer
+from django.urls import reverse
 from django.utils import timezone
 from oauth_client.models import UserToken, Integration
 
+from bitrixapp.models import Deal
+from bitrixapp.services import SyncDealSerializer
 
-class UserTokenMixin(pybitrix24.Bitrix24):
+logger = getLogger(__name__)
+
+
+class UserTokenMixin:
     user_token: Optional[UserToken] = None
 
     @classmethod
@@ -53,7 +61,7 @@ class UserTokenMixin(pybitrix24.Bitrix24):
         return data
 
 
-class ThrottleMixin(pybitrix24.Bitrix24):
+class ThrottleMixin:
 
     def __init__(self, hostname, client_id=None, client_secret=None, user_id=1):
         super().__init__(hostname, client_id, client_secret, user_id)
@@ -73,7 +81,63 @@ class ThrottleMixin(pybitrix24.Bitrix24):
         return response
 
 
-class Bitrix24(UserTokenMixin, ThrottleMixin):
+class WebhookMixin:
+    integration: Optional[Integration] = None
+
+    def process_webhook(self, webhook_data):
+        logger.debug(f'Processing webhook_data {webhook_data} for intergation {self.integration}')
+        if webhook_data['event'] in ['ONCRMDEALADD', 'ONCRMDEALUPDATE']:
+            deal_bx_id = int(webhook_data['data']['FIELDS']['ID'])
+            deal_info = self.get_deal(deal_bx_id)
+            s = SyncDealSerializer(data=deal_info)
+            if not s.is_valid:
+                return
+            data = s.validated_data.copy()
+            bx_id = data.pop('bx_id')
+            Deal.objects.update_or_create(
+                integration=self.integration, bx_id=bx_id, defaults=data)
+
+    def get_deal(self, id):
+        deal_info = self.call_method('crm.deal.get', params={'id': id})
+        if (not deal_info) or ('result' not in deal_info):
+            # Sleep 5 seconds and retry. Useful for box setup. Hook recieved earlier
+            # than you actually can get deal
+            sleep(5)
+            deal_info = self.call_method('crm.deal.get', params={'id': id})
+        return deal_info['result']
+
+    def list_webhooks(self):
+        return self.call_method('event.get')['result']
+
+    def ensure_webhook_set(self):
+        hooks = self.list_webhooks()
+        logger.debug(f'Current hooks: {hooks}')
+        events = [
+            'onCrmDealAdd',
+            'onCrmDealUpdate',
+        ]
+        events = [e.upper() for e in events]  # BX24 Return upper names :()
+        signer = Signer()
+        hook_url = urljoin(
+            settings.WEBHOOK_BASE,
+            reverse('bitrixapp:webhook', kwargs={
+                'signed_integration_id': signer.sign(self.integration.id)})
+        )
+        fl = list(filter(lambda x: x['event'] in events, hooks))
+        logger.debug(f'Filter result {fl}')
+        for f in fl:
+            logger.debug(f'Dropping hook: {f}')
+            self.call_method('event.unbind', params=f)
+        hooks = []
+        for event in events:
+            logger.debug(f'Creating hook for {event}')
+            ret = self.call_method('event.bind', params={
+                'event':  event, 'handler': hook_url})
+            hooks.append(ret)
+        return
+
+
+class Bitrix24(UserTokenMixin, ThrottleMixin, WebhookMixin, pybitrix24.Bitrix24):
 
     def call_method(self, method, params=None):
         return self.call(method, params)
@@ -111,7 +175,9 @@ class BitrixBox:
 
 def get_api(integration: Integration) -> Union[BitrixBox, Bitrix24, None]:
     if settings.BITRIX_BOX:
-        return BitrixBox()
+        api = BitrixBox()
+        api.integration = integration
+        return api
 
     if not integration.admin:
         return None
@@ -121,4 +187,5 @@ def get_api(integration: Integration) -> Union[BitrixBox, Bitrix24, None]:
     if not token:
         return None
     api = Bitrix24.from_user_token(user_token=token)
+    api.integration = integration
     return api
