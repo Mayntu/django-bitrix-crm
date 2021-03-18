@@ -9,7 +9,7 @@ class Deal(models.Model):
     assigned_by_id = models.IntegerField(blank=True, null=True)
 
     class Meta:
-        pass
+        unique_together = ['integration', 'bx_id']
 
     def __str__(self):
         return f'{self.integration} {self.bx_id} {self.title}'
