@@ -1,16 +1,26 @@
 from rest_framework import serializers
 
-from bitrixapp.models import Deal
+from bitrixapp.models import Deal, Company
 
 
 class SyncDealSerializer(serializers.ModelSerializer):
     ID = serializers.IntegerField(source='bx_id')
     TITLE = serializers.CharField(source='title')
     ASSIGNED_BY_ID = serializers.IntegerField(source='assigned_by_id')
+    COMPANY_ID = serializers.IntegerField(source='company.bx_id')
 
     class Meta:
         model = Deal
-        fields = ['ID', 'TITLE', 'ASSIGNED_BY_ID']
+        fields = ['ID', 'TITLE', 'ASSIGNED_BY_ID', 'COMPANY_ID']
+
+
+class SyncCompanySerializer(serializers.ModelSerializer):
+    ID = serializers.IntegerField(source='bx_id')
+    TITLE = serializers.CharField(source='title')
+
+    class Meta:
+        model = Company
+        fields = ['ID', 'TITLE']
 
 
 def sync_deals(api, integration):
@@ -18,19 +28,41 @@ def sync_deals(api, integration):
     while True:
         result = api.call_method(
             'crm.deal.list',
-            {'select': ['id', 'title', 'assigned_by_id'], 'start': start})
+            {'select': SyncDealSerializer.Meta.fields, 'start': start})
         if 'result' not in result:
             print(result)
-        for deal in result['result']:
-            print(deal)
-            s = SyncDealSerializer(data=deal)
-            if not s.is_valid():
+        for deal_raw in result['result']:
+            print(deal_raw)
+            deal_serializer = SyncDealSerializer(data=deal_raw)
+            if not deal_serializer.is_valid():
                 continue
-            print(s.validated_data)
-            data = s.validated_data.copy()
-            bx_id = data.pop('bx_id')
+            print(deal_serializer.validated_data)
+            deal_data = deal_serializer.validated_data.copy()
+
+            company = None
+            company_bx_id = deal_data.pop('company', {}).get('bx_id')
+            if company_bx_id:
+                try:
+                    company = Company.objects.get(integration=integration,
+                                                  bx_id=company_bx_id)
+                except Company.DoesNotExist:
+                    company_raw = api.call_method(
+                        'crm.company.get', {'ID': company_bx_id}
+                    )['result']
+                    print(company_raw)
+                    company_serializer = SyncCompanySerializer(data=company_raw)
+                    if company_serializer.is_valid():
+                        print(company_serializer.validated_data)
+                        company_data = company_serializer.validated_data.copy()
+                        company_data.pop('bx_id')
+                        company, _ = Company.objects.update_or_create(
+                            integration=integration, bx_id=company_bx_id,
+                            defaults=company_data)
+
+            bx_id = deal_data.pop('bx_id')
+            deal_data['company'] = company
             Deal.objects.update_or_create(
-                integration=integration, bx_id=bx_id, defaults=data)
+                integration=integration, bx_id=bx_id, defaults=deal_data)
         if 'next' in result:
             start = result['next']
         else:
