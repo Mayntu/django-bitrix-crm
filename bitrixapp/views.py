@@ -119,8 +119,7 @@ class Oauth2SimplifiedView(BaseEntrypointView):
         user_id = data['auth']['user_id']
         expires_at = datetime.fromtimestamp(int(data['auth']['expires']))
 
-        integration, integration_created = Integration.objects \
-            .get_or_create(endpoint=domain)
+        integration, _ = Integration.objects.get_or_create(endpoint=domain)
 
         user = self.get_user(integration, user_id)
 
@@ -129,7 +128,7 @@ class Oauth2SimplifiedView(BaseEntrypointView):
             self.provider, refresh_token, scope, user)
         user_token.refresh()
 
-        if integration_created:
+        if not integration.is_installed:
             integration.admin = user
             integration.save()
 
@@ -177,8 +176,7 @@ class BitrixEntrypointView(BaseEntrypointView):
         r = bx24.call('user.current')
         user_id = r['result']['ID']
 
-        integration, integration_created = Integration.objects \
-            .get_or_create(endpoint=domain)
+        integration, _ = Integration.objects.get_or_create(endpoint=domain)
 
         user = self.get_user(integration, user_id)
         if request.user != user:
@@ -194,11 +192,11 @@ class BitrixEntrypointView(BaseEntrypointView):
             integration, access_token, expires_at, self.provider_part,
             self.provider, refresh_token, scope, request.user)
 
-        if integration_created:
+        if not integration.is_installed:
             integration.admin = request.user
             integration.save()
 
-        if integration_created:
+        if not integration.is_installed:
             self.process_setup(integration)
 
         return self.process_response(integration)
