@@ -13,7 +13,7 @@ from django.utils import timezone
 from oauth_client.models import UserToken, Integration
 
 from bitrixapp.models import Deal
-from bitrixapp.services import SyncDealSerializer
+from bitrixapp.services import SyncDealSerializer, get_company
 
 logger = getLogger(__name__)
 
@@ -88,14 +88,18 @@ class WebhookMixin:
         logger.debug(f'Processing webhook_data {webhook_data} for intergation {self.integration}')
         if webhook_data['event'] in ['ONCRMDEALADD', 'ONCRMDEALUPDATE']:
             deal_bx_id = int(webhook_data['data']['FIELDS']['ID'])
-            deal_info = self.get_deal(deal_bx_id)
-            s = SyncDealSerializer(data=deal_info)
-            if not s.is_valid():
+            deal_raw = self.get_deal(deal_bx_id)
+            deal_serializer = SyncDealSerializer(data=deal_raw)
+            if not deal_serializer.is_valid():
                 return
-            data = s.validated_data.copy()
-            bx_id = data.pop('bx_id')
+            deal_data = deal_serializer.validated_data.copy()
+
+            company_bx_id = deal_data.pop('company', {}).get('bx_id')
+            deal_data['company'] = get_company(self, self.integration, company_bx_id)
+
+            bx_id = deal_data.pop('bx_id')
             Deal.objects.update_or_create(
-                integration=self.integration, bx_id=bx_id, defaults=data)
+                integration=self.integration, bx_id=bx_id, defaults=deal_data)
 
     def get_deal(self, id):
         deal_info = self.call_method('crm.deal.get', params={'id': id})

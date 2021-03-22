@@ -1,5 +1,9 @@
+from typing import Optional, Union
+
+from oauth_client.models import Integration
 from rest_framework import serializers
 
+from bitrixapp.bitrix24 import BitrixBox, Bitrix24
 from bitrixapp.models import Deal, Company
 
 
@@ -39,31 +43,42 @@ def sync_deals(api, integration):
             print(deal_serializer.validated_data)
             deal_data = deal_serializer.validated_data.copy()
 
-            company = None
             company_bx_id = deal_data.pop('company', {}).get('bx_id')
-            if company_bx_id:
-                try:
-                    company = Company.objects.get(integration=integration,
-                                                  bx_id=company_bx_id)
-                except Company.DoesNotExist:
-                    company_raw = api.call_method(
-                        'crm.company.get', {'ID': company_bx_id}
-                    )['result']
-                    print(company_raw)
-                    company_serializer = SyncCompanySerializer(data=company_raw)
-                    if company_serializer.is_valid():
-                        print(company_serializer.validated_data)
-                        company_data = company_serializer.validated_data.copy()
-                        company_data.pop('bx_id')
-                        company, _ = Company.objects.update_or_create(
-                            integration=integration, bx_id=company_bx_id,
-                            defaults=company_data)
+            deal_data['company'] = get_company(api, integration, company_bx_id)
 
             bx_id = deal_data.pop('bx_id')
-            deal_data['company'] = company
             Deal.objects.update_or_create(
                 integration=integration, bx_id=bx_id, defaults=deal_data)
         if 'next' in result:
             start = result['next']
         else:
             break
+
+
+def get_company(
+        api: Union[BitrixBox, Bitrix24],
+        integration: Integration,
+        bx_id: Optional[int],
+) -> Optional[Company]:
+    if not bx_id:
+        return None
+
+    try:
+        company = Company.objects.get(integration=integration, bx_id=bx_id)
+    except Company.DoesNotExist:
+        company_raw = api.call_method(
+            'crm.company.get', {'ID': bx_id}
+        )['result']
+        print(company_raw)
+        company_serializer = SyncCompanySerializer(data=company_raw)
+        if not company_serializer.is_valid():
+            return None
+
+        print(company_serializer.validated_data)
+        company_data = company_serializer.validated_data.copy()
+        company_data.pop('bx_id')
+        company, _ = Company.objects.update_or_create(
+            integration=integration, bx_id=bx_id,
+            defaults=company_data)
+
+    return company
