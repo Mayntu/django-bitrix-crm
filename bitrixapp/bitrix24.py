@@ -12,9 +12,6 @@ from django.urls import reverse
 from django.utils import timezone
 from oauth_client.models import UserToken, Integration
 
-from bitrixapp.models import Deal
-from bitrixapp.services import SyncDealSerializer, get_company
-
 logger = getLogger(__name__)
 
 
@@ -85,6 +82,9 @@ class WebhookMixin:
     integration: Optional[Integration] = None
 
     def process_webhook(self, webhook_data):
+        from bitrixapp.models import Deal
+        from bitrixapp.services import SyncDealSerializer, get_company
+
         logger.debug(f'Processing webhook_data {webhook_data} for intergation {self.integration}')
         if webhook_data['event'] in ['ONCRMDEALADD', 'ONCRMDEALUPDATE']:
             deal_bx_id = int(webhook_data['data']['FIELDS']['ID'])
