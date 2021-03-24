@@ -107,7 +107,7 @@ class WebhookMixin:
         installed = self.list_webhooks()
         # {'ONAPPUNINSTALL': 'handler_path'}
         configured = {
-            event.upper(): handler for event, handler in WEBHOOKS
+            event.upper(): handler for event, handler in WEBHOOKS.items()
         }
 
         replaced = [wh for wh in installed if (wh['event'] in configured)]
