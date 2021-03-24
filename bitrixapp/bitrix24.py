@@ -78,76 +78,61 @@ class ThrottleMixin:
         return response
 
 
+class RetryMixin:
+
+    def call_with_retry(self, method, params=None):
+        """
+        Sleep 5 seconds and retry. Useful for box setup. Hook recieved earlier
+        than you actually can get required object
+        """
+        response = self.call(method, params)
+        if (not response) or ('result' not in response):
+            sleep(5)
+            response = self.call(method, params)
+        return response
+
+
 class WebhookMixin:
     integration: Optional[Integration] = None
 
-    def process_webhook(self, webhook_data):
-        from bitrixapp.models import Deal
-        from bitrixapp.services import SyncDealSerializer, get_company
-
-        logger.debug(f'Processing webhook_data {webhook_data} for intergation {self.integration}')
-        if webhook_data['event'] in ['ONCRMDEALADD', 'ONCRMDEALUPDATE']:
-            deal_bx_id = int(webhook_data['data']['FIELDS']['ID'])
-            deal_raw = self.get_deal(deal_bx_id)
-            deal_serializer = SyncDealSerializer(data=deal_raw)
-            if not deal_serializer.is_valid():
-                return
-            deal_data = deal_serializer.validated_data.copy()
-
-            company_bx_id = deal_data.pop('company', {}).get('bx_id')
-            deal_data['company'] = get_company(self, self.integration, company_bx_id)
-
-            bx_id = deal_data.pop('bx_id')
-            Deal.objects.update_or_create(
-                integration=self.integration, bx_id=bx_id, defaults=deal_data)
-
-    def get_deal(self, id):
-        deal_info = self.call_method('crm.deal.get', params={'id': id})
-        if (not deal_info) or ('result' not in deal_info):
-            # Sleep 5 seconds and retry. Useful for box setup. Hook recieved earlier
-            # than you actually can get deal
-            sleep(5)
-            deal_info = self.call_method('crm.deal.get', params={'id': id})
-        return deal_info['result']
-
     def list_webhooks(self):
-        return self.call_method('event.get')['result']
+        return self.call('event.get')['result']
 
     def ensure_webhook_set(self):
-        hooks = self.list_webhooks()
-        logger.debug(f'Current hooks: {hooks}')
-        events = [
-            'onCrmDealAdd',
-            'onCrmDealUpdate',
-        ]
-        events = [e.upper() for e in events]  # BX24 Return upper names :()
+        from bitrixapp.config import WEBHOOKS
+
+        # [{"event":"ONAPPUNINSTALL",
+        #   "handler":"https:\/\/www.apphost.com\/eventhandler.php",
+        #   "auth_type":"0"}]
+        installed = self.list_webhooks()
+        # {'ONAPPUNINSTALL': 'handler_path'}
+        configured = {
+            event.upper(): handler for event, handler in WEBHOOKS
+        }
+
+        replaced = [wh for wh in installed if (wh['event'] in configured)]
+        for wh in replaced:
+            self.call('event.unbind', params=wh)
+
         signer = Signer()
-        hook_url = urljoin(
+        url = urljoin(
             settings.WEBHOOK_BASE,
             reverse('bitrixapp:webhook', kwargs={
-                'signed_integration_id': signer.sign(self.integration.id)})
-        )
-        fl = list(filter(lambda x: x['event'] in events, hooks))
-        logger.debug(f'Filter result {fl}')
-        for f in fl:
-            logger.debug(f'Dropping hook: {f}')
-            self.call_method('event.unbind', params=f)
-        hooks = []
-        for event in events:
-            logger.debug(f'Creating hook for {event}')
-            ret = self.call_method('event.bind', params={
-                'event':  event, 'handler': hook_url})
-            hooks.append(ret)
-        return
+                'signed_integration_id': signer.sign(self.integration.id)}))
+        for event, handler_path in configured.items():
+            if not handler_path:
+                continue
+            self.call('event.bind', params={'event': event, 'handler': url})
 
 
-class Bitrix24(UserTokenMixin, ThrottleMixin, WebhookMixin, pybitrix24.Bitrix24):
+class Bitrix24(UserTokenMixin, ThrottleMixin, RetryMixin, WebhookMixin,
+               pybitrix24.Bitrix24):
 
     def call_method(self, method, params=None):
         return self.call(method, params)
 
 
-class BitrixBox:
+class BitrixBox(RetryMixin, WebhookMixin):
 
     def call(self, method, params=None):
         """

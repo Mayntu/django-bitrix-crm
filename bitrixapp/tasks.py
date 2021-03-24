@@ -1,7 +1,9 @@
 from celery import shared_task
+from django.utils.module_loading import import_string
 from oauth_client.models import Integration
 
 from bitrixapp.bitrix24 import get_api
+from bitrixapp.config import WEBHOOKS
 from bitrixapp.services import sync_deals, sync_deals_from_all_integrations
 
 
@@ -18,13 +20,12 @@ def sync_deals_from_all_integrations_task() -> None:
 
 
 @shared_task
-def process_webhook(integration_id: int, webhook_data: dict) -> None:
-    integration = Integration.objects.filter(id=integration_id).first()
-    if integration is None:
-        return None
-
+def process_webhook_task(integration_id: int, webhook_data: dict) -> None:
+    integration = Integration.objects.get(id=integration_id)
     api = get_api(integration)
-    if api is None:
-        return
 
-    api.process_webhook(webhook_data=webhook_data)
+    for event, handler_path in WEBHOOKS.items():
+        if event.casefold() == webhook_data['event'].casefold():
+            if handler_path:
+                handler = import_string(handler_path)
+                handler(api, integration, webhook_data)

@@ -26,7 +26,7 @@ from rest_framework_tracking.mixins import LoggingMixin
 
 from bitrixapp.bitrix24 import Bitrix24
 from bitrixapp.forms import BitrixEntrypointGETForm, BitrixEntrypointPOSTForm
-from bitrixapp.tasks import process_webhook
+from bitrixapp.tasks import process_webhook_task
 
 logger = getLogger('integrations')
 
@@ -234,8 +234,8 @@ class WebhookView(APIView):
         signer = Signer()
         signed_integration_id = self.kwargs['signed_integration_id']
         integration_id = int(signer.unsign(signed_integration_id))
-        process_webhook.delay(integration_id=integration_id,
-                              webhook_data=webhook_data)
+        process_webhook_task.delay(integration_id=integration_id,
+                                   webhook_data=webhook_data)
         return Response({'status': 'ok'})
 
 

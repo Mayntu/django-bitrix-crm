@@ -91,3 +91,21 @@ def sync_deals_from_all_integrations() -> None:
     for integration in Integration.objects.filter(is_installed=True):
         transaction.on_commit(
             lambda : sync_deals_task.delay(integration_id=integration.id))
+
+
+def webhook_deal_create_update(api, integration, webhook_data):
+    deal_bx_id = int(webhook_data['data']['FIELDS']['ID'])
+    deal_raw = api.call_with_retry(
+        'crm.deal.get', params={'id': deal_bx_id}
+    )['result']
+    deal_serializer = SyncDealSerializer(data=deal_raw)
+    if not deal_serializer.is_valid():
+        return
+    deal_data = deal_serializer.validated_data.copy()
+
+    company_bx_id = deal_data.pop('company', {}).get('bx_id')
+    deal_data['company'] = get_company(api, integration, company_bx_id)
+
+    bx_id = deal_data.pop('bx_id')
+    Deal.objects.update_or_create(
+        integration=integration, bx_id=bx_id, defaults=deal_data)
