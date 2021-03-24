@@ -1,5 +1,6 @@
 from typing import Optional, Union
 
+from django.db import transaction
 from oauth_client.models import Integration
 from rest_framework import serializers
 
@@ -82,3 +83,11 @@ def get_company(
             defaults=company_data)
 
     return company
+
+
+def sync_deals_from_all_integrations() -> None:
+    from .tasks import sync_deals_task
+
+    for integration in Integration.objects.filter(is_installed=True):
+        transaction.on_commit(
+            lambda : sync_deals_task.delay(integration_id=integration.id))
