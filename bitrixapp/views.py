@@ -147,12 +147,14 @@ class BitrixEntrypointView(BaseEntrypointView):
     def post(self, request, *args, **kwargs):
         self.provider, self.provider_part = self.get_provider()
 
-        get_form = BitrixEntrypointGETForm(data=request.GET)
+        get_data_raw = request.GET
+        get_form = BitrixEntrypointGETForm(data=get_data_raw)
         if not get_form.is_valid():
             raise ValidationError(str(get_form.errors))
         self.get_data = get_form.cleaned_data
 
-        post_form = BitrixEntrypointPOSTForm(data=request.POST)
+        post_data_raw = request.POST
+        post_form = BitrixEntrypointPOSTForm(data=post_data_raw)
         if not post_form.is_valid():
             raise ValidationError(str(post_form.errors))
         self.post_data = post_form.cleaned_data
