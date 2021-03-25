@@ -67,11 +67,9 @@ def get_company(
     try:
         company = Company.objects.get(integration=integration, bx_id=bx_id)
     except Company.DoesNotExist:
-        company_raw = api.call_method(
-            'crm.company.get', {'ID': bx_id}
-        )['result']
-        print(company_raw)
-        company_serializer = SyncCompanySerializer(data=company_raw)
+        company_response = api.call_method('crm.company.get', {'ID': bx_id})
+        company_serializer = SyncCompanySerializer(
+            data=company_response['result'])
         if not company_serializer.is_valid():
             return None
 
@@ -95,12 +93,12 @@ def sync_deals_from_all_integrations() -> None:
 
 def webhook_deal_create_update(api, integration, webhook_data):
     deal_bx_id = int(webhook_data['data']['FIELDS']['ID'])
-    deal_raw = api.call_with_retry(
-        'crm.deal.get', params={'id': deal_bx_id}
-    )['result']
-    deal_serializer = SyncDealSerializer(data=deal_raw)
+    deal_response = api.call_with_retry(
+        'crm.deal.get', params={'id': deal_bx_id})
+    deal_serializer = SyncDealSerializer(data=deal_response['result'])
     if not deal_serializer.is_valid():
         return
+
     deal_data = deal_serializer.validated_data.copy()
 
     company_bx_id = deal_data.pop('company', {}).get('bx_id')

@@ -96,7 +96,8 @@ class WebhookMixin:
     integration: Optional[Integration] = None
 
     def list_webhooks(self):
-        return self.call('event.get')['result']
+        response = self.call('event.get')
+        return response['result']
 
     def ensure_webhook_set(self):
         from bitrixapp.config import WEBHOOKS
@@ -112,7 +113,7 @@ class WebhookMixin:
 
         replaced = [wh for wh in installed if (wh['event'] in configured)]
         for wh in replaced:
-            self.call('event.unbind', params=wh)
+            response = self.call('event.unbind', params=wh)
 
         signer = Signer()
         url = urljoin(
@@ -122,7 +123,7 @@ class WebhookMixin:
         for event, handler_path in configured.items():
             if not handler_path:
                 continue
-            self.call('event.bind', params={'event': event, 'handler': url})
+            response = self.call('event.bind', params={'event': event, 'handler': url})
 
 
 class Bitrix24(UserTokenMixin, ThrottleMixin, RetryMixin, WebhookMixin,
