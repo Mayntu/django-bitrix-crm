@@ -69,7 +69,7 @@ def get_company(
     except Company.DoesNotExist:
         company_response = api.call_method('crm.company.get', {'ID': bx_id})
         company_serializer = SyncCompanySerializer(
-            data=company_response['result'])
+            data=company_response.get('result'))
         if not company_serializer.is_valid():
             return None
 
