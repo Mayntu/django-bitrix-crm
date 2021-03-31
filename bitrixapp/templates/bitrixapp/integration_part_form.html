@@ -36,6 +36,7 @@
         </ol>
     </div>
     <form method="post" action="." class="form-signin">
+        {% csrf_token %}
         {{ form|crispy }}
         <button class="btn btn-lg btn-primary btn-block" type="submit" value="login">Сохранить</button>
     </form>
