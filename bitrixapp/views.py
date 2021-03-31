@@ -14,7 +14,9 @@ from django.shortcuts import redirect
 from django.template.response import TemplateResponse
 from django.urls.base import reverse_lazy
 from django.utils import timezone
+from django.utils.decorators import method_decorator
 from django.views import View
+from django.views.decorators.csrf import csrf_exempt
 from django.views.generic import ListView
 from django.views.generic import edit
 from oauth_client.models import UserToken, ProviderPart, Integration
@@ -45,6 +47,10 @@ class Provider:
 
 class BaseEntrypointView(View):
     http_method_names = ['post']
+
+    @method_decorator(csrf_exempt)
+    def dispatch(self, request, *args, **kwargs):
+        return super().dispatch(request, *args, **kwargs)
 
     def get_provider(self) -> Tuple[Provider, ProviderPart]:
         codename = self.kwargs['codename']
