@@ -55,6 +55,7 @@ class BaseEntrypointView(View):
     def post(self, request, *args, **kwargs):
         self.provider, self.provider_part = self.get_provider()
         self.request_data = self.get_request_data()
+        self.get_data = self.post_data = self.request_data  # compatibility
         self.integration = self.get_integration()
         self.api = self.get_api()
         user_id = self.api.call('user.current')['result']['ID']
@@ -180,6 +181,9 @@ class BaseEntrypointView(View):
         pass
 
     def process_response(self, integration: Integration) -> HttpResponse:
+        return redirect(self.get_success_url())
+
+    def get_success_url(self) -> str:
         raise NotImplementedError()
 
 
@@ -221,60 +225,14 @@ class Oauth2SimplifiedView(BaseEntrypointView):
     def process_setup(self, integration: Integration) -> None:
         pass
 
-    def process_response(self, integration: Integration) -> HttpResponse:
+    def get_success_url(self) -> str:
         data = parser.parse(self.request.POST.urlencode())
-        endpoint = data['auth']['client_endpoint']
-        return redirect(endpoint)
+        return data['auth']['client_endpoint']
 
 
+# TODO сделать для установки отдельную вьюху на отдельном урле
 class BitrixEntrypointView(BaseEntrypointView):
 
-    def post(self, request, *args, **kwargs):
-        self.provider, self.provider_part = self.get_provider()
-
-        self.request_data, = self.get_request_data()
-        self.get_data = self.post_data = self.request_data  # for compatibility
-
-        domain = self.get_data['DOMAIN']
-        if self.provider_part:
-            client_id = self.provider_part.client_id
-            client_secret = self.provider_part.client_secret
-        else:
-            client_id = self.provider.client_id
-            client_secret = self.provider.client_secret
-        access_token = self.post_data['AUTH_ID']
-        expires_in = self.post_data['AUTH_EXPIRES']
-        expires_at = timezone.now() + timedelta(seconds=expires_in)
-        refresh_token = self.post_data['REFRESH_ID']
-        scope = ''
-
-        bx24 = Bitrix24.from_credentials(
-            access_token=access_token, refresh_token=refresh_token,
-            hostname=domain, client_id=client_id, client_secret=client_secret)
-        r = bx24.call('user.current')
-        user_id = r['result']['ID']
-
-        integration, _ = Integration.objects.get_or_create(endpoint=domain)
-
-        user = self.get_user(integration, user_id)
-        if request.user != user:
-            logout(request)
-        if not request.user.is_authenticated:
-            login(request, user, backend='django.contrib.auth.backends.ModelBackend')
-        session_expires_at = request.session.get_expiry_date(
-            modification=request.user.last_login)
-        if session_expires_at < expires_at:
-            request.session.set_expiry(expires_at)
-
-        user_token, _ = self.get_user_token(
-            integration, access_token, expires_at, self.provider_part,
-            self.provider, refresh_token, scope, request.user)
-
-        self.process()
-
-        return self.process_response(integration)
-
-    # TODO сделать для установки отдельную вьюху на отдельном урле
     def process(self):
         if not self.integration.is_installed:
             self.integration.admin = self.request.user
