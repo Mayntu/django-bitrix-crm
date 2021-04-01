@@ -9,7 +9,7 @@ from django.contrib.auth.mixins import PermissionRequiredMixin
 from django.core.exceptions import ValidationError
 from django.core.signing import Signer
 from django.db.models.query import QuerySet
-from django.http import Http404, HttpResponse
+from django.http import Http404, HttpResponse, HttpRequest
 from django.shortcuts import redirect
 from django.template.response import TemplateResponse
 from django.urls.base import reverse_lazy
@@ -52,6 +52,19 @@ class BaseEntrypointView(View):
     def dispatch(self, request, *args, **kwargs):
         return super().dispatch(request, *args, **kwargs)
 
+    def post(self, request, *args, **kwargs):
+        self.provider, self.provider_part = self.get_provider()
+        self.request_data = self.get_request_data()
+        self.integration = self.get_integration()
+        self.api = self.get_api()
+        user_id = self.api.call('user.current')['result']['ID']
+        user = self.get_user(self.integration, user_id)
+        user_token = self.ensure_user_token(user)
+        request = self.set_request_user(request, user)
+        assert request.user == self.request.user
+        self.process()
+        return self.process_response(self.integration)
+
     def get_provider(self) -> Tuple[Provider, ProviderPart]:
         codename = self.kwargs['codename']
         part_id = self.kwargs.get('part_id')
@@ -88,6 +101,26 @@ class BaseEntrypointView(View):
         request_data = {**get_data, **post_data}
         return request_data
 
+    def get_integration(self) -> Integration:
+        integration, _ = Integration.objects.get_or_create(
+            endpoint=self.request_data['DOMAIN'])
+        return integration
+
+    def get_api(self) -> Bitrix24:
+        access_token = self.request_data['AUTH_ID']
+        refresh_token = self.request_data['REFRESH_ID']
+        domain = self.request_data['DOMAIN']
+        if self.provider_part:
+            client_id = self.provider_part.client_id
+            client_secret = self.provider_part.client_secret
+        else:
+            client_id = self.provider.client_id
+            client_secret = self.provider.client_secret
+        api = Bitrix24.from_credentials(
+            access_token=access_token, refresh_token=refresh_token,
+            hostname=domain, client_id=client_id, client_secret=client_secret)
+        return api
+
     def get_user(self, integration: Integration, user_id: int) -> User:
         """
         :param user_id: user id in bitrix
@@ -102,6 +135,18 @@ class BaseEntrypointView(View):
             else:
                 raise Http404()
         return user
+
+    def ensure_user_token(self, user: User) -> UserToken:
+        # TODO оставил для совместимости, наверное стоит больше информаци
+        #  складывать в api и сохранять токен прямо оттуда, подставив
+        #  пользователя
+        expires_in = self.request_data['AUTH_EXPIRES']
+        expires_at = timezone.now() + timedelta(seconds=expires_in)
+        user_token, _ = self.get_user_token(
+            self.integration, self.api._access_token, expires_at,
+            self.provider_part, self.provider, self.api._refresh_token, '',
+            user)
+        return user_token
 
     def get_user_token(self, integration, access_token, expires_at, part,
                        provider, refresh_token, scope, user):
@@ -119,7 +164,19 @@ class BaseEntrypointView(View):
             })
         return user_token, created
 
-    def process_setup(self, integration: Integration) -> None:
+    def set_request_user(self, request: HttpRequest,
+                         user: User) -> HttpRequest:
+        if request.user != user:
+            logout(request)
+        if not request.user.is_authenticated:
+            login(request, user,
+                  backend='django.contrib.auth.backends.ModelBackend')
+        return request
+
+    def process(self):
+        """
+        Хук для запуска какой-нибудь дополнительной обработки.
+        """
         pass
 
     def process_response(self, integration: Integration) -> HttpResponse:
@@ -150,13 +207,19 @@ class Oauth2SimplifiedView(BaseEntrypointView):
             self.provider, refresh_token, scope, user)
         user_token.refresh()
 
-        if not integration.is_installed:
-            integration.admin = user
-            integration.save()
-
-        self.process_setup(integration)
+        self.process()
 
         return self.process_response(integration)
+
+    # TODO сделать для установки отдельную вьюху на отдельном урле
+    def process(self):
+        if not self.integration.is_installed:
+            self.integration.admin = self.request.user
+            self.integration.save()
+            self.process_setup(self.integration)
+
+    def process_setup(self, integration: Integration) -> None:
+        pass
 
     def process_response(self, integration: Integration) -> HttpResponse:
         data = parser.parse(self.request.POST.urlencode())
@@ -207,14 +270,19 @@ class BitrixEntrypointView(BaseEntrypointView):
             integration, access_token, expires_at, self.provider_part,
             self.provider, refresh_token, scope, request.user)
 
-        if not integration.is_installed:
-            integration.admin = request.user
-            integration.save()
-
-        if not integration.is_installed:
-            self.process_setup(integration)
+        self.process()
 
         return self.process_response(integration)
+
+    # TODO сделать для установки отдельную вьюху на отдельном урле
+    def process(self):
+        if not self.integration.is_installed:
+            self.integration.admin = self.request.user
+            self.integration.save()
+            self.process_setup(self.integration)
+
+    def process_setup(self, integration: Integration) -> None:
+        pass
 
     def process_response(self, integration: Integration) -> HttpResponse:
         if integration.is_installed:
