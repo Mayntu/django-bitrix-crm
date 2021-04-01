@@ -60,7 +60,7 @@ class BaseEntrypointView(View):
         self.api = self.get_api()
         user_id = self.api.call('user.current')['result']['ID']
         user = self.get_user(self.integration, user_id)
-        user_token = self.ensure_user_token(user)
+        self.api.user_token = self.ensure_user_token(user)
         request = self.set_request_user(request, user)
         assert request.user == self.request.user
         self.process()
@@ -120,6 +120,7 @@ class BaseEntrypointView(View):
         api = Bitrix24.from_credentials(
             access_token=access_token, refresh_token=refresh_token,
             hostname=domain, client_id=client_id, client_secret=client_secret)
+        api.integration = self.integration
         return api
 
     def get_user(self, integration: Integration, user_id: int) -> User:
