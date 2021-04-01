@@ -72,6 +72,22 @@ class BaseEntrypointView(View):
 
         return provider, part
 
+    def get_request_data(self):
+        get_data_raw = self.request.GET
+        get_form = BitrixEntrypointGETForm(data=get_data_raw)
+        if not get_form.is_valid():
+            raise ValidationError(str(get_form.errors))
+        get_data = get_form.cleaned_data
+
+        post_data_raw = self.request.POST
+        post_form = BitrixEntrypointPOSTForm(data=post_data_raw)
+        if not post_form.is_valid():
+            raise ValidationError(str(post_form.errors))
+        post_data = post_form.cleaned_data
+
+        request_data = {**get_data, **post_data}
+        return request_data
+
     def get_user(self, integration: Integration, user_id: int) -> User:
         """
         :param user_id: user id in bitrix
@@ -153,17 +169,8 @@ class BitrixEntrypointView(BaseEntrypointView):
     def post(self, request, *args, **kwargs):
         self.provider, self.provider_part = self.get_provider()
 
-        get_data_raw = request.GET
-        get_form = BitrixEntrypointGETForm(data=get_data_raw)
-        if not get_form.is_valid():
-            raise ValidationError(str(get_form.errors))
-        self.get_data = get_form.cleaned_data
-
-        post_data_raw = request.POST
-        post_form = BitrixEntrypointPOSTForm(data=post_data_raw)
-        if not post_form.is_valid():
-            raise ValidationError(str(post_form.errors))
-        self.post_data = post_form.cleaned_data
+        self.request_data, = self.get_request_data()
+        self.get_data = self.post_data = self.request_data  # for compatibility
 
         domain = self.get_data['DOMAIN']
         if self.provider_part:

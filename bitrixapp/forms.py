@@ -15,3 +15,4 @@ class BitrixEntrypointPOSTForm(forms.Form):
     member_id = forms.CharField()
     status = forms.CharField()
     PLACEMENT = forms.CharField()
+    PLACEMENT_OPTIONS = forms.JSONField(required=False)

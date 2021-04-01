@@ -1,4 +1,8 @@
+django
 celery
+django-crispy-forms
 djangorestframework
+drf-api-tracking
 pybitrix24
+querystring-parser
 -e git+https://github.com/hovel/django-oauth-client.git#egg=oauth-client
