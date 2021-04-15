@@ -49,9 +49,9 @@
         {% if object %}
             <dl>
                 <dt>Путь вашего обработчика*</dt>
-                <dd><code>https://{{ request.META.HTTP_HOST }}{% url 'bitrixapp:bitrix_install_part' codename=object.provider part_id=object.id %}</code></dd>
-                <dt>Путь для первоначальной установки</dt>
                 <dd><code>https://{{ request.META.HTTP_HOST }}{% url 'bitrixapp:bitrix_entrypoint_part' codename=object.provider part_id=object.id %}</code></dd>
+                <dt>Путь для первоначальной установки</dt>
+                <dd><code>https://{{ request.META.HTTP_HOST }}{% url 'bitrixapp:bitrix_install_part' codename=object.provider part_id=object.id %}</code></dd>
             </dl>
         {% endif %}
 
