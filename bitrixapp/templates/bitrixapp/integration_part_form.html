@@ -3,30 +3,35 @@
 
 {% block content %}
 
-    <h1 class="h2 mb-3 font-weight-normal">
+    <h1 class="h2 mt-3 mb-3 font-weight-normal">
         {% if object %}
             Локальная установка: {{ object.name }}
         {% else %}
             Добавить интеграцию
         {% endif %}
     </h1>
-    {% if object %}
-        <div class='row'>
-            <p>Установочная ссылка:
-                <code>https://{{ request.META.HTTP_HOST }}{% url 'bitrixapp:oauth2_callback_part_logged' codename='bx24' part_id=object.id %}</code>
-            </p>
-        </div>
-    {% endif %}
 
-    <div class='row'>
+    <section>
+
+        <h4>Для приложений, использующих только API</h4>
+
+        {% if object %}
+            <dl>
+                <dt>Путь вашего обработчика*</dt>
+                <dd><code>https://{{ request.META.HTTP_HOST }}{% url 'bitrixapp:oauth2_callback_part_logged' codename=object.provider part_id=object.id %}</code></dd>
+                <dt>Путь для первоначальной установки</dt>
+                <dd><code>https://{{ request.META.HTTP_HOST }}{% url 'bitrixapp:oauth2_callback_part_logged' codename=object.provider part_id=object.id %}</code></dd>
+            </dl>
+        {% endif %}
+
         <ol>
             <li>Задайте имя интеграци</li>
             <li>Задайте Provider как bx24</li>
             <li>Задайте Token URL как https://ДОМЕН.bitrix24.ru/oauth/token/</li>
+            <li>Сохраните</li>
             <li>Откройте ссылку https://ДОМЕН.bitrix24.ru/devops/section/standard/</li>
             <li>Выберите "локальное приложение"</li>
-            <li>Выберите "серверное", скопируйте указанные выше ссылки "путь обработчика" и "путь установки", поставьте
-                чекбокс
+            <li>Выберите "серверное", скопируйте указанные выше ссылки "путь обработчика" и "путь установки", поставьте чекбокс
                 "использует только API", выберите права "CRM, Календарь, Чат и уведомления, Встраивание приложений"
             </li>
             <li>Нажмите "сохранить"</li>
@@ -34,11 +39,44 @@
             <li>Сохраните</li>
             <li>Нажмите "переустановить" на портале</li>
         </ol>
-    </div>
+
+    </section>
+
+    <section>
+
+        <h4>Для остальных приложений</h4>
+
+        {% if object %}
+            <dl>
+                <dt>Путь вашего обработчика*</dt>
+                <dd><code>https://{{ request.META.HTTP_HOST }}{% url 'bitrixapp:bitrix_install_part' codename=object.provider part_id=object.id %}</code></dd>
+                <dt>Путь для первоначальной установки</dt>
+                <dd><code>https://{{ request.META.HTTP_HOST }}{% url 'bitrixapp:bitrix_entrypoint_part' codename=object.provider part_id=object.id %}</code></dd>
+            </dl>
+        {% endif %}
+
+        <ol>
+            <li>Задайте имя интеграци</li>
+            <li>Задайте Provider как bx24</li>
+            <li>Сохраните</li>
+            <li>Откройте ссылку https://ДОМЕН.bitrix24.ru/devops/section/standard/</li>
+            <li>Выберите "локальное приложение"</li>
+            <li>
+                Выберите "серверное", скопируйте указанные выше ссылки "путь обработчика" и "путь установки",
+                задайте "Название пункта меню Russian (ru)" выберите права "CRM, Календарь, Чат и уведомления, Встраивание приложений"
+            </li>
+            <li>Нажмите "сохранить"</li>
+            <li>Скопируйте сюда client_id и client_secret со страницы</li>
+            <li>Сохраните</li>
+            <li>Нажмите "переустановить" на портале</li>
+        </ol>
+
+    </section>
+
     <form method="post" action="." class="form-signin">
         {% csrf_token %}
         {{ form|crispy }}
-        <button class="btn btn-lg btn-primary btn-block" type="submit" value="login">Сохранить</button>
+        <button class="btn btn-lg btn-primary" type="submit">Сохранить</button>
     </form>
 
 {% endblock %}
