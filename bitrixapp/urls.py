@@ -3,7 +3,7 @@ from django.urls import path
 from .views import LoggedOAuth2CallbackView, Oauth2SimplifiedView, \
     IntegratoinPartListView, IntegrationPartCreateView, \
     IntegrationPartDeleteView, IntegrationPartUpdateView, BitrixEntrypointView, \
-    WebhookView
+    WebhookView, BitrixInstallView
 
 app_name = 'bitrixapp'
 urlpatterns = [
@@ -13,6 +13,13 @@ urlpatterns = [
     path('oauth2_callback/<str:codename>/<int:part_id>/',
          Oauth2SimplifiedView.as_view(),
          name='oauth2_callback_part_logged'),
+
+    path('bitrix_install/<str:codename>/',
+         BitrixInstallView.as_view(),
+         name='bitrix_install'),
+    path('bitrix_install/<str:codename>/<int:part_id>/',
+         BitrixInstallView.as_view(),
+         name='bitrix_install_part'),
 
     path('bitrix_entrypoint/<str:codename>/',
          BitrixEntrypointView.as_view(),

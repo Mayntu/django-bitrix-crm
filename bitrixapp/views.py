@@ -6,7 +6,7 @@ from typing import Any, Dict, Tuple
 from django.conf import settings
 from django.contrib.auth import get_user_model, login, logout
 from django.contrib.auth.mixins import PermissionRequiredMixin
-from django.core.exceptions import ValidationError
+from django.core.exceptions import ValidationError, ImproperlyConfigured
 from django.core.signing import Signer
 from django.db.models.query import QuerySet
 from django.http import Http404, HttpResponse, HttpRequest
@@ -47,6 +47,7 @@ class Provider:
 
 class BaseEntrypointView(View):
     http_method_names = ['post']
+    success_url = None
 
     @method_decorator(csrf_exempt)
     def dispatch(self, request, *args, **kwargs):
@@ -185,7 +186,11 @@ class BaseEntrypointView(View):
         return redirect(self.get_success_url())
 
     def get_success_url(self) -> str:
-        raise NotImplementedError()
+        if self.success_url:
+            return self.success_url
+        else:
+            raise ImproperlyConfigured(
+                "No URL to redirect to. Provide a success_url.")
 
 
 class Oauth2SimplifiedView(BaseEntrypointView):
@@ -231,24 +236,20 @@ class Oauth2SimplifiedView(BaseEntrypointView):
         return data['auth']['client_endpoint']
 
 
-# TODO сделать для установки отдельную вьюху на отдельном урле
-class BitrixEntrypointView(BaseEntrypointView):
+class BitrixInstallView(BaseEntrypointView):
 
     def process(self):
-        if not self.integration.is_installed:
-            self.integration.admin = self.request.user
-            self.integration.save()
-            self.process_setup(self.integration)
+        self.integration.admin = self.request.user
+        self.integration.save()
+        self.process_setup(self.integration)
 
     def process_setup(self, integration: Integration) -> None:
         pass
 
     def process_response(self, integration: Integration) -> HttpResponse:
-        if integration.is_installed:
-            return redirect(self.get_success_url())
         # по-хорошему это надо делать скриптом после запуска
-        # BX24.installFinish(), но т.к. там никакой callback всё равно не
-        # предусмотрен, то пусть так пока
+        # BX24.installFinish() (см. шаблон), но т.к. там никакой callback всё
+        # равно не предусмотрен, то пусть так пока
         integration.is_installed = True
         integration.save()
         return TemplateResponse(
@@ -257,8 +258,14 @@ class BitrixEntrypointView(BaseEntrypointView):
             {'integration': integration,
              'success_url': self.get_success_url()})
 
-    def get_success_url(self) -> str:
-        return '/'
+
+class BitrixEntrypointView(BaseEntrypointView):
+
+    def get_integration(self) -> Integration:
+        integration = super().get_integration()
+        if not integration.is_installed:
+            raise Http404()
+        return integration
 
 
 class LoggedOAuth2CallbackView(LoggingMixin, OAuth2CallbackView):
