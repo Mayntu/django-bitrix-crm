@@ -1,11 +1,14 @@
 from typing import Optional, Union
 
+from django.contrib.auth import get_user_model
 from django.db import transaction
-from oauth_client.models import Integration
+from oauth_client.models import Integration, UserToken
 from rest_framework import serializers
 
 from bitrixapp.bitrix24 import BitrixBox, Bitrix24
 from bitrixapp.models import Deal, Company
+
+User = get_user_model()
 
 
 class SyncDealSerializer(serializers.ModelSerializer):
@@ -107,3 +110,20 @@ def webhook_deal_create_update(api, integration, webhook_data):
     bx_id = deal_data.pop('bx_id')
     Deal.objects.update_or_create(
         integration=integration, bx_id=bx_id, defaults=deal_data)
+
+
+def is_admin(user: User, integration: Integration) -> bool:
+    if user.is_superuser:
+        return True
+
+    if user == integration.admin:
+        return True
+
+    try:
+        user_token = UserToken.objects.get(user=user, integration=integration)
+    except UserToken.DoesNotExist:
+        return False
+
+    api = Bitrix24.from_user_token(user_token=user_token)
+    response = api.call('user.admin')
+    return response['result']
