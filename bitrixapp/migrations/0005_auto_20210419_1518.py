@@ -7,7 +7,7 @@ import django.db.models.deletion
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('oauth_client', '0018_auto_20210419_1438'),
+        ('oauth_client', '0017_integration_is_installed'),
         ('bitrixapp', '0004_auto_20210321_2103'),
     ]
 
