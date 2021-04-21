@@ -5,6 +5,7 @@ from oauth_client.models import Integration
 from .bitrix24 import get_api
 from .config import WEBHOOKS
 from .sync.company import sync_companies
+from .sync.contact import sync_contacts
 from .sync.deal import sync_deals
 
 
@@ -19,6 +20,19 @@ def sync_companies_task(integration_id: int) -> None:
 def sync_companies_from_all_integrations_task() -> None:
     for integration in Integration.objects.filter(is_installed=True):
         sync_companies_task.delay(integration_id=integration.id)
+
+
+@shared_task
+def sync_contacts_task(integration_id: int) -> None:
+    integration = Integration.objects.get(id=integration_id)
+    api = get_api(integration)
+    sync_contacts(api, integration)
+
+
+@shared_task()
+def sync_contacts_from_all_integrations_task() -> None:
+    for integration in Integration.objects.filter(is_installed=True):
+        sync_contacts_task.delay(integration_id=integration.id)
 
 
 @shared_task

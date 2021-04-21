@@ -3,6 +3,7 @@ from oauth_client.models import Integration, UserToken
 
 from .bitrix24 import Bitrix24
 from .sync.company import sync_companies, webhook_company_create_update  # noqa
+from .sync.contact import sync_companies, webhook_company_create_update  # noqa
 from .sync.deal import sync_deals, webhook_deal_create_update  # noqa
 
 User = get_user_model()

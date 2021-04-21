@@ -5,7 +5,8 @@ from oauth_client.models import Integration
 from rest_framework import serializers
 
 from .base import BaseSync
-from ..models import Deal, Company
+from ..bitrix24 import get_api
+from ..models import Deal, Company, Contact, DealContact
 
 
 class SyncDealSerializer(serializers.ModelSerializer):
@@ -34,7 +35,24 @@ class SyncDeal(BaseSync):
         except Company.DoesNotExist:
             company = None
         valid_data['company'] = company
-        return super().from_valid_data(integration, valid_data)
+        deal, deal_created = super().from_valid_data(integration, valid_data)
+        self.attach_contacts(integration, deal)
+        return deal, deal_created
+
+    def attach_contacts(self, integration: Integration, deal: Deal) -> None:
+        # TODO оптмизировать производительность, лишние запросы
+        api = get_api(integration=integration)
+        contacts_response = api.call(
+            'crm.deal.contact.items.get', params={'id': deal.bx_id})
+        for contact_raw in contacts_response['result']:
+            # TODO прогонять через сериализатор
+            contact_bx_id = contact_raw['CONTACT_ID']
+            try:
+                contact = Contact.objects \
+                    .get(integration=integration, bx_id=contact_bx_id)
+                DealContact.objects.get_or_create(deal=deal, contact=contact)
+            except Contact.DoesNotExist:
+                continue
 
 
 def sync_deals(api, integration):

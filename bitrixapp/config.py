@@ -6,6 +6,8 @@ from django.conf import settings
 WEBHOOKS = {
     'onCrmCompanyAdd': 'bitrixapp.services.webhook_company_create_update',
     'onCrmCompanyUpdate': 'bitrixapp.services.webhook_company_create_update',
+    'onCrmContactAdd': 'bitrixapp.services.webhook_contact_create_update',
+    'onCrmContactUpdate': 'bitrixapp.services.webhook_contact_create_update',
     'onCrmDealAdd': 'bitrixapp.services.webhook_deal_create_update',
     'onCrmDealUpdate': 'bitrixapp.services.webhook_deal_create_update',
 }

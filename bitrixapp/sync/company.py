@@ -25,4 +25,5 @@ def sync_companies(api, integration):
 
 
 def webhook_company_create_update(api, integration, webhook_data):
-    SyncCompany().from_webhook(integration=integration, webhook_data=webhook_data)
+    SyncCompany().from_webhook(integration=integration,
+                               webhook_data=webhook_data)
