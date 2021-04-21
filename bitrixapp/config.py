@@ -4,6 +4,8 @@ from django.conf import settings
 # if handler is None webhook will not be registered
 # webhooks must take api, integration, and webhook_data as arguments
 WEBHOOKS = {
+    'onCrmCompanyAdd': 'bitrixapp.services.webhook_company_create_update',
+    'onCrmCompanyUpdate': 'bitrixapp.services.webhook_company_create_update',
     'onCrmDealAdd': 'bitrixapp.services.webhook_deal_create_update',
     'onCrmDealUpdate': 'bitrixapp.services.webhook_deal_create_update',
 }
