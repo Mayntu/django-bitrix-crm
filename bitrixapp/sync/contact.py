@@ -4,11 +4,28 @@ from .base import BaseSync
 from ..models import Contact
 
 
+class PhoneField(serializers.CharField):
+
+    def to_internal_value(self, data):
+        try:
+            value = data[0]['VALUE']
+        except (LookupError, TypeError):
+            self.fail('invalid')
+        return super().to_internal_value(value)
+
+    def to_representation(self, value):
+        value = super().to_representation(value)
+        r12n = [{
+            'VALUE': value,
+        }]
+        return r12n
+
+
 class SyncContactSerializer(serializers.ModelSerializer):
     ID = serializers.IntegerField(source='bx_id')
     NAME = serializers.CharField(source='name')
     LAST_NAME = serializers.CharField(source='last_name')
-    PHONE = serializers.CharField(source='phone')
+    PHONE = PhoneField(source='phone')
 
     class Meta:
         model = Contact

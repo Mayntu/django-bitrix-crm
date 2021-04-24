@@ -31,13 +31,15 @@ class BaseSync:
             integration=integration, bx_id=bx_id, defaults=valid_data)
         return instance, created
 
-    def from_raw_data(self, integration: Integration, raw_data: Dict) -> None:
+    def from_raw_data(self, integration: Integration, raw_data: Dict
+                      ) -> Tuple[models.Model, bool]:
         serializer = self.serializer(data=raw_data)
         if not serializer.is_valid():
-            raise ValidationError(serializer.errors)
+            raise ValidationError(str(serializer.errors))
 
-        self.from_valid_data(integration=integration,
-                             valid_data=serializer.validated_data)
+        instance, created = self.from_valid_data(
+            integration=integration, valid_data=serializer.validated_data)
+        return instance, created
 
     def from_integration(self, integration: Integration) -> None:
         api = get_api(integration=integration)
