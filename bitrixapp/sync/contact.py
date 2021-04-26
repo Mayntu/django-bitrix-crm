@@ -25,7 +25,7 @@ class SyncContactSerializer(serializers.ModelSerializer):
     ID = serializers.IntegerField(source='bx_id')
     NAME = serializers.CharField(source='name')
     LAST_NAME = serializers.CharField(source='last_name')
-    PHONE = PhoneField(source='phone')
+    PHONE = PhoneField(source='phone', required=False)
 
     class Meta:
         model = Contact
