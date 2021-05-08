@@ -7,26 +7,33 @@ from .views import LoggedOAuth2CallbackView, Oauth2SimplifiedView, \
 
 app_name = 'bitrixapp'
 urlpatterns = [
-    path('oauth2_callback/<str:codename>/',
+    path('oauth2_callback/<int:provider_id>/',
          LoggedOAuth2CallbackView.as_view(),
          name='oauth2_callback_logged'),
-    path('oauth2_callback/<str:codename>/<int:part_id>/',
+    path('oauth2_callback/<str:provider_slug>/',
+         LoggedOAuth2CallbackView.as_view(),
+         name='oauth2_callback_logged'),
+
+    path('oauth2_callback/<int:provider_id>/',
+         Oauth2SimplifiedView.as_view(),
+         name='oauth2_callback_part_logged'),
+    path('oauth2_callback/<str:provider_slug>/',
          Oauth2SimplifiedView.as_view(),
          name='oauth2_callback_part_logged'),
 
-    path('bitrix_install/<str:codename>/',
+    path('bitrix_install/<int:provider_id>/',
          BitrixInstallView.as_view(),
          name='bitrix_install'),
-    path('bitrix_install/<str:codename>/<int:part_id>/',
+    path('bitrix_install/<str:provider_slug>/',
          BitrixInstallView.as_view(),
-         name='bitrix_install_part'),
+         name='bitrix_install'),
 
-    path('bitrix_entrypoint/<str:codename>/',
+    path('bitrix_entrypoint/<int:provider_id>/',
          BitrixEntrypointView.as_view(),
          name='bitrix_entrypoint'),
-    path('bitrix_entrypoint/<str:codename>/<int:part_id>/',
+    path('bitrix_entrypoint/<str:provider_slug>/',
          BitrixEntrypointView.as_view(),
-         name='bitrix_entrypoint_part'),
+         name='bitrix_entrypoint'),
 
     path('webhooks/bx24/<str:signed_integration_id>/',
          WebhookView.as_view(),

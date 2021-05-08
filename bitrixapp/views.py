@@ -1,26 +1,22 @@
-from dataclasses import dataclass
 from datetime import datetime, timedelta
 from logging import getLogger
-from typing import Any, Dict, Tuple
+from typing import Any, Dict
 
 from django.conf import settings
 from django.contrib.auth import get_user_model, login, logout
-from django.contrib.auth.mixins import PermissionRequiredMixin
 from django.core.exceptions import ValidationError, ImproperlyConfigured
 from django.core.signing import Signer
-from django.db.models.query import QuerySet
 from django.http import Http404, HttpResponse, HttpRequest
-from django.shortcuts import redirect
+from django.shortcuts import redirect, get_object_or_404
 from django.template.response import TemplateResponse
 from django.urls.base import reverse_lazy
 from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
-from django.views.generic import ListView
-from django.views.generic import edit
-from oauth_client.models import UserToken, ProviderPart, Integration
-from oauth_client.views import OAuth2CallbackView
+from oauth_client.models import UserToken, Provider, Integration
+from oauth_client.views import OAuth2CallbackView, ProviderCreateView, \
+    ProviderUpdateView, ProviderDeleteView, ProviderListView
 from querystring_parser import parser
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -35,16 +31,6 @@ logger = getLogger('integrations')
 User = get_user_model()
 
 
-@dataclass
-class Provider:
-    codename: str
-    client_id: str = ''
-    client_secret: str = ''
-    authorization_url: str = ''
-    token_url: str = ''
-    success_url: str = ''
-
-
 class BaseEntrypointView(View):
     http_method_names = ['post']
     success_url = None
@@ -54,7 +40,7 @@ class BaseEntrypointView(View):
         return super().dispatch(request, *args, **kwargs)
 
     def post(self, request, *args, **kwargs):
-        self.provider, self.provider_part = self.get_provider()
+        self.provider = self.get_provider()
         self.request_data = self.get_request_data()
         self.get_data = self.post_data = self.request_data  # compatibility
         self.integration = self.get_integration()
@@ -67,25 +53,16 @@ class BaseEntrypointView(View):
         self.process()
         return self.process_response(self.integration)
 
-    def get_provider(self) -> Tuple[Provider, ProviderPart]:
-        codename = self.kwargs['codename']
-        part_id = self.kwargs.get('part_id')
-
-        try:
-            provider = Provider(codename=codename,
-                                **settings.OAUTH2_PROVIDERS[codename])
-        except KeyError:
-            logger.debug(
-                f'Provider {codename} not found in '
-                f'{settings.OAUTH2_PROVIDERS}')
-            raise Http404()
-
-        if part_id:
-            part = ProviderPart.objects.get(pk=part_id)
-        else:
-            part = None
-
-        return provider, part
+    def get_provider(self) -> Provider:
+        provider_id = self.kwargs.get('provider_id', '')
+        if provider_id:
+            provider = get_object_or_404(Provider, id=provider_id)
+            return provider
+        provider_slug = self.kwargs.get('provider_slug', '')
+        if provider_slug:
+            provider = get_object_or_404(Provider, slug=provider_slug)
+            return provider
+        raise Http404()
 
     def get_request_data(self):
         get_data_raw = self.request.GET
@@ -112,12 +89,8 @@ class BaseEntrypointView(View):
         access_token = self.request_data['AUTH_ID']
         refresh_token = self.request_data['REFRESH_ID']
         domain = self.request_data['DOMAIN']
-        if self.provider_part:
-            client_id = self.provider_part.client_id
-            client_secret = self.provider_part.client_secret
-        else:
-            client_id = self.provider.client_id
-            client_secret = self.provider.client_secret
+        client_id = self.provider.client_id
+        client_secret = self.provider.client_secret
         api = Bitrix24.from_credentials(
             access_token=access_token, refresh_token=refresh_token,
             hostname=domain, client_id=client_id, client_secret=client_secret)
@@ -147,23 +120,20 @@ class BaseEntrypointView(View):
         expires_at = timezone.now() + timedelta(seconds=expires_in)
         user_token, _ = self.get_user_token(
             self.integration, self.api._access_token, expires_at,
-            self.provider_part, self.provider, self.api._refresh_token, '',
-            user)
+            self.provider, self.api._refresh_token, '', user)
         return user_token
 
-    def get_user_token(self, integration, access_token, expires_at, part,
+    def get_user_token(self, integration, access_token, expires_at,
                        provider, refresh_token, scope, user):
         user_token, created = UserToken.objects.update_or_create(
             user=user,
-            provider=provider.codename,
-            provider_part=part,
-            endpoint=integration.endpoint,
+            provider=provider,
+            integration=integration,
             defaults={
                 'scope': scope,
                 'expires_at': expires_at,
                 'access_token': access_token,
                 'refresh_token': refresh_token,
-                'integration': integration,
             })
         return user_token, created
 
@@ -198,7 +168,7 @@ class Oauth2SimplifiedView(BaseEntrypointView):
     def post(self, request, *args, **kwargs):
         logger.debug(f'Oauth simple view with: {kwargs}')
 
-        self.provider, self.provider_part = self.get_provider()
+        self.provider = self.get_provider()
 
         data = parser.parse(request.POST.urlencode())
         access_token = data['auth']['access_token']
@@ -213,9 +183,8 @@ class Oauth2SimplifiedView(BaseEntrypointView):
         user = self.get_user(integration, user_id)
 
         user_token, _ = self.get_user_token(
-            integration, access_token, expires_at, self.provider_part,
+            integration, access_token, expires_at,
             self.provider, refresh_token, scope, user)
-        user_token.refresh()
 
         self.process()
 
@@ -269,8 +238,7 @@ class BitrixEntrypointView(BaseEntrypointView):
 
 
 class LoggedOAuth2CallbackView(LoggingMixin, OAuth2CallbackView):
-    def get_success_url(self, user_token):
-        return super().get_success_url(user_token)
+    pass
 
 
 class WebhookView(APIView):
@@ -288,44 +256,31 @@ class WebhookView(APIView):
         return Response({'status': 'ok'})
 
 
-class IntegrationPartCreateView(PermissionRequiredMixin, edit.CreateView):
-    permission_required = 'bitrixapp.integration_admin'
+class IntegrationPartCreateView(ProviderCreateView):
     template_name = 'bitrixapp/integration_part_form.html'
-    model = ProviderPart
-    fields = ['name', 'client_id', 'client_secret', 'token_url', 'provider']
 
     def get_initial(self) -> Dict[str, Any]:
-        s = super().get_initial()
-        s['token_url'] = 'https://oauth.bitrix.info/oauth/token/'
-        return s
+        initial = super().get_initial()
+        initial['token_url'] = 'https://oauth.bitrix.info/oauth/token/'
+        return initial
 
     def get_success_url(self):
         return reverse_lazy('bitrixapp:provider_part-edit',
                             kwargs={'pk': self.object.id})
 
 
-class IntegrationPartUpdateView(PermissionRequiredMixin, edit.UpdateView):
-    permission_required = 'bitrixapp.integration_admin'
+class IntegrationPartUpdateView(ProviderUpdateView):
     template_name = 'bitrixapp/integration_part_form.html'
-    model = ProviderPart
-    fields = ['name', 'client_id', 'client_secret', 'token_url', 'provider']
 
     def get_success_url(self):
         return reverse_lazy('bitrixapp:provider_part-edit',
                             kwargs={'pk': self.object.id})
 
 
-class IntegrationPartDeleteView(LoggingMixin, PermissionRequiredMixin,
-                                edit.DeleteView):
-    permission_required = 'bitrixapp.integration_admin'
+class IntegrationPartDeleteView(ProviderDeleteView):
     template_name = 'bitrixapp/integration_confirm_delete.html'
-    model = ProviderPart
     success_url = reverse_lazy('bitrixapp:provider_part-list')
 
 
-class IntegratoinPartListView(LoggingMixin, PermissionRequiredMixin, ListView):
-    permission_required = 'bitrixapp.integration_admin'
+class IntegratoinPartListView(ProviderListView):
     template_name = 'bitrixapp/integration_part_list.html'
-
-    def get_queryset(self) -> QuerySet:
-        return ProviderPart.objects.all()
