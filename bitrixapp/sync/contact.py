@@ -23,8 +23,8 @@ class PhoneField(serializers.CharField):
 
 class SyncContactSerializer(serializers.ModelSerializer):
     ID = serializers.IntegerField(source='bx_id')
-    NAME = serializers.CharField(source='name', required=False)
-    LAST_NAME = serializers.CharField(source='last_name', required=False)
+    NAME = serializers.CharField(source='name', allow_blank=True)
+    LAST_NAME = serializers.CharField(source='last_name', allow_blank=True)
     PHONE = PhoneField(source='phone', required=False)
 
     class Meta:
