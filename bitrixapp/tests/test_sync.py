@@ -8,6 +8,7 @@ class BitrixappSyncTestCase(TestCase):
 
     def test_sync_contact(self):
         integration, _ = Integration.objects.get_or_create(endpoint='test')
+
         raw_data = {
             'ID': '1',
             'LAST_NAME': 'Василий Алибабаевич',
@@ -21,8 +22,18 @@ class BitrixappSyncTestCase(TestCase):
         }
         instance, created = SyncContact().from_raw_data(
             integration=integration, raw_data=raw_data)
-
         instance.refresh_from_db()
         self.assertEqual(instance.name, raw_data['NAME'])
         self.assertEqual(instance.last_name, raw_data['LAST_NAME'])
         self.assertEqual(instance.phone, raw_data['PHONE'][0]['VALUE'])
+
+        raw_data = {
+            'ID': '2',
+            'LAST_NAME': None,
+            'NAME': 'Анонимус Какойтович',
+        }
+        instance, created = SyncContact().from_raw_data(
+            integration=integration, raw_data=raw_data)
+        instance.refresh_from_db()
+        self.assertEqual(instance.name, raw_data['NAME'])
+        self.assertEqual(instance.last_name, '')
