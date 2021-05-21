@@ -7,8 +7,8 @@ from ..models import Contact
 
 class SyncContactSerializer(serializers.ModelSerializer):
     ID = serializers.IntegerField(source='bx_id')
-    NAME = CharField(source='name')
-    LAST_NAME = CharField(source='last_name')
+    NAME = CharField(source='name', allow_blank=True)
+    LAST_NAME = CharField(source='last_name', allow_blank=True)
     PHONE = PhoneField(source='phone', required=False)
 
     class Meta:

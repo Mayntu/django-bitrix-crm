@@ -30,10 +30,21 @@ class BitrixappSyncTestCase(TestCase):
         raw_data = {
             'ID': '2',
             'LAST_NAME': None,
-            'NAME': 'Анонимус Какойтович',
+            'NAME': None,
+        }
+        instance, created = SyncContact().from_raw_data(
+            integration=integration, raw_data=raw_data)
+        instance.refresh_from_db()
+        self.assertEqual(instance.name, '')
+        self.assertEqual(instance.last_name, '')
+
+        raw_data = {
+            'ID': '3',
+            'LAST_NAME': '',
+            'NAME': '',
         }
         instance, created = SyncContact().from_raw_data(
             integration=integration, raw_data=raw_data)
         instance.refresh_from_db()
         self.assertEqual(instance.name, raw_data['NAME'])
-        self.assertEqual(instance.last_name, '')
+        self.assertEqual(instance.last_name, raw_data['LAST_NAME'])
