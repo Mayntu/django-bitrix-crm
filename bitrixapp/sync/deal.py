@@ -12,8 +12,10 @@ from ..models import Deal, Company, Contact, DealContact
 class SyncDealSerializer(serializers.ModelSerializer):
     ID = serializers.IntegerField(source='bx_id')
     TITLE = serializers.CharField(source='title')
-    ASSIGNED_BY_ID = serializers.IntegerField(source='assigned_by_id')
-    COMPANY_ID = serializers.IntegerField(source='company.bx_id')
+    ASSIGNED_BY_ID = serializers.IntegerField(
+        source='assigned_by_id', allow_null=True)
+    COMPANY_ID = serializers.IntegerField(
+        source='company.bx_id', allow_null=True)
 
     class Meta:
         model = Deal
