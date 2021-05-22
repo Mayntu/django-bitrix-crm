@@ -1,12 +1,13 @@
 from rest_framework import serializers
 
 from .base import BaseSync
+from .fields import CharField
 from ..models import Company
 
 
 class SyncCompanySerializer(serializers.ModelSerializer):
     ID = serializers.IntegerField(source='bx_id')
-    TITLE = serializers.CharField(source='title')
+    TITLE = CharField(source='title', allow_blank=True)
 
     class Meta:
         model = Company
