@@ -32,7 +32,7 @@ User = get_user_model()
 
 
 class BaseEntrypointView(View):
-    http_method_names = ['post']
+    http_method_names = ['post', 'head']
     success_url = None
 
     @method_decorator(csrf_exempt)
@@ -161,6 +161,9 @@ class BaseEntrypointView(View):
         else:
             raise ImproperlyConfigured(
                 "No URL to redirect to. Provide a success_url.")
+
+    def head(self, request, *args, **kwargs):
+        return HttpResponse()
 
 
 class Oauth2SimplifiedView(BaseEntrypointView):
