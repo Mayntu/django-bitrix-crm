@@ -7,12 +7,15 @@ from urllib.parse import urljoin
 import pybitrix24
 import requests
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.core.signing import Signer
 from django.urls import reverse
 from django.utils import timezone
 from oauth_client.models import UserToken, Integration
 
 logger = getLogger(__name__)
+
+User = get_user_model()
 
 
 class UserTokenMixin:
@@ -26,8 +29,8 @@ class UserTokenMixin:
         те же аргументы, что и __init__.
         """
         instance = cls(**init_kwargs)
-        instance._access_token=access_token
-        instance._refresh_token=refresh_token
+        instance._access_token = access_token
+        instance._refresh_token = refresh_token
         return instance
 
     @classmethod
@@ -169,13 +172,27 @@ def get_api(integration: Integration) -> Union[BitrixBox, Bitrix24, None]:
         api.integration = integration
         return api
 
-    if not integration.admin:
+    user = integration.admin
+    if not user:
         return None
-    token = UserToken.objects \
-        .filter(user=integration.admin, integration=integration) \
-        .first()
-    if not token:
+
+    user_token = get_user_token(user=user, integration=integration)
+    if not user_token:
         return None
-    api = Bitrix24.from_user_token(user_token=token)
+
+    api = Bitrix24.from_user_token(user_token=user_token)
     api.integration = integration
     return api
+
+
+def get_user_token(user: User, integration: Integration
+                   ) -> Optional[UserToken]:
+    # TODO в редких случаях (например когда провайдер настраивался вручную, а
+    #  потом приложение добавили из маркета) у пары user+integration возможно
+    #  появление нескольких токенов. Надо подумать, можно ли сделать что-то
+    #  более правильное, чем просто взять самый новый токен
+    user_token = UserToken.objects \
+        .filter(user=user, integration=integration) \
+        .order_by('-expires_at') \
+        .first()
+    return user_token
