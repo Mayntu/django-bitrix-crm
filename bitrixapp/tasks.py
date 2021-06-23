@@ -16,7 +16,7 @@ def sync_companies_task(integration_id: int) -> None:
     sync_companies(api, integration)
 
 
-@shared_task()
+@shared_task
 def sync_companies_from_all_integrations_task() -> None:
     for integration in Integration.objects.filter(is_installed=True):
         sync_companies_task.delay(integration_id=integration.id)
@@ -29,7 +29,7 @@ def sync_contacts_task(integration_id: int) -> None:
     sync_contacts(api, integration)
 
 
-@shared_task()
+@shared_task
 def sync_contacts_from_all_integrations_task() -> None:
     for integration in Integration.objects.filter(is_installed=True):
         sync_contacts_task.delay(integration_id=integration.id)
@@ -42,7 +42,7 @@ def sync_deals_task(integration_id: int) -> None:
     sync_deals(api, integration)
 
 
-@shared_task()
+@shared_task
 def sync_deals_from_all_integrations_task() -> None:
     for integration in Integration.objects.filter(is_installed=True):
         sync_deals_task.delay(integration_id=integration.id)

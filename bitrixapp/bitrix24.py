@@ -89,7 +89,12 @@ class RetryMixin:
         than you actually can get required object
         """
         response = self.call(method, params)
-        if (not response) or ('result' not in response):
+        errors = [
+            not response,
+            'result' not in response,
+            not response['result'],
+        ]
+        if any(errors):
             sleep(5)
             response = self.call(method, params)
         return response
