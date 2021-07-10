@@ -1,3 +1,4 @@
+from copy import copy
 from datetime import timedelta
 from logging import getLogger
 from time import sleep
@@ -134,14 +135,43 @@ class WebhookMixin:
             response = self.call('event.bind', params={'event': event, 'handler': url})
 
 
+class UserFieldMixin:
+
+    def create_or_update_field(self, field_info, delete=False, scope='deal'):
+        fields = self.call(f'crm.{scope}.userfield.list')
+        fields = fields['result'] if fields else []
+        f = [x for x in fields if x['FIELD_NAME'] == field_info['FIELD_NAME']]
+        logger.debug(f'filter fields result {f}')
+        params = copy(field_info)
+        if not f:
+            logger.debug('Creating field for target')
+            result = self.call(f'crm.{scope}.userfield.add', params=params)
+        else:
+            if delete:
+                logger.debug('Deleting field')
+                logger.debug('Updating case field')
+                id = f[0]['ID']
+                result = self.call(
+                    f'crm.{scope}.userfield.delete', params={'ID': id})
+                logger.debug('Creating field for target')
+                result = self.call(
+                    f'crm.{scope}.userfield.add', params=params)
+            else:
+                logger.debug('Updating case field')
+                id = f[0]['ID']
+                params['ID'] = id
+                result = self.call(
+                    f'crm.{scope}.userfield.update', params=params)
+
+
 class Bitrix24(UserTokenMixin, ThrottleMixin, RetryMixin, WebhookMixin,
-               pybitrix24.Bitrix24):
+               UserFieldMixin, pybitrix24.Bitrix24):
 
     def call_method(self, method, params=None):
         return self.call(method, params)
 
 
-class BitrixBox(RetryMixin, WebhookMixin):
+class BitrixBox(RetryMixin, WebhookMixin, UserFieldMixin):
 
     def call(self, method, params=None):
         """
