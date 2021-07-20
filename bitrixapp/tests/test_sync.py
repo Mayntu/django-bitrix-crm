@@ -1,11 +1,27 @@
 from django.test import TestCase
 from oauth_client.models import Integration
+from rest_framework import serializers
 
 from bitrixapp.sync.contact import SyncContact
 from bitrixapp.sync.deal import SyncDeal
+from bitrixapp.sync.fields import BooleanField
 
 
 class BitrixappSyncTestCase(TestCase):
+
+    def test_sync_boolean(self):
+        class S(serializers.Serializer):
+            field = BooleanField()
+
+        test_data = [
+            [{'field': '1'}, True],
+            [{'field': ''}, False],
+        ]
+        for data, expected in test_data:
+            with self.subTest(data=data, expected=expected):
+                s = S(data=data)
+                self.assertTrue(s.is_valid())
+                self.assertEqual(s.validated_data['field'], expected)
 
     def test_sync_contact(self):
         integration, _ = Integration.objects.get_or_create(endpoint='test')

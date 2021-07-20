@@ -1,6 +1,18 @@
 from rest_framework import serializers
 
 
+class BooleanField(serializers.BooleanField):
+    """
+    Похоже, что в битриксе в качестве отрицательного значения булева поля
+    может использоваться пустая строка.
+    """
+
+    def validate_empty_values(self, data):
+        if data == '':
+            data = False
+        return super().validate_empty_values(data)
+
+
 class CharField(serializers.CharField):
     """
     У текстовых полей в битрксе два возможных "пустых" значения: '' и None.
