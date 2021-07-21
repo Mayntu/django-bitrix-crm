@@ -59,7 +59,7 @@ class UserTokenMixin:
             return
 
         free = Q(refresh_lock_datetime=None)
-        threshold = timezone.now() - timedelta(minutes=30)
+        threshold = timezone.now() - timedelta(minutes=1)
         locked_too_long = Q(refresh_lock_datetime__lt=threshold)
         locked = UserToken.objects \
             .filter(free | locked_too_long, id=self.user_token.id) \
@@ -76,11 +76,11 @@ class UserTokenMixin:
                 self.user_token.save()
             return data
         else:
-            for attempt in range(10):
+            for attempt in range(5):
                 try:
                     self.user_token = UserToken.objects.get(free, id=self.user_token.id)
                 except UserToken.DoesNotExist:
-                    sleep(5)
+                    sleep(1)
                     continue
                 else:
                     self._access_token = self.user_token.access_token
