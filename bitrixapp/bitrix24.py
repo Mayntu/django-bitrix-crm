@@ -3,7 +3,7 @@ from datetime import timedelta
 from logging import getLogger
 from time import sleep
 from typing import Optional, Union
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 
 import pybitrix24
 import requests
@@ -40,7 +40,7 @@ class UserTokenMixin:
         instance = cls.from_credentials(
             access_token=user_token.access_token,
             refresh_token=user_token.refresh_token,
-            hostname=user_token.integration.endpoint,
+            hostname=urlsplit(user_token.provider.token_url).netloc,
             client_id=user_token.client_id,
             client_secret=user_token.client_secret)
         instance.user_token = user_token
