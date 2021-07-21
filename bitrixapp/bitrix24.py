@@ -109,15 +109,14 @@ class WebhookMixin:
         return response['result']
 
     def ensure_webhook_set(self):
-        from bitrixapp.config import WEBHOOKS
-
         # [{"event":"ONAPPUNINSTALL",
         #   "handler":"https:\/\/www.apphost.com\/eventhandler.php",
         #   "auth_type":"0"}]
         installed = self.list_webhooks()
         # {'ONAPPUNINSTALL': 'handler_path'}
         configured = {
-            event.upper(): handler for event, handler in WEBHOOKS.items()
+            event.upper(): handler
+            for event, handler in settings.WEBHOOKS.items()
         }
 
         replaced = [wh for wh in installed if (wh['event'] in configured)]
