@@ -10,6 +10,7 @@ import requests
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.signing import Signer
+from django.db.models import Q
 from django.urls import reverse
 from django.utils import timezone
 from oauth_client.models import UserToken, Integration
@@ -51,15 +52,45 @@ class UserTokenMixin:
         return super().call(method, params)
 
     def refresh_tokens(self, **kwargs):
-        data = super().refresh_tokens(**kwargs)
-        if (self.user_token is not None) and ('access_token' in data):
-            self.user_token.access_token = data['access_token']
-            self.user_token.refresh_token = data['refresh_token']
-            self.user_token.expires_in = data['expires_in']
-            self.user_token.expires_at = \
-                timezone.now() + timedelta(seconds=self.user_token.expires_in)
-            self.user_token.save()
-        return data
+        if self.user_token is None:
+            return super().refresh_tokens(**kwargs)
+
+        if not self.user_token.is_expired:
+            return
+
+        free = Q(refresh_lock_datetime=None)
+        threshold = timezone.now() - timedelta(minutes=30)
+        locked_too_long = Q(refresh_lock_datetime__lt=threshold)
+        locked = UserToken.objects \
+            .filter(free | locked_too_long, id=self.user_token.id) \
+            .update(refresh_lock_datetime=timezone.now())
+        if locked:
+            data = super().refresh_tokens(**kwargs)
+            if (self.user_token is not None) and ('access_token' in data):
+                self.user_token.access_token = data['access_token']
+                self.user_token.refresh_token = data['refresh_token']
+                self.user_token.expires_in = data['expires_in']
+                self.user_token.expires_at = \
+                    timezone.now() + timedelta(seconds=self.user_token.expires_in)
+                self.user_token.refresh_lock_datetime = None
+                self.user_token.save()
+            return data
+        else:
+            for attempt in range(10):
+                try:
+                    self.user_token = UserToken.objects.get(free, id=self.user_token.id)
+                except UserToken.DoesNotExist:
+                    sleep(5)
+                    continue
+                else:
+                    self._access_token = self.user_token.access_token
+                    self._refresh_token = self.user_token.refresh_token
+                    return {
+                        'access_token': self.user_token.access_token,
+                        'refresh_token': self.user_token.refresh_token,
+                    }
+            else:
+                raise Exception('Failed to refresh token')
 
 
 class ThrottleMixin:
