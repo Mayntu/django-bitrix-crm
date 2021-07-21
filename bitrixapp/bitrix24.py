@@ -3,7 +3,7 @@ from datetime import timedelta
 from logging import getLogger
 from time import sleep
 from typing import Optional, Union
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import urljoin
 
 import pybitrix24
 import requests
@@ -40,7 +40,7 @@ class UserTokenMixin:
         instance = cls.from_credentials(
             access_token=user_token.access_token,
             refresh_token=user_token.refresh_token,
-            hostname=urlsplit(user_token.provider.token_url).netloc,
+            hostname=user_token.integration.endpoint,
             client_id=user_token.client_id,
             client_secret=user_token.client_secret)
         instance.user_token = user_token
@@ -200,7 +200,13 @@ class Bitrix24(UserTokenMixin, ThrottleMixin, RetryMixin, WebhookMixin,
     def call_method(self, method, params=None):
         return self.call(method, params)
 
+    def _build_oauth_url(self, action, query=None):
+        if action == 'token':
+            return 'https://oauth.bitrix.info/oauth/token/'
+        return super()._build_oauth_url(action=action, query=query)
 
+
+# TODO переименовать, это не для коробки, а для rest hook
 class BitrixBox(RetryMixin, WebhookMixin, UserFieldMixin):
 
     def call(self, method, params=None):
