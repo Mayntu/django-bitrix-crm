@@ -7,3 +7,6 @@ pybitrix24
 querystring-parser
 requests
 -e git+https://github.com/hovel/django-oauth-client.git@ng#egg=oauth-client
+
+# example project
+psycopg2-binary
