@@ -216,14 +216,16 @@ class BitrixInstallView(BaseEntrypointView):
         self.process_setup(self.integration)
 
     def process_setup(self, integration: Integration) -> None:
-        pass
-
-    def process_response(self, integration: Integration) -> HttpResponse:
-        # по-хорошему это надо делать скриптом после запуска
-        # BX24.installFinish() (см. шаблон), но т.к. там никакой callback всё
-        # равно не предусмотрен, то пусть так пока
+        """
+        Метод предназначен для запуска асинхронной задачи установки
+        приложения, которая должна блокировать интеграцию и затем отмечать её
+        установленной, но т.к. в bitrixapp такая задача не предусмотрена,
+        просто ставим метку и двигаемся дальше.
+        """
         integration.is_installed = True
         integration.save()
+
+    def process_response(self, integration: Integration) -> HttpResponse:
         return TemplateResponse(
             self.request,
             'bitrixapp/install_integration.html',
@@ -232,12 +234,7 @@ class BitrixInstallView(BaseEntrypointView):
 
 
 class BitrixEntrypointView(BaseEntrypointView):
-
-    def get_integration(self) -> Integration:
-        integration = super().get_integration()
-        if not integration.is_installed:
-            raise Http404()
-        return integration
+    pass
 
 
 class LoggedOAuth2CallbackView(LoggingMixin, OAuth2CallbackView):
