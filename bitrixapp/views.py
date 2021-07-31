@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta
 from logging import getLogger
 from typing import Any, Dict
+from urllib.parse import urlunsplit
 
 from django.conf import settings
 from django.contrib.auth import get_user_model, login, logout
@@ -81,8 +82,12 @@ class BaseEntrypointView(View):
         return request_data
 
     def get_integration(self) -> Integration:
-        integration, _ = Integration.objects.get_or_create(
-            endpoint=self.request_data['DOMAIN'])
+        endpoint = self.request_data['DOMAIN']
+        scheme = self.request.scheme
+        netloc = self.request.get_host()
+        app_url = urlunsplit((scheme, netloc, '', '', ''))
+        integration, _ = Integration.objects.update_or_create(
+            endpoint=endpoint, defaults={'app_url': app_url})
         return integration
 
     def get_api(self) -> Bitrix24:
