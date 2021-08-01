@@ -156,7 +156,7 @@ class WebhookMixin:
 
         signer = Signer()
         url = urljoin(
-            settings.WEBHOOK_BASE,
+            self.integration.app_url,
             reverse('bitrixapp:webhook', kwargs={
                 'signed_integration_id': signer.sign(self.integration.id)}))
         for event, handler_path in configured.items():
