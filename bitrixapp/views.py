@@ -83,7 +83,9 @@ class BaseEntrypointView(View):
 
     def get_integration(self) -> Integration:
         endpoint = self.request_data['DOMAIN']
-        scheme = self.request.scheme
+        # in case of proxy https
+        scheme = self.request.headers.get('X-Forwarded-Proto',
+                                          self.request.scheme)
         netloc = self.request.get_host()
         app_url = urlunsplit((scheme, netloc, '', '', ''))
         integration, _ = Integration.objects.update_or_create(
