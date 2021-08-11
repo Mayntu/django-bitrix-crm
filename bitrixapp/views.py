@@ -257,9 +257,11 @@ class WebhookView(APIView):
         logger.debug(f'Webhook recieved: {webhook_data}')
         signer = Signer()
         signed_integration_id = self.kwargs['signed_integration_id']
-        integration_id = int(signer.unsign(signed_integration_id))
-        process_webhook_task.delay(integration_id=integration_id,
-                                   webhook_data=webhook_data)
+        integration_id = signer.unsign(signed_integration_id)
+        integration = Integration.objects.get(id=integration_id)
+        if integration.is_installed:
+            process_webhook_task.delay(integration_id=integration.id,
+                                       webhook_data=webhook_data)
         return Response({'status': 'ok'})
 
 

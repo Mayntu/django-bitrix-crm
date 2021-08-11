@@ -140,29 +140,23 @@ class WebhookMixin:
         return response['result']
 
     def ensure_webhook_set(self):
+        configured = [event.upper() for event in settings.WEBHOOKS]
+
         # [{"event":"ONAPPUNINSTALL",
         #   "handler":"https:\/\/www.apphost.com\/eventhandler.php",
         #   "auth_type":"0"}]
         installed = self.list_webhooks()
-        # {'ONAPPUNINSTALL': 'handler_path'}
-        configured = {
-            event.upper(): handler
-            for event, handler in settings.WEBHOOKS.items()
-        }
-
         replaced = [wh for wh in installed if (wh['event'] in configured)]
         for wh in replaced:
             response = self.call('event.unbind', params=wh)
 
         signer = Signer()
-        url = urljoin(
-            self.integration.app_url,
-            reverse('bitrixapp:webhook', kwargs={
-                'signed_integration_id': signer.sign(self.integration.id)}))
-        for event, handler_path in configured.items():
-            if not handler_path:
-                continue
-            response = self.call('event.bind', params={'event': event, 'handler': url})
+        relative_url = reverse('bitrixapp:webhook', kwargs={
+            'signed_integration_id': signer.sign(self.integration.id)})
+        absolute_url = urljoin(self.integration.app_url, relative_url)
+        for event in configured:
+            response = self.call('event.bind', params={
+                'event': event, 'handler': absolute_url})
 
 
 class UserFieldMixin:
