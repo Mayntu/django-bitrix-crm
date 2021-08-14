@@ -149,12 +149,13 @@ class PlacementMixin:
         for pm in replaced:
             response = self.call('placement.unbind', params=pm)
 
-        for placement in configured:
-            relative_url = reverse(placement[0], kwargs={
-                'provider_id': provider.id})
-            absolute_url = urljoin(self.integration.app_url, relative_url)
-            response = self.call('placement.bind', params={
-                'placement': placement, 'handler': absolute_url, 'title': placement[1]})
+        for element in configured:
+            for placement in element:
+                relative_url = reverse(element[placement][0], kwargs={
+                    'provider_id': provider.id})
+                absolute_url = urljoin(self.integration.app_url, relative_url)
+                response = self.call('placement.bind', params={
+                    'placement': placement, 'handler': absolute_url, 'title': element[placement][1]})
 
 
 class WebhookMixin:
