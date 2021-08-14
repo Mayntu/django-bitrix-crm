@@ -132,6 +132,31 @@ class RetryMixin:
         return response
 
 
+class PlacementMixin:
+    # integration: Optional[Integration] = None
+
+    def list_placements(self):
+        response = self.call('placement.get')
+        return response['result']
+
+    def ensure_placement_set(self):
+        provider = self.user_token.provider
+
+        configured = [placement.upper() for placement in settings.PLACEMENTS]
+
+        installed = self.list_placements()
+        replaced = [pm for pm in installed if (pm['placement'] in configured)]
+        for pm in replaced:
+            response = self.call('placement.unbind', params=pm)
+
+        for placement in configured:
+            relative_url = reverse(placement[0], kwargs={
+                'provider_id': provider.id})
+            absolute_url = urljoin(self.integration.app_url, relative_url)
+            response = self.call('placement.bind', params={
+                'placement': placement, 'handler': absolute_url, 'title': placement[1]})
+
+
 class WebhookMixin:
     integration: Optional[Integration] = None
 
