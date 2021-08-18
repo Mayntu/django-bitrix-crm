@@ -16,6 +16,7 @@ from django.utils.decorators import method_decorator
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
 from oauth_client.models import UserToken, Provider, Integration
+from oauth_client.utils import lock_integration, unlock_integration
 from oauth_client.views import OAuth2CallbackView, ProviderCreateView, \
     ProviderUpdateView, ProviderDeleteView, ProviderListView
 from querystring_parser import parser
@@ -229,8 +230,8 @@ class BitrixInstallView(BaseEntrypointView):
         установленной, но т.к. в bitrixapp такая задача не предусмотрена,
         просто ставим метку и двигаемся дальше.
         """
-        integration.is_installed = True
-        integration.save()
+        lock_integration(integration)
+        unlock_integration(integration)
 
     def process_response(self, integration: Integration) -> HttpResponse:
         return TemplateResponse(
