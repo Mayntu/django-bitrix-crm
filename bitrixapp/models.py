@@ -11,42 +11,60 @@ class BaseBitrixModel(models.Model):
         unique_together = ['integration', 'bx_id']
 
 
-class Company(BaseBitrixModel):
+class BaseCompany(BaseBitrixModel):
     title = models.CharField(max_length=1000, blank=True)
 
     class Meta(BaseBitrixModel.Meta):
-        pass
+        abstract = True
 
     def __str__(self):
         return f'{self.integration} {self.bx_id} {self.title}'
 
 
-class Contact(BaseBitrixModel):
+class Company(BaseCompany):
+    
+    class Meta(BaseCompany.Meta):
+        pass
+
+
+class BaseContact(BaseBitrixModel):
     name = models.CharField(max_length=255, blank=True)
     last_name = models.CharField(max_length=255, blank=True)
     phone = models.CharField(max_length=255, blank=True)
 
     class Meta(BaseBitrixModel.Meta):
-        pass
+        abstract = True
 
     def __str__(self):
         return f'{self.integration} {self.bx_id} {self.name} {self.last_name}'
 
 
-class Deal(BaseBitrixModel):
+class Contact(BaseContact):
+    
+    class Meta(BaseContact.Meta):
+        pass
+
+
+class BaseDeal(BaseBitrixModel):
     title = models.CharField(max_length=1000, blank=True)
     assigned_by_id = models.IntegerField(blank=True, null=True)
+
+    class Meta(BaseBitrixModel.Meta):
+        abstract = True
+
+    def __str__(self):
+        return f'{self.integration} {self.bx_id} {self.title}'
+
+
+class Deal(BaseDeal):
     company = models.ForeignKey(
         'bitrixapp.Company', on_delete=models.SET_NULL, blank=True, null=True)
     contacts = models.ManyToManyField(
         'bitrixapp.Contact', related_name='deals',
         through='bitrixapp.DealContact', blank=True)
 
-    class Meta(BaseBitrixModel.Meta):
+    class Meta(BaseDeal.Meta):
         pass
-
-    def __str__(self):
-        return f'{self.integration} {self.bx_id} {self.title}'
 
 
 class DealContact(models.Model):
