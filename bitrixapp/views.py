@@ -15,10 +15,9 @@ from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
+from oauth_client import views as oauth_client_views
 from oauth_client.models import UserToken, Provider, Integration
 from oauth_client.utils import lock_integration, unlock_integration
-from oauth_client.views import OAuth2CallbackView, ProviderCreateView, \
-    ProviderUpdateView, ProviderDeleteView, ProviderListView
 from querystring_parser import parser
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -245,7 +244,8 @@ class BitrixEntrypointView(BaseEntrypointView):
     pass
 
 
-class LoggedOAuth2CallbackView(LoggingMixin, OAuth2CallbackView):
+class LoggedOAuth2CallbackView(LoggingMixin,
+                               oauth_client_views.OAuth2CallbackView):
     pass
 
 
@@ -266,31 +266,32 @@ class WebhookView(APIView):
         return Response({'status': 'ok'})
 
 
-class IntegrationPartCreateView(ProviderCreateView):
-    template_name = 'bitrixapp/integration_part_form.html'
+class ProviderFormMixin:
+    template_name = 'bitrixapp/provider_form.html'
+
+    def get_success_url(self) -> str:
+        return reverse_lazy('bitrixapp:provider-update',
+                            kwargs={'pk': self.object.id})
+
+
+class ProviderCreateView(ProviderFormMixin,
+                         oauth_client_views.ProviderCreateView):
 
     def get_initial(self) -> Dict[str, Any]:
         initial = super().get_initial()
         initial['token_url'] = 'https://oauth.bitrix.info/oauth/token/'
         return initial
 
-    def get_success_url(self):
-        return reverse_lazy('bitrixapp:provider_part-edit',
-                            kwargs={'pk': self.object.id})
+
+class ProviderUpdateView(ProviderFormMixin,
+                         oauth_client_views.ProviderUpdateView):
+    pass
 
 
-class IntegrationPartUpdateView(ProviderUpdateView):
-    template_name = 'bitrixapp/integration_part_form.html'
-
-    def get_success_url(self):
-        return reverse_lazy('bitrixapp:provider_part-edit',
-                            kwargs={'pk': self.object.id})
+class ProviderDeleteView(oauth_client_views.ProviderDeleteView):
+    template_name = 'bitrixapp/provider_confirm_delete.html'
+    success_url = reverse_lazy('bitrixapp:provider-list')
 
 
-class IntegrationPartDeleteView(ProviderDeleteView):
-    template_name = 'bitrixapp/integration_confirm_delete.html'
-    success_url = reverse_lazy('bitrixapp:provider_part-list')
-
-
-class IntegratoinPartListView(ProviderListView):
-    template_name = 'bitrixapp/integration_part_list.html'
+class ProviderListView(oauth_client_views.ProviderListView):
+    template_name = 'bitrixapp/provider_list.html'

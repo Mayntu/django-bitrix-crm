@@ -1,8 +1,9 @@
 from django.urls import path
+from django.views.generic import RedirectView
 
 from .views import LoggedOAuth2CallbackView, Oauth2SimplifiedView, \
-    IntegratoinPartListView, IntegrationPartCreateView, \
-    IntegrationPartDeleteView, IntegrationPartUpdateView, BitrixEntrypointView, \
+    ProviderListView, ProviderCreateView, \
+    ProviderDeleteView, ProviderUpdateView, BitrixEntrypointView, \
     WebhookView, BitrixInstallView
 
 app_name = 'bitrixapp'
@@ -39,16 +40,29 @@ urlpatterns = [
          WebhookView.as_view(),
          name='webhook'),
 
-    path('provider_parts/list/',
-         IntegratoinPartListView.as_view(),
-         name='provider_part-list'),
+    path('provider/add/',
+         ProviderCreateView.as_view(),
+         name='provider-create'),
+    path('provider/<int:pk>/change/',
+         ProviderUpdateView.as_view(),
+         name='provider-update'),
+    path('provider/<int:pk>/delete/',
+         ProviderDeleteView.as_view(),
+         name='provider-delete'),
+    path('provider/list/',
+         ProviderListView.as_view(),
+         name='provider-list'),
+
     path('provider_parts/add/',
-         IntegrationPartCreateView.as_view(),
+         RedirectView.as_view(pattern_name=f'{app_name}:provider-create'),
          name='provider_part-create'),
-    path('provider_part/delete/<int:pk>/',
-         IntegrationPartDeleteView.as_view(),
-         name='provider_part-delete'),
     path('provider_part/edit/<int:pk>/',
-         IntegrationPartUpdateView.as_view(),
+         RedirectView.as_view(pattern_name=f'{app_name}:provider-update'),
          name='provider_part-edit'),
+    path('provider_part/delete/<int:pk>/',
+         RedirectView.as_view(pattern_name=f'{app_name}:provider-delete'),
+         name='provider_part-delete'),
+    path('provider_parts/list/',
+         RedirectView.as_view(pattern_name=f'{app_name}:provider-list'),
+         name='provider_part-list'),
 ]
