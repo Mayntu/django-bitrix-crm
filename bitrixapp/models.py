@@ -3,7 +3,8 @@ from django.db import models
 
 class BaseBitrixModel(models.Model):
     integration = models.ForeignKey(
-        'oauth_client.Integration', on_delete=models.CASCADE)
+        'oauth_client.Integration', on_delete=models.CASCADE,
+        related_name='+')
     bx_id = models.IntegerField(blank=True, null=True)
 
     class Meta:
