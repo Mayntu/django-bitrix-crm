@@ -149,13 +149,12 @@ class PlacementMixin:
         for pm in replaced:
             response = self.call('placement.unbind', params=pm)
 
-        for element in configured:
-            for placement in element:
-                relative_url = reverse(element[placement][0], kwargs={
-                    'provider_id': provider.id})
-                absolute_url = urljoin(self.integration.app_url, relative_url)
-                response = self.call('placement.bind', params={
-                    'placement': placement, 'handler': absolute_url, 'title': element[placement][1]})
+        for placement in configured:
+            relative_url = reverse(configured[placement][0], kwargs={
+                'provider_id': provider.id})
+            absolute_url = urljoin(self.integration.app_url, relative_url)
+            response = self.call('placement.bind', params={
+                'placement': placement, 'handler': absolute_url, 'title': configured[placement][1]})
 
 
 class WebhookMixin:
@@ -214,8 +213,8 @@ class UserFieldMixin:
                     f'crm.{scope}.userfield.update', params=params)
 
 
-class Bitrix24(UserTokenMixin, ThrottleMixin, RetryMixin, WebhookMixin,
-               UserFieldMixin, pybitrix24.Bitrix24):
+class Bitrix24(UserTokenMixin, ThrottleMixin, RetryMixin, PlacementMixin,
+               WebhookMixin, UserFieldMixin, pybitrix24.Bitrix24):
 
     def call_method(self, method, params=None):
         return self.call(method, params)
@@ -227,7 +226,7 @@ class Bitrix24(UserTokenMixin, ThrottleMixin, RetryMixin, WebhookMixin,
 
 
 # TODO переименовать, это не для коробки, а для rest hook
-class BitrixBox(RetryMixin, WebhookMixin, UserFieldMixin):
+class BitrixBox(RetryMixin, PlacementMixin, WebhookMixin, UserFieldMixin):
 
     def call(self, method, params=None):
         """
