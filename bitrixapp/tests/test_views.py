@@ -15,7 +15,7 @@ class ViewsTest(TransactionTestCase):
     def test_bitrix_views(self, call_mock, success_url_mock):
         # отключаем запросы, остальное см ниже
         call_mock.side_effect = [{}]
-        success_url_mock.return_value = reverse('bitrixapp:provider_part-list')
+        success_url_mock.return_value = reverse('bitrixapp:provider-list')
 
         provider = Provider.objects.create(name='bx24', preset='bx24')
         http_bitrix = Client()
@@ -54,5 +54,5 @@ class ViewsTest(TransactionTestCase):
         call_mock.side_effect = [{'result': {'ID': 1}}]
         response = http_bitrix.post(url, data=data)
         self.assertEqual(response.status_code, 302)
-        success_url = reverse('bitrixapp:provider_part-list')
+        success_url = reverse('bitrixapp:provider-list')
         self.assertEqual(response['Location'], success_url)
