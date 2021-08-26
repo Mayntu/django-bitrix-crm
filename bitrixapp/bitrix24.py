@@ -4,7 +4,6 @@ from logging import getLogger
 from time import sleep
 from typing import Optional, Union
 from urllib.parse import urljoin
-from dataclasses import dataclass
 
 import pybitrix24
 import requests
@@ -134,23 +133,23 @@ class RetryMixin:
 
 
 class PlacementMixin:
-    # integration: Optional[Integration] = None
+    integration: Integration
+    user_token: UserToken
 
     def list_placements(self):
         response = self.call('placement.get')
         return response['result']
 
     def ensure_placement_set(self):
-        provider = self.user_token.provider
-
-        configured = [placement for placement in settings.PLACEMENTS]
-        configured_list = [placement.placement for placement in configured]
+        configured = settings.PLACEMENTS
 
         installed = self.list_placements()
-        replaced = [pm for pm in installed if (pm['placement'] in configured_list)]
-        for pm in replaced:
-            response = self.call('placement.unbind', params=pm)
+        replaced = [i for i in installed for c in configured
+                    if (i['placement'].casefold() == c.placement.casefold())]
+        for placement in replaced:
+            response = self.call('placement.unbind', params=placement)
 
+        provider = self.user_token.provider
         for placement in configured:
             relative_url = reverse(placement.handler, kwargs={
                 'provider_id': provider.id})
@@ -162,7 +161,7 @@ class PlacementMixin:
 
 
 class WebhookMixin:
-    integration: Optional[Integration] = None
+    integration: Integration
 
     def list_webhooks(self):
         response = self.call('event.get')
