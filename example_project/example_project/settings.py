@@ -11,6 +11,8 @@ https://docs.djangoproject.com/en/3.2/ref/settings/
 """
 
 from pathlib import Path
+from bitrixapp.config import BitrixappConfig, SyncConfig, PlacementConfig, \
+    WebhookConfig
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -136,3 +138,26 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 OAUTH_REGISTER_NEW = True
 
 CRISPY_TEMPLATE_PACK = 'bootstrap4'
+
+BITRIXAPP_CONFIG = BitrixappConfig(
+    sync=[
+        SyncConfig(synchronizer='bitrixapp.sync.company.SyncCompany'),
+        SyncConfig(synchronizer='bitrixapp.sync.contact.SyncContact'),
+        SyncConfig(synchronizer='bitrixapp.sync.deal.SyncDeal'),
+    ],
+    placements=[],
+    webhooks=[
+        WebhookConfig(event='onCrmCompanyAdd',
+                      handler='bitrixapp.sync.company.SyncCompany'),
+        WebhookConfig(event='onCrmCompanyUpdate',
+                      handler='bitrixapp.sync.company.SyncCompany'),
+        WebhookConfig(event='onCrmContactAdd',
+                      handler='bitrixapp.sync.contact.SyncContact'),
+        WebhookConfig(event='onCrmContactUpdate',
+                      handler='bitrixapp.sync.contact.SyncContact'),
+        WebhookConfig(event='onCrmDealAdd',
+                      handler='bitrixapp.sync.deal.SyncDeal'),
+        WebhookConfig(event='onCrmDealUpdate',
+                      handler='bitrixapp.sync.deal.SyncDeal'),
+    ],
+)

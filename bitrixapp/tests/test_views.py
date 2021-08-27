@@ -1,20 +1,22 @@
 from unittest import mock
 
 from django.contrib.auth import get_user_model
-from django.test import TransactionTestCase, Client
+from django.test import TransactionTestCase, Client, override_settings
 from django.urls import reverse
 from oauth_client.models import Provider, Integration
+
+from bitrixapp.config import BitrixappConfig
+from bitrixapp.tests.mixins import CeleryAlwaysEagerMixin
 
 User = get_user_model()
 
 
-class ViewsTest(TransactionTestCase):
+class ViewsTest(CeleryAlwaysEagerMixin, TransactionTestCase):
 
+    @override_settings(BITRIXAPP_CONFIG=BitrixappConfig())  # TODO add config
     @mock.patch('bitrixapp.views.BaseEntrypointView.get_success_url')
     @mock.patch('bitrixapp.bitrix24.Bitrix24.call')
     def test_bitrix_views(self, call_mock, success_url_mock):
-        # отключаем запросы, остальное см ниже
-        call_mock.side_effect = [{}]
         success_url_mock.return_value = reverse('bitrixapp:provider-list')
 
         provider = Provider.objects.create(name='bx24', preset='bx24')
@@ -31,7 +33,11 @@ class ViewsTest(TransactionTestCase):
             'status': 'L',
             'PLACEMENT': 'DEFAULT',
         }
-        call_mock.side_effect = [{'result': {'ID': 1}}]
+        call_mock.side_effect = [
+            {'result': {'ID': 1}},  # user.current
+            {'result': {}},  # placement list
+            {'result': {}},  # webhook list
+        ]
         response = http_bitrix.post(url, data=data)
         self.assertEqual(response.status_code, 200)
 
