@@ -1,5 +1,5 @@
 from dataclasses import dataclass, field
-from typing import List
+from typing import TypedDict
 
 
 @dataclass
@@ -27,8 +27,18 @@ class WebhookConfig:
     handler: str
 
 
+class SyncMapping(TypedDict, total=False):
+    """
+    Attributes must be lowercase
+    """
+    company: SyncConfig
+    contact: SyncConfig
+    deal: SyncConfig
+
+
 @dataclass
 class BitrixappConfig:
-    sync: List[SyncConfig] = field(default_factory=list)
-    placements: List[PlacementConfig] = field(default_factory=list)
-    webhooks: List[WebhookConfig] = field(default_factory=list)
+    # str here is the name ob bitrix entity like deal
+    sync: SyncMapping = field(default_factory=SyncMapping)
+    placements: list[PlacementConfig] = field(default_factory=list)
+    webhooks: list[WebhookConfig] = field(default_factory=list)

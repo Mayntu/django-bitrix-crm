@@ -12,7 +12,7 @@ https://docs.djangoproject.com/en/3.2/ref/settings/
 
 from pathlib import Path
 from bitrixapp.config import BitrixappConfig, SyncConfig, PlacementConfig, \
-    WebhookConfig
+    WebhookConfig, SyncMapping
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -140,11 +140,11 @@ OAUTH_REGISTER_NEW = True
 CRISPY_TEMPLATE_PACK = 'bootstrap4'
 
 BITRIXAPP_CONFIG = BitrixappConfig(
-    sync=[
-        SyncConfig(synchronizer='bitrixapp.sync.company.SyncCompany'),
-        SyncConfig(synchronizer='bitrixapp.sync.contact.SyncContact'),
-        SyncConfig(synchronizer='bitrixapp.sync.deal.SyncDeal'),
-    ],
+    sync=SyncMapping(
+        company=SyncConfig(synchronizer='bitrixapp.sync.company.SyncCompany'),
+        contact=SyncConfig(synchronizer='bitrixapp.sync.contact.SyncContact'),
+        deal=SyncConfig(synchronizer='bitrixapp.sync.deal.SyncDeal'),
+    ),
     placements=[],
     webhooks=[
         WebhookConfig(event='onCrmCompanyAdd',

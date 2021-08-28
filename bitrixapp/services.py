@@ -2,9 +2,6 @@ from django.contrib.auth import get_user_model
 from oauth_client.models import Integration
 
 from .bitrix24 import Bitrix24, get_user_token
-from .sync.company import sync_companies, webhook_company_create_update  # noqa
-from .sync.contact import sync_contacts, webhook_contact_create_update  # noqa
-from .sync.deal import sync_deals, webhook_deal_create_update  # noqa
 
 User = get_user_model()
 

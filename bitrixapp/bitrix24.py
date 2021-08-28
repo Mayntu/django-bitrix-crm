@@ -142,12 +142,12 @@ class PlacementMixin:
 
     def ensure_placement_set(self):
         configured = settings.BITRIXAPP_CONFIG.placements
+        configured_names = [c.placement.casefold() for c in configured]
 
         installed = self.list_placements()
-        replaced = [i for i in installed for c in configured
-                    if (i['placement'].casefold() == c.placement.casefold())]
-        for placement in replaced:
-            response = self.call('placement.unbind', params=placement)
+        for placement in installed:
+            if placement['placement'].casefold() in configured_names:
+                response = self.call('placement.unbind', params=placement)
 
         provider = self.user_token.provider
         for placement in configured:
@@ -169,15 +169,15 @@ class WebhookMixin:
 
     def ensure_webhook_set(self):
         configured = settings.BITRIXAPP_CONFIG.webhooks
+        configured_names = [c.event.casefold() for c in configured]
 
         # [{"event":"ONAPPUNINSTALL",
         #   "handler":"https:\/\/www.apphost.com\/eventhandler.php",
         #   "auth_type":"0"}]
         installed = self.list_webhooks()
-        replaced = [i for i in installed for c in configured
-                    if (i['event'].casefold() == c.event.casefold())]
-        for webhook in replaced:
-            response = self.call('event.unbind', params=webhook)
+        for webhook in installed:
+            if webhook['event'].casefold() in configured_names:
+                response = self.call('event.unbind', params=webhook)
 
         signer = Signer()
         relative_url = reverse('bitrixapp:webhook', kwargs={

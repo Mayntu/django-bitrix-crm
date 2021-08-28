@@ -5,9 +5,7 @@ from oauth_client.models import Integration
 from oauth_client.utils import lock_integration, unlock_integration
 
 from .bitrix24 import get_api
-from .sync.company import sync_companies
-from .sync.contact import sync_contacts
-from .sync.deal import sync_deals
+from .sync import sync_from_integration
 
 
 @shared_task
@@ -25,16 +23,14 @@ def setup_integration_task(integration_id: int) -> None:
 
     unlock_integration(integration)
 
-    for syncronizer in settings.BITRIXAPP_CONFIG.sync:
-        Syncronizer = import_string(dotted_path=syncronizer)
-        Syncronizer().from_integration(integration=integration)
+    for entity in settings.BITRIXAPP_CONFIG.sync:
+        sync_from_integration(entity=entity, integration=integration)
 
 
 @shared_task
 def sync_companies_task(integration_id: int) -> None:
     integration = Integration.objects.get(id=integration_id)
-    api = get_api(integration)
-    sync_companies(api, integration)
+    sync_from_integration(entity='company', integration=integration)
 
 
 @shared_task
@@ -46,8 +42,7 @@ def sync_companies_from_all_integrations_task() -> None:
 @shared_task
 def sync_contacts_task(integration_id: int) -> None:
     integration = Integration.objects.get(id=integration_id)
-    api = get_api(integration)
-    sync_contacts(api, integration)
+    sync_from_integration(entity='contact', integration=integration)
 
 
 @shared_task
@@ -59,8 +54,7 @@ def sync_contacts_from_all_integrations_task() -> None:
 @shared_task
 def sync_deals_task(integration_id: int) -> None:
     integration = Integration.objects.get(id=integration_id)
-    api = get_api(integration)
-    sync_deals(api, integration)
+    sync_from_integration(entity='deal', integration=integration)
 
 
 @shared_task

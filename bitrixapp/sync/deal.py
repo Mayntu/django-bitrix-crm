@@ -56,11 +56,3 @@ class SyncDeal(BaseSync):
                 DealContact.objects.get_or_create(deal=deal, contact=contact)
             except Contact.DoesNotExist:
                 continue
-
-
-def sync_deals(api, integration):
-    SyncDeal().from_integration(integration=integration)
-
-
-def webhook_deal_create_update(api, integration, webhook_data):
-    SyncDeal().from_webhook(integration=integration, webhook_data=webhook_data)
