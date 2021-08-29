@@ -28,39 +28,16 @@ def setup_integration_task(integration_id: int) -> None:
 
 
 @shared_task
-def sync_companies_task(integration_id: int) -> None:
+def sync_from_integration_task(entity: str, integration_id: int) -> None:
     integration = Integration.objects.get(id=integration_id)
-    sync_from_integration(entity='company', integration=integration)
+    sync_from_integration(entity=entity, integration=integration)
 
 
 @shared_task
-def sync_companies_from_all_integrations_task() -> None:
+def sync_from_all_integrations_task(entity: str) -> None:
     for integration in Integration.objects.filter(is_installed=True):
-        sync_companies_task.delay(integration_id=integration.id)
-
-
-@shared_task
-def sync_contacts_task(integration_id: int) -> None:
-    integration = Integration.objects.get(id=integration_id)
-    sync_from_integration(entity='contact', integration=integration)
-
-
-@shared_task
-def sync_contacts_from_all_integrations_task() -> None:
-    for integration in Integration.objects.filter(is_installed=True):
-        sync_contacts_task.delay(integration_id=integration.id)
-
-
-@shared_task
-def sync_deals_task(integration_id: int) -> None:
-    integration = Integration.objects.get(id=integration_id)
-    sync_from_integration(entity='deal', integration=integration)
-
-
-@shared_task
-def sync_deals_from_all_integrations_task() -> None:
-    for integration in Integration.objects.filter(is_installed=True):
-        sync_deals_task.delay(integration_id=integration.id)
+        sync_from_integration_task.delay(
+            entity=entity, integration_id=integration.id)
 
 
 @shared_task
