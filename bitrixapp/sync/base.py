@@ -1,3 +1,5 @@
+from typing import Optional
+
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
@@ -70,15 +72,18 @@ class BaseSync:
                            raw_data=response['result'])
 
 
+def get_syncronizer(entity: str) -> Optional[BaseSync]:
+    sync_config = settings.BITRIXAPP_CONFIG.sync[entity.lower()]
+    return import_string(sync_config.synchronizer)
+
+
 def sync_from_integration(entity: str, integration: Integration) -> None:
-    path = settings.BITRIXAPP_CONFIG.sync[entity.lower()]
-    Syncronizer = import_string(path)
+    Syncronizer = get_syncronizer(entity)
     Syncronizer().from_integration(integration=integration)
 
 
 def sync_from_webhook(entity: str, integration: Integration,
                       webhook_data: dict) -> None:
-    path = settings.BITRIXAPP_CONFIG.sync[entity.lower()]
-    Syncronizer = import_string(path)
+    Syncronizer = get_syncronizer(entity)
     Syncronizer().from_webhook(integration=integration,
                                webhook_data=webhook_data)
