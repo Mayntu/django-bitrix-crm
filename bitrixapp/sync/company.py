@@ -19,12 +19,3 @@ class SyncCompany(BaseSync):
     serializer = SyncCompanySerializer
     api_method_list = 'crm.company.list'
     api_method_get = 'crm.company.get'
-
-
-def sync_companies(api, integration):
-    SyncCompany().from_integration(integration=integration)
-
-
-def webhook_company_create_update(api, integration, webhook_data):
-    SyncCompany().from_webhook(integration=integration,
-                               webhook_data=webhook_data)

@@ -21,7 +21,7 @@ User = get_user_model()
 
 
 class UserTokenMixin:
-    user_token: Optional[UserToken] = None
+    user_token: UserToken
 
     @classmethod
     def from_credentials(cls, access_token, refresh_token, **init_kwargs):
@@ -95,8 +95,8 @@ class UserTokenMixin:
 
 class ThrottleMixin:
 
-    def __init__(self, hostname, client_id=None, client_secret=None, user_id=1):
-        super().__init__(hostname, client_id, client_secret, user_id)
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
         self.called_queries = 0
         self.last_query_time = timezone.now()
 
@@ -141,13 +141,13 @@ class PlacementMixin:
         return response['result']
 
     def ensure_placement_set(self):
-        configured = settings.PLACEMENTS
+        configured = settings.BITRIXAPP_CONFIG.placements
+        configured_names = [c.placement.casefold() for c in configured]
 
         installed = self.list_placements()
-        replaced = [i for i in installed for c in configured
-                    if (i['placement'].casefold() == c.placement.casefold())]
-        for placement in replaced:
-            response = self.call('placement.unbind', params=placement)
+        for placement in installed:
+            if placement['placement'].casefold() in configured_names:
+                response = self.call('placement.unbind', params=placement)
 
         provider = self.user_token.provider
         for placement in configured:
@@ -168,23 +168,25 @@ class WebhookMixin:
         return response['result']
 
     def ensure_webhook_set(self):
-        configured = [event.upper() for event in settings.WEBHOOKS]
+        configured = settings.BITRIXAPP_CONFIG.webhooks
+        configured_names = [c.event.casefold() for c in configured]
 
         # [{"event":"ONAPPUNINSTALL",
         #   "handler":"https:\/\/www.apphost.com\/eventhandler.php",
         #   "auth_type":"0"}]
         installed = self.list_webhooks()
-        replaced = [wh for wh in installed if (wh['event'] in configured)]
-        for wh in replaced:
-            response = self.call('event.unbind', params=wh)
+        for webhook in installed:
+            if webhook['event'].casefold() in configured_names:
+                response = self.call('event.unbind', params=webhook)
 
         signer = Signer()
         relative_url = reverse('bitrixapp:webhook', kwargs={
             'signed_integration_id': signer.sign(self.integration.id)})
         absolute_url = urljoin(self.integration.app_url, relative_url)
-        for event in configured:
+        for webhook in configured:
             response = self.call('event.bind', params={
-                'event': event, 'handler': absolute_url})
+                'event': webhook.event.upper(),
+                'handler': absolute_url})
 
 
 class UserFieldMixin:
@@ -228,8 +230,8 @@ class Bitrix24(UserTokenMixin, ThrottleMixin, RetryMixin, PlacementMixin,
         return super()._build_oauth_url(action=action, query=query)
 
 
-# TODO переименовать, это не для коробки, а для rest hook
-class BitrixBox(RetryMixin, PlacementMixin, WebhookMixin, UserFieldMixin):
+# FIXME с PlacementMixin работать не будет, т.к. нужен токен
+class Bitrix24RestHook(RetryMixin, PlacementMixin, WebhookMixin, UserFieldMixin):
 
     def call(self, method, params=None):
         """
@@ -259,9 +261,9 @@ class BitrixBox(RetryMixin, PlacementMixin, WebhookMixin, UserFieldMixin):
         return self.call(method, params)
 
 
-def get_api(integration: Integration) -> Union[BitrixBox, Bitrix24, None]:
-    if settings.BITRIX_BOX:
-        api = BitrixBox()
+def get_api(integration: Integration) -> Union[Bitrix24RestHook, Bitrix24, None]:
+    if getattr(settings, 'BX_REST_HOOK', ''):
+        api = Bitrix24RestHook()
         api.integration = integration
         return api
 

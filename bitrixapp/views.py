@@ -7,6 +7,7 @@ from django.conf import settings
 from django.contrib.auth import get_user_model, login, logout
 from django.core.exceptions import ValidationError, ImproperlyConfigured
 from django.core.signing import Signer
+from django.db import transaction
 from django.http import Http404, HttpResponse, HttpRequest
 from django.shortcuts import redirect, get_object_or_404
 from django.template.response import TemplateResponse
@@ -17,7 +18,6 @@ from django.views import View
 from django.views.decorators.csrf import csrf_exempt
 from oauth_client import views as oauth_client_views
 from oauth_client.models import UserToken, Provider, Integration
-from oauth_client.utils import lock_integration, unlock_integration
 from querystring_parser import parser
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -25,7 +25,7 @@ from rest_framework_tracking.mixins import LoggingMixin
 
 from bitrixapp.bitrix24 import Bitrix24
 from bitrixapp.forms import BitrixEntrypointGETForm, BitrixEntrypointPOSTForm
-from bitrixapp.tasks import process_webhook_task
+from bitrixapp.tasks import process_webhook_task, setup_integration_task
 
 logger = getLogger('integrations')
 
@@ -226,11 +226,10 @@ class BitrixInstallView(BaseEntrypointView):
         """
         Метод предназначен для запуска асинхронной задачи установки
         приложения, которая должна блокировать интеграцию и затем отмечать её
-        установленной, но т.к. в bitrixapp такая задача не предусмотрена,
-        просто ставим метку и двигаемся дальше.
+        установленной
         """
-        lock_integration(integration)
-        unlock_integration(integration)
+        transaction.on_commit(
+            lambda: setup_integration_task.delay(integration.id))
 
     def process_response(self, integration: Integration) -> HttpResponse:
         return TemplateResponse(

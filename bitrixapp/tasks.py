@@ -2,18 +2,35 @@ from celery import shared_task
 from django.conf import settings
 from django.utils.module_loading import import_string
 from oauth_client.models import Integration
+from oauth_client.utils import lock_integration, unlock_integration
 
 from .bitrix24 import get_api
-from .sync.company import sync_companies
-from .sync.contact import sync_contacts
-from .sync.deal import sync_deals
+from .sync import sync_from_integration
+
+
+@shared_task
+def setup_integration_task(integration_id: int) -> None:
+    integration = Integration.objects.get(id=integration_id)
+
+    api = get_api(integration)
+
+    if not lock_integration(integration):
+        return
+
+    # TODO добавить создание полей
+    api.ensure_placement_set()
+    api.ensure_webhook_set()
+
+    unlock_integration(integration)
+
+    for entity in settings.BITRIXAPP_CONFIG.sync:
+        sync_from_integration(entity=entity, integration=integration)
 
 
 @shared_task
 def sync_companies_task(integration_id: int) -> None:
     integration = Integration.objects.get(id=integration_id)
-    api = get_api(integration)
-    sync_companies(api, integration)
+    sync_from_integration(entity='company', integration=integration)
 
 
 @shared_task
@@ -25,8 +42,7 @@ def sync_companies_from_all_integrations_task() -> None:
 @shared_task
 def sync_contacts_task(integration_id: int) -> None:
     integration = Integration.objects.get(id=integration_id)
-    api = get_api(integration)
-    sync_contacts(api, integration)
+    sync_from_integration(entity='contact', integration=integration)
 
 
 @shared_task
@@ -38,8 +54,7 @@ def sync_contacts_from_all_integrations_task() -> None:
 @shared_task
 def sync_deals_task(integration_id: int) -> None:
     integration = Integration.objects.get(id=integration_id)
-    api = get_api(integration)
-    sync_deals(api, integration)
+    sync_from_integration(entity='deal', integration=integration)
 
 
 @shared_task
@@ -53,8 +68,11 @@ def process_webhook_task(integration_id: int, webhook_data: dict) -> None:
     integration = Integration.objects.get(id=integration_id)
     api = get_api(integration)
 
-    for event, handler_path in settings.WEBHOOKS.items():
-        if event.casefold() == webhook_data['event'].casefold():
-            if handler_path:
-                handler = import_string(handler_path)
+    for webhook_config in settings.BITRIXAPP_CONFIG.webhooks:
+        if webhook_config.event.casefold() == webhook_data['event'].casefold():
+            handler = import_string(webhook_config.handler)
+            if isinstance(handler, type) and hasattr(handler, 'from_webhook'):
+                handler().from_webhook(integration=integration,
+                                       webhook_data=webhook_data)
+            else:
                 handler(api, integration, webhook_data)

@@ -85,11 +85,3 @@ class SyncDeal(BaseSync):
             return field.remote_field.through
         except FieldDoesNotExist:
             return None
-
-
-def sync_deals(api, integration):
-    SyncDeal().from_integration(integration=integration)
-
-
-def webhook_deal_create_update(api, integration, webhook_data):
-    SyncDeal().from_webhook(integration=integration, webhook_data=webhook_data)

@@ -1,13 +1,14 @@
-from django.test import TestCase
+from django.test import TransactionTestCase
 from oauth_client.models import Integration
 from rest_framework import serializers
 
 from bitrixapp.sync.contact import SyncContact
 from bitrixapp.sync.deal import SyncDeal
 from bitrixapp.sync.fields import BooleanField
+from bitrixapp.tests.mixins import CeleryAlwaysEagerMixin
 
 
-class BitrixappSyncTestCase(TestCase):
+class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
 
     def test_sync_boolean(self):
         class S(serializers.Serializer):

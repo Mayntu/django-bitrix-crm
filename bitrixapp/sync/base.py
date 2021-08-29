@@ -1,7 +1,7 @@
-from typing import Dict, Tuple
-
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.utils.module_loading import import_string
 from oauth_client.models import Integration
 from rest_framework import serializers
 
@@ -24,15 +24,15 @@ class BaseSync:
     api_method_list: str  # 'crm.contact.list', 'crm.deal.list', etc.
     api_method_get: str  # 'crm.contact.get', 'crm.deal.get', etc.
 
-    def from_valid_data(self, integration: Integration, valid_data: Dict
-                        ) -> Tuple[models.Model, bool]:
+    def from_valid_data(self, integration: Integration, valid_data: dict
+                        ) -> tuple[models.Model, bool]:
         bx_id = valid_data.pop('bx_id')
         instance, created = self.model.objects.update_or_create(
             integration=integration, bx_id=bx_id, defaults=valid_data)
         return instance, created
 
-    def from_raw_data(self, integration: Integration, raw_data: Dict
-                      ) -> Tuple[models.Model, bool]:
+    def from_raw_data(self, integration: Integration, raw_data: dict
+                      ) -> tuple[models.Model, bool]:
         serializer = self.serializer(data=raw_data)
         if not serializer.is_valid():
             raise ValidationError(str(serializer.errors))
@@ -58,7 +58,7 @@ class BaseSync:
                 last_id = raw_data['ID']
                 self.from_raw_data(integration=integration, raw_data=raw_data)
 
-    def from_webhook(self, integration: Integration, webhook_data: Dict
+    def from_webhook(self, integration: Integration, webhook_data: dict
                      ) -> None:
         api = get_api(integration=integration)
         # TODO прогонять через сериализатор
@@ -68,3 +68,17 @@ class BaseSync:
         })
         self.from_raw_data(integration=integration,
                            raw_data=response['result'])
+
+
+def sync_from_integration(entity: str, integration: Integration) -> None:
+    path = settings.BITRIXAPP_CONFIG.sync[entity.lower()]
+    Syncronizer = import_string(path)
+    Syncronizer().from_integration(integration=integration)
+
+
+def sync_from_webhook(entity: str, integration: Integration,
+                      webhook_data: dict) -> None:
+    path = settings.BITRIXAPP_CONFIG.sync[entity.lower()]
+    Syncronizer = import_string(path)
+    Syncronizer().from_webhook(integration=integration,
+                               webhook_data=webhook_data)

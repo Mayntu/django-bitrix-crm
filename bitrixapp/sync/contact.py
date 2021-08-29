@@ -21,12 +21,3 @@ class SyncContact(BaseSync):
     serializer = SyncContactSerializer
     api_method_list = 'crm.contact.list'
     api_method_get = 'crm.contact.get'
-
-
-def sync_contacts(api, integration):
-    SyncContact().from_integration(integration=integration)
-
-
-def webhook_contact_create_update(api, integration, webhook_data):
-    SyncContact().from_webhook(integration=integration,
-                               webhook_data=webhook_data)
