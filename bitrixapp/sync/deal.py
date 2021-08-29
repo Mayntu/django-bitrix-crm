@@ -1,13 +1,15 @@
-from typing import Dict, Tuple
+from typing import Dict, Tuple, Optional
 
+from django.core.exceptions import FieldDoesNotExist
 from django.db import models
+from django.utils.functional import cached_property
 from oauth_client.models import Integration
 from rest_framework import serializers
 
 from .base import BaseSync
 from .fields import CharField
 from ..bitrix24 import get_api
-from ..models import Deal, Company, Contact, DealContact
+from ..models import Deal
 
 
 class SyncDealSerializer(serializers.ModelSerializer):
@@ -32,17 +34,19 @@ class SyncDeal(BaseSync):
     def from_valid_data(self, integration: Integration, valid_data: Dict
                         ) -> Tuple[models.Model, bool]:
         company_bx_id = valid_data.pop('company', {}).get('bx_id')
-        try:
-            company = Company.objects \
-                .get(integration=integration, bx_id=company_bx_id)
-        except Company.DoesNotExist:
-            company = None
+        company = None
+        if self.company_model:
+            company = self.company_model.objects \
+                .filter(integration=integration, bx_id=company_bx_id) \
+                .first()
         valid_data['company'] = company
         deal, deal_created = super().from_valid_data(integration, valid_data)
         self.attach_contacts(integration, deal)
         return deal, deal_created
 
     def attach_contacts(self, integration: Integration, deal: Deal) -> None:
+        if not self.contact_model or not self.deal_contact_model:
+            return
         # TODO оптмизировать производительность, лишние запросы
         api = get_api(integration=integration)
         contacts_response = api.call(
@@ -51,11 +55,36 @@ class SyncDeal(BaseSync):
             # TODO прогонять через сериализатор
             contact_bx_id = contact_raw['CONTACT_ID']
             try:
-                contact = Contact.objects \
+                contact = self.contact_model.objects \
                     .get(integration=integration, bx_id=contact_bx_id)
-                DealContact.objects.get_or_create(deal=deal, contact=contact)
-            except Contact.DoesNotExist:
+                self.deal_contact_model.objects \
+                    .get_or_create(deal=deal, contact=contact)
+            except self.contact_model.DoesNotExist:
                 continue
+
+    @cached_property
+    def company_model(self) -> Optional[models.Model]:
+        try:
+            field = self.model._meta.get_field('company')
+            return field.related_model
+        except FieldDoesNotExist:
+            return None
+
+    @cached_property
+    def contact_model(self) -> Optional[models.Model]:
+        try:
+            field = self.model._meta.get_field('contacts')
+            return field.related_model
+        except FieldDoesNotExist:
+            return None
+
+    @cached_property
+    def deal_contact_model(self) -> Optional[models.Model]:
+        try:
+            field = self.model._meta.get_field('contacts')
+            return field.remote_field.through
+        except FieldDoesNotExist:
+            return None
 
 
 def sync_deals(api, integration):
