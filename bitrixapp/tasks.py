@@ -17,7 +17,7 @@ def setup_integration_task(integration_id: int) -> None:
     if not lock_integration(integration):
         return
 
-    # TODO добавить создание полей
+    api.ensure_field_set()
     api.ensure_placement_set()
     api.ensure_webhook_set()
 

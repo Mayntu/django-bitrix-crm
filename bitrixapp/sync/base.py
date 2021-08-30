@@ -73,7 +73,8 @@ class BaseSync:
 
 
 def get_syncronizer(entity: str) -> Optional[BaseSync]:
-    sync_config = settings.BITRIXAPP_CONFIG.sync[entity.lower()]
+    entity = entity.replace('.', '_').lower()
+    sync_config = settings.BITRIXAPP_CONFIG.sync[entity]
     return import_string(sync_config.synchronizer)
 
 

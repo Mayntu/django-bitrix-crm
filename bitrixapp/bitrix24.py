@@ -191,7 +191,15 @@ class WebhookMixin:
 
 class UserFieldMixin:
 
+    def ensure_field_set(self):
+        for field in settings.BITRIXAPP_CONFIG.fields:
+            self.create_or_update_field(
+                field_info=field.field_info, scope=field.entity)
+
     def create_or_update_field(self, field_info, delete=False, scope='deal'):
+        # FIXME поддержка всех типов сущностей, не только crm
+        scope = scope.replace('_', '.').lstrip('crm.')
+
         fields = self.call(f'crm.{scope}.userfield.list')
         fields = fields['result'] if fields else []
         f = [x for x in fields if x['FIELD_NAME'] == field_info['FIELD_NAME']]

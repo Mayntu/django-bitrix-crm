@@ -9,6 +9,21 @@ class SyncConfig:
 
 
 @dataclass
+class FieldConfig:
+    # bitrix entity like crm.deal
+    entity: str
+    # {
+    # "FIELD_NAME": "MY_STRING",
+    # "EDIT_FORM_LABEL": "Моя строка",
+    # "LIST_COLUMN_LABEL": "Моя строка",
+    # "USER_TYPE_ID": "string",
+    # "XML_ID": "MY_STRING",
+    # "SETTINGS": {"DEFAULT_VALUE": "Привет, мир!"}
+    # }
+    field_info: dict
+
+
+@dataclass
 class PlacementConfig:
     # placement codename like CRM_CONTACT_DETAIL_TAB
     placement: str
@@ -29,16 +44,18 @@ class WebhookConfig:
 
 class SyncMapping(TypedDict, total=False):
     """
-    Attributes must be lowercase
+    Keys here are the names of bitrix entities (dots replaced with
+    underscores) and must be lowercase
     """
-    company: SyncConfig
-    contact: SyncConfig
-    deal: SyncConfig
+    crm_company: SyncConfig
+    crm_contact: SyncConfig
+    crm_deal: SyncConfig
 
 
 @dataclass
 class BitrixappConfig:
-    # str here is the name ob bitrix entity like deal
     sync: SyncMapping = field(default_factory=SyncMapping)
+    fields: list[FieldConfig] = field(default_factory=list)
+    # TODO поддержка конфигураций карточек
     placements: list[PlacementConfig] = field(default_factory=list)
     webhooks: list[WebhookConfig] = field(default_factory=list)

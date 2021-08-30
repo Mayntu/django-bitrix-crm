@@ -141,10 +141,11 @@ CRISPY_TEMPLATE_PACK = 'bootstrap4'
 
 BITRIXAPP_CONFIG = BitrixappConfig(
     sync=SyncMapping(
-        company=SyncConfig(synchronizer='bitrixapp.sync.company.SyncCompany'),
-        contact=SyncConfig(synchronizer='bitrixapp.sync.contact.SyncContact'),
-        deal=SyncConfig(synchronizer='bitrixapp.sync.deal.SyncDeal'),
+        crm_company=SyncConfig(synchronizer='bitrixapp.sync.company.SyncCompany'),
+        crm_contact=SyncConfig(synchronizer='bitrixapp.sync.contact.SyncContact'),
+        crm_deal=SyncConfig(synchronizer='bitrixapp.sync.deal.SyncDeal'),
     ),
+    fields=[],
     placements=[],
     webhooks=[
         WebhookConfig(event='onCrmCompanyAdd',
