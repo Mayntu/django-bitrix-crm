@@ -25,7 +25,10 @@ class SyncDealSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Deal
-        fields = ['ID', 'TITLE', 'ASSIGNED_BY_ID', 'COMPANY_ID']
+        fields = [
+            'ID', 'TITLE', 'ASSIGNED_BY_ID', 'BEGINDATE', 'CLOSEDATE',
+            'CLOSED', 'COMPANY_ID',
+        ]
 
 
 class SyncDeal(BaseSync):
