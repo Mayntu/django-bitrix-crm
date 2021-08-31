@@ -7,7 +7,7 @@ from oauth_client.models import Integration
 from rest_framework import serializers
 
 from .base import BaseSync
-from .fields import CharField
+from .fields import CharField, BooleanField
 from ..bitrix24 import get_api
 from ..models import Deal
 
@@ -17,6 +17,9 @@ class SyncDealSerializer(serializers.ModelSerializer):
     TITLE = CharField(source='title', allow_blank=True)
     ASSIGNED_BY_ID = serializers.IntegerField(
         source='assigned_by_id', allow_null=True)
+    BEGINDATE = serializers.DateField(source='begindate', allow_null=True)
+    CLOSEDATE = serializers.DateField(source='closedate', allow_null=True)
+    CLOSED = BooleanField(source='closed', allow_null=True)
     COMPANY_ID = serializers.IntegerField(
         source='company.bx_id', allow_null=True)
 
