@@ -26,6 +26,14 @@ class CharField(serializers.CharField):
         return super().validate_empty_values(data)
 
 
+class DateTimeField(serializers.DateTimeField):
+
+    def validate_empty_values(self, data):
+        if data == '':
+            data = None
+        return super().validate_empty_values(data)
+
+
 class PhoneField(serializers.CharField):
 
     def to_internal_value(self, data):

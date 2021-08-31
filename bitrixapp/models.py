@@ -49,8 +49,8 @@ class Contact(BaseContact):
 class BaseDeal(BaseBitrixModel):
     title = models.CharField(max_length=1000, blank=True)
     assigned_by_id = models.IntegerField(blank=True, null=True)
-    begindate = models.DateField(blank=True, null=True)
-    closedate = models.DateField(blank=True, null=True)
+    begindate = models.DateTimeField(blank=True, null=True)
+    closedate = models.DateTimeField(blank=True, null=True)
     closed = models.BooleanField(blank=True, null=True)
 
     class Meta(BaseBitrixModel.Meta):
