@@ -21,7 +21,7 @@ User = get_user_model()
 
 
 class UserTokenMixin:
-    user_token: UserToken
+    user_token: Optional[UserToken] = None
 
     @classmethod
     def from_credentials(cls, access_token, refresh_token, **init_kwargs):
@@ -133,8 +133,8 @@ class RetryMixin:
 
 
 class PlacementMixin:
-    integration: Integration
-    user_token: UserToken
+    integration: Optional[Integration] = None
+    user_token: Optional[UserToken] = None
 
     def list_placements(self):
         response = self.call('placement.get')
@@ -161,7 +161,7 @@ class PlacementMixin:
 
 
 class WebhookMixin:
-    integration: Integration
+    integration: Optional[Integration] = None
 
     def list_webhooks(self):
         response = self.call('event.get')
