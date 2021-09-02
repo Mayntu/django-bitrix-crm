@@ -198,7 +198,9 @@ class UserFieldMixin:
 
     def create_or_update_field(self, field_info, delete=False, scope='deal'):
         # FIXME поддержка всех типов сущностей, не только crm
-        scope = scope.replace('_', '.').lstrip('crm.')
+        scope = scope.replace('_', '.')
+        if scope.startswith('crm.'):
+            scope = scope.replace('crm.', '')
 
         fields = self.call(f'crm.{scope}.userfield.list')
         fields = fields['result'] if fields else []
