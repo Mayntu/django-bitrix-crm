@@ -55,19 +55,20 @@ class BaseSync:
 
     def from_integration(self, integration: Integration) -> None:
         api = get_api(integration=integration)
-        last_id = '0'
+        params = {
+            'order': {'ID': 'ASC'},
+            'filter': {'>ID': 0},
+            'start': -1,
+        }
+        if not self.config.save_raw:
+            params['select'] = self.serializer.Meta.fields
         while True:
-            response = api.call(self.api_method_list, params={
-                'order': {'ID': 'ASC'},
-                'filter': {'>ID': last_id},
-                'select': self.serializer.Meta.fields,
-                'start': -1,
-            })
+            response = api.call(self.api_method_list, params=params)
             if not response['result']:
                 break
 
             for raw_data in response['result']:
-                last_id = raw_data['ID']
+                params['filter']['>ID'] = raw_data['ID']
                 self.from_raw_data(integration=integration, raw_data=raw_data)
 
     def from_webhook(self, integration: Integration, webhook_data: dict

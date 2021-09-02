@@ -2,7 +2,7 @@ from django.test import TransactionTestCase
 from oauth_client.models import Integration
 from rest_framework import serializers
 
-from bitrixapp.sync.contact import SyncContact
+from bitrixapp.sync.base import get_syncronizer
 from bitrixapp.sync.deal import SyncDeal
 from bitrixapp.sync.fields import BooleanField
 from bitrixapp.tests.mixins import CeleryAlwaysEagerMixin
@@ -25,6 +25,8 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
                 self.assertEqual(s.validated_data['field'], expected)
 
     def test_sync_contact(self):
+        syncronizer = get_syncronizer(entity='crm.contact')
+
         integration, _ = Integration.objects.get_or_create(endpoint='test')
 
         raw_data = {
@@ -38,7 +40,7 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
                 'VALUE_TYPE': 'WORK'
             }]
         }
-        instance, created = SyncContact().from_raw_data(
+        instance, created = syncronizer.from_raw_data(
             integration=integration, raw_data=raw_data)
         instance.refresh_from_db()
         self.assertEqual(instance.bx_id, int(raw_data['ID']))
@@ -51,7 +53,7 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
             'LAST_NAME': None,
             'NAME': None,
         }
-        instance, created = SyncContact().from_raw_data(
+        instance, created = syncronizer.from_raw_data(
             integration=integration, raw_data=raw_data)
         instance.refresh_from_db()
         self.assertEqual(instance.bx_id, int(raw_data['ID']))
@@ -63,7 +65,7 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
             'LAST_NAME': '',
             'NAME': '',
         }
-        instance, created = SyncContact().from_raw_data(
+        instance, created = syncronizer.from_raw_data(
             integration=integration, raw_data=raw_data)
         instance.refresh_from_db()
         self.assertEqual(instance.bx_id, int(raw_data['ID']))
@@ -74,15 +76,20 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
         SyncDeal._attach_contacts = SyncDeal.attach_contacts
         SyncDeal.attach_contacts = lambda *args, **kwargs: None
 
+        syncronizer = get_syncronizer(entity='crm.deal')
+
         integration, _ = Integration.objects.get_or_create(endpoint='test')
 
         raw_data = {
             'ID': '1',
             'TITLE': 'тест',
             'ASSIGNED_BY_ID': '1',
+            'BEGINDATE': '',
+            'CLOSEDATE': '',
+            'CLOSED': 'N',
             'COMPANY_ID': None,
         }
-        instance, created = SyncDeal().from_raw_data(
+        instance, created = syncronizer.from_raw_data(
             integration=integration, raw_data=raw_data)
         instance.refresh_from_db()
         self.assertEqual(instance.bx_id, int(raw_data['ID']))
