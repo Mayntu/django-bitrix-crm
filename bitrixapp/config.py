@@ -6,6 +6,8 @@ from typing import TypedDict
 class SyncConfig:
     # import path of subclass of bitrixapp.sync.base.BaseSync (or compatible)
     synchronizer: str
+    # save raw json during sync
+    save_raw: bool = False
 
 
 @dataclass

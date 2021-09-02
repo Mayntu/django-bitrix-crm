@@ -8,6 +8,7 @@ from oauth_client.models import Integration
 from rest_framework import serializers
 
 from bitrixapp.bitrix24 import get_api
+from bitrixapp.config import SyncConfig
 
 
 class BaseSync:
@@ -26,6 +27,10 @@ class BaseSync:
     api_method_list: str  # 'crm.contact.list', 'crm.deal.list', etc.
     api_method_get: str  # 'crm.contact.get', 'crm.deal.get', etc.
 
+    def __init__(self, config: SyncConfig) -> None:
+        super().__init__()
+        self.config = config
+
     def from_valid_data(self, integration: Integration, valid_data: dict
                         ) -> tuple[models.Model, bool]:
         bx_id = valid_data.pop('bx_id')
@@ -41,6 +46,11 @@ class BaseSync:
 
         instance, created = self.from_valid_data(
             integration=integration, valid_data=serializer.validated_data)
+
+        if self.config.save_raw:
+            instance.raw_data = raw_data
+            instance.save()
+
         return instance, created
 
     def from_integration(self, integration: Integration) -> None:
@@ -72,19 +82,25 @@ class BaseSync:
                            raw_data=response['result'])
 
 
-def get_syncronizer(entity: str) -> Optional[BaseSync]:
+def get_syncronizer_config(entity: str) -> SyncConfig:
     entity = entity.replace('.', '_').lower()
-    sync_config = settings.BITRIXAPP_CONFIG.sync[entity]
-    return import_string(sync_config.synchronizer)
+    syncronizer_config = settings.BITRIXAPP_CONFIG.sync[entity]
+    return syncronizer_config
+
+
+def get_syncronizer(entity: str) -> BaseSync:
+    syncronizer_config = get_syncronizer_config(entity)
+    syncronizer_class = import_string(syncronizer_config.synchronizer)
+    return syncronizer_class(config=syncronizer_config)
 
 
 def sync_from_integration(entity: str, integration: Integration) -> None:
-    Syncronizer = get_syncronizer(entity)
-    Syncronizer().from_integration(integration=integration)
+    syncronizer = get_syncronizer(entity)
+    syncronizer.from_integration(integration=integration)
 
 
 def sync_from_webhook(entity: str, integration: Integration,
                       webhook_data: dict) -> None:
-    Syncronizer = get_syncronizer(entity)
-    Syncronizer().from_webhook(integration=integration,
-                               webhook_data=webhook_data)
+    syncronizer = get_syncronizer(entity)
+    syncronizer.from_webhook(integration=integration,
+                             webhook_data=webhook_data)

@@ -6,6 +6,7 @@ class BaseBitrixModel(models.Model):
         'oauth_client.Integration', on_delete=models.CASCADE,
         related_name='+')
     bx_id = models.IntegerField(blank=True, null=True)
+    raw_data = models.JSONField(blank=True, default=dict)
 
     class Meta:
         abstract = True
