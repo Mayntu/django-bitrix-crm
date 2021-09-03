@@ -7,7 +7,7 @@ services:
       - "8000:8000"
     volumes:
       - ".:/app/src"
-    command: python3 example_project/manage.py runserver 0.0.0.0:8000
+    command: python3 example_project/manage.py runserver 0.0.0.0:8000 --pythonpath=.
     depends_on:
       - db
 
