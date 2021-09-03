@@ -85,3 +85,21 @@ class DealContact(models.Model):
 
     def __str__(self):
         return f'{self.deal} - {self.contact}'
+
+
+class BaseDealUserField(BaseBitrixModel):
+    field_name = models.CharField(max_length=64)
+    user_type_id = models.CharField(max_length=64)
+    list = models.JSONField(blank=True, default=list)
+
+    class Meta(BaseBitrixModel.Meta):
+        abstract = True
+
+    def __str__(self):
+        return f'{self.integration} {self.bx_id} {self.field_name}'
+
+
+class DealUserField(BaseDealUserField):
+
+    class Meta(BaseDealUserField.Meta):
+        pass

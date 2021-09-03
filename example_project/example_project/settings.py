@@ -141,9 +141,14 @@ CRISPY_TEMPLATE_PACK = 'bootstrap4'
 
 BITRIXAPP_CONFIG = BitrixappConfig(
     sync=SyncMapping(
-        crm_company=SyncConfig(synchronizer='bitrixapp.sync.company.SyncCompany'),
-        crm_contact=SyncConfig(synchronizer='bitrixapp.sync.contact.SyncContact'),
-        crm_deal=SyncConfig(synchronizer='bitrixapp.sync.deal.SyncDeal'),
+        crm_company=SyncConfig(
+            synchronizer='bitrixapp.sync.company.SyncCompany'),
+        crm_contact=SyncConfig(
+            synchronizer='bitrixapp.sync.contact.SyncContact'),
+        crm_deal=SyncConfig(
+            synchronizer='bitrixapp.sync.deal.SyncDeal'),
+        crm_deal_userfield=SyncConfig(
+            synchronizer='bitrixapp.sync.deal_userfield.SyncDealUserField'),
     ),
     fields=[],
     placements=[],
