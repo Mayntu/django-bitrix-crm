@@ -60,7 +60,9 @@ class BaseSync:
             'filter': {'>ID': 0},
             'start': -1,
         }
-        if not self.config.save_raw:
+        if self.config.save_raw:
+            params['select'] = ['*', 'UF_*']
+        else:
             params['select'] = self.serializer.Meta.fields
         while True:
             response = api.call(self.api_method_list, params=params)
