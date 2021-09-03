@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from bitrixapp.models import Company, Contact, Deal, DealContact
+from bitrixapp.models import Company, Contact, Deal, DealContact, DealUserField
 
 
 @admin.register(Company)
@@ -32,3 +32,8 @@ class DealAdmin(admin.ModelAdmin):
 class DealContactAdmin(admin.ModelAdmin):
     raw_id_fields = ['deal', 'contact']
     list_display = ['__str__']
+
+
+@admin.register(DealUserField)
+class DealUserFieldAdmin(admin.ModelAdmin):
+    list_display = ['integration', 'bx_id', 'field_name']

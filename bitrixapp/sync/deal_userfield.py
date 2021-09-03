@@ -9,7 +9,7 @@ class SyncDealUserFieldSerializer(serializers.ModelSerializer):
     ID = serializers.IntegerField(source='bx_id')
     FIELD_NAME = CharField(source='field_name')
     USER_TYPE_ID = CharField(source='user_type_id')
-    LIST = serializers.JSONField(source='list', allow_blank=True)
+    LIST = serializers.JSONField(source='list')
 
     class Meta:
         model = DealUserField
