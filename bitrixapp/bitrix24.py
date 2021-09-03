@@ -200,7 +200,7 @@ class UserFieldMixin:
         # FIXME поддержка всех типов сущностей, не только crm
         scope = scope.replace('_', '.')
         if scope.startswith('crm.'):
-            scope = scope.replace('crm.', '')
+            scope = scope.replace('crm.', '', 1)
 
         fields = self.call(f'crm.{scope}.userfield.list')
         fields = fields['result'] if fields else []
