@@ -73,6 +73,11 @@ class BaseSync:
                 params['filter']['>ID'] = raw_data['ID']
                 self.from_raw_data(integration=integration, raw_data=raw_data)
 
+            # при получении пользовательских полей не работает фильтр >ID,
+            # но в ответе появляется ненулевой total, используем его для выхода
+            if response['total']:
+                break
+
     def from_webhook(self, integration: Integration, webhook_data: dict
                      ) -> None:
         api = get_api(integration=integration)

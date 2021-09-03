@@ -36,4 +36,4 @@ class DealContactAdmin(admin.ModelAdmin):
 
 @admin.register(DealUserField)
 class DealUserFieldAdmin(admin.ModelAdmin):
-    list_display = ['integration', 'bx_id', 'field_name']
+    list_display = ['integration', 'bx_id', 'field_name', 'user_type_id']
