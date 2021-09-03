@@ -39,9 +39,10 @@ class PlacementConfig:
 class WebhookConfig:
     # event name like onCrmDealAdd
     event: str
-    # import path of handler function or of subclass of
-    # bitrixapp.sync.base.BaseSync (or compatible)
-    handler: str
+    # import path of handler function (if empty, sync_entity will be used)
+    handler: str = ''
+    # bitrix entity like crm.deal (if empty, handler will be used)
+    sync_entity: str = ''
 
 
 class SyncMapping(TypedDict, total=False):

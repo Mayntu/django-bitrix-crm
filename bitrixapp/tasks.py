@@ -5,7 +5,7 @@ from oauth_client.models import Integration
 from oauth_client.utils import lock_integration, unlock_integration
 
 from .bitrix24 import get_api
-from .sync import sync_from_integration
+from .sync import sync_from_integration, sync_from_webhook
 
 
 @shared_task
@@ -47,9 +47,10 @@ def process_webhook_task(integration_id: int, webhook_data: dict) -> None:
 
     for webhook_config in settings.BITRIXAPP_CONFIG.webhooks:
         if webhook_config.event.casefold() == webhook_data['event'].casefold():
-            handler = import_string(webhook_config.handler)
-            if isinstance(handler, type) and hasattr(handler, 'from_webhook'):
-                handler().from_webhook(integration=integration,
-                                       webhook_data=webhook_data)
-            else:
+            if webhook_config.handler:
+                handler = import_string(webhook_config.handler)
                 handler(api, integration, webhook_data)
+            elif webhook_config.sync_entity:
+                sync_from_webhook(
+                    entity=webhook_config.sync_entity, integration=integration,
+                    webhook_data=webhook_data)
