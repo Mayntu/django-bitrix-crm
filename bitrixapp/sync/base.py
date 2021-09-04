@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Tuple, Optional
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -32,14 +32,14 @@ class BaseSync:
         self.config = config
 
     def from_valid_data(self, integration: Integration, valid_data: dict
-                        ) -> tuple[models.Model, bool]:
+                        ) -> Tuple[models.Model, bool]:
         bx_id = valid_data.pop('bx_id')
         instance, created = self.model.objects.update_or_create(
             integration=integration, bx_id=bx_id, defaults=valid_data)
         return instance, created
 
     def from_raw_data(self, integration: Integration, raw_data: dict
-                      ) -> tuple[models.Model, bool]:
+                      ) -> Tuple[models.Model, bool]:
         serializer = self.serializer(data=raw_data)
         if not serializer.is_valid():
             raise ValidationError(str(serializer.errors))
@@ -75,19 +75,28 @@ class BaseSync:
 
             # при получении пользовательских полей не работает фильтр >ID,
             # но в ответе появляется ненулевой total, используем его для выхода
-            if response['total']:
+            if response.get('total'):
                 break
 
     def from_webhook(self, integration: Integration, webhook_data: dict
                      ) -> None:
-        api = get_api(integration=integration)
         # TODO прогонять через сериализатор
         bx_id = int(webhook_data['data']['FIELDS']['ID'])
-        response = api.call_with_retry(self.api_method_get, params={
-            'id': bx_id,
-        })
-        self.from_raw_data(integration=integration,
-                           raw_data=response['result'])
+        self.sync_by_id(integration=integration, id=bx_id)
+
+    def sync_by_id(self, integration: Integration, id: int
+                   ) -> Tuple[Optional[models.Model], Optional[bool]]:
+        api = get_api(integration=integration)
+        params = {
+            'id': id,
+        }
+        response = api.call(self.api_method_get, params=params)
+        if 'result' in response:
+            instance, created = self.from_raw_data(
+                integration=integration, raw_data=response['result'])
+            return instance, created
+        else:
+            return None, None
 
 
 def get_syncronizer_config(entity: str) -> SyncConfig:
@@ -112,3 +121,10 @@ def sync_from_webhook(entity: str, integration: Integration,
     syncronizer = get_syncronizer(entity)
     syncronizer.from_webhook(integration=integration,
                              webhook_data=webhook_data)
+
+
+def sync_by_id(entity: str, integration: Integration, id: int
+               ) -> Tuple[Optional[models.Model], Optional[bool]]:
+    syncronizer = get_syncronizer(entity)
+    instance, created = syncronizer.sync_by_id(integration=integration, id=id)
+    return instance, created

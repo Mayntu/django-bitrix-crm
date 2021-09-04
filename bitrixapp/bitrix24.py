@@ -272,9 +272,13 @@ class Bitrix24RestHook(RetryMixin, PlacementMixin, WebhookMixin, UserFieldMixin)
 
 
 def get_api(integration: Integration) -> Union[Bitrix24RestHook, Bitrix24, None]:
+    if hasattr(integration, 'api'):
+        return integration.api
+
     if getattr(settings, 'BX_REST_HOOK', ''):
         api = Bitrix24RestHook()
         api.integration = integration
+        integration.api = api
         return api
 
     user = integration.admin
@@ -287,6 +291,7 @@ def get_api(integration: Integration) -> Union[Bitrix24RestHook, Bitrix24, None]
 
     api = Bitrix24.from_user_token(user_token=user_token)
     api.integration = integration
+    integration.api = api
     return api
 
 
