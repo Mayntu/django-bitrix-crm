@@ -1,7 +1,7 @@
 from typing import Tuple, Optional
 
 from django.conf import settings
-from django.core.exceptions import ValidationError
+from django.core.exceptions import ValidationError, FieldDoesNotExist
 from django.db import models
 from django.utils.module_loading import import_string
 from oauth_client.models import Integration
@@ -81,14 +81,14 @@ class BaseSync:
     def from_webhook(self, integration: Integration, webhook_data: dict
                      ) -> None:
         # TODO прогонять через сериализатор
-        bx_id = int(webhook_data['data']['FIELDS']['ID'])
-        self.sync_by_id(integration=integration, id=bx_id)
+        external_id = int(webhook_data['data']['FIELDS']['ID'])
+        self.from_external_id(integration=integration, external_id=external_id)
 
-    def sync_by_id(self, integration: Integration, id: int
-                   ) -> Tuple[Optional[models.Model], Optional[bool]]:
+    def from_external_id(self, integration: Integration, external_id: int
+                         ) -> Tuple[Optional[models.Model], Optional[bool]]:
         api = get_api(integration=integration)
         params = {
-            'id': id,
+            'id': external_id,
         }
         response = api.call(self.api_method_get, params=params)
         if 'result' in response:
@@ -97,6 +97,39 @@ class BaseSync:
             return instance, created
         else:
             return None, None
+
+    def get_related_model(self, field_name: str) -> Optional[models.Model]:
+        try:
+            field = self.model._meta.get_field(field_name)
+            return field.related_model
+        except FieldDoesNotExist:
+            return None
+
+    def get_thought_model(self, field_name: str) -> Optional[models.Model]:
+        try:
+            field = self.model._meta.get_field(field_name)
+            return field.remote_field.through
+        except FieldDoesNotExist:
+            return None
+
+    def attach_related(self, integration: Integration, instance: models.Model,
+                       field_name: str, entity: str, external_id: int):
+        related_model = self.get_related_model(field_name)
+        if not related_model:
+            return
+
+        related_object = getattr(instance, field_name, None)
+        related_external_id = getattr(related_object, 'external_id', None)
+        if external_id:
+            if related_external_id != external_id:
+                related_object, _ = sync_from_external_id(
+                    entity=entity, integration=integration, external_id=external_id)
+                setattr(instance, field_name, related_object)
+                instance.save()
+        else:
+            if related_object:
+                setattr(instance, field_name, None)
+                instance.save()
 
 
 def get_syncronizer_config(entity: str) -> SyncConfig:
@@ -123,8 +156,10 @@ def sync_from_webhook(entity: str, integration: Integration,
                              webhook_data=webhook_data)
 
 
-def sync_by_id(entity: str, integration: Integration, id: int
-               ) -> Tuple[Optional[models.Model], Optional[bool]]:
+def sync_from_external_id(entity: str, integration: Integration,
+                          external_id: int
+                          ) -> Tuple[Optional[models.Model], Optional[bool]]:
     syncronizer = get_syncronizer(entity)
-    instance, created = syncronizer.sync_by_id(integration=integration, id=id)
+    instance, created = syncronizer.from_external_id(integration=integration,
+                                                     external_id=external_id)
     return instance, created

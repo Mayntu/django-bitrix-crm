@@ -149,27 +149,44 @@ BITRIXAPP_CONFIG = BitrixappConfig(
             synchronizer='bitrixapp.sync.deal.SyncDeal'),
         crm_deal_userfield=SyncConfig(
             synchronizer='bitrixapp.sync.deal_userfield.SyncDealUserField'),
+        crm_dealcategory=SyncConfig(
+            synchronizer='bitrixapp.sync.dealcategory.SyncDealCategory'),
+        crm_status=SyncConfig(
+            synchronizer='bitrixapp.sync.status.SyncStatus'),
     ),
     fields=[],
     placements=[],
     webhooks=[
         WebhookConfig(event='onCrmCompanyAdd',
-                      sync_entity='crm_company'),
+                      handler='bitrixapp.sync.company.SyncCompany'),
         WebhookConfig(event='onCrmCompanyUpdate',
-                      sync_entity='crm_company'),
+                      handler='bitrixapp.sync.company.SyncCompany'),
+
         WebhookConfig(event='onCrmContactAdd',
-                      sync_entity='crm_contact'),
+                      handler='bitrixapp.sync.contact.SyncContact'),
         WebhookConfig(event='onCrmContactUpdate',
-                      sync_entity='crm_contact'),
+                      handler='bitrixapp.sync.contact.SyncContact'),
+
         WebhookConfig(event='onCrmDealAdd',
-                      sync_entity='crm_deal'),
+                      handler='bitrixapp.sync.deal.SyncDeal'),
         WebhookConfig(event='onCrmDealUpdate',
-                      sync_entity='crm_deal'),
+                      handler='bitrixapp.sync.deal.SyncDeal'),
+
         WebhookConfig(event='onCrmDealUserFieldAdd',
                       sync_entity='crm_deal_userfield'),
         WebhookConfig(event='onCrmDealUserFieldSetEnumValues',
                       sync_entity='crm_deal_userfield'),
         WebhookConfig(event='onCrmDealUserFieldUpdate',
                       sync_entity='crm_deal_userfield'),
+
+        WebhookConfig(event='onCrmDealCategoryAdd',
+                      handler='bitrixapp.sync.dealcategory.SyncDealCategory'),
+        WebhookConfig(event='onCrmDealCategoryUpdate',
+                      handler='bitrixapp.sync.dealcategory.SyncDealCategory'),
+
+        WebhookConfig(event='onCrmStatusAdd',
+                      handler='bitrixapp.sync.status.SyncStatus'),
+        WebhookConfig(event='onCrmStatusUpdate',
+                      handler='bitrixapp.sync.status.SyncStatus'),
     ],
 )

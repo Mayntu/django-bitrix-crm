@@ -54,6 +54,8 @@ class SyncMapping(TypedDict, total=False):
     crm_contact: SyncConfig
     crm_deal: SyncConfig
     crm_deal_userfield: SyncConfig
+    crm_dealcategory: SyncConfig
+    crm_status: SyncConfig
 
 
 @dataclass

@@ -1,14 +1,27 @@
+from unittest import mock
+
+from django.contrib.auth import get_user_model
 from django.test import TransactionTestCase
-from oauth_client.models import Integration
+from oauth_client.models import Integration, Provider, UserToken
 from rest_framework import serializers
 
 from bitrixapp.sync.base import get_syncronizer
-from bitrixapp.sync.deal import SyncDeal
 from bitrixapp.sync.fields import BooleanField
 from bitrixapp.tests.mixins import CeleryAlwaysEagerMixin
 
+User = get_user_model()
+
 
 class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
+
+    def setUp(self):
+        super().setUp()
+        self.admin = User.objects.create_user(username='admin')
+        self.integration = Integration.objects.create(admin=self.admin)
+        self.provider = Provider.objects.create()
+        self.user_token = UserToken.objects.create(
+            integration=self.integration, user=self.admin,
+            provider=self.provider)
 
     def test_sync_boolean(self):
         class S(serializers.Serializer):
@@ -72,13 +85,14 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
         self.assertEqual(instance.name, raw_data['NAME'])
         self.assertEqual(instance.last_name, raw_data['LAST_NAME'])
 
-    def test_sync_deal(self):
-        SyncDeal._attach_contacts = SyncDeal.attach_contacts
-        SyncDeal.attach_contacts = lambda *args, **kwargs: None
+    @mock.patch('bitrixapp.bitrix24.Bitrix24.call')
+    def test_sync_deal(self, call_mock):
+        call_mock.side_effect = [
+            {'result': {'ID': 1, 'NAME': 'test', 'IS_LOCKED': 'Y'}},
+            {'result': {'ID': 1, 'TITLE': 'test'}},
+        ]
 
         syncronizer = get_syncronizer(entity='crm.deal')
-
-        integration, _ = Integration.objects.get_or_create(endpoint='test')
 
         raw_data = {
             'ID': '1',
@@ -87,15 +101,17 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
             'BEGINDATE': '',
             'CLOSEDATE': '',
             'CLOSED': 'N',
-            'COMPANY_ID': None,
+            'CATEGORY_ID': '1',
+            'COMPANY_ID': '1',
         }
         instance, created = syncronizer.from_raw_data(
-            integration=integration, raw_data=raw_data)
+            integration=self.integration, raw_data=raw_data)
         instance.refresh_from_db()
         self.assertEqual(instance.bx_id, int(raw_data['ID']))
         self.assertEqual(instance.title, raw_data['TITLE'])
-        self.assertEqual(instance.assigned_by_id,
-                         int(raw_data['ASSIGNED_BY_ID']))
-        self.assertEqual(instance.company_id, raw_data['COMPANY_ID'])
-
-        SyncDeal.attach_contacts = SyncDeal._attach_contacts
+        self.assertEqual(
+            instance.assigned_by_id, int(raw_data['ASSIGNED_BY_ID']))
+        self.assertEqual(
+            instance.category.bx_id, int(raw_data['CATEGORY_ID']))
+        self.assertEqual(
+            instance.company.bx_id, int(raw_data['COMPANY_ID']))

@@ -24,7 +24,7 @@ class BaseCompany(BaseBitrixModel):
 
 
 class Company(BaseCompany):
-    
+
     class Meta(BaseCompany.Meta):
         pass
 
@@ -42,7 +42,7 @@ class BaseContact(BaseBitrixModel):
 
 
 class Contact(BaseContact):
-    
+
     class Meta(BaseContact.Meta):
         pass
 
@@ -62,6 +62,9 @@ class BaseDeal(BaseBitrixModel):
 
 
 class Deal(BaseDeal):
+    category = models.ForeignKey(
+        'bitrixapp.DealCategory', on_delete=models.SET_NULL, blank=True,
+        null=True)
     company = models.ForeignKey(
         'bitrixapp.Company', on_delete=models.SET_NULL, blank=True, null=True)
     contacts = models.ManyToManyField(
@@ -102,4 +105,41 @@ class BaseDealUserField(BaseBitrixModel):
 class DealUserField(BaseDealUserField):
 
     class Meta(BaseDealUserField.Meta):
+        pass
+
+
+class BaseDealCategory(BaseBitrixModel):
+    name = models.CharField(max_length=1000, blank=True)
+    is_locked = models.BooleanField(blank=True, null=True)
+
+    class Meta(BaseBitrixModel.Meta):
+        abstract = True
+
+    def __str__(self):
+        return f'{self.integration} {self.bx_id} {self.name}'
+
+
+class DealCategory(BaseDealCategory):
+
+    class Meta(BaseDealCategory.Meta):
+        pass
+
+
+class BaseStatus(BaseBitrixModel):
+    name = models.CharField(max_length=1000, blank=True)
+    entity_id = models.CharField(max_length=1000, blank=True)
+    status_id = models.CharField(max_length=1000, blank=True)
+    category_id = models.IntegerField(blank=True, null=True)
+    system = models.BooleanField(blank=True, null=True)
+
+    class Meta(BaseBitrixModel.Meta):
+        abstract = True
+
+    def __str__(self):
+        return f'{self.integration} {self.bx_id} {self.name}'
+
+
+class Status(BaseStatus):
+
+    class Meta(BaseStatus.Meta):
         pass
