@@ -39,25 +39,25 @@ class SyncDeal(BaseSync):
 
     def from_valid_data(self, integration: Integration, valid_data: Dict
                         ) -> Tuple[models.Model, bool]:
-        category_bx_id = valid_data.pop('category', {}).get('bx_id')
-        company_bx_id = valid_data.pop('company', {}).get('bx_id')
+        category_external_id = valid_data.pop('category', {}).get('bx_id')
+        company_external_id = valid_data.pop('company', {}).get('bx_id')
         deal, deal_created = super().from_valid_data(integration, valid_data)
-        self.attach_category(integration, deal, category_bx_id)
-        self.attach_company(integration, deal, company_bx_id)
+        self.attach_category(integration, deal, category_external_id)
+        self.attach_company(integration, deal, company_external_id)
         self.attach_contacts(integration, deal)
         return deal, deal_created
 
     def attach_category(self, integration: Integration, deal: Deal,
-                        category_bx_id: int) -> None:
+                        category_external_id: int) -> None:
         super().attach_related(
-            integration=integration, instance=deal,  field_name='category',
-            entity='crm.dealcategory',external_id=category_bx_id)
+            integration=integration, instance=deal, field_name='category',
+            entity='crm.dealcategory', external_id=category_external_id)
 
     def attach_company(self, integration: Integration, deal: Deal,
-                       company_bx_id: int) -> None:
+                       company_external_id: int) -> None:
         super().attach_related(
-            integration=integration, instance=deal,  field_name='company',
-            entity='crm.company',external_id=company_bx_id)
+            integration=integration, instance=deal, field_name='company',
+            entity='crm.company', external_id=company_external_id)
 
     def attach_contacts(self, integration: Integration, deal: Deal) -> None:
         contact_model = self.get_related_model('contact')

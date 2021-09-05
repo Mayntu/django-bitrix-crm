@@ -51,6 +51,10 @@ class DealCategoryAdmin(admin.ModelAdmin):
 @admin.register(Status)
 class StatusAdmin(admin.ModelAdmin):
     search_fields = [
-        'integration__endpoint', 'bx_id', 'name', 'category_id', 'entity_id'
+        'integration__endpoint', 'bx_id', 'name', 'status_id', 'category_id',
+        'entity_id',
     ]
-    list_display = ['integration', 'bx_id', 'name', 'category_id', 'entity_id']
+    list_display = [
+        'integration', 'bx_id', 'name', 'status_id', 'category_id',
+        'entity_id',
+    ]
