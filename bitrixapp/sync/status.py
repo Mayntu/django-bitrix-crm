@@ -12,7 +12,7 @@ class SyncStatusSerializer(serializers.ModelSerializer):
     STATUS_ID = CharField(source='status_id', allow_blank=True)
     CATEGORY_ID = serializers.IntegerField(
         source='category_id', allow_null=True)
-    SYSTEM = BooleanField(source='is_locked', allow_null=True)
+    SYSTEM = BooleanField(source='system', allow_null=True)
 
     class Meta:
         model = Status
