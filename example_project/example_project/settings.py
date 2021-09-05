@@ -180,13 +180,13 @@ BITRIXAPP_CONFIG = BitrixappConfig(
                       sync_entity='crm_deal_userfield'),
 
         WebhookConfig(event='onCrmDealCategoryAdd',
-                      handler='bitrixapp.sync.dealcategory.SyncDealCategory'),
+                      sync_entity='crm_dealcategory'),
         WebhookConfig(event='onCrmDealCategoryUpdate',
-                      handler='bitrixapp.sync.dealcategory.SyncDealCategory'),
+                      sync_entity='crm_dealcategory'),
 
         WebhookConfig(event='onCrmStatusAdd',
-                      handler='bitrixapp.sync.status.SyncStatus'),
+                      sync_entity='crm_status'),
         WebhookConfig(event='onCrmStatusUpdate',
-                      handler='bitrixapp.sync.status.SyncStatus'),
+                      handler='crm_status'),
     ],
 )
