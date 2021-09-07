@@ -34,7 +34,7 @@ class DateTimeField(serializers.DateTimeField):
         return super().validate_empty_values(data)
 
 
-class PhoneField(serializers.CharField):
+class PhoneField(CharField):
 
     def to_internal_value(self, data):
         try:
@@ -51,7 +51,7 @@ class PhoneField(serializers.CharField):
         return r12n
 
 
-class DownloadFileField(serializers.CharField):
+class DownloadFileField(CharField):
 
     def to_internal_value(self, data):
         try:
