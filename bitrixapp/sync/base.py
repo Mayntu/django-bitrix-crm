@@ -91,9 +91,14 @@ class BaseSync:
             'id': external_id,
         }
         response = api.call(self.api_method_get, params=params)
-        if 'result' in response:
+        raw_data = response.get('result')
+        if self.api_method_get == self.api_method_list and \
+                isinstance(raw_data, list) and \
+                len(raw_data):
+            raw_data = raw_data[0]
+        if raw_data:
             instance, created = self.from_raw_data(
-                integration=integration, raw_data=response['result'])
+                integration=integration, raw_data=raw_data)
             return instance, created
         else:
             return None, None
