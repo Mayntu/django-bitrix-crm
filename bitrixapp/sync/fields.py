@@ -49,3 +49,20 @@ class PhoneField(serializers.CharField):
             'VALUE': value,
         }]
         return r12n
+
+
+class DownloadFileField(serializers.CharField):
+
+    def to_internal_value(self, data):
+        try:
+            value = data['downloadUrl']
+        except (LookupError, TypeError):
+            self.fail('invalid')
+        return super().to_internal_value(value)
+
+    def to_representation(self, value):
+        value = super().to_representation(value)
+        r12n = [{
+            'downloadUrl': value,
+        }]
+        return r12n
