@@ -7,10 +7,10 @@ class BooleanField(serializers.BooleanField):
     может использоваться пустая строка.
     """
 
-    def validate_empty_values(self, data):
+    def run_validation(self, data=serializers.empty):
         if data == '':
             data = False
-        return super().validate_empty_values(data)
+        return super().run_validation(data)
 
 
 class CharField(serializers.CharField):
@@ -20,27 +20,30 @@ class CharField(serializers.CharField):
     виду.
     """
 
-    def validate_empty_values(self, data):
+    def run_validation(self, data=serializers.empty):
         if data is None:
             data = ''
-        return super().validate_empty_values(data)
+        return super().run_validation(data)
 
 
 class DateTimeField(serializers.DateTimeField):
 
-    def validate_empty_values(self, data):
+    def run_validation(self, data=serializers.empty):
         if data == '':
             data = None
-        return super().validate_empty_values(data)
+        return super().run_validation(data)
 
 
 class PhoneField(CharField):
+    default_error_messages = {
+        'wrong_structure': 'data must be a list of dicts with VALUE key',
+    }
 
     def to_internal_value(self, data):
         try:
             value = data[0]['VALUE']
         except (LookupError, TypeError):
-            self.fail('invalid')
+            self.fail('wrong_structure')
         return super().to_internal_value(value)
 
     def to_representation(self, value):
@@ -52,12 +55,15 @@ class PhoneField(CharField):
 
 
 class DownloadFileField(CharField):
+    default_error_messages = {
+        'wrong_structure': 'data must be a dict with downloadUrl key',
+    }
 
     def to_internal_value(self, data):
         try:
             value = data['downloadUrl']
         except (LookupError, TypeError):
-            self.fail('invalid')
+            self.fail('wrong_structure')
         return super().to_internal_value(value)
 
     def to_representation(self, value):
