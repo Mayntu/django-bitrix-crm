@@ -158,19 +158,21 @@ BITRIXAPP_CONFIG = BitrixappConfig(
     placements=[],
     webhooks=[
         WebhookConfig(event='onCrmCompanyAdd',
-                      handler='bitrixapp.sync.company.SyncCompany'),
+                      sync_entity='crm_company'),
         WebhookConfig(event='onCrmCompanyUpdate',
-                      handler='bitrixapp.sync.company.SyncCompany'),
+                      sync_entity='crm_company'),
 
         WebhookConfig(event='onCrmContactAdd',
-                      handler='bitrixapp.sync.contact.SyncContact'),
+                      sync_entity='crm_contact'),
         WebhookConfig(event='onCrmContactUpdate',
-                      handler='bitrixapp.sync.contact.SyncContact'),
+                      sync_entity='crm_contact'),
 
         WebhookConfig(event='onCrmDealAdd',
-                      handler='bitrixapp.sync.deal.SyncDeal'),
+                      sync_entity='crm_deal'),
         WebhookConfig(event='onCrmDealUpdate',
-                      handler='bitrixapp.sync.deal.SyncDeal'),
+                      sync_entity='crm_deal'),
+        WebhookConfig(event='onCrmDealDelete',
+                      sync_entity='crm_deal'),
 
         WebhookConfig(event='onCrmDealUserFieldAdd',
                       sync_entity='crm_deal_userfield'),
@@ -187,6 +189,6 @@ BITRIXAPP_CONFIG = BitrixappConfig(
         WebhookConfig(event='onCrmStatusAdd',
                       sync_entity='crm_status'),
         WebhookConfig(event='onCrmStatusUpdate',
-                      handler='crm_status'),
+                      sync_entity='crm_status'),
     ],
 )

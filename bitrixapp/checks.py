@@ -16,46 +16,65 @@ def import_paths_check(app_configs, **kwargs):
         errors.append(
             Error(
                 'No BITRIXAPP_CONFIG found',
-                hint='Check BITRIXAPP_CONFIG in settings.py.',
+                hint='Check that BITRIXAPP_CONFIG is in settings.py.',
                 id='bitrixapp.E001'
             )
         )
         return errors
 
-    for i in settings.BITRIXAPP_CONFIG.sync:
+    for entity, sync_config in settings.BITRIXAPP_CONFIG.sync.items():
         try:
-            import_string(settings.BITRIXAPP_CONFIG.sync[i].synchronizer)
+            import_string(sync_config.synchronizer)
         except ImportError:
             errors.append(
                 Error(
-                    'Synchronizer error in SyncConfig',
-                    hint=settings.BITRIXAPP_CONFIG.sync[i],
+                    'Synchronizer is not importable',
+                    hint=sync_config,
                     id='bitrixapp.E002'
                 )
             )
 
-    for i in settings.BITRIXAPP_CONFIG.placements:
+    for placement_config in settings.BITRIXAPP_CONFIG.placements:
         try:
-            reverse(i.placement)
+            reverse(placement_config.handler)
         except ValueError:
             errors.append(
                 Error(
-                    'Placement error in PlacementConfig',
-                    hint=i,
+                    'Handler is not importable',
+                    hint=placement_config,
                     id='bitrixapp.E003'
                 )
             )
 
-    for i in settings.BITRIXAPP_CONFIG.webhooks:
-        try:
-            import_string(i.handler)
-        except ImportError:
-            errors.append(
-                Error(
-                    'Handler error in WebhookConfig',
-                    hint=i,
-                    id='bitrixapp.E004'
+    for webhook_config in settings.BITRIXAPP_CONFIG.webhooks:
+        if webhook_config.handler and webhook_config.sync_entity:
+            errors.append(Error(
+                'Webhook config must have handler or sync_entity specified '
+                'but not both'
+            ))
+        elif webhook_config.handler:
+            try:
+                import_string(webhook_config.handler)
+            except ImportError:
+                errors.append(
+                    Error(
+                        'Handler is not importable',
+                        hint=webhook_config,
+                        id='bitrixapp.E004'
+                    )
                 )
-            )
+        elif webhook_config.sync_entity:
+            if not settings.BITRIXAPP_CONFIG.sync.get(webhook_config.sync_entity):
+                errors.append(
+                    Error(
+                        'Sync_entity is not defined in BITRIXAPP_CONFIG.sync',
+                        hint=webhook_config,
+                        id='bitrixapp.E004'
+                    )
+                )
+        else:
+            errors.append(Error(
+                'Webhook config must have handler or sync_entity specified'
+            ))
 
     return errors
