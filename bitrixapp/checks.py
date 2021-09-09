@@ -36,7 +36,7 @@ def import_paths_check(app_configs, **kwargs):
 
     for placement_config in settings.BITRIXAPP_CONFIG.placements:
         try:
-            reverse(placement_config.handler)
+            reverse(placement_config.handler, kwargs={'provider_id': 1})
         except ValueError:
             errors.append(
                 Error(
