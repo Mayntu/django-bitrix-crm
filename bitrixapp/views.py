@@ -7,7 +7,7 @@ from django.conf import settings
 from django.contrib.auth import get_user_model, login, logout
 from django.core.exceptions import ValidationError, ImproperlyConfigured
 from django.core.signing import Signer
-from django.db import transaction
+from django.db import transaction, IntegrityError
 from django.http import Http404, HttpResponse, HttpRequest
 from django.shortcuts import redirect, get_object_or_404
 from django.template.response import TemplateResponse
@@ -25,6 +25,7 @@ from rest_framework_tracking.mixins import LoggingMixin
 
 from bitrixapp.bitrix24 import Bitrix24
 from bitrixapp.forms import BitrixEntrypointGETForm, BitrixEntrypointPOSTForm
+from bitrixapp.models import WebhookLock
 from bitrixapp.tasks import process_webhook_task, setup_integration_task
 
 logger = getLogger('integrations')
@@ -252,17 +253,53 @@ class WebhookView(APIView):
     authentication_classes = []
     permission_classes = []
 
+    @transaction.non_atomic_requests
+    def dispatch(self, request, *args, **kwargs):
+        return super().dispatch(request, *args, **kwargs)
+
     def post(self, request, *args, **kwargs):
         webhook_data = parser.parse(request.POST.urlencode())
         logger.debug(f'Webhook recieved: {webhook_data}')
+
         signer = Signer()
         signed_integration_id = self.kwargs['signed_integration_id']
         integration_id = signer.unsign(signed_integration_id)
+
         integration = Integration.objects.get(id=integration_id)
         if integration.is_installed:
-            process_webhook_task.delay(integration_id=integration.id,
-                                       webhook_data=webhook_data)
+            if self.lock_webhook(integration=integration,
+                                 webhook_data=webhook_data):
+                process_webhook_task.delay(integration_id=integration.id,
+                                           webhook_data=webhook_data)
         return Response({'status': 'ok'})
+
+    def lock_webhook(self, integration: Integration, webhook_data: dict
+                     ) -> bool:
+        event = webhook_data['event'].upper()
+        entity_id = self.get_entity_id(webhook_data=webhook_data)
+        now = timezone.now()
+        try:
+            lock_created = WebhookLock.objects \
+                .create(integration=integration,
+                        event=event,
+                        entity_id=entity_id,
+                        lock_datetime=now)
+            return lock_created
+        except IntegrityError:
+            lock_updated = WebhookLock.objects \
+                .filter(integration=integration,
+                        event=event,
+                        entity_id=entity_id,
+                        lock_datetime__lt=now - timedelta(seconds=6)) \
+                .update(lock_datetime=now)
+            return lock_updated
+
+    def get_entity_id(self, webhook_data: dict) -> int:
+        if 'ID' in webhook_data['data']:
+            return webhook_data['data']['ID']
+        if 'FIELDS' in webhook_data['data']:
+            return webhook_data['data']['FIELDS']['ID']
+        raise NotImplementedError()
 
 
 class ProviderFormMixin:

@@ -143,3 +143,14 @@ class Status(BaseStatus):
 
     class Meta(BaseStatus.Meta):
         pass
+
+
+class WebhookLock(models.Model):
+    integration = models.ForeignKey(
+        'oauth_client.Integration', on_delete=models.CASCADE, related_name='+')
+    event = models.CharField(max_length=64)
+    entity_id = models.IntegerField()
+    lock_datetime = models.DateTimeField()
+
+    class Meta:
+        unique_together = ['integration', 'event', 'entity_id']
