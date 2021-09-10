@@ -124,7 +124,7 @@ class RetryMixin:
         errors = [
             not response,
             'result' not in response,
-            not response['result'],
+            not response.get('result'),
         ]
         if any(errors):
             sleep(5)
