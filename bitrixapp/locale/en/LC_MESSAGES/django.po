@@ -1,0 +1,151 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2021-09-11 19:02+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: templates/bitrixapp/provider_base.html:26
+msgid "Все установки"
+msgstr "All installs"
+
+#: templates/bitrixapp/provider_confirm_delete.html:7
+#, fuzzy, python-format
+msgid "Удаление %(object)s"
+msgstr "Deleting of %(object)s"
+
+#: templates/bitrixapp/provider_confirm_delete.html:11
+#, fuzzy, python-format
+msgid "Вы точно хотите удалить\" «%(object)s»?"
+msgstr "Are you shure that you want to delete '%(object)'?"
+
+#: templates/bitrixapp/provider_confirm_delete.html:12
+msgid "Подтверждаю"
+msgstr "Yes"
+
+#: templates/bitrixapp/provider_form.html:9
+#, fuzzy, python-format
+msgid "Локальная установка: %(object.name)s"
+msgstr "Local installation: %(object.name)s"
+
+#: templates/bitrixapp/provider_form.html:11
+msgid "Добавить интеграцию"
+msgstr "Add integration"
+
+#: templates/bitrixapp/provider_form.html:21
+msgid "Инструкция для приложений, использующих только API"
+msgstr "Instruction for apps using only API"
+
+#: templates/bitrixapp/provider_form.html:29
+#: templates/bitrixapp/provider_form.html:71
+msgid "Путь вашего обработчика*"
+msgstr "Your handler path"
+
+#: templates/bitrixapp/provider_form.html:33
+#: templates/bitrixapp/provider_form.html:75
+msgid "Путь для первоначальной установки"
+msgstr "First installation path"
+
+#: templates/bitrixapp/provider_form.html:41
+#: templates/bitrixapp/provider_form.html:83
+msgid "Задайте Preset как Bitrix24"
+msgstr "Set Preset as Bitrix24"
+
+#: templates/bitrixapp/provider_form.html:42
+#: templates/bitrixapp/provider_form.html:52
+#: templates/bitrixapp/provider_form.html:84
+#: templates/bitrixapp/provider_form.html:95
+msgid "Сохраните"
+msgstr "Save"
+
+#: templates/bitrixapp/provider_form.html:43
+#: templates/bitrixapp/provider_form.html:85
+msgid "Откройте ссылку https://ДОМЕН.bitrix24.ru/devops/section/standard/"
+msgstr "Open the link https://DOMAIN.bitrix24.ru/devops/section/standard/"
+
+#: templates/bitrixapp/provider_form.html:44
+#: templates/bitrixapp/provider_form.html:86
+msgid "Выберите «локальное приложение»"
+msgstr "Choose 'local app'"
+
+#: templates/bitrixapp/provider_form.html:45
+msgid ""
+"Выберите «серверное», скопируйте указанные выше ссылки «путь обработчика» и "
+"«путь\n"
+"                            установки», поставьте чекбокс\n"
+"                            «использует только API», выберите права «CRM, "
+"Календарь, Чат и уведомления, Встраивание\n"
+"                            приложений»"
+msgstr ""
+"Choose 'server', copy path's links 'handler path' and 'installation\n"
+"                            path', set checkbox\n"
+"                            'using only API', choose rights 'CRM, Calendar, "
+"Chat and notifications, Apps\n"
+"                            embedding'"
+
+#: templates/bitrixapp/provider_form.html:50
+#: templates/bitrixapp/provider_form.html:93
+msgid "Нажмите «сохранить»"
+msgstr "Press 'save'"
+
+#: templates/bitrixapp/provider_form.html:51
+#: templates/bitrixapp/provider_form.html:94
+msgid "Скопируйте сюда client_id и client_secret со страницы"
+msgstr "Copy from the page to here client_id and client_secret"
+
+#: templates/bitrixapp/provider_form.html:53
+#: templates/bitrixapp/provider_form.html:96
+msgid "Нажмите «переустановить» на портале"
+msgstr "Press 'reinstall' on site"
+
+#: templates/bitrixapp/provider_form.html:63
+msgid "Инструкция для остальных приложений"
+msgstr "Instruction for other apps"
+
+#: templates/bitrixapp/provider_form.html:82
+msgid "Задайте имя интеграци"
+msgstr "Set integration name"
+
+#: templates/bitrixapp/provider_form.html:88
+msgid ""
+"Выберите «серверное», скопируйте указанные выше ссылки «путь обработчика» и "
+"«путь\n"
+"                            установки»,\n"
+"                            задайте «Название пункта меню Russian (ru)», "
+"выберите права «CRM, Календарь, Чат и\n"
+"                            уведомления, Встраивание приложений»"
+msgstr ""
+"Choose 'server', copy path's links 'handler path' and 'installation\n"
+"                            path',\n"
+"                            set 'Menu name is Russian (ru)', choose rights "
+"'CRM, Calendar, Chat and\n"
+"                             notifications, Apps embedding'"
+
+#: templates/bitrixapp/provider_form.html:106
+msgid "Сохранить"
+msgstr "Save"
+
+#: templates/bitrixapp/provider_list.html:7
+msgid "Локальные установки приложений"
+msgstr "Local app installations"
+
+#: templates/bitrixapp/provider_list.html:9
+msgid "+ добавить локальную установку"
+msgstr "+ add local installation"
+
+#: templates/bitrixapp/provider_list.html:11
+msgid "Созданные локальные установки"
+msgstr "Created local installations"
