@@ -51,12 +51,9 @@ class UserTokenMixin:
             self.refresh_tokens()
         return super().call(method, params)
 
-    def refresh_tokens(self, **kwargs):
+    def refresh_tokens(self, **kwargs) -> dict:
         if self.user_token is None:
             return super().refresh_tokens(**kwargs)
-
-        if not self.user_token.is_expired:
-            return
 
         free = Q(refresh_lock_datetime=None)
         threshold = timezone.now() - timedelta(minutes=1)
@@ -65,32 +62,48 @@ class UserTokenMixin:
             .filter(free | locked_too_long, id=self.user_token.id) \
             .update(refresh_lock_datetime=timezone.now())
         if locked:
-            data = super().refresh_tokens(**kwargs)
-            if (self.user_token is not None) and ('access_token' in data):
-                self.user_token.access_token = data['access_token']
-                self.user_token.refresh_token = data['refresh_token']
-                self.user_token.expires_in = data['expires_in']
-                self.user_token.expires_at = \
-                    timezone.now() + timedelta(seconds=self.user_token.expires_in)
-                self.user_token.refresh_lock_datetime = None
-                self.user_token.save()
-            return data
+            data = self.refresh_and_unlock_user_token(**kwargs)
         else:
-            for attempt in range(5):
-                try:
-                    self.user_token = UserToken.objects.get(free, id=self.user_token.id)
-                except UserToken.DoesNotExist:
-                    sleep(1)
-                    continue
-                else:
-                    self._access_token = self.user_token.access_token
-                    self._refresh_token = self.user_token.refresh_token
-                    return {
-                        'access_token': self.user_token.access_token,
-                        'refresh_token': self.user_token.refresh_token,
-                    }
+            data = self.wait_for_user_token()
+        return data
+
+    def refresh_and_unlock_user_token(self, **kwargs) -> dict:
+        data = super().refresh_tokens(**kwargs)
+        if data.get('access_token') and data.get('refresh_token'):
+            self.user_token.access_token = data['access_token']
+            self.user_token.refresh_token = data['refresh_token']
+            self.user_token.expires_in = data['expires_in']
+            now = timezone.now()
+            expires_at = now + timedelta(seconds=data['expires_in'])
+            self.user_token.expires_at = expires_at
+        else:
+            msg = f'Failed to refresh token {self.user_token.id}'
+            try:
+                import sentry_sdk
+                sentry_sdk.capture_message(message=msg, level='warning')
+            except ImportError:
+                print(msg)
+        self.user_token.refresh_lock_datetime = None
+        self.user_token.save()
+        return data
+
+    def wait_for_user_token(self) -> dict:
+        for attempt in range(5):
+            try:
+                self.user_token = UserToken.objects \
+                    .get(refresh_lock_datetime=None, id=self.user_token.id)
+            except UserToken.DoesNotExist:
+                sleep(1)
+                continue
             else:
-                raise Exception('Failed to refresh token')
+                self._access_token = self.user_token.access_token
+                self._refresh_token = self.user_token.refresh_token
+                return {
+                    'access_token': self.user_token.access_token,
+                    'refresh_token': self.user_token.refresh_token,
+                }
+        else:
+            raise Exception(f'Failed to refresh token {self.user_token.id}')
 
 
 class ThrottleMixin:
@@ -105,7 +118,12 @@ class ThrottleMixin:
         if (self.called_queries > 45) and (self.last_query_time > half_second_ago):
             sleep(0.5)
 
-        response = super().call(method=method, params=params)
+        for attempt in range(5):
+            response = super().call(method=method, params=params)
+            error = response.get('error', '')
+            if error.casefold() == 'QUERY_LIMIT_EXCEEDED'.casefold():
+                sleep(0.5 * attempt)
+                continue
 
         self.called_queries += 1
         self.last_query_time = timezone.now()
@@ -301,8 +319,16 @@ def get_user_token(user: User, integration: Integration
     #  потом приложение добавили из маркета) у пары user+integration возможно
     #  появление нескольких токенов. Надо подумать, можно ли сделать что-то
     #  более правильное, чем просто взять самый новый токен
-    user_token = UserToken.objects \
-        .filter(user=user, integration=integration) \
-        .order_by('-expires_at') \
-        .first()
-    return user_token
+    tokens = list(UserToken.objects.filter(user=user, integration=integration))
+    if len(tokens) == 0:
+        return None
+    if len(tokens) == 1:
+        return tokens[0]
+    if len(tokens) > 1:
+        msg = f'Too many tokens: user {user.id}, integration {integration.id}'
+        try:
+            import sentry_sdk
+            sentry_sdk.capture_message(message=msg, level='warning')
+        except ImportError:
+            print(msg)
+        return tokens[0]
