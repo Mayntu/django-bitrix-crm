@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2021-09-11 19:02+0000\n"
+"POT-Creation-Date: 2021-09-15 22:00+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -29,7 +29,7 @@ msgstr "Deleting of %(object)s"
 
 #: templates/bitrixapp/provider_confirm_delete.html:11
 #, fuzzy, python-format
-msgid "Вы точно хотите удалить\" «%(object)s»?"
+msgid "Вы точно хотите удалить «%(object)s»?"
 msgstr "Are you shure that you want to delete '%(object)'?"
 
 #: templates/bitrixapp/provider_confirm_delete.html:12
@@ -58,6 +58,11 @@ msgstr "Your handler path"
 #: templates/bitrixapp/provider_form.html:75
 msgid "Путь для первоначальной установки"
 msgstr "First installation path"
+
+#: templates/bitrixapp/provider_form.html:40
+#: templates/bitrixapp/provider_form.html:82
+msgid "Задайте имя интеграции"
+msgstr "Set integration name"
 
 #: templates/bitrixapp/provider_form.html:41
 #: templates/bitrixapp/provider_form.html:83
@@ -114,10 +119,6 @@ msgstr "Press 'reinstall' on site"
 #: templates/bitrixapp/provider_form.html:63
 msgid "Инструкция для остальных приложений"
 msgstr "Instruction for other apps"
-
-#: templates/bitrixapp/provider_form.html:82
-msgid "Задайте имя интеграци"
-msgstr "Set integration name"
 
 #: templates/bitrixapp/provider_form.html:88
 msgid ""
