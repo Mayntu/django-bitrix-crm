@@ -1,14 +1,15 @@
 {% extends "bitrixapp/provider_base.html" %}
+{% load i18n %}
 
 {% block content %}
 
     <h1 class="h2 mt-3 mb-3 font-weight-normal">
-        Удаление {{ object }}
+        {% blocktrans %}Удаление {{ object }}{% endblocktrans %}
     </h1>
     <form method="post">
         {% csrf_token %}
-        <p>Вы точно хотите удалить "{{ object }}"?</p>
-        <input class="btn btn-danger" type="submit" value="Подтверждаю">
+        <p>{% blocktrans %}Вы точно хотите удалить" «{{ object }}»?{% endblocktrans %}</p>
+        <input class="btn btn-danger" type="submit" value="{% trans 'Подтверждаю' %}">
     </form>
 
 {% endblock %}

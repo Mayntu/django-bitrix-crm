@@ -1,13 +1,14 @@
 {% extends "bitrixapp/provider_base.html" %}
 {% load crispy_forms_tags %}
+{% load i18n %}
 
 {% block content %}
 
     <h1 class="h2 mt-3 mb-3 font-weight-normal">
         {% if object %}
-            Локальная установка: {{ object.name }}
+            {% blocktrans %}Локальная установка: {{ object.name }}{% endblocktrans %}
         {% else %}
-            Добавить интеграцию
+            {% trans 'Добавить интеграцию' %}
         {% endif %}
     </h1>
 
@@ -17,7 +18,7 @@
                 <h2 class="mb-0">
                     <button class="btn btn-link btn-block text-left" type="button" data-toggle="collapse"
                             data-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
-                        Инструкция для приложений, использующих только API
+                        {% trans 'Инструкция для приложений, использующих только API' %}
                     </button>
                 </h2>
             </div>
@@ -25,31 +26,31 @@
                 <div class="card-body">
                     {% if object %}
                         <dl>
-                            <dt>Путь вашего обработчика*</dt>
+                            <dt>{% trans 'Путь вашего обработчика*' %}</dt>
                             <dd>
                                 <code>https://{{ request.META.HTTP_HOST }}{% url 'bitrixapp:oauth2_callback_part_logged' provider_id=object.id %}</code>
                             </dd>
-                            <dt>Путь для первоначальной установки</dt>
+                            <dt>{% trans 'Путь для первоначальной установки' %}</dt>
                             <dd>
                                 <code>https://{{ request.META.HTTP_HOST }}{% url 'bitrixapp:oauth2_callback_part_logged' provider_id=object.id %}</code>
                             </dd>
                         </dl>
                     {% endif %}
                     <ol>
-                        <li>Задайте имя интеграци</li>
-                        <li>Задайте Preset как Bitrix24</li>
-                        <li>Сохраните</li>
-                        <li>Откройте ссылку https://ДОМЕН.bitrix24.ru/devops/section/standard/</li>
-                        <li>Выберите "локальное приложение"</li>
-                        <li>Выберите "серверное", скопируйте указанные выше ссылки "путь обработчика" и "путь
-                            установки", поставьте чекбокс
-                            "использует только API", выберите права "CRM, Календарь, Чат и уведомления, Встраивание
-                            приложений"
+                        <li>{% trans 'Задайте имя интеграци' %}</li>
+                        <li>{% trans 'Задайте Preset как Bitrix24' %}</li>
+                        <li>{% trans 'Сохраните' %}</li>
+                        <li>{% trans 'Откройте ссылку https://ДОМЕН.bitrix24.ru/devops/section/standard/' %}</li>
+                        <li>{% trans 'Выберите «локальное приложение»' %}</li>
+                        <li>{% blocktrans %}Выберите «серверное», скопируйте указанные выше ссылки «путь обработчика» и «путь
+                            установки», поставьте чекбокс
+                            «использует только API», выберите права «CRM, Календарь, Чат и уведомления, Встраивание
+                            приложений»{% endblocktrans %}
                         </li>
-                        <li>Нажмите "сохранить"</li>
-                        <li>Скопируйте сюда client_id и client_secret со страницы</li>
-                        <li>Сохраните</li>
-                        <li>Нажмите "переустановить" на портале</li>
+                        <li>{% trans 'Нажмите «сохранить»' %}</li>
+                        <li>{% trans 'Скопируйте сюда client_id и client_secret со страницы' %}</li>
+                        <li>{% trans 'Сохраните' %}</li>
+                        <li>{% trans 'Нажмите «переустановить» на портале' %}</li>
                     </ol>
                 </div>
             </div>
@@ -59,7 +60,7 @@
                 <h2 class="mb-0">
                     <button class="btn btn-link btn-block text-left collapsed" type="button" data-toggle="collapse"
                             data-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
-                        Инструкция для остальных приложений
+                        {% trans 'Инструкция для остальных приложений' %}
                     </button>
                 </h2>
             </div>
@@ -67,32 +68,32 @@
                 <div class="card-body">
                     {% if object %}
                         <dl>
-                            <dt>Путь вашего обработчика*</dt>
+                            <dt>{% trans 'Путь вашего обработчика*' %}</dt>
                             <dd>
                                 <code>https://{{ request.META.HTTP_HOST }}{% url 'bitrixapp:bitrix_entrypoint' provider_id=object.id %}</code>
                             </dd>
-                            <dt>Путь для первоначальной установки</dt>
+                            <dt>{% trans 'Путь для первоначальной установки' %}</dt>
                             <dd>
                                 <code>https://{{ request.META.HTTP_HOST }}{% url 'bitrixapp:bitrix_install' provider_id=object.id %}</code>
                             </dd>
                         </dl>
                     {% endif %}
                     <ol>
-                        <li>Задайте имя интеграци</li>
-                        <li>Задайте Preset как Bitrix24</li>
-                        <li>Сохраните</li>
-                        <li>Откройте ссылку https://ДОМЕН.bitrix24.ru/devops/section/standard/</li>
-                        <li>Выберите "локальное приложение"</li>
+                        <li>{% trans 'Задайте имя интеграци' %}</li>
+                        <li>{% trans 'Задайте Preset как Bitrix24' %}</li>
+                        <li>{% trans 'Сохраните' %}</li>
+                        <li>{% trans 'Откройте ссылку https://ДОМЕН.bitrix24.ru/devops/section/standard/' %}</li>
+                        <li>{% trans 'Выберите «локальное приложение»' %}</li>
                         <li>
-                            Выберите "серверное", скопируйте указанные выше ссылки "путь обработчика" и "путь
-                            установки",
-                            задайте "Название пункта меню Russian (ru)" выберите права "CRM, Календарь, Чат и
-                            уведомления, Встраивание приложений"
+                            {% blocktrans %}Выберите «серверное», скопируйте указанные выше ссылки «путь обработчика» и «путь
+                            установки»,
+                            задайте «Название пункта меню Russian (ru)», выберите права «CRM, Календарь, Чат и
+                            уведомления, Встраивание приложений»{% endblocktrans %}
                         </li>
-                        <li>Нажмите "сохранить"</li>
-                        <li>Скопируйте сюда client_id и client_secret со страницы</li>
-                        <li>Сохраните</li>
-                        <li>Нажмите "переустановить" на портале</li>
+                        <li>{% trans 'Нажмите «сохранить»' %}</li>
+                        <li>{% trans 'Скопируйте сюда client_id и client_secret со страницы' %}</li>
+                        <li>{% trans 'Сохраните' %}</li>
+                        <li>{% trans 'Нажмите «переустановить» на портале' %}</li>
                     </ol>
                 </div>
             </div>
@@ -102,7 +103,7 @@
     <form method="post" action="." class="form-signin mt-3">
         {% csrf_token %}
         {{ form|crispy }}
-        <button class="btn btn-lg btn-primary" type="submit">Сохранить</button>
+        <button class="btn btn-lg btn-primary" type="submit">{% trans 'Сохранить' %}</button>
     </form>
 
 {% endblock %}
