@@ -1,5 +1,5 @@
 from dataclasses import dataclass, field
-from typing import TypedDict
+from typing import TypedDict, List
 
 
 @dataclass
@@ -61,7 +61,7 @@ class SyncMapping(TypedDict, total=False):
 @dataclass
 class BitrixappConfig:
     sync: SyncMapping = field(default_factory=SyncMapping)
-    fields: list[FieldConfig] = field(default_factory=list)
+    fields: List[FieldConfig] = field(default_factory=list)
     # TODO поддержка конфигураций карточек
-    placements: list[PlacementConfig] = field(default_factory=list)
-    webhooks: list[WebhookConfig] = field(default_factory=list)
+    placements: List[PlacementConfig] = field(default_factory=list)
+    webhooks: List[WebhookConfig] = field(default_factory=list)
