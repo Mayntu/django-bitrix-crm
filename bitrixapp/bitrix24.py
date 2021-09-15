@@ -77,7 +77,7 @@ class UserTokenMixin:
             expires_at = now + timedelta(seconds=data['expires_in'])
             self.user_token.expires_at = expires_at
         else:
-            msg = f'Failed to refresh token {self.user_token.id}'
+            msg = f'Failed to refresh token {self.user_token.id}: {data}'
             try:
                 import sentry_sdk
                 sentry_sdk.capture_message(message=msg, level='warning')
@@ -103,7 +103,7 @@ class UserTokenMixin:
                     'refresh_token': self.user_token.refresh_token,
                 }
         else:
-            raise Exception(f'Failed to refresh token {self.user_token.id}')
+            raise Exception(f'Failed to wait for token {self.user_token.id}')
 
 
 class ThrottleMixin:
