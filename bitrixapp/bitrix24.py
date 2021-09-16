@@ -319,7 +319,9 @@ def get_user_token(user: User, integration: Integration
     #  потом приложение добавили из маркета) у пары user+integration возможно
     #  появление нескольких токенов. Надо подумать, можно ли сделать что-то
     #  более правильное, чем просто взять самый новый токен
-    tokens = list(UserToken.objects.filter(user=user, integration=integration))
+    tokens = list(UserToken.objects
+                  .filter(user=user, integration=integration)
+                  .order_by('-expires_at'))
     if len(tokens) == 0:
         return None
     if len(tokens) == 1:
