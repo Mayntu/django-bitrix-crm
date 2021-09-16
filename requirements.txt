@@ -10,3 +10,7 @@ requests
 
 # example project
 psycopg2-binary
+
+# docs
+sphinx
+sphinx-rtd-theme

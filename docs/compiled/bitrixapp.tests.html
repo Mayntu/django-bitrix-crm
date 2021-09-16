@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" >
+<head>
+  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.17.1: http://docutils.sourceforge.net/" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>bitrixapp.tests package &mdash; документация BitrixApp -</title>
+      <link rel="stylesheet" href="_static/pygments.css" type="text/css" />
+      <link rel="stylesheet" href="_static/css/theme.css" type="text/css" />
+  <!--[if lt IE 9]>
+    <script src="_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
+        <script src="_static/jquery.js"></script>
+        <script src="_static/underscore.js"></script>
+        <script src="_static/doctools.js"></script>
+        <script src="_static/translations.js"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="genindex.html" />
+    <link rel="search" title="Поиск" href="search.html" />
+    <link rel="prev" title="bitrixapp.sync package" href="bitrixapp.sync.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+            <a href="index.html" class="icon icon-home"> BitrixApp
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="bitrixapp.html">bitrixapp package</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="bitrixapp.html#subpackages">Subpackages</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="bitrixapp.sync.html">bitrixapp.sync package</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">bitrixapp.tests package</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#submodules">Submodules</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#module-bitrixapp.tests.mixins">bitrixapp.tests.mixins module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#module-bitrixapp.tests.test_sync">bitrixapp.tests.test_sync module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#module-bitrixapp.tests.test_views">bitrixapp.tests.test_views module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#module-bitrixapp.tests">Module contents</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="bitrixapp.html#submodules">Submodules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bitrixapp.html#module-bitrixapp.admin">bitrixapp.admin module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bitrixapp.html#module-bitrixapp.apps">bitrixapp.apps module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bitrixapp.html#module-bitrixapp.bitrix24">bitrixapp.bitrix24 module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bitrixapp.html#module-bitrixapp.checks">bitrixapp.checks module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bitrixapp.html#module-bitrixapp.config">bitrixapp.config module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bitrixapp.html#module-bitrixapp.forms">bitrixapp.forms module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bitrixapp.html#module-bitrixapp.models">bitrixapp.models module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bitrixapp.html#module-bitrixapp.services">bitrixapp.services module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bitrixapp.html#module-bitrixapp.tasks">bitrixapp.tasks module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bitrixapp.html#module-bitrixapp.urls">bitrixapp.urls module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bitrixapp.html#module-bitrixapp.views">bitrixapp.views module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bitrixapp.html#module-bitrixapp">Module contents</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">BitrixApp</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home"></a> &raquo;</li>
+          <li><a href="bitrixapp.html">bitrixapp package</a> &raquo;</li>
+      <li>bitrixapp.tests package</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/bitrixapp.tests.rst.txt" rel="nofollow"> Просмотреть исходный код страницы</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="bitrixapp-tests-package">
+<h1>bitrixapp.tests package<a class="headerlink" href="#bitrixapp-tests-package" title="Ссылка на этот заголовок"></a></h1>
+<section id="submodules">
+<h2>Submodules<a class="headerlink" href="#submodules" title="Ссылка на этот заголовок"></a></h2>
+</section>
+<section id="module-bitrixapp.tests.mixins">
+<span id="bitrixapp-tests-mixins-module"></span><h2>bitrixapp.tests.mixins module<a class="headerlink" href="#module-bitrixapp.tests.mixins" title="Ссылка на этот заголовок"></a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.tests.mixins.CeleryAlwaysEagerMixin">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.tests.mixins.</span></span><span class="sig-name descname"><span class="pre">CeleryAlwaysEagerMixin</span></span><a class="headerlink" href="#bitrixapp.tests.mixins.CeleryAlwaysEagerMixin" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+</div></blockquote>
+<dl class="py method">
+<dt class="sig sig-object py" id="bitrixapp.tests.mixins.CeleryAlwaysEagerMixin.setUpClass">
+<em class="property"><span class="pre">classmethod</span> </em><span class="sig-name descname"><span class="pre">setUpClass</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.tests.mixins.CeleryAlwaysEagerMixin.setUpClass" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="bitrixapp.tests.mixins.CeleryAlwaysEagerMixin.tearDownClass">
+<em class="property"><span class="pre">classmethod</span> </em><span class="sig-name descname"><span class="pre">tearDownClass</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.tests.mixins.CeleryAlwaysEagerMixin.tearDownClass" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-bitrixapp.tests.test_sync">
+<span id="bitrixapp-tests-test-sync-module"></span><h2>bitrixapp.tests.test_sync module<a class="headerlink" href="#module-bitrixapp.tests.test_sync" title="Ссылка на этот заголовок"></a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.tests.test_sync.BitrixappSyncTestCase">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.tests.test_sync.</span></span><span class="sig-name descname"><span class="pre">BitrixappSyncTestCase</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">methodName</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'runTest'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.tests.test_sync.BitrixappSyncTestCase" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <a class="reference internal" href="#bitrixapp.tests.mixins.CeleryAlwaysEagerMixin" title="bitrixapp.tests.mixins.CeleryAlwaysEagerMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.tests.mixins.CeleryAlwaysEagerMixin</span></code></a>, <code class="xref py py-class docutils literal notranslate"><span class="pre">django.test.testcases.TransactionTestCase</span></code></p>
+</div></blockquote>
+<dl class="py method">
+<dt class="sig sig-object py" id="bitrixapp.tests.test_sync.BitrixappSyncTestCase.setUp">
+<span class="sig-name descname"><span class="pre">setUp</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.tests.test_sync.BitrixappSyncTestCase.setUp" title="Ссылка на это определение"></a></dt>
+<dd><p>Hook method for setting up the test fixture before exercising it.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="bitrixapp.tests.test_sync.BitrixappSyncTestCase.test_sync_boolean">
+<span class="sig-name descname"><span class="pre">test_sync_boolean</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.tests.test_sync.BitrixappSyncTestCase.test_sync_boolean" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="bitrixapp.tests.test_sync.BitrixappSyncTestCase.test_sync_contact">
+<span class="sig-name descname"><span class="pre">test_sync_contact</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.tests.test_sync.BitrixappSyncTestCase.test_sync_contact" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="bitrixapp.tests.test_sync.BitrixappSyncTestCase.test_sync_deal">
+<span class="sig-name descname"><span class="pre">test_sync_deal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">call_mock</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.tests.test_sync.BitrixappSyncTestCase.test_sync_deal" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-bitrixapp.tests.test_views">
+<span id="bitrixapp-tests-test-views-module"></span><h2>bitrixapp.tests.test_views module<a class="headerlink" href="#module-bitrixapp.tests.test_views" title="Ссылка на этот заголовок"></a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.tests.test_views.ViewsTest">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.tests.test_views.</span></span><span class="sig-name descname"><span class="pre">ViewsTest</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">methodName</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'runTest'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.tests.test_views.ViewsTest" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <a class="reference internal" href="#bitrixapp.tests.mixins.CeleryAlwaysEagerMixin" title="bitrixapp.tests.mixins.CeleryAlwaysEagerMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.tests.mixins.CeleryAlwaysEagerMixin</span></code></a>, <code class="xref py py-class docutils literal notranslate"><span class="pre">django.test.testcases.TransactionTestCase</span></code></p>
+</div></blockquote>
+<dl class="py method">
+<dt class="sig sig-object py" id="bitrixapp.tests.test_views.ViewsTest.test_bitrix_views">
+<span class="sig-name descname"><span class="pre">test_bitrix_views</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">call_mock</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">success_url_mock</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.tests.test_views.ViewsTest.test_bitrix_views" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-bitrixapp.tests">
+<span id="module-contents"></span><h2>Module contents<a class="headerlink" href="#module-bitrixapp.tests" title="Ссылка на этот заголовок"></a></h2>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="bitrixapp.sync.html" class="btn btn-neutral float-left" title="bitrixapp.sync package" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2021, -.</p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

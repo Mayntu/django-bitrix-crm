@@ -1,0 +1,110 @@
+bitrixapp package
+=================
+
+Subpackages
+-----------
+
+.. toctree::
+   :maxdepth: 4
+
+   bitrixapp.sync
+   bitrixapp.tests
+
+Submodules
+----------
+
+bitrixapp.admin module
+----------------------
+
+.. automodule:: bitrixapp.admin
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+bitrixapp.apps module
+---------------------
+
+.. automodule:: bitrixapp.apps
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+bitrixapp.bitrix24 module
+-------------------------
+
+.. automodule:: bitrixapp.bitrix24
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+bitrixapp.checks module
+-----------------------
+
+.. automodule:: bitrixapp.checks
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+bitrixapp.config module
+-----------------------
+
+.. automodule:: bitrixapp.config
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+bitrixapp.forms module
+----------------------
+
+.. automodule:: bitrixapp.forms
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+bitrixapp.models module
+-----------------------
+
+.. automodule:: bitrixapp.models
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+bitrixapp.services module
+-------------------------
+
+.. automodule:: bitrixapp.services
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+bitrixapp.tasks module
+----------------------
+
+.. automodule:: bitrixapp.tasks
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+bitrixapp.urls module
+---------------------
+
+.. automodule:: bitrixapp.urls
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+bitrixapp.views module
+----------------------
+
+.. automodule:: bitrixapp.views
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+Module contents
+---------------
+
+.. automodule:: bitrixapp
+   :members:
+   :undoc-members:
+   :show-inheritance:

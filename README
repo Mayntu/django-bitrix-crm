@@ -1,0 +1,2 @@
+Документация находится в docs/compiled/index.html
+Для обновления документации запустите docker-compose -f docker-compose-compile-docs.yml up
