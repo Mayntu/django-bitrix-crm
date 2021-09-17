@@ -85,6 +85,8 @@ bitrixapp.tasks module
    :undoc-members:
    :show-inheritance:
 
+   .. autofunction:: bitrixapp.tasks.setup_integration_task
+
 bitrixapp.urls module
 ---------------------
 

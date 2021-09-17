@@ -1,3 +1,5 @@
+from typing import Optional
+
 from celery import shared_task
 from django.conf import settings
 from django.utils.module_loading import import_string
@@ -9,14 +11,33 @@ from .sync import sync_from_integration, sync_from_webhook
 
 
 @shared_task
-def setup_integration_task(integration_id: int) -> None:
+def setup_integration_task(integration_id: int, retry: Optional[int] = None
+                           ) -> None:
+    """
+    Порядок установки:
+
+    - блокировка интеграции
+    - установка или обновление полей, встроек и вебхуков
+    - разблокировка интеграции
+    - синхронизация всех сущностей. прописанных в ``BITRIXAPP_CONFIG.sync``
+
+    При неудачной блокировке задача перезапускается в соответствии с
+    настройками из ``BITRIXAPP_CONFIG``
+    """
     integration = Integration.objects.get(id=integration_id)
 
-    api = get_api(integration)
-
     if not lock_integration(integration):
-        return
+        CONFIG = settings.BITRIXAPP_CONFIG
+        if retry is None:  # default
+            retry = CONFIG.setup_integration_retry_attempts
+        if retry > 0:
+            setup_integration_task.apply_async(
+                kwargs={'integration_id': integration_id, 'retry': retry - 1},
+                countdown=CONFIG.setup_integration_retry_countdown)
+        else:
+            return
 
+    api = get_api(integration)
     api.ensure_field_set()
     api.ensure_placement_set()
     api.ensure_webhook_set()

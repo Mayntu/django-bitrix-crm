@@ -65,3 +65,5 @@ class BitrixappConfig:
     # TODO поддержка конфигураций карточек
     placements: List[PlacementConfig] = field(default_factory=list)
     webhooks: List[WebhookConfig] = field(default_factory=list)
+    setup_integration_retry_attempts: int = 1
+    setup_integration_retry_countdown: int = 60

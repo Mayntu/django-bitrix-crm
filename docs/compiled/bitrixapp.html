@@ -555,7 +555,7 @@ than you actually can get required object</p>
 <span id="bitrixapp-config-module"></span><h2>bitrixapp.config module<a class="headerlink" href="#module-bitrixapp.config" title="Ссылка на этот заголовок"></a></h2>
 <dl class="py class">
 <dt class="sig sig-object py" id="bitrixapp.config.BitrixappConfig">
-<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.config.</span></span><span class="sig-name descname"><span class="pre">BitrixappConfig</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">sync:</span> <span class="pre">bitrixapp.config.SyncMapping</span> <span class="pre">=</span> <span class="pre">&lt;factory&gt;</span></em>, <em class="sig-param"><span class="pre">fields:</span> <span class="pre">List[bitrixapp.config.FieldConfig]</span> <span class="pre">=</span> <span class="pre">&lt;factory&gt;</span></em>, <em class="sig-param"><span class="pre">placements:</span> <span class="pre">List[bitrixapp.config.PlacementConfig]</span> <span class="pre">=</span> <span class="pre">&lt;factory&gt;</span></em>, <em class="sig-param"><span class="pre">webhooks:</span> <span class="pre">List[bitrixapp.config.WebhookConfig]</span> <span class="pre">=</span> <span class="pre">&lt;factory&gt;</span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.config.BitrixappConfig" title="Ссылка на это определение"></a></dt>
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.config.</span></span><span class="sig-name descname"><span class="pre">BitrixappConfig</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">sync:</span> <span class="pre">bitrixapp.config.SyncMapping</span> <span class="pre">=</span> <span class="pre">&lt;factory&gt;</span></em>, <em class="sig-param"><span class="pre">fields:</span> <span class="pre">List[bitrixapp.config.FieldConfig]</span> <span class="pre">=</span> <span class="pre">&lt;factory&gt;</span></em>, <em class="sig-param"><span class="pre">placements:</span> <span class="pre">List[bitrixapp.config.PlacementConfig]</span> <span class="pre">=</span> <span class="pre">&lt;factory&gt;</span></em>, <em class="sig-param"><span class="pre">webhooks:</span> <span class="pre">List[bitrixapp.config.WebhookConfig]</span> <span class="pre">=</span> <span class="pre">&lt;factory&gt;</span></em>, <em class="sig-param"><span class="pre">setup_integration_retry_attempts:</span> <span class="pre">int</span> <span class="pre">=</span> <span class="pre">1</span></em>, <em class="sig-param"><span class="pre">setup_integration_retry_countdown:</span> <span class="pre">int</span> <span class="pre">=</span> <span class="pre">60</span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.config.BitrixappConfig" title="Ссылка на это определение"></a></dt>
 <dd><blockquote>
 <div><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 </div></blockquote>
@@ -567,6 +567,16 @@ than you actually can get required object</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.config.BitrixappConfig.placements">
 <span class="sig-name descname"><span class="pre">placements</span></span><em class="property"><span class="pre">:</span> <span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#bitrixapp.config.PlacementConfig" title="bitrixapp.config.PlacementConfig"><span class="pre">bitrixapp.config.PlacementConfig</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#bitrixapp.config.BitrixappConfig.placements" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.config.BitrixappConfig.setup_integration_retry_attempts">
+<span class="sig-name descname"><span class="pre">setup_integration_retry_attempts</span></span><em class="property"><span class="pre">:</span> <span class="pre">int</span></em><em class="property"> <span class="pre">=</span> <span class="pre">1</span></em><a class="headerlink" href="#bitrixapp.config.BitrixappConfig.setup_integration_retry_attempts" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.config.BitrixappConfig.setup_integration_retry_countdown">
+<span class="sig-name descname"><span class="pre">setup_integration_retry_countdown</span></span><em class="property"><span class="pre">:</span> <span class="pre">int</span></em><em class="property"> <span class="pre">=</span> <span class="pre">60</span></em><a class="headerlink" href="#bitrixapp.config.BitrixappConfig.setup_integration_retry_countdown" title="Ссылка на это определение"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
@@ -1742,6 +1752,20 @@ object the first time, the query is executed.</p>
 </section>
 <section id="module-bitrixapp.tasks">
 <span id="bitrixapp-tasks-module"></span><h2>bitrixapp.tasks module<a class="headerlink" href="#module-bitrixapp.tasks" title="Ссылка на этот заголовок"></a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="bitrixapp.tasks.setup_integration_task">
+<span class="sig-prename descclassname"><span class="pre">bitrixapp.tasks.</span></span><span class="sig-name descname"><span class="pre">setup_integration_task</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">integration_id</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">retry</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span> <span class="o"><span class="pre">=</span></span> <span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#bitrixapp.tasks.setup_integration_task" title="Ссылка на это определение"></a></dt>
+<dd><p>Порядок установки:</p>
+<ul class="simple">
+<li><p>блокировка интеграции</p></li>
+<li><p>установка или обновление полей, встроек и вебхуков</p></li>
+<li><p>разблокировка интеграции</p></li>
+<li><p>синхронизация всех сущностей. прописанных в <code class="docutils literal notranslate"><span class="pre">BITRIXAPP_CONFIG.sync</span></code></p></li>
+</ul>
+<p>При неудачной блокировке задача перезапускается в соответствии с
+настройками из <code class="docutils literal notranslate"><span class="pre">BITRIXAPP_CONFIG</span></code></p>
+</dd></dl>
+
 </section>
 <section id="module-bitrixapp.urls">
 <span id="bitrixapp-urls-module"></span><h2>bitrixapp.urls module<a class="headerlink" href="#module-bitrixapp.urls" title="Ссылка на этот заголовок"></a></h2>
