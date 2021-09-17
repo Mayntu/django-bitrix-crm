@@ -86,6 +86,9 @@ bitrixapp.tasks module
    :show-inheritance:
 
    .. autofunction:: bitrixapp.tasks.setup_integration_task
+   .. autofunction:: bitrixapp.tasks.sync_from_integration_task
+   .. autofunction:: bitrixapp.tasks.sync_from_all_integrations_task
+   .. autofunction:: bitrixapp.tasks.process_webhook_task
 
 bitrixapp.urls module
 ---------------------
