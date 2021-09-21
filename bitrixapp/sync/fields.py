@@ -1,5 +1,13 @@
 from rest_framework import serializers
 
+try:
+    import phonenumbers
+
+    use_phonenumbers = True
+    E164 = phonenumbers.PhoneNumberFormat.E164
+except ImportError:
+    use_phonenumbers = False
+
 
 class BooleanField(serializers.BooleanField):
     """
@@ -44,7 +52,27 @@ class PhoneField(CharField):
             value = data[0]['VALUE']
         except (LookupError, TypeError):
             self.fail('wrong_structure')
-        return super().to_internal_value(value)
+
+        value = super().to_internal_value(value)
+
+        if value and use_phonenumbers:
+            try:
+                # TODO Возможно, имеет смысл в настройках интеграции указывать
+                #  основной языковой код и включать соответствующий язык при
+                #  обработке. Код можно будет получить через
+                #  django.utils.translation.get_language. Это, конечно, не
+                #  готовый регион, но хоть что-то.
+                numobj = phonenumbers.parse(value, 'RU')
+                value = phonenumbers.format_number(numobj, E164)
+            except phonenumbers.NumberParseException as e:
+                msg = f'Failed to parse phone number "{value}"'
+                try:
+                    import sentry_sdk
+                    sentry_sdk.capture_message(message=msg, level='debug')
+                except ImportError:
+                    print(msg)
+
+        return value
 
     def to_representation(self, value):
         value = super().to_representation(value)

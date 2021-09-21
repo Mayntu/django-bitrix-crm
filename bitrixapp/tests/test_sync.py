@@ -49,7 +49,7 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
             'PHONE': [{
                 'ID': '1',
                 'TYPE_ID': 'PHONE',
-                'VALUE': '89111111111',
+                'VALUE': '8 (911) 111-11-11',
                 'VALUE_TYPE': 'WORK'
             }]
         }
@@ -59,7 +59,7 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
         self.assertEqual(instance.bx_id, int(raw_data['ID']))
         self.assertEqual(instance.name, raw_data['NAME'])
         self.assertEqual(instance.last_name, raw_data['LAST_NAME'])
-        self.assertEqual(instance.phone, raw_data['PHONE'][0]['VALUE'])
+        self.assertEqual(instance.phone, '+79111111111')
 
         raw_data = {
             'ID': '2',
