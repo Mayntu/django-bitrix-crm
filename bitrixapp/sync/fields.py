@@ -42,19 +42,13 @@ class DateTimeField(serializers.DateTimeField):
         return super().run_validation(data)
 
 
-class PhoneField(CharField):
-    default_error_messages = {
-        'wrong_structure': 'data must be a list of dicts with VALUE key',
-    }
+class SimplePhoneField(CharField):
+    """
+    Для простых текстовых полей, содержащих телефон
+    """
 
     def to_internal_value(self, data):
-        try:
-            value = data[0]['VALUE']
-        except (LookupError, TypeError):
-            self.fail('wrong_structure')
-
-        value = super().to_internal_value(value)
-
+        value = super().to_internal_value(data)
         if value and use_phonenumbers:
             try:
                 # TODO Возможно, имеет смысл в настройках интеграции указывать
@@ -71,7 +65,24 @@ class PhoneField(CharField):
                     sentry_sdk.capture_message(message=msg, level='debug')
                 except ImportError:
                     print(msg)
+        return value
 
+
+class PhoneField(SimplePhoneField):
+    """
+    Для списочных полей вида [{'VALUE': '+79111111111'}]
+    """
+    default_error_messages = {
+        'wrong_structure': 'data must be a list of dicts with VALUE key',
+    }
+
+    def to_internal_value(self, data):
+        try:
+            data = data[0]['VALUE']
+        except (LookupError, TypeError):
+            self.fail('wrong_structure')
+
+        value = super().to_internal_value(data)
         return value
 
     def to_representation(self, value):
