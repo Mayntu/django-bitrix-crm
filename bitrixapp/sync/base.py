@@ -26,6 +26,9 @@ class BaseSync:
     serializer: serializers.ModelSerializer
     api_method_list: str  # 'crm.contact.list', 'crm.deal.list', etc.
     api_method_get: str  # 'crm.contact.get', 'crm.deal.get', etc.
+    # множественные поля, такие как PHONE, EMAIL, WEB и IM, не попадают в
+    # выборку при загрузке списка объектов, если только не указать их явно
+    multifields = []
 
     def __init__(self, config: SyncConfig) -> None:
         super().__init__()
@@ -61,7 +64,7 @@ class BaseSync:
             'start': -1,
         }
         if self.config.save_raw:
-            params['select'] = ['*', 'UF_*']
+            params['select'] = ['*', 'UF_*'] + self.multifields
         else:
             params['select'] = self.serializer.Meta.fields
         while True:

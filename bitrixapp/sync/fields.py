@@ -9,6 +9,51 @@ except ImportError:
     use_phonenumbers = False
 
 
+class MultiFieldMixin:
+    """
+    В crm есть множественные поля, такие как PHONE, EMAIL, WEB и IM.
+    Обычно их обрабатывают так:
+
+    .. code-block:: python
+
+        class PhoneSerializer(Serializer):
+            VALUE = CharField()
+
+        class ContactSerializer(Serializer):
+            PHONE = PhoneSerializer(many=True)  # PHONE = [{'VALUE': '123'}]
+
+    Данный миксин предназначен для случаев, когда необходимо получить не
+    список вложенных элементов, а сразу первое значение из него:
+
+    .. code-block:: python
+
+        class PhoneMultiField(MultiFieldMixin, CharField):
+            pass
+
+        class ContactSerializer(Serializer):
+            PHONE = PhoneMultiField()  # PHONE = '123'
+    """
+    default_error_messages = {
+        'wrong_structure': 'data must be a list of dicts with VALUE key',
+    }
+
+    def to_internal_value(self, data):
+        try:
+            data = data[0]['VALUE']
+        except (LookupError, TypeError):
+            self.fail('wrong_structure')
+
+        value = super().to_internal_value(data)
+        return value
+
+    def to_representation(self, value):
+        value = super().to_representation(value)
+        r12n = [{
+            'VALUE': value,
+        }]
+        return r12n
+
+
 class BooleanField(serializers.BooleanField):
     """
     Похоже, что в битриксе в качестве отрицательного значения булева поля
@@ -34,6 +79,12 @@ class CharField(serializers.CharField):
         return super().run_validation(data)
 
 
+class CharMultiField(MultiFieldMixin, CharField):
+    """
+    Для электронной почты и других текстовых мультиполей
+    """
+
+
 class DateTimeField(serializers.DateTimeField):
 
     def run_validation(self, data=serializers.empty):
@@ -42,7 +93,7 @@ class DateTimeField(serializers.DateTimeField):
         return super().run_validation(data)
 
 
-class SimplePhoneField(CharField):
+class PhoneField(CharField):
     """
     Для простых текстовых полей, содержащих телефон
     """
@@ -68,29 +119,11 @@ class SimplePhoneField(CharField):
         return value
 
 
-class PhoneField(SimplePhoneField):
+class PhoneMultiField(MultiFieldMixin, PhoneField):
     """
-    Для списочных полей вида [{'VALUE': '+79111111111'}]
+    Для списочных полей вида ``[{'VALUE': '+79111111111'}]``
     """
-    default_error_messages = {
-        'wrong_structure': 'data must be a list of dicts with VALUE key',
-    }
-
-    def to_internal_value(self, data):
-        try:
-            data = data[0]['VALUE']
-        except (LookupError, TypeError):
-            self.fail('wrong_structure')
-
-        value = super().to_internal_value(data)
-        return value
-
-    def to_representation(self, value):
-        value = super().to_representation(value)
-        r12n = [{
-            'VALUE': value,
-        }]
-        return r12n
+    pass
 
 
 class DownloadFileField(CharField):

@@ -176,6 +176,11 @@
 <dd></dd></dl>
 
 <dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.sync.base.BaseSync.multifields">
+<span class="sig-name descname"><span class="pre">multifields</span></span><em class="property"> <span class="pre">=</span> <span class="pre">[]</span></em><a class="headerlink" href="#bitrixapp.sync.base.BaseSync.multifields" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.sync.base.BaseSync.serializer">
 <span class="sig-name descname"><span class="pre">serializer</span></span><em class="property"><span class="pre">:</span> <span class="pre">rest_framework.serializers.ModelSerializer</span></em><a class="headerlink" href="#bitrixapp.sync.base.BaseSync.serializer" title="Ссылка на это определение"></a></dt>
 <dd></dd></dl>
@@ -291,6 +296,11 @@
 <span class="sig-name descname"><span class="pre">model</span></span><a class="headerlink" href="#bitrixapp.sync.contact.SyncContact.model" title="Ссылка на это определение"></a></dt>
 <dd><p>alias of <a class="reference internal" href="bitrixapp.html#bitrixapp.models.Contact" title="bitrixapp.models.Contact"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.models.Contact</span></code></a></p>
 </dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.sync.contact.SyncContact.multifields">
+<span class="sig-name descname"><span class="pre">multifields</span></span><em class="property"> <span class="pre">=</span> <span class="pre">['PHONE',</span> <span class="pre">'EMAIL',</span> <span class="pre">'WEB',</span> <span class="pre">'IM']</span></em><a class="headerlink" href="#bitrixapp.sync.contact.SyncContact.multifields" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.sync.contact.SyncContact.serializer">
@@ -572,6 +582,15 @@ validated data.</p>
 </dd></dl>
 
 <dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.sync.fields.CharMultiField">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.sync.fields.</span></span><span class="sig-name descname"><span class="pre">CharMultiField</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.sync.fields.CharMultiField" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <a class="reference internal" href="#bitrixapp.sync.fields.MultiFieldMixin" title="bitrixapp.sync.fields.MultiFieldMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.sync.fields.MultiFieldMixin</span></code></a>, <a class="reference internal" href="#bitrixapp.sync.fields.CharField" title="bitrixapp.sync.fields.CharField"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.sync.fields.CharField</span></code></a></p>
+</div></blockquote>
+<p>Для электронной почты и других текстовых мультиполей</p>
+</dd></dl>
+
+<dl class="py class">
 <dt class="sig sig-object py" id="bitrixapp.sync.fields.DateTimeField">
 <em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.sync.fields.</span></span><span class="sig-name descname"><span class="pre">DateTimeField</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.sync.fields.DateTimeField" title="Ссылка на это определение"></a></dt>
 <dd><blockquote>
@@ -615,28 +634,68 @@ validated data.</p>
 </dd></dl>
 
 <dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.sync.fields.MultiFieldMixin">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.sync.fields.</span></span><span class="sig-name descname"><span class="pre">MultiFieldMixin</span></span><a class="headerlink" href="#bitrixapp.sync.fields.MultiFieldMixin" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+</div></blockquote>
+<p>В crm есть множественные поля, такие как PHONE, EMAIL, WEB и IM.
+Обычно их обрабатывают так:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">PhoneSerializer</span><span class="p">(</span><span class="n">Serializer</span><span class="p">):</span>
+    <span class="n">VALUE</span> <span class="o">=</span> <span class="n">CharField</span><span class="p">()</span>
+
+<span class="k">class</span> <span class="nc">ContactSerializer</span><span class="p">(</span><span class="n">Serializer</span><span class="p">):</span>
+    <span class="n">PHONE</span> <span class="o">=</span> <span class="n">PhoneSerializer</span><span class="p">(</span><span class="n">many</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>  <span class="c1"># PHONE = [{&#39;VALUE&#39;: &#39;123&#39;}]</span>
+</pre></div>
+</div>
+<p>Данный миксин предназначен для случаев, когда необходимо получить не
+список вложенных элементов, а сразу первое значение из него:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">PhoneMultiField</span><span class="p">(</span><span class="n">MultiFieldMixin</span><span class="p">,</span> <span class="n">CharField</span><span class="p">):</span>
+    <span class="k">pass</span>
+
+<span class="k">class</span> <span class="nc">ContactSerializer</span><span class="p">(</span><span class="n">Serializer</span><span class="p">):</span>
+    <span class="n">PHONE</span> <span class="o">=</span> <span class="n">PhoneMultiField</span><span class="p">()</span>  <span class="c1"># PHONE = &#39;123&#39;</span>
+</pre></div>
+</div>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.sync.fields.MultiFieldMixin.default_error_messages">
+<span class="sig-name descname"><span class="pre">default_error_messages</span></span><em class="property"> <span class="pre">=</span> <span class="pre">{'wrong_structure':</span> <span class="pre">'data</span> <span class="pre">must</span> <span class="pre">be</span> <span class="pre">a</span> <span class="pre">list</span> <span class="pre">of</span> <span class="pre">dicts</span> <span class="pre">with</span> <span class="pre">VALUE</span> <span class="pre">key'}</span></em><a class="headerlink" href="#bitrixapp.sync.fields.MultiFieldMixin.default_error_messages" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="bitrixapp.sync.fields.MultiFieldMixin.to_internal_value">
+<span class="sig-name descname"><span class="pre">to_internal_value</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.sync.fields.MultiFieldMixin.to_internal_value" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="bitrixapp.sync.fields.MultiFieldMixin.to_representation">
+<span class="sig-name descname"><span class="pre">to_representation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.sync.fields.MultiFieldMixin.to_representation" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
 <dt class="sig sig-object py" id="bitrixapp.sync.fields.PhoneField">
 <em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.sync.fields.</span></span><span class="sig-name descname"><span class="pre">PhoneField</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.sync.fields.PhoneField" title="Ссылка на это определение"></a></dt>
 <dd><blockquote>
 <div><p>Базовые классы: <a class="reference internal" href="#bitrixapp.sync.fields.CharField" title="bitrixapp.sync.fields.CharField"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.sync.fields.CharField</span></code></a></p>
 </div></blockquote>
-<dl class="py attribute">
-<dt class="sig sig-object py" id="bitrixapp.sync.fields.PhoneField.default_error_messages">
-<span class="sig-name descname"><span class="pre">default_error_messages</span></span><em class="property"> <span class="pre">=</span> <span class="pre">{'wrong_structure':</span> <span class="pre">'data</span> <span class="pre">must</span> <span class="pre">be</span> <span class="pre">a</span> <span class="pre">list</span> <span class="pre">of</span> <span class="pre">dicts</span> <span class="pre">with</span> <span class="pre">VALUE</span> <span class="pre">key'}</span></em><a class="headerlink" href="#bitrixapp.sync.fields.PhoneField.default_error_messages" title="Ссылка на это определение"></a></dt>
-<dd></dd></dl>
-
+<p>Для простых текстовых полей, содержащих телефон</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="bitrixapp.sync.fields.PhoneField.to_internal_value">
 <span class="sig-name descname"><span class="pre">to_internal_value</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.sync.fields.PhoneField.to_internal_value" title="Ссылка на это определение"></a></dt>
 <dd><p>Transform the <em>incoming</em> primitive data into a native value.</p>
 </dd></dl>
 
-<dl class="py method">
-<dt class="sig sig-object py" id="bitrixapp.sync.fields.PhoneField.to_representation">
-<span class="sig-name descname"><span class="pre">to_representation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.sync.fields.PhoneField.to_representation" title="Ссылка на это определение"></a></dt>
-<dd><p>Transform the <em>outgoing</em> native value into primitive data.</p>
 </dd></dl>
 
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.sync.fields.PhoneMultiField">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.sync.fields.</span></span><span class="sig-name descname"><span class="pre">PhoneMultiField</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.sync.fields.PhoneMultiField" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <a class="reference internal" href="#bitrixapp.sync.fields.MultiFieldMixin" title="bitrixapp.sync.fields.MultiFieldMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.sync.fields.MultiFieldMixin</span></code></a>, <a class="reference internal" href="#bitrixapp.sync.fields.PhoneField" title="bitrixapp.sync.fields.PhoneField"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.sync.fields.PhoneField</span></code></a></p>
+</div></blockquote>
+<p>Для списочных полей вида <code class="docutils literal notranslate"><span class="pre">[{'VALUE':</span> <span class="pre">'+79111111111'}]</span></code></p>
 </dd></dl>
 
 </section>
