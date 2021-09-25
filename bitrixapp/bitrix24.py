@@ -124,6 +124,8 @@ class ThrottleMixin:
             if error.casefold() == 'QUERY_LIMIT_EXCEEDED'.casefold():
                 sleep(0.5 * attempt)
                 continue
+            else:
+                break
 
         self.called_queries += 1
         self.last_query_time = timezone.now()
