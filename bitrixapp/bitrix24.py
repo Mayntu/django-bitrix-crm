@@ -15,6 +15,8 @@ from django.urls import reverse
 from django.utils import timezone
 from oauth_client.models import UserToken, Integration
 
+from bitrixapp.models import BitrixLogging
+
 logger = getLogger(__name__)
 
 User = get_user_model()
@@ -129,6 +131,28 @@ class ThrottleMixin:
 
         self.called_queries += 1
         self.last_query_time = timezone.now()
+
+        return response
+
+
+class BitrixLoggingMixin():
+    integration: Optional[Integration] = None
+
+    def call(self, method, params=None):
+        response = super().call(method=method, params=params)
+
+        error = response.get('error', '')
+        if error:
+            response = {'error': error}
+
+        request_log = BitrixLogging(
+            integration=self.integration,
+            method=method,
+            params=params,
+            response=response,
+        )
+
+        request_log.save()
 
         return response
 
@@ -248,8 +272,9 @@ class UserFieldMixin:
                     f'crm.{scope}.userfield.update', params=params)
 
 
-class Bitrix24(UserTokenMixin, ThrottleMixin, RetryMixin, PlacementMixin,
-               WebhookMixin, UserFieldMixin, pybitrix24.Bitrix24):
+class Bitrix24(UserTokenMixin, ThrottleMixin, BitrixLoggingMixin, RetryMixin,
+               PlacementMixin, WebhookMixin, UserFieldMixin,
+               pybitrix24.Bitrix24):
 
     def call_method(self, method, params=None):
         return self.call(method, params)

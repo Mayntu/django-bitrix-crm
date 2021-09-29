@@ -176,3 +176,12 @@ class Diff(models.Model):
 
     class Meta:
         pass
+
+
+class Logging(models.Model):
+    integration = models.ForeignKey(
+        'oauth_client.Integration', on_delete=models.CASCADE, related_name='+')
+    date = models.DateTimeField(auto_now=True)
+    method = models.CharField(max_length=50, null=True)
+    params = models.JSONField(null=True)
+    response = models.JSONField(null=True)

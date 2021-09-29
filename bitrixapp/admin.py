@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from bitrixapp.models import Company, Contact, Deal, DealContact, \
+from bitrixapp.models import Logging, Company, Contact, Deal, DealContact, \
     DealUserField, DealCategory, Status, WebhookLock, Diff
 
 
@@ -71,3 +71,9 @@ class WebhookLockAdmin(admin.ModelAdmin):
     raw_id_fields = ['integration']
     list_display = ['integration', 'event', 'entity_id', 'lock_datetime']
     search_fields = ['integration__endpoint', 'event', 'entity_id']
+
+
+@admin.register(BitrixLogging)
+class BitrixLoggingAdmin(admin.ModelAdmin):
+    list_display = ['integration', 'date', 'method', 'params', 'response']
+    search_fields = ['integration__endpoint', 'method', 'params', 'response']
