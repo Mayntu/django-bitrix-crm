@@ -4,7 +4,6 @@ from celery import shared_task
 from django.conf import settings
 from django.utils.module_loading import import_string
 from oauth_client.models import Integration
-from oauth_client.utils import lock_integration, unlock_integration
 
 from .bitrix24 import get_api
 from .sync import sync_from_integration, sync_from_webhook
@@ -13,39 +12,9 @@ from .sync import sync_from_integration, sync_from_webhook
 @shared_task
 def setup_integration_task(integration_id: int, retry: Optional[int] = None
                            ) -> None:
-    """
-    Порядок установки:
-
-    - блокировка интеграции
-    - установка или обновление полей, встроек и вебхуков
-    - разблокировка интеграции
-    - синхронизация всех сущностей. прописанных в ``BITRIXAPP_CONFIG.sync``
-
-    При неудачной блокировке задача перезапускается в соответствии с
-    настройками из ``BITRIXAPP_CONFIG``
-    """
     integration = Integration.objects.get(id=integration_id)
-
-    if not lock_integration(integration):
-        CONFIG = settings.BITRIXAPP_CONFIG
-        if retry is None:  # default
-            retry = CONFIG.setup_integration_retry_attempts
-        if retry > 0:
-            setup_integration_task.apply_async(
-                kwargs={'integration_id': integration_id, 'retry': retry - 1},
-                countdown=CONFIG.setup_integration_retry_countdown)
-        else:
-            return
-
-    api = get_api(integration)
-    api.ensure_field_set()
-    api.ensure_placement_set()
-    api.ensure_webhook_set()
-
-    unlock_integration(integration)
-
-    for entity in settings.BITRIXAPP_CONFIG.sync:
-        sync_from_integration(entity=entity, integration=integration)
+    Installer = import_string(settings.BITRIXAPP_CONFIG.installer)
+    Installer().install(integration=integration, retry=retry)
 
 
 @shared_task

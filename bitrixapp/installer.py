@@ -1,0 +1,57 @@
+from typing import Optional
+
+from django.conf import settings
+from oauth_client.models import Integration
+from oauth_client.utils import lock_integration, unlock_integration
+
+from bitrixapp.bitrix24 import get_api, Bitrix24
+from bitrixapp.sync import sync_from_integration
+from bitrixapp.tasks import setup_integration_task
+
+
+class Installer:
+    """
+    Порядок установки:
+
+    - блокировка интеграции
+    - установка или обновление полей, встроек и вебхуков
+    - разблокировка интеграции
+    - синхронизация всех сущностей. прописанных в ``BITRIXAPP_CONFIG.sync``
+
+    При неудачной блокировке задача установки перезапускается в соответствии с
+    настройками из ``BITRIXAPP_CONFIG``
+    """
+
+    def install(self, integration: Integration, retry: Optional[int] = None
+                ) -> None:
+        if not lock_integration(integration):
+            self.retry_later(integration, retry)
+            return
+
+        api = get_api(integration)
+        self.configure_bitrix(integration, api)
+
+        unlock_integration(integration)
+
+        self.sync_entities(integration)
+
+    def retry_later(self, integration: Integration, retry: Optional[int]
+                    ) -> None:
+        CONFIG = settings.BITRIXAPP_CONFIG
+        if retry is None:  # default
+            retry = CONFIG.setup_integration_retry_attempts
+        if retry > 0:
+            setup_integration_task.apply_async(
+                kwargs={'integration_id': integration.id,
+                        'retry': retry - 1},
+                countdown=CONFIG.setup_integration_retry_countdown)
+
+    def configure_bitrix(self, integration: Integration, api: Bitrix24
+                         ) -> None:
+        api.ensure_field_set()
+        api.ensure_placement_set()
+        api.ensure_webhook_set()
+
+    def sync_entities(self, integration: Integration) -> None:
+        for entity in settings.BITRIXAPP_CONFIG.sync:
+            sync_from_integration(entity=entity, integration=integration)
