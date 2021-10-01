@@ -15,7 +15,7 @@ from django.urls import reverse
 from django.utils import timezone
 from oauth_client.models import UserToken, Integration
 
-from bitrixapp.models import BitrixLogging
+from bitrixapp.models import Logging
 
 logger = getLogger(__name__)
 
@@ -135,24 +135,23 @@ class ThrottleMixin:
         return response
 
 
-class BitrixLoggingMixin():
+class LoggingMixin():
     integration: Optional[Integration] = None
 
     def call(self, method, params=None):
         response = super().call(method=method, params=params)
 
         error = response.get('error', '')
-        if error:
-            response = {'error': error}
+        if not error:
+            error = ''
 
-        request_log = BitrixLogging(
+        request_log = Logging.objects.create(
             integration=self.integration,
             method=method,
             params=params,
             response=response,
+            error=error,
         )
-
-        request_log.save()
 
         return response
 
@@ -272,7 +271,7 @@ class UserFieldMixin:
                     f'crm.{scope}.userfield.update', params=params)
 
 
-class Bitrix24(UserTokenMixin, ThrottleMixin, BitrixLoggingMixin, RetryMixin,
+class Bitrix24(UserTokenMixin, ThrottleMixin, LoggingMixin, RetryMixin,
                PlacementMixin, WebhookMixin, UserFieldMixin,
                pybitrix24.Bitrix24):
 

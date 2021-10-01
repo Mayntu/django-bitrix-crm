@@ -73,7 +73,11 @@ class WebhookLockAdmin(admin.ModelAdmin):
     search_fields = ['integration__endpoint', 'event', 'entity_id']
 
 
-@admin.register(BitrixLogging)
-class BitrixLoggingAdmin(admin.ModelAdmin):
-    list_display = ['integration', 'date', 'method', 'params', 'response']
-    search_fields = ['integration__endpoint', 'method', 'params', 'response']
+@admin.register(Logging)
+class LoggingAdmin(admin.ModelAdmin):
+    list_display = [
+        'integration', 'date', 'method', 'error', 'response', 'params'
+    ]
+    search_fields = [
+        'integration__endpoint', 'method', 'error', 'response', 'params'
+    ]
