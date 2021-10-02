@@ -1,3 +1,5 @@
+from django.contrib.contenttypes.fields import GenericForeignKey
+from django.contrib.contenttypes.models import ContentType
 from django.db import models
 
 
@@ -154,3 +156,21 @@ class WebhookLock(models.Model):
 
     class Meta:
         unique_together = ['integration', 'event', 'entity_id']
+
+
+class Diff(models.Model):
+    content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
+    object_id = models.PositiveIntegerField()
+    content_object = GenericForeignKey('content_type', 'object_id')
+
+    create_datetime = models.DateTimeField(auto_now_add=True)
+
+    valid_data = models.JSONField(
+        default=dict,
+        help_text='{"field_name": {"old": old_value, "new": new_value}}')
+    raw_data = models.JSONField(
+        default=dict,
+        help_text='{"key": {"old": old_value, "new": new_value}}')
+
+    class Meta:
+        pass

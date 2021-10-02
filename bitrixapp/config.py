@@ -8,6 +8,8 @@ class SyncConfig:
     synchronizer: str
     # save raw json during sync
     save_raw: bool = False
+    # save diff during sync
+    save_diff: bool = False
 
 
 @dataclass

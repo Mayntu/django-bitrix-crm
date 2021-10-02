@@ -1,10 +1,12 @@
 from unittest import mock
 
+from bitrixapp.config import BitrixappConfig, SyncMapping, SyncConfig
 from django.contrib.auth import get_user_model
-from django.test import TransactionTestCase
+from django.test import TransactionTestCase, override_settings
 from oauth_client.models import Integration, Provider, UserToken
 from rest_framework import serializers
 
+from bitrixapp.models import Diff
 from bitrixapp.sync.base import get_syncronizer
 from bitrixapp.sync.fields import BooleanField
 from bitrixapp.tests.mixins import CeleryAlwaysEagerMixin
@@ -23,7 +25,7 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
             integration=self.integration, user=self.admin,
             provider=self.provider)
 
-    def test_sync_boolean(self):
+    def test_boolean_field(self):
         class S(serializers.Serializer):
             field = BooleanField()
 
@@ -115,3 +117,145 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
             instance.category.bx_id, int(raw_data['CATEGORY_ID']))
         self.assertEqual(
             instance.company.bx_id, int(raw_data['COMPANY_ID']))
+
+    @override_settings(
+        BITRIXAPP_CONFIG=BitrixappConfig(
+            sync=SyncMapping(
+                crm_contact=SyncConfig(
+                    synchronizer='bitrixapp.sync.contact.SyncContact',
+                    save_raw=True, save_diff=True))))
+    def test_diff(self):
+        syncronizer = get_syncronizer(entity='crm.contact')
+        integration, _ = Integration.objects.get_or_create(endpoint='test')
+
+        # 1 синхронизация =====================================================
+
+        raw_data = {
+            'ID': '1',
+            'LAST_NAME': 'Василий Алибабаевич',
+            'NAME': 'Пупкин',
+            'PHONE': [{
+                'ID': '1',
+                'TYPE_ID': 'PHONE',
+                'VALUE': '8 (911) 111-11-11',
+                'VALUE_TYPE': 'WORK'
+            }]
+        }
+        syncronizer.from_raw_data(integration=integration, raw_data=raw_data)
+
+        # 2 синхронизация =====================================================
+
+        raw_data = {
+            'ID': '1',
+            'LAST_NAME': 'Батькович',
+            'NAME': 'Алибаба',
+            'PHONE': [{
+                'ID': '1',
+                'TYPE_ID': 'PHONE',
+                'VALUE': '8 (911) 222-22-22',
+                'VALUE_TYPE': 'MOBILE'
+            }]
+        }
+        syncronizer.from_raw_data(integration=integration, raw_data=raw_data)
+
+        # проверка ============================================================
+
+        self.assertQuerysetEqual(
+            Diff.objects
+                .order_by('id')
+                .values('object_id', 'valid_data', 'raw_data'),
+            [
+                {
+                    'object_id': 1,
+                    'valid_data': {
+                        'id': {
+                            'new': 1,
+                            'old': None
+                        },
+                        'name': {
+                            'new': 'Пупкин',
+                            'old': ''
+                        },
+                        'bx_id': {
+                            'new': 1,
+                            'old': None
+                        },
+                        'phone': {
+                            'new': '+79111111111',
+                            'old': ''
+                        },
+                        'last_name': {
+                            'new': 'Василий Алибабаевич',
+                            'old': ''
+                        },
+                        'integration': {
+                            'new': 2,
+                            'old': None
+                        }},
+                    'raw_data': {
+                        'ID': {
+                            'new': '1',
+                            'old': None
+                        },
+                        'NAME': {
+                            'new': 'Пупкин',
+                            'old': None
+                        },
+                        'PHONE': {
+                            'new': [{
+                                'ID': '1',
+                                'VALUE': '8 (911) 111-11-11',
+                                'TYPE_ID': 'PHONE',
+                                'VALUE_TYPE': 'WORK'
+                            }],
+                            'old': None
+                        },
+                        'LAST_NAME': {
+                            'new': 'Василий Алибабаевич',
+                            'old': None
+                        }
+                    }
+                },
+                {
+                    'object_id': 1,
+                    'valid_data': {
+                        'name': {
+                            'new': 'Алибаба',
+                            'old': 'Пупкин'
+                        },
+                        'phone': {
+                            'new': '+79112222222',
+                            'old': '+79111111111'
+                        },
+                        'last_name': {
+                            'new': 'Батькович',
+                            'old': 'Василий Алибабаевич'
+                        }
+                    },
+                    'raw_data': {
+                        'NAME': {
+                            'new': 'Алибаба',
+                            'old': 'Пупкин'
+                        },
+                        'PHONE': {
+                            'new': [{
+                                'ID': '1',
+                                'VALUE': '8 (911) 222-22-22',
+                                'TYPE_ID': 'PHONE',
+                                'VALUE_TYPE': 'MOBILE'
+                            }],
+                            'old': [{
+                                'ID': '1',
+                                'VALUE': '8 (911) 111-11-11',
+                                'TYPE_ID': 'PHONE',
+                                'VALUE_TYPE': 'WORK'
+                            }]
+                        },
+                        'LAST_NAME': {
+                            'new': 'Батькович',
+                            'old': 'Василий Алибабаевич'
+                        }
+                    }
+                }
+            ]
+        )

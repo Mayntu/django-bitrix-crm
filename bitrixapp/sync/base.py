@@ -1,4 +1,4 @@
-from typing import Tuple, Optional
+from typing import Tuple, Optional, Type
 
 from django.conf import settings
 from django.core.exceptions import ValidationError, FieldDoesNotExist
@@ -9,6 +9,7 @@ from rest_framework import serializers
 
 from bitrixapp.bitrix24 import get_api
 from bitrixapp.config import SyncConfig
+from bitrixapp.models import Diff
 
 
 class BaseSync:
@@ -22,8 +23,8 @@ class BaseSync:
     `from_webhook` принимает сингал с хука, получает данные и передаёт в
     `from_raw_data`, дальше всё то же самое.
     """
-    model: models.Model
-    serializer: serializers.ModelSerializer
+    model: Type[models.Model]
+    serializer: Type[serializers.ModelSerializer]
     api_method_list: str  # 'crm.contact.list', 'crm.deal.list', etc.
     api_method_get: str  # 'crm.contact.get', 'crm.deal.get', etc.
     # множественные поля, такие как PHONE, EMAIL, WEB и IM, не попадают в
@@ -47,12 +48,26 @@ class BaseSync:
         if not serializer.is_valid():
             raise ValidationError(str(serializer.errors))
 
+        valid_data = serializer.validated_data
+
+        old_instance = None
+        if self.config.save_diff:
+            bx_id = valid_data['bx_id']
+            try:
+                old_instance = self.model.objects \
+                    .get(integration=integration, bx_id=bx_id)
+            except self.model.DoesNotExist:
+                old_instance = self.model()
+
         instance, created = self.from_valid_data(
-            integration=integration, valid_data=serializer.validated_data)
+            integration=integration, valid_data=valid_data)
 
         if self.config.save_raw:
             instance.raw_data = raw_data
             instance.save()
+
+        if self.config.save_diff:
+            self.save_diff(old_instance, instance)
 
         return instance, created
 
@@ -139,6 +154,27 @@ class BaseSync:
             if related_object:
                 setattr(instance, field_name, None)
                 instance.save()
+
+    def save_diff(self, old_instance: models.Model,
+                  instance: models.Model) -> Diff:
+        valid_data = {}
+        raw_data = {}
+        for field in self.model._meta.concrete_fields:
+            old_value = field.value_from_object(old_instance)
+            new_value = field.value_from_object(instance)
+            if old_value != new_value:
+                if field.name == 'raw_data':
+                    for key in (old_value.keys() | new_value.keys()):
+                        old = old_value.get(key)
+                        new = new_value.get(key)
+                        if old != new:
+                            raw_data[key] = {'old': old, 'new': new}
+                else:
+                    valid_data[field.name] = {'old': old_value,
+                                              'new': new_value}
+        diff = Diff.objects.create(
+            content_object=instance, valid_data=valid_data, raw_data=raw_data)
+        return diff
 
 
 def get_syncronizer_config(entity: str) -> SyncConfig:
