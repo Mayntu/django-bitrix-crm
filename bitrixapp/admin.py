@@ -1,7 +1,7 @@
 from django.contrib import admin
 
 from bitrixapp.models import Company, Contact, Deal, DealContact, \
-    DealUserField, DealCategory, Status, WebhookLock
+    DealUserField, DealCategory, Status, WebhookLock, Diff
 
 
 @admin.register(Company)
@@ -46,6 +46,12 @@ class DealCategoryAdmin(admin.ModelAdmin):
         'integration__endpoint', 'bx_id', 'name',
     ]
     list_display = ['integration', 'bx_id', 'name']
+
+
+@admin.register(Diff)
+class DiffAdmin(admin.ModelAdmin):
+    list_display = ['content_type', 'object_id', 'create_datetime']
+    search_fields = ['object_id']
 
 
 @admin.register(Status)
