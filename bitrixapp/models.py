@@ -1,5 +1,6 @@
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
+from django.core.serializers.json import DjangoJSONEncoder
 from django.db import models
 
 
@@ -8,7 +9,8 @@ class BaseBitrixModel(models.Model):
         'oauth_client.Integration', on_delete=models.CASCADE,
         related_name='+')
     bx_id = models.IntegerField(blank=True, null=True)
-    raw_data = models.JSONField(blank=True, default=dict)
+    raw_data = models.JSONField(
+        blank=True, default=dict, encoder=DjangoJSONEncoder)
 
     class Meta:
         abstract = True
@@ -166,10 +168,10 @@ class Diff(models.Model):
     create_datetime = models.DateTimeField(auto_now_add=True)
 
     valid_data = models.JSONField(
-        default=dict,
+        default=dict, encoder=DjangoJSONEncoder,
         help_text='{"field_name": {"old": old_value, "new": new_value}}')
     raw_data = models.JSONField(
-        default=dict,
+        default=dict, encoder=DjangoJSONEncoder,
         help_text='{"key": {"old": old_value, "new": new_value}}')
 
     class Meta:

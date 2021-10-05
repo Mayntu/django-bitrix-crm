@@ -1,3 +1,4 @@
+import datetime
 from unittest import mock
 
 from bitrixapp.config import BitrixappConfig, SyncMapping, SyncConfig
@@ -124,7 +125,7 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
                 crm_contact=SyncConfig(
                     synchronizer='bitrixapp.sync.contact.SyncContact',
                     save_raw=True, save_diff=True))))
-    def test_diff(self):
+    def test_crm_contact_diff(self):
         syncronizer = get_syncronizer(entity='crm.contact')
         integration, _ = Integration.objects.get_or_create(endpoint='test')
 
@@ -254,6 +255,120 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
                         'LAST_NAME': {
                             'new': 'Батькович',
                             'old': 'Василий Алибабаевич'
+                        }
+                    }
+                }
+            ]
+        )
+
+    @override_settings(
+        BITRIXAPP_CONFIG=BitrixappConfig(
+            sync=SyncMapping(
+                crm_deal=SyncConfig(
+                    synchronizer='bitrixapp.sync.deal.SyncDeal',
+                    save_raw=True, save_diff=True))))
+    def test_crm_deal_diff(self):
+        syncronizer = get_syncronizer(entity='crm.deal')
+        integration, _ = Integration.objects.get_or_create(endpoint='test')
+
+        # 1 синхронизация =====================================================
+
+        raw_data = {
+            'ID': '1',
+            'TITLE': 'тест',
+            'ASSIGNED_BY_ID': None,
+            'BEGINDATE': datetime.datetime(2021, 10, 5, 0, 0, 0),
+            'CLOSEDATE': '',
+            'CLOSED': 'N',
+            'CATEGORY_ID': None,
+            'COMPANY_ID': None,
+        }
+        syncronizer.from_raw_data(integration=integration, raw_data=raw_data)
+
+        # 2 синхронизация =====================================================
+
+        raw_data = {
+            'ID': '1',
+            'TITLE': 'тест',
+            'ASSIGNED_BY_ID': None,
+            'BEGINDATE': datetime.datetime(2021, 10, 5, 0, 0, 1),
+            'CLOSEDATE': '',
+            'CLOSED': 'N',
+            'CATEGORY_ID': None,
+            'COMPANY_ID': None,
+        }
+        syncronizer.from_raw_data(integration=integration, raw_data=raw_data)
+
+        # проверка ============================================================
+
+        self.assertQuerysetEqual(
+            Diff.objects
+                .order_by('id')
+                .values('object_id', 'valid_data', 'raw_data'),
+            [
+                {
+                    'object_id': 1,
+                    'valid_data': {
+                        'id': {
+                            'new': 1,
+                            'old': None
+                        },
+                        'bx_id': {
+                            'new': 1,
+                            'old': None
+                        },
+                        'title': {
+                            'new': 'тест',
+                            'old': ''
+                        },
+                        'closed': {
+                            'new': False,
+                            'old': None
+                        },
+                        'begindate': {
+                            'new': '2021-10-05T00:00:00Z',
+                            'old': None
+                        },
+                        'integration': {
+                            'new': 2,
+                            'old': None
+                        }
+                    },
+                    'raw_data': {
+                        'ID': {
+                            'new': '1',
+                            'old': None
+                        },
+                        'TITLE': {
+                            'new': 'тест',
+                            'old': None
+                        },
+                        'CLOSED': {
+                            'new': 'N',
+                            'old': None
+                        },
+                        'BEGINDATE': {
+                            'new': '2021-10-05T00:00:00',
+                            'old': None
+                        },
+                        'CLOSEDATE': {
+                            'new': '',
+                            'old': None
+                        }
+                    }
+                },
+                {
+                    'object_id': 1,
+                    'valid_data': {
+                        'begindate': {
+                            'new': '2021-10-05T00:00:01Z',
+                            'old': '2021-10-05T00:00:00Z'
+                        }
+                    },
+                    'raw_data': {
+                        'BEGINDATE': {
+                            'new': '2021-10-05T00:00:01',
+                            'old': '2021-10-05T00:00:00'
                         }
                     }
                 }
