@@ -180,10 +180,9 @@ class Diff(models.Model):
 
 class Logging(models.Model):
     integration = models.ForeignKey(
-        'oauth_client.Integration', on_delete=models.CASCADE, related_name='+',
-        null=True)
+        'oauth_client.Integration', on_delete=models.CASCADE, related_name='+')
     date = models.DateTimeField(auto_now=True)
-    method = models.CharField(max_length=50, null=True)
+    method = models.CharField(max_length=50)
     params = models.JSONField(null=True)
     response = models.JSONField(null=True)
-    error = models.CharField(max_length=255, null=True)
+    error = models.BooleanField()

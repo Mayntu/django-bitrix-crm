@@ -141,9 +141,7 @@ class LoggingMixin():
     def call(self, method, params=None):
         response = super().call(method=method, params=params)
 
-        error = response.get('error', '')
-        if not error:
-            error = ''
+        error = True if response.get('error', '') else False
 
         request_log = Logging.objects.create(
             integration=self.integration,
@@ -271,9 +269,9 @@ class UserFieldMixin:
                     f'crm.{scope}.userfield.update', params=params)
 
 
-class Bitrix24(UserTokenMixin, ThrottleMixin, LoggingMixin, RetryMixin,
+class Bitrix24(UserTokenMixin, ThrottleMixin, RetryMixin,
                PlacementMixin, WebhookMixin, UserFieldMixin,
-               pybitrix24.Bitrix24):
+               LoggingMixin, pybitrix24.Bitrix24):
 
     def call_method(self, method, params=None):
         return self.call(method, params)
