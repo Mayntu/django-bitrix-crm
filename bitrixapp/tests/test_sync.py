@@ -190,7 +190,7 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
                             'old': ''
                         },
                         'integration': {
-                            'new': 2,
+                            'new': integration.id,
                             'old': None
                         }},
                     'raw_data': {
@@ -330,7 +330,7 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
                             'old': None
                         },
                         'integration': {
-                            'new': 2,
+                            'new': integration.id,
                             'old': None
                         }
                     },
