@@ -186,7 +186,7 @@ class Logging(models.Model):
         'oauth_client.Integration', on_delete=models.CASCADE, related_name='+')
     date = models.DateTimeField(auto_now=True)
     method = models.CharField(max_length=50)
-    params = models.JSONField(default=dict)
+    params = models.JSONField(default=dict, null=True)
     response = models.JSONField(default=dict)
     error = models.BooleanField()
 
