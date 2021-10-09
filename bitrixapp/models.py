@@ -74,6 +74,8 @@ class Deal(BaseDeal):
     contacts = models.ManyToManyField(
         'bitrixapp.Contact', related_name='deals',
         through='bitrixapp.DealContact', blank=True)
+    status = models.ForeignKey(
+        'bitrixapp.Status', on_delete=models.SET_NULL, blank=True, null=True)
 
     class Meta(BaseDeal.Meta):
         pass
@@ -115,6 +117,7 @@ class DealUserField(BaseDealUserField):
 class BaseDealCategory(BaseBitrixModel):
     name = models.CharField(max_length=1000, blank=True)
     is_locked = models.BooleanField(blank=True, null=True)
+    status_entity_id = models.CharField(max_length=32, blank=True)
 
     class Meta(BaseBitrixModel.Meta):
         abstract = True

@@ -22,12 +22,13 @@ class SyncDealSerializer(serializers.ModelSerializer):
         source='category.bx_id', allow_null=True)
     COMPANY_ID = serializers.IntegerField(
         source='company.bx_id', allow_null=True)
+    STAGE_ID = CharField(source='status.status_id', allow_blank=True)
 
     class Meta:
         model = Deal
         fields = [
             'ID', 'TITLE', 'ASSIGNED_BY_ID', 'BEGINDATE', 'CLOSEDATE',
-            'CLOSED', 'CATEGORY_ID', 'COMPANY_ID',
+            'CLOSED', 'CATEGORY_ID', 'COMPANY_ID', 'STAGE_ID',
         ]
 
 
@@ -41,10 +42,12 @@ class SyncDeal(BaseSync):
                         ) -> Tuple[models.Model, bool]:
         category_external_id = valid_data.pop('category', {}).get('bx_id')
         company_external_id = valid_data.pop('company', {}).get('bx_id')
+        status_id = valid_data.pop('status', {}).get('status_id', '')
         deal, deal_created = super().from_valid_data(integration, valid_data)
         self.attach_category(integration, deal, category_external_id)
         self.attach_company(integration, deal, company_external_id)
         self.attach_contacts(integration, deal)
+        self.attach_status(integration, deal, status_id)
         return deal, deal_created
 
     def attach_category(self, integration: Integration, deal: Deal,
@@ -58,6 +61,42 @@ class SyncDeal(BaseSync):
         super().attach_related(
             integration=integration, instance=deal, field_name='company',
             entity='crm.company', external_id=company_external_id)
+
+    def attach_status(self, integration: Integration, deal: Deal,
+                      status_id: str) -> None:
+        if status_id:
+            existing_status_id = getattr(deal.status, 'status_id', '')
+            if existing_status_id != status_id:
+                entity_id = deal.category.status_entity_id
+                status_model = self.get_thought_model('status')
+                status_qs = status_model.objects \
+                    .filter(integration=integration,
+                            entity_id=entity_id, status_id=status_id) \
+                    .order_by('id')
+                if len(status_qs) == 0:
+                    msg = f'Too few statuses: deal {deal.id}, statuses ' \
+                            f'{status_qs.values_list("id", flat=True)}'
+                    try:
+                        import sentry_sdk
+                        sentry_sdk.capture_message(message=msg,
+                                                   level='warning')
+                    except ImportError:
+                        print(msg)
+                elif len(status_qs) > 1:
+                    msg = f'Too many statuses: deal {deal.id}, statuses ' \
+                            f'{status_qs.values_list("id", flat=True)}'
+                    try:
+                        import sentry_sdk
+                        sentry_sdk.capture_message(message=msg,
+                                                   level='warning')
+                    except ImportError:
+                        print(msg)
+                deal.status = status_qs.first()
+                deal.save()
+        else:
+            if deal.status:
+                deal.status = None
+                deal.save()
 
     def attach_contacts(self, integration: Integration, deal: Deal) -> None:
         contact_model = self.get_related_model('contact')

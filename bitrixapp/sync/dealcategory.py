@@ -1,7 +1,12 @@
+from typing import Tuple
+
+from django.db import models
+from oauth_client.models import Integration
 from rest_framework import serializers
 
 from .base import BaseSync
 from .fields import BooleanField, CharField
+from ..bitrix24 import get_api
 from ..models import DealCategory
 
 
@@ -20,3 +25,22 @@ class SyncDealCategory(BaseSync):
     serializer = SyncDealCategorySerializer
     api_method_list = 'crm.dealcategory.list'
     api_method_get = 'crm.dealcategory.get'
+
+    def from_valid_data(self, integration: Integration, valid_data: dict
+                        ) -> Tuple[models.Model, bool]:
+        dealcategory, created = super().from_valid_data(integration, valid_data)
+        self.set_status_entity_id(integration=integration,
+                                  dealcategory=dealcategory)
+        return dealcategory, created
+
+    def set_status_entity_id(self, integration: Integration,
+                             dealcategory: DealCategory) -> None:
+        api = get_api(integration=integration)
+        params = {
+            'id': dealcategory.bx_id,
+        }
+        response = api.call('crm.dealcategory.status', params=params)
+        raw_data = str(response.get('result', ''))
+        if raw_data != dealcategory.status_entity_id:
+            dealcategory.status_entity_id = raw_data
+            dealcategory.save()

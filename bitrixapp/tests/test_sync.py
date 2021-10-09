@@ -16,6 +16,7 @@ User = get_user_model()
 
 
 class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
+    maxDiff = None
 
     def setUp(self):
         super().setUp()
@@ -91,7 +92,11 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
     @mock.patch('bitrixapp.bitrix24.Bitrix24.call')
     def test_sync_deal(self, call_mock):
         call_mock.side_effect = [
+            # dealcategory
             {'result': {'ID': 1, 'NAME': 'test', 'IS_LOCKED': 'Y'}},
+            # dealcategory.status_entity_id
+            {'result': 'DEAL_STAGE'},
+            # company
             {'result': {'ID': 1, 'TITLE': 'test'}},
         ]
 
@@ -106,6 +111,7 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
             'CLOSED': 'N',
             'CATEGORY_ID': '1',
             'COMPANY_ID': '1',
+            'STAGE_ID': '',
         }
         instance, created = syncronizer.from_raw_data(
             integration=self.integration, raw_data=raw_data)
@@ -116,6 +122,8 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
             instance.assigned_by_id, int(raw_data['ASSIGNED_BY_ID']))
         self.assertEqual(
             instance.category.bx_id, int(raw_data['CATEGORY_ID']))
+        self.assertEqual(
+            instance.category.status_entity_id, 'DEAL_STAGE')
         self.assertEqual(
             instance.company.bx_id, int(raw_data['COMPANY_ID']))
 
@@ -282,6 +290,7 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
             'CLOSED': 'N',
             'CATEGORY_ID': None,
             'COMPANY_ID': None,
+            'STAGE_ID': '',
         }
         syncronizer.from_raw_data(integration=integration, raw_data=raw_data)
 
@@ -296,6 +305,7 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
             'CLOSED': 'N',
             'CATEGORY_ID': None,
             'COMPANY_ID': None,
+            'STAGE_ID': '',
         }
         syncronizer.from_raw_data(integration=integration, raw_data=raw_data)
 
@@ -354,7 +364,11 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
                         'CLOSEDATE': {
                             'new': '',
                             'old': None
-                        }
+                        },
+                        'STAGE_ID': {
+                            'new': '',
+                            'old': None
+                        },
                     }
                 },
                 {

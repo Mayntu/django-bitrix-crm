@@ -12,6 +12,7 @@ User = get_user_model()
 
 
 class ViewsTest(CeleryAlwaysEagerMixin, TransactionTestCase):
+    maxDiff = None
 
     @override_settings(BITRIXAPP_CONFIG=BitrixappConfig())  # TODO add config
     @mock.patch('bitrixapp.views.BaseEntrypointView.get_success_url')
