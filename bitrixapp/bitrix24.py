@@ -135,13 +135,13 @@ class ThrottleMixin:
         return response
 
 
-class LoggingMixin():
+class LoggingMixin:
     integration: Optional[Integration] = None
 
     def call(self, method, params=None):
         response = super().call(method=method, params=params)
 
-        error = True if response.get('error', '') else False
+        error = 'error' in response
 
         request_log = Logging.objects.create(
             integration=self.integration,

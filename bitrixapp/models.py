@@ -183,6 +183,9 @@ class Logging(models.Model):
         'oauth_client.Integration', on_delete=models.CASCADE, related_name='+')
     date = models.DateTimeField(auto_now=True)
     method = models.CharField(max_length=50)
-    params = models.JSONField(null=True)
-    response = models.JSONField(null=True)
+    params = models.JSONField(default=dict)
+    response = models.JSONField(default=dict)
     error = models.BooleanField()
+
+    class Meta:
+        pass

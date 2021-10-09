@@ -15,7 +15,8 @@ class Bitrix24Test(TransactionTestCase):
     def test_query_limit_exceeded(self, call_mock):
         api = Bitrix24(hostname='hostname', client_id='client_id',
                        client_secret='client_secret')
-        integration, _ = Integration.objects.get_or_create(endpoint='b24-test.bitrix24.ru')
+        integration, _ = Integration.objects.get_or_create(
+            endpoint='b24-test.bitrix24.ru')
         api.integration = integration
 
         # нормальное поведение ================================================
@@ -69,7 +70,8 @@ class Bitrix24Test(TransactionTestCase):
     def test_logging(self, call_mock):
         api = Bitrix24(hostname='hostname', client_id='client_id',
                        client_secret='client_secret')
-        integration, _ = Integration.objects.get_or_create(endpoint='b24-test.bitrix24.ru')
+        integration, _ = Integration.objects.get_or_create(
+            endpoint='b24-test.bitrix24.ru')
         api.integration = integration
 
         # проверка логирования без параметров =================================
