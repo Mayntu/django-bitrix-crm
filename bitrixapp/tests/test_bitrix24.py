@@ -150,21 +150,21 @@ class Bitrix24Test(TransactionTestCase):
                 'USER_TYPE_ID': 'string',
                 'IS_SEARCHABLE': 'N'}]
         }]
-        response = api.call(method='placement.get', params={})
+        response = api.call(method='placement.get')
         call_mock.assert_has_calls([
-            call(method='placement.get', params={}),
+            call(method='placement.get', params=None),
         ])
         last_logging = Logging.objects.last()
-        self.assertEqual({}, last_logging.params)
+        self.assertEqual(None, last_logging.params)
         self.assertEqual('placement.get', last_logging.method)
         self.assertEqual(response, last_logging.response)
 
-        response = api.call(method='crm.contact.userfield.list', params={})
+        response = api.call(method='crm.contact.userfield.list')
         call_mock.assert_has_calls([
-            call(method='crm.contact.userfield.list', params={}),
+            call(method='crm.contact.userfield.list', params=None),
         ])
         last_logging = Logging.objects.last()
-        self.assertEqual({}, last_logging.params)
+        self.assertEqual(None, last_logging.params)
         self.assertEqual('crm.contact.userfield.list', last_logging.method)
         self.assertEqual(response, last_logging.response)
 
