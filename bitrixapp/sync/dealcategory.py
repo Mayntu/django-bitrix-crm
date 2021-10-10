@@ -1,4 +1,4 @@
-from typing import Tuple
+from typing import Tuple, Optional
 
 from django.db import models
 from oauth_client.models import Integration
@@ -42,6 +42,21 @@ class SyncDealCategory(BaseSync):
             self.from_raw_data(integration=integration, raw_data=raw_data)
 
         super().from_integration(integration)
+
+    def from_external_id(self, integration: Integration, external_id: int
+                         ) -> Tuple[Optional[models.Model], Optional[bool]]:
+        if external_id == 0:
+            api = get_api(integration=integration)
+            response = api.call('crm.dealcategory.default.get')
+            raw_data = response.get('result')
+            if raw_data:
+                instance, created = self.from_raw_data(
+                    integration=integration, raw_data=raw_data)
+                return instance, created
+            else:
+                return None, None
+        else:
+            return super().from_external_id(integration, external_id)
 
     def set_status_entity_id(self, integration: Integration,
                              dealcategory: DealCategory) -> None:

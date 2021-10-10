@@ -143,16 +143,16 @@ class BaseSync:
 
         related_object = getattr(instance, field_name, None)
         related_external_id = getattr(related_object, 'bx_id', None)
-        if external_id:
+        if external_id is None:
+            if related_object:
+                setattr(instance, field_name, None)
+                instance.save()
+        else:
             if related_external_id != external_id:
                 related_object, _ = sync_from_external_id(
                     entity=entity, integration=integration,
                     external_id=external_id)
                 setattr(instance, field_name, related_object)
-                instance.save()
-        else:
-            if related_object:
-                setattr(instance, field_name, None)
                 instance.save()
 
     def save_diff(self, old_instance: models.Model,
