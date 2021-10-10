@@ -68,7 +68,7 @@ class SyncDeal(BaseSync):
             existing_status_id = getattr(deal.status, 'status_id', '')
             if existing_status_id != status_id:
                 entity_id = deal.category.status_entity_id
-                status_model = self.get_thought_model('status')
+                status_model = self.get_related_model('status')
                 status_qs = status_model.objects \
                     .filter(integration=integration,
                             entity_id=entity_id, status_id=status_id) \
