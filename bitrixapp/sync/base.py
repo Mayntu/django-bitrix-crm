@@ -84,7 +84,7 @@ class BaseSync:
             params['select'] = self.serializer.Meta.fields
         while True:
             response = api.call(self.api_method_list, params=params)
-            if not response['result']:
+            if not response.get('result'):
                 break
 
             for raw_data in response['result']:
