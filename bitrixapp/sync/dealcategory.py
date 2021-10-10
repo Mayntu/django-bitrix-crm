@@ -13,7 +13,8 @@ from ..models import DealCategory
 class SyncDealCategorySerializer(serializers.ModelSerializer):
     ID = serializers.IntegerField(source='bx_id')
     NAME = CharField(source='name', allow_blank=True)
-    IS_LOCKED = BooleanField(source='is_locked', allow_null=True)
+    IS_LOCKED = BooleanField(
+        source='is_locked', allow_null=True, required=False)
 
     class Meta:
         model = DealCategory
@@ -32,6 +33,15 @@ class SyncDealCategory(BaseSync):
         self.set_status_entity_id(integration=integration,
                                   dealcategory=dealcategory)
         return dealcategory, created
+
+    def from_integration(self, integration: Integration) -> None:
+        api = get_api(integration=integration)
+        response = api.call('crm.dealcategory.default.get')
+        raw_data = response.get('result')
+        if raw_data:
+            self.from_raw_data(integration=integration, raw_data=raw_data)
+
+        super().from_integration(integration)
 
     def set_status_entity_id(self, integration: Integration,
                              dealcategory: DealCategory) -> None:
