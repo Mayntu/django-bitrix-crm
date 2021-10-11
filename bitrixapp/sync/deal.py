@@ -4,6 +4,7 @@ from django.db import models
 from oauth_client.models import Integration
 from rest_framework import serializers
 
+from . import sync_from_integration
 from .base import BaseSync
 from .fields import BooleanField, CharField, DateTimeField
 from ..bitrix24 import get_api
@@ -74,6 +75,13 @@ class SyncDeal(BaseSync):
                     .filter(integration=integration,
                             entity_id=entity_id, status_id=status_id) \
                     .order_by('id')
+                if len(status_qs) != 1:
+                    # TODO дергать статусы только из текущей категории
+                    sync_from_integration('crm.status', integration)
+                    status_qs = status_model.objects \
+                        .filter(integration=integration,
+                                entity_id=entity_id, status_id=status_id) \
+                        .order_by('id')
                 if len(status_qs) == 0:
                     msg = f'Too few statuses: deal {deal.id}, statuses ' \
                             f'{status_qs.values_list("id", flat=True)}'
