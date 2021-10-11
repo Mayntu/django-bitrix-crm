@@ -187,15 +187,5 @@ BITRIXAPP_CONFIG = BitrixappConfig(
                       sync_entity='crm_deal_userfield'),
         WebhookConfig(event='onCrmDealUserFieldUpdate',
                       sync_entity='crm_deal_userfield'),
-
-        WebhookConfig(event='onCrmDealCategoryAdd',
-                      sync_entity='crm_dealcategory'),
-        WebhookConfig(event='onCrmDealCategoryUpdate',
-                      sync_entity='crm_dealcategory'),
-
-        WebhookConfig(event='onCrmStatusAdd',
-                      sync_entity='crm_status'),
-        WebhookConfig(event='onCrmStatusUpdate',
-                      sync_entity='crm_status'),
     ],
 )
