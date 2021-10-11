@@ -8,6 +8,7 @@ from .base import BaseSync
 from .fields import BooleanField, CharField, DateTimeField
 from ..bitrix24 import get_api
 from ..models import Deal
+from ..utils import report
 
 
 class SyncDealSerializer(serializers.ModelSerializer):
@@ -76,21 +77,11 @@ class SyncDeal(BaseSync):
                 if len(status_qs) == 0:
                     msg = f'Too few statuses: deal {deal.id}, statuses ' \
                             f'{status_qs.values_list("id", flat=True)}'
-                    try:
-                        import sentry_sdk
-                        sentry_sdk.capture_message(message=msg,
-                                                   level='warning')
-                    except ImportError:
-                        print(msg)
+                    report(message=msg, level='warning')
                 elif len(status_qs) > 1:
                     msg = f'Too many statuses: deal {deal.id}, statuses ' \
                             f'{status_qs.values_list("id", flat=True)}'
-                    try:
-                        import sentry_sdk
-                        sentry_sdk.capture_message(message=msg,
-                                                   level='warning')
-                    except ImportError:
-                        print(msg)
+                    report(message=msg, level='warning')
                 deal.status = status_qs.first()
                 deal.save()
         else:

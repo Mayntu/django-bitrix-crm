@@ -1,5 +1,7 @@
 from rest_framework import serializers
 
+from bitrixapp.utils import report
+
 try:
     import phonenumbers
 
@@ -111,11 +113,7 @@ class PhoneField(CharField):
                 value = phonenumbers.format_number(numobj, E164)
             except phonenumbers.NumberParseException as e:
                 msg = f'Failed to parse phone number "{value}"'
-                try:
-                    import sentry_sdk
-                    sentry_sdk.capture_message(message=msg, level='debug')
-                except ImportError:
-                    print(msg)
+                report(message=msg)
         return value
 
 

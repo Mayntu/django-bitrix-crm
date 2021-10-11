@@ -16,6 +16,7 @@ from django.utils import timezone
 from oauth_client.models import UserToken, Integration
 
 from bitrixapp.models import Logging
+from bitrixapp.utils import report
 
 logger = getLogger(__name__)
 
@@ -80,11 +81,7 @@ class UserTokenMixin:
             self.user_token.expires_at = expires_at
         else:
             msg = f'Failed to refresh token {self.user_token.id}: {data}'
-            try:
-                import sentry_sdk
-                sentry_sdk.capture_message(message=msg, level='warning')
-            except ImportError:
-                print(msg)
+            report(message=msg, level='warning')
         self.user_token.refresh_lock_datetime = None
         self.user_token.save()
         return data
@@ -352,9 +349,5 @@ def get_user_token(user: User, integration: Integration
         return tokens[0]
     if len(tokens) > 1:
         msg = f'Too many tokens: user {user.id}, integration {integration.id}'
-        try:
-            import sentry_sdk
-            sentry_sdk.capture_message(message=msg, level='warning')
-        except ImportError:
-            print(msg)
+        report(message=msg, level='warning')
         return tokens[0]
