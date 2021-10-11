@@ -104,6 +104,9 @@ class BaseSync:
 
     def from_external_id(self, integration: Integration, external_id: int
                          ) -> Tuple[Optional[models.Model], Optional[bool]]:
+        """
+        Запрашивает из битрикса объекь по интеграции и внешнему id
+        """
         api = get_api(integration=integration)
         params = {
             'id': external_id,
@@ -120,6 +123,19 @@ class BaseSync:
             return instance, created
         else:
             return None, None
+
+    def from_local(self, integration: Integration, external_id: int
+                   ) -> Optional[models.Model]:
+        """
+        Ищет в локальной базе объект по интеграции и внешнему id (для моделей,
+        построенных на BaseBitrixModel эта пара уникальна)
+        """
+        try:
+            instance = self.model.objects.get(
+                integration=integration, bx_id=external_id)
+        except self.model.DoesNotExist:
+            instance = None
+        return instance
 
     def get_related_model(self, field_name: str) -> Optional[models.Model]:
         try:
@@ -149,9 +165,13 @@ class BaseSync:
                 instance.save()
         else:
             if related_external_id != external_id:
-                related_object, _ = sync_from_external_id(
+                related_object = sync_from_local(
                     entity=entity, integration=integration,
                     external_id=external_id)
+                if related_object is None:
+                    related_object, _ = sync_from_external_id(
+                        entity=entity, integration=integration,
+                        external_id=external_id)
                 setattr(instance, field_name, related_object)
                 instance.save()
 
@@ -208,3 +228,11 @@ def sync_from_external_id(entity: str, integration: Integration,
     instance, created = syncronizer.from_external_id(integration=integration,
                                                      external_id=external_id)
     return instance, created
+
+
+def sync_from_local(entity: str, integration: Integration, external_id: int
+                    ) -> Optional[models.Model]:
+    syncronizer = get_syncronizer(entity)
+    instance = syncronizer.from_local(integration=integration,
+                                      external_id=external_id)
+    return instance
