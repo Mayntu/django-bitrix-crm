@@ -105,12 +105,14 @@ class BaseSync:
     def from_external_id(self, integration: Integration, external_id: int
                          ) -> Tuple[Optional[models.Model], Optional[bool]]:
         """
-        Запрашивает из битрикса объекь по интеграции и внешнему id
+        Запрашивает из битрикса объект по интеграции и внешнему id
         """
         api = get_api(integration=integration)
-        params = {
-            'id': external_id,
-        }
+        params = {}
+        if self.api_method_get == 'sonet_group.get':
+            params['FILTER'] = {'ID': external_id}
+        else:
+            params['ID'] = external_id
         response = api.call(self.api_method_get, params=params)
         raw_data = response.get('result')
         if self.api_method_get == self.api_method_list and \
