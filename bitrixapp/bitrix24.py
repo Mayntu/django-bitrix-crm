@@ -23,7 +23,11 @@ logger = getLogger(__name__)
 User = get_user_model()
 
 
+# TODO сделать integration обязательным атрибутом
+
+
 class UserTokenMixin:
+    integration: Optional[Integration] = None
     user_token: Optional[UserToken] = None
 
     @classmethod
@@ -47,6 +51,7 @@ class UserTokenMixin:
             client_id=user_token.client_id,
             client_secret=user_token.client_secret)
         instance.user_token = user_token
+        instance.integration = user_token.integration
         return instance
 
     def call(self, method, params=None):
