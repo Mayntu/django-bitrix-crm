@@ -66,6 +66,10 @@ class SyncDeal(BaseSync):
 
     def attach_status(self, integration: Integration, deal: Deal,
                       status_id: str) -> None:
+        # в производной модели может не быть такого поля
+        if not hasattr(deal, 'status'):
+            return
+
         if status_id:
             existing_status_id = getattr(deal.status, 'status_id', '')
             if existing_status_id != status_id:
