@@ -98,11 +98,11 @@ class SyncDeal(BaseSync):
                     return
 
                 deal.status = status_qs.first()
-                deal.save()
+                deal.save(update_fields=['status'])
         else:
             if deal.status:
                 deal.status = None
-                deal.save()
+                deal.save(update_fields=['status'])
 
     def attach_contacts(self, integration: Integration, deal: Deal) -> None:
         contact_model = self.get_related_model('contact')

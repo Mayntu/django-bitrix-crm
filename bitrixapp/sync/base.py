@@ -64,7 +64,7 @@ class BaseSync:
 
         if self.config.save_raw:
             instance.raw_data = raw_data
-            instance.save()
+            instance.save(update_fields=['raw_data'])
 
         if self.config.save_diff:
             self.save_diff(old_instance, instance)
@@ -164,7 +164,7 @@ class BaseSync:
         if external_id is None:
             if related_object:
                 setattr(instance, field_name, None)
-                instance.save()
+                instance.save(update_fields=[field_name])
         else:
             if related_external_id != external_id:
                 related_object = sync_from_local(
@@ -175,7 +175,7 @@ class BaseSync:
                         entity=entity, integration=integration,
                         external_id=external_id)
                 setattr(instance, field_name, related_object)
-                instance.save()
+                instance.save(update_fields=[field_name])
 
     def save_diff(self, old_instance: models.Model,
                   instance: models.Model) -> Diff:

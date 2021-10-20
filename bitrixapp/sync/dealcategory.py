@@ -68,4 +68,4 @@ class SyncDealCategory(BaseSync):
         raw_data = str(response.get('result', ''))
         if raw_data != dealcategory.status_entity_id:
             dealcategory.status_entity_id = raw_data
-            dealcategory.save()
+            dealcategory.save(update_fields=['status_entity_id'])

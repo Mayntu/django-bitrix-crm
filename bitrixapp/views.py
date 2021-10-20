@@ -205,7 +205,7 @@ class Oauth2SimplifiedView(BaseEntrypointView):
     def process(self):
         if not self.integration.is_installed:
             self.integration.admin = self.request.user
-            self.integration.save()
+            self.integration.save(update_fields=['admin'])
             self.process_setup(self.integration)
 
     def process_setup(self, integration: Integration) -> None:
@@ -220,7 +220,7 @@ class BitrixInstallView(BaseEntrypointView):
 
     def process(self):
         self.integration.admin = self.request.user
-        self.integration.save()
+        self.integration.save(update_fields=['admin'])
         self.process_setup(self.integration)
 
     def process_setup(self, integration: Integration) -> None:
