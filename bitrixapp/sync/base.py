@@ -1,4 +1,4 @@
-from typing import Tuple, Optional, Type
+from typing import Tuple, Optional, Type, List
 
 from django.conf import settings
 from django.core.exceptions import ValidationError, FieldDoesNotExist
@@ -16,20 +16,24 @@ class BaseSync:
     """
     Суть ниженаписанного в разделении процесса синхронизации на этапы.
     Когда необходимо подтянуть все данные с нового портала, запускается метод
-    `from_integration`, который подтягивает данные, передаёт их в цикле в
-    `from_raw_data` где каждый кусок прогоняется через сериализатор. Валидные
-    данные из сериализатора передаются в `from_valid_data`, где происходит
-    создание или обновление записи в базе.
-    `from_webhook` принимает сингал с хука, получает данные и передаёт в
-    `from_raw_data`, дальше всё то же самое.
+    ``from_integration``, который подтягивает данные, передаёт их в цикле в
+    ``from_raw_data`` где каждый кусок прогоняется через сериализатор.
+    Валидные данные из сериализатора передаются в ``from_valid_data``, где
+    происходит создание или обновление записи в базе.
+    ``from_webhook`` принимает сингал с хука, получает данные и передаёт в
+    ``from_raw_data``, дальше всё то же самое.
     """
     model: Type[models.Model]
     serializer: Type[serializers.ModelSerializer]
-    api_method_list: str  # 'crm.contact.list', 'crm.deal.list', etc.
-    api_method_get: str  # 'crm.contact.get', 'crm.deal.get', etc.
-    # множественные поля, такие как PHONE, EMAIL, WEB и IM, не попадают в
-    # выборку при загрузке списка объектов, если только не указать их явно
-    multifields = []
+    #: ``'crm.contact.list'``, ``'crm.deal.list'``, etc.
+    api_method_list: str
+    #: ``'crm.contact.get'``, ``'crm.deal.get'``, etc.
+    api_method_get: str
+    #: множественные поля, такие как PHONE, EMAIL, WEB и IM, не попадают в
+    #: выборку при загрузке списка объектов, если только не указать их явно
+    multifields: List = []
+    #: при совпадении названия вебхука соответствующий объект будет удалён
+    deletion_webhook: str = ''
 
     def __init__(self, config: SyncConfig) -> None:
         super().__init__()
@@ -100,7 +104,13 @@ class BaseSync:
                      ) -> None:
         # TODO прогонять через сериализатор
         external_id = int(webhook_data['data']['FIELDS']['ID'])
-        self.from_external_id(integration=integration, external_id=external_id)
+        if webhook_data['event'].upper() == self.deletion_webhook.upper():
+            self.model.objects \
+                .filter(integration=integration, bx_id=external_id) \
+                .delete()
+        else:
+            self.from_external_id(integration=integration,
+                                  external_id=external_id)
 
     def from_external_id(self, integration: Integration, external_id: int
                          ) -> Tuple[Optional[models.Model], Optional[bool]]:
