@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     'crispy_forms',
     'oauth_client',
     'bitrixapp',
+    'example_app',
 ]
 
 MIDDLEWARE = [
