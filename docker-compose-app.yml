@@ -10,12 +10,3 @@ services:
     command: python3 example_project/manage.py runserver 0.0.0.0:8000
     environment:
       PYTHONPATH: '.'
-    depends_on:
-      - db
-
-  db:
-    image: postgres:13
-    environment:
-      POSTGRES_PASSWORD: pass
-    ports:
-    - "5432:5432"

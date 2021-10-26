@@ -1,0 +1,28 @@
+version: "3.8"
+
+services:
+  db:
+    image: postgres:13
+    environment:
+      POSTGRES_PASSWORD: pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - "../django-bitrixapp_db:/var/lib/postgresql/data"
+
+  redis:
+    image: redis:6
+    # TODO password
+
+  s3:
+    image: scireum/s3-ninja:7.2
+    volumes:
+      # S3Ninja runs as user id 2000 inside the container. If you link a
+      # existing directory into your container, change the user/group id to 2000.
+      - "../django-bitrixapp_s3:/home/sirius/data"
+
+  docker-hoster:
+    image: dvdarias/docker-hoster
+    volumes:
+      - "/var/run/docker.sock:/tmp/docker.sock"
+      - "/etc/hosts:/tmp/hosts"
