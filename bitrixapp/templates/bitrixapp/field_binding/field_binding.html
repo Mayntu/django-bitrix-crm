@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% load crispy_forms_tags %}
+
+{% block extra_css %}
+  {{ block.super }}
+  {{ formset.media.css }}
+{% endblock %}
+
+{% block extra_js %}
+  {{ block.super }}
+  {{ formset.media.js }}
+{% endblock %}
+
+{% block content %}
+  <div class="card my-3"><div class="card-header d-flex flex-between-center">
+      <h3 class="mb-0">Привязка полей</h3>
+    </div>
+    <div class="card-body bg-light">
+      <form method="post" autocomplete="off">
+        {% csrf_token %}
+        {{ formset.management_form }}
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th>Поле Битрикс24</th>
+              <th>Локальное поле</th>
+              <th>Действия</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for form in formset %}
+              <tr>
+                <td>{{ form.bitrix_field }}</td>
+                <td>{{ form.local_field }}</td>
+                <td>
+                  {% if form.instance.pk %}
+                    <a href="{% url view.value_binding_url_name form.instance.pk %}">Привязка значений</a>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+      </form>
+    </div>
+  </div>
+{% endblock %}

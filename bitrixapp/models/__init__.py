@@ -17,6 +17,7 @@ from .crm_smart_invoice import *
 from .crm_status import *
 from .crm_type import *
 from .department import *
+from .field_binding import *
 from .service import *
 from .subscription import *
 from .task import *
