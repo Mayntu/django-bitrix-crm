@@ -284,7 +284,7 @@ class WebhookView(APIView):
                         event=event,
                         entity_id=entity_id,
                         lock_datetime=now)
-            return lock_created
+            return True
         except IntegrityError:
             lock_updated = WebhookLock.objects \
                 .filter(integration=integration,
@@ -292,7 +292,7 @@ class WebhookView(APIView):
                         entity_id=entity_id,
                         lock_datetime__lt=now - timedelta(seconds=6)) \
                 .update(lock_datetime=now)
-            return lock_updated
+            return bool(lock_updated)
 
     def get_entity_id(self, webhook_data: dict) -> int:
         if 'ID' in webhook_data['data']:
