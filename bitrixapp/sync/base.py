@@ -1,4 +1,4 @@
-from typing import Tuple, Optional, Type, List
+from typing import Tuple, Optional, Type, List, Iterable
 
 from django.conf import settings
 from django.core.exceptions import ValidationError, FieldDoesNotExist
@@ -105,9 +105,8 @@ class BaseSync:
         # TODO прогонять через сериализатор
         external_id = int(webhook_data['data']['FIELDS']['ID'])
         if webhook_data['event'].upper() == self.deletion_webhook.upper():
-            self.model.objects \
-                .filter(integration=integration, bx_id=external_id) \
-                .delete()
+            self.handle_deletion(integration=integration,
+                                 filter_kwargs={'bx_id': external_id})
         else:
             self.from_external_id(integration=integration,
                                   external_id=external_id)
@@ -207,6 +206,12 @@ class BaseSync:
         diff = Diff.objects.create(
             content_object=instance, valid_data=valid_data, raw_data=raw_data)
         return diff
+
+    def handle_deletion(self, integration: Integration,
+                        filter_kwargs: dict) -> None:
+        self.model.objects \
+            .filter(integration=integration, **filter_kwargs) \
+            .delete()
 
 
 def get_syncronizer_config(entity: str) -> SyncConfig:
