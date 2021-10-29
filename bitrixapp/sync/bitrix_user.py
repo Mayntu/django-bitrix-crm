@@ -1,0 +1,74 @@
+from typing import Tuple
+
+from django.contrib.auth import get_user_model
+from django.contrib.auth.hashers import make_password
+from django.db import models
+from oauth_client.models import Integration
+from rest_framework import serializers
+
+from .base import BaseSync
+from .fields import BooleanField, CharField, PhoneField
+from ..models import BitrixUser
+
+User = get_user_model()
+
+
+class SyncBitrixUserSerializer(serializers.ModelSerializer):
+    ID = serializers.IntegerField(source='bx_id')
+    ACTIVE = BooleanField(source='active')
+    EMAIL = CharField(source='email', allow_blank=True)
+    NAME = CharField(source='name', allow_blank=True)
+    LAST_NAME = CharField(source='last_name', allow_blank=True)
+    SECOND_NAME = CharField(source='second_name', allow_blank=True)
+    PERSONAL_PHONE = PhoneField(source='personal_phone', allow_blank=True)
+    PERSONAL_MOBILE = CharField(source='personal_mobile', allow_blank=True)
+    TIME_ZONE_OFFSET = serializers.IntegerField(source='time_zone_offset',
+                                                allow_null=True)
+    WORK_POSITION = CharField(source='work_position', allow_blank=True)
+
+    class Meta:
+        model = BitrixUser
+        fields = [
+            'ID',
+            'ACTIVE',
+            'EMAIL',
+            'NAME',
+            'LAST_NAME',
+            'SECOND_NAME',
+            'PERSONAL_PHONE',
+            'PERSONAL_MOBILE',
+            'TIME_ZONE_OFFSET',
+            'WORK_POSITION',
+        ]
+
+
+class SyncBitrixUser(BaseSync):
+    model = BitrixUser
+    serializer = SyncBitrixUserSerializer
+    api_method_list = 'user.get'
+    api_method_get = 'user.get'
+
+    def from_valid_data(self, integration: Integration,
+                        valid_data: dict) -> Tuple[models.Model, bool]:
+        bitrix_user, bitrix_user_created = \
+            super().from_valid_data(integration, valid_data)
+        user, user_created = self.ensure_user(integration, bitrix_user)
+        return bitrix_user, bitrix_user_created
+
+    def ensure_user(self, integration: Integration,
+                    bitrix_user: BitrixUser) -> Tuple[User, bool]:
+        if bitrix_user.user:
+            return bitrix_user.user, False
+
+        username = self.get_username(integration, bitrix_user)
+        password = make_password(password=None)
+        user, created = User.objects.get_or_create(
+            username=username, defaults={'password': password})
+        bitrix_user.user = user
+        bitrix_user.save(update_fields=['user'])
+        return bitrix_user.user, created
+
+    def get_username(self, integration: Integration,
+                     bitrix_user: BitrixUser) -> str:
+        username = f'{bitrix_user.bx_id}@{integration.endpoint}'
+        return username

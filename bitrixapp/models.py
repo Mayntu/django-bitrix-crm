@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
 from django.core.serializers.json import DjangoJSONEncoder
@@ -149,6 +150,48 @@ class BaseStatus(BaseBitrixModel):
 class Status(BaseStatus):
 
     class Meta(BaseStatus.Meta):
+        pass
+
+
+class BaseBitrixUser(BaseBitrixModel):
+    active = models.BooleanField(
+        verbose_name='Активность', default=True)
+    email = models.CharField(
+        verbose_name='E-Mail', max_length=254, blank=True)
+    name = models.CharField(
+        verbose_name='Имя', max_length=100, blank=True)
+    last_name = models.CharField(
+        verbose_name='Фамилия', max_length=100, blank=True)
+    second_name = models.CharField(
+        verbose_name='Отчество', max_length=100, blank=True)
+    personal_phone = models.CharField(
+        verbose_name='Личный телефон', max_length=30, blank=True)
+    personal_mobile = models.CharField(
+        verbose_name='Личный мобильный', max_length=30, blank=True)
+    time_zone_offset = models.SmallIntegerField(
+        verbose_name='Часовой пояс (сдвиг)', default=0)
+    work_position = models.CharField(
+        verbose_name='Должность', max_length=255, blank=True)
+
+    class Meta(BaseBitrixModel.Meta):
+        abstract = True
+
+    def __str__(self):
+        return f'{self.integration} {self.bx_id} {self.full_name}'
+
+    @property
+    def full_name(self):
+        chunk_list = [self.name, self.second_name, self.last_name]
+        full_name = ' '.join(chunk for chunk in chunk_list if chunk)
+        return full_name
+
+
+class BitrixUser(BaseBitrixUser):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, related_name='+',
+        blank=True, null=True, default=None)
+
+    class Meta(BaseBitrixUser.Meta):
         pass
 
 
