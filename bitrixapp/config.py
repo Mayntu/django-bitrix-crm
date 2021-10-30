@@ -6,6 +6,8 @@ from typing import TypedDict, List
 class SyncConfig:
     # import path of subclass of bitrixapp.sync.base.BaseSync (or compatible)
     synchronizer: str
+    # default installer will syncs all types of entities in this order
+    order: int = 0
     # save raw json during sync
     save_raw: bool = False
     # save diff during sync

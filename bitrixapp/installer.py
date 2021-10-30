@@ -1,3 +1,4 @@
+from operator import attrgetter
 from typing import Optional
 
 from django.conf import settings
@@ -53,5 +54,8 @@ class Installer:
         api.ensure_webhook_set()
 
     def sync_entities(self, integration: Integration) -> None:
-        for entity in settings.BITRIXAPP_CONFIG.sync:
+        # sync - это SyncMapping, словарь вида {'entity': SyncConfig(order=0)}
+        sync = settings.BITRIXAPP_CONFIG.sync
+        entities = sorted(sync.keys(), key=lambda entity: sync[entity].order)
+        for entity in entities:
             sync_from_integration(entity=entity, integration=integration)

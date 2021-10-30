@@ -149,6 +149,8 @@ CRISPY_TEMPLATE_PACK = 'bootstrap4'
 
 BITRIXAPP_CONFIG = BitrixappConfig(
     sync=SyncMapping(
+        user=SyncConfig(
+            synchronizer='bitrixapp.sync.bitrix_user.SyncBitrixUser', order=-1),
         crm_company=SyncConfig(
             synchronizer='bitrixapp.sync.company.SyncCompany'),
         crm_contact=SyncConfig(
