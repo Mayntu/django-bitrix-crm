@@ -3,6 +3,7 @@ from logging import getLogger
 from typing import Any, Dict
 from urllib.parse import urlunsplit
 
+from bitrixapp.sync import sync_from_external_id
 from django.conf import settings
 from django.contrib.auth import get_user_model, login, logout
 from django.core.exceptions import ValidationError, ImproperlyConfigured
@@ -45,6 +46,8 @@ class BaseEntrypointView(View):
         self.provider = self.get_provider()
         self.request_data = self.get_request_data()
         self.get_data = self.post_data = self.request_data  # compatibility
+        # TODO отрефакторить всё, что ниже, должна быть удобная синхронизация
+        #  информации по пользователю и прозрачное сохранение токена
         self.integration = self.get_integration()
         self.api = self.get_api()
         user_id = self.api.call('user.current')['result']['ID']
@@ -103,22 +106,13 @@ class BaseEntrypointView(View):
             access_token=access_token, refresh_token=refresh_token,
             hostname=domain, client_id=client_id, client_secret=client_secret)
         api.integration = self.integration
+        self.integration.api = api
         return api
 
     def get_user(self, integration: Integration, user_id: int) -> User:
-        """
-        :param user_id: user id in bitrix
-        """
-        username = f'{user_id}@{integration.endpoint}'
-        try:
-            user = User.objects.get(username=username)
-        except User.DoesNotExist:
-            if settings.OAUTH_REGISTER_NEW:
-                logger.debug(f'Registering new user: {username}')
-                user = User.objects.create_user(username=username)
-            else:
-                raise Http404()
-        return user
+        bitrix_user, bitrix_user_created = sync_from_external_id(
+            'user', integration=integration, external_id=user_id)
+        return bitrix_user.user
 
     def ensure_user_token(self, user: User) -> UserToken:
         # TODO оставил для совместимости, наверное стоит больше информаци

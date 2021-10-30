@@ -143,8 +143,6 @@ STATIC_URL = '/static/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-OAUTH_REGISTER_NEW = True
-
 CRISPY_TEMPLATE_PACK = 'bootstrap4'
 
 BITRIXAPP_CONFIG = BitrixappConfig(
