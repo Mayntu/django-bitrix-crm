@@ -22,8 +22,11 @@ class SyncBitrixUserSerializer(serializers.ModelSerializer):
     SECOND_NAME = CharField(source='second_name', allow_blank=True)
     PERSONAL_PHONE = PhoneField(source='personal_phone', allow_blank=True)
     PERSONAL_MOBILE = CharField(source='personal_mobile', allow_blank=True)
-    TIME_ZONE_OFFSET = serializers.IntegerField(source='time_zone_offset',
-                                                allow_null=True)
+    # TODO моделька требует уточнения, поэтому синхронизацию пока отключаю;
+    #  возможно, понадобится кастомное поле, т.к. None в качестве значения не
+    #  хотелось бы иметь
+    # TIME_ZONE_OFFSET = serializers.IntegerField(source='time_zone_offset',
+    #                                             allow_null=True)
     WORK_POSITION = CharField(source='work_position', allow_blank=True)
 
     class Meta:
@@ -37,7 +40,7 @@ class SyncBitrixUserSerializer(serializers.ModelSerializer):
             'SECOND_NAME',
             'PERSONAL_PHONE',
             'PERSONAL_MOBILE',
-            'TIME_ZONE_OFFSET',
+            # 'TIME_ZONE_OFFSET',
             'WORK_POSITION',
         ]
 

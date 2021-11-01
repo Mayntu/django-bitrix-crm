@@ -168,6 +168,7 @@ class BaseBitrixUser(BaseBitrixModel):
         verbose_name='Личный телефон', max_length=30, blank=True)
     personal_mobile = models.CharField(
         verbose_name='Личный мобильный', max_length=30, blank=True)
+    # TODO уточнить, возможно это должен быть null-абельный decimal
     time_zone_offset = models.SmallIntegerField(
         verbose_name='Часовой пояс (сдвиг)', default=0)
     work_position = models.CharField(
