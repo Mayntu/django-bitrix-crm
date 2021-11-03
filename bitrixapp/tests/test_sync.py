@@ -7,7 +7,7 @@ from django.test import TransactionTestCase, override_settings
 from oauth_client.models import Integration, Provider, UserToken
 from rest_framework import serializers
 
-from bitrixapp.models import Diff
+from bitrixapp.models import Diff, Contact
 from bitrixapp.sync.base import get_syncronizer
 from bitrixapp.sync.fields import BooleanField
 from bitrixapp.tests.mixins import CeleryAlwaysEagerMixin
@@ -98,8 +98,11 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
             {'result': 'DEAL_STAGE'},
             # company
             {'result': {'ID': 1, 'TITLE': 'test'}},
+            # contacts
+            {'result': [{'CONTACT_ID': 1}]}
         ]
 
+        contact = Contact.objects.create(integration=self.integration, bx_id=1)
         syncronizer = get_syncronizer(entity='crm.deal')
 
         raw_data = {
@@ -126,6 +129,8 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
             instance.category.status_entity_id, 'DEAL_STAGE')
         self.assertEqual(
             instance.company.bx_id, int(raw_data['COMPANY_ID']))
+        self.assertEqual(
+            instance.contacts.first(), contact)
 
     @override_settings(
         BITRIXAPP_CONFIG=BitrixappConfig(
@@ -275,7 +280,9 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
                 crm_deal=SyncConfig(
                     synchronizer='bitrixapp.sync.deal.SyncDeal',
                     save_raw=True, save_diff=True))))
-    def test_crm_deal_diff(self):
+    @mock.patch('bitrixapp.sync.deal.SyncDeal.attach_contacts')
+    def test_crm_deal_diff(self, attach_contacts_mock):
+        attach_contacts_mock.side_effect = None
         syncronizer = get_syncronizer(entity='crm.deal')
         integration, _ = Integration.objects.get_or_create(endpoint='test')
 

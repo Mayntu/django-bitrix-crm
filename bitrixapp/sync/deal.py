@@ -5,7 +5,7 @@ from oauth_client.models import Integration
 from rest_framework import serializers
 
 from . import sync_from_integration
-from .base import BaseSync
+from .base import BaseSync, sync_from_local
 from .fields import BooleanField, CharField, DateTimeField
 from ..bitrix24 import get_api
 from ..models import Deal
@@ -105,10 +105,12 @@ class SyncDeal(BaseSync):
                 deal.save(update_fields=['status'])
 
     def attach_contacts(self, integration: Integration, deal: Deal) -> None:
-        contact_model = self.get_related_model('contact')
-        deal_contact_model = self.get_thought_model('contacts')
+        contacts_field = 'contacts'
+        contact_model = self.get_related_model(contacts_field)
+        deal_contact_model = self.get_thought_model(contacts_field)
         if not contact_model or not deal_contact_model:
             return
+
         # TODO оптмизировать производительность, лишние запросы
         api = get_api(integration=integration)
         contacts_response = api.call(
@@ -116,10 +118,9 @@ class SyncDeal(BaseSync):
         for contact_raw in contacts_response['result']:
             # TODO прогонять через сериализатор
             contact_bx_id = contact_raw['CONTACT_ID']
-            try:
-                contact = contact_model.objects \
-                    .get(integration=integration, bx_id=contact_bx_id)
+            contact = sync_from_local(
+                entity='crm.contact', integration=integration,
+                external_id=contact_bx_id)
+            if contact:
                 deal_contact_model.objects \
                     .get_or_create(deal=deal, contact=contact)
-            except contact_model.DoesNotExist:
-                continue
