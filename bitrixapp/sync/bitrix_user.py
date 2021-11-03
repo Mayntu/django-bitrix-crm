@@ -14,20 +14,29 @@ User = get_user_model()
 
 
 class SyncBitrixUserSerializer(serializers.ModelSerializer):
-    ID = serializers.IntegerField(source='bx_id')
-    ACTIVE = BooleanField(source='active')
-    EMAIL = CharField(source='email', allow_blank=True)
-    NAME = CharField(source='name', allow_blank=True)
-    LAST_NAME = CharField(source='last_name', allow_blank=True)
-    SECOND_NAME = CharField(source='second_name', allow_blank=True)
-    PERSONAL_PHONE = PhoneField(source='personal_phone', allow_blank=True)
-    PERSONAL_MOBILE = CharField(source='personal_mobile', allow_blank=True)
+    ID = serializers.IntegerField(
+        source='bx_id')
+    ACTIVE = BooleanField(
+        source='active', required=False)
+    EMAIL = CharField(
+        source='email', allow_blank=True, required=False)
+    NAME = CharField(
+        source='name', allow_blank=True, required=False)
+    LAST_NAME = CharField(
+        source='last_name', allow_blank=True, required=False)
+    SECOND_NAME = CharField(
+        source='second_name', allow_blank=True, required=False)
+    PERSONAL_PHONE = PhoneField(
+        source='personal_phone', allow_blank=True, required=False)
+    PERSONAL_MOBILE = CharField(
+        source='personal_mobile', allow_blank=True, required=False)
     # TODO моделька требует уточнения, поэтому синхронизацию пока отключаю;
     #  возможно, понадобится кастомное поле, т.к. None в качестве значения не
     #  хотелось бы иметь
-    # TIME_ZONE_OFFSET = serializers.IntegerField(source='time_zone_offset',
-    #                                             allow_null=True)
-    WORK_POSITION = CharField(source='work_position', allow_blank=True)
+    # TIME_ZONE_OFFSET = serializers.IntegerField(
+    #     source='time_zone_offset', allow_null=True, required=False)
+    WORK_POSITION = CharField(
+        source='work_position', allow_blank=True, required=False)
 
     class Meta:
         model = BitrixUser

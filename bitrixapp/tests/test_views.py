@@ -5,7 +5,7 @@ from django.test import TransactionTestCase, Client, override_settings
 from django.urls import reverse
 from oauth_client.models import Provider, Integration
 
-from bitrixapp.config import BitrixappConfig
+from bitrixapp.config import BitrixappConfig, SyncMapping, SyncConfig
 from bitrixapp.tests.mixins import CeleryAlwaysEagerMixin
 
 User = get_user_model()
@@ -14,7 +14,16 @@ User = get_user_model()
 class ViewsTest(CeleryAlwaysEagerMixin, TransactionTestCase):
     maxDiff = None
 
-    @override_settings(BITRIXAPP_CONFIG=BitrixappConfig())  # TODO add config
+    # TODO больше сущностей
+    @override_settings(
+        BITRIXAPP_CONFIG=BitrixappConfig(
+            sync=SyncMapping(
+                user=SyncConfig(
+                    synchronizer='bitrixapp.sync.bitrix_user.SyncBitrixUser',
+                    order=-1),
+            ),
+        ),
+    )
     @mock.patch('bitrixapp.views.BaseEntrypointView.get_success_url')
     @mock.patch('bitrixapp.bitrix24.Bitrix24.call')
     def test_bitrix_views(self, call_mock, success_url_mock):
@@ -36,8 +45,11 @@ class ViewsTest(CeleryAlwaysEagerMixin, TransactionTestCase):
         }
         call_mock.side_effect = [
             {'result': {'ID': 1}},  # user.current
+            {'result': {'ID': 1, 'NAME': 'Тестовый'}},  # sync user in view
             {'result': {}},  # placement list
             {'result': {}},  # webhook list
+            {'result': [{'ID': 1, 'NAME': 'Тестовый'}]},  # sync user in setup
+            {'result': []},  # sync user in setup
         ]
         response = http_bitrix.post(url, data=data)
         self.assertEqual(response.status_code, 200)
@@ -58,7 +70,10 @@ class ViewsTest(CeleryAlwaysEagerMixin, TransactionTestCase):
             'PLACEMENT': 'DEFAULT',
             'PLACEMENT_OPTIONS': '{"install_finished": "Y"}',
         }
-        call_mock.side_effect = [{'result': {'ID': 1}}]
+        call_mock.side_effect = [
+            {'result': {'ID': 1}},  # user.current
+            {'result': {'ID': 1, 'NAME': 'Тестовый'}},  # sync user in view
+        ]
         response = http_bitrix.post(url, data=data)
         self.assertEqual(response.status_code, 302)
         success_url = reverse('bitrixapp:provider-list')
