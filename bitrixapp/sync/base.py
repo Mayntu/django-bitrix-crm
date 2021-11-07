@@ -1,4 +1,4 @@
-from typing import Tuple, Optional, Type, List, Iterable
+from typing import Tuple, Optional, Type, List
 
 from django.conf import settings
 from django.core.exceptions import ValidationError, FieldDoesNotExist
@@ -12,6 +12,34 @@ from bitrixapp.config import SyncConfig
 from bitrixapp.models import Diff
 
 
+class BaseWebhookFieldsSerializer(serializers.Serializer):
+    """
+    Рассчитан под сущности CRM. Структура:
+    ``{'ID': 1}``
+    """
+    ID = serializers.IntegerField()
+
+
+class BaseWebhookDataSerializer(serializers.Serializer):
+    """
+    Рассчитан под сущности CRM. Структура:
+    ``{'FIELDS': {'ID': 1}}``
+    """
+    FIELDS = BaseWebhookFieldsSerializer()
+
+
+class BaseWebhookSerializer(serializers.Serializer):
+    """
+    Рассчитан под сущности CRM. Структура:
+    ``{'event': 'onSomethingAdd', 'data': {'FIELDS': {'ID': 1}}}``
+    """
+    event = serializers.CharField()
+    data = BaseWebhookDataSerializer()
+    # TODO:
+    #  ts
+    #  auth
+
+
 class BaseSync:
     """
     Суть ниженаписанного в разделении процесса синхронизации на этапы.
@@ -20,11 +48,12 @@ class BaseSync:
     ``from_raw_data`` где каждый кусок прогоняется через сериализатор.
     Валидные данные из сериализатора передаются в ``from_valid_data``, где
     происходит создание или обновление записи в базе.
-    ``from_webhook`` принимает сингал с хука, получает данные и передаёт в
+    ``from_webhook`` принимает сигнал с хука, получает данные и передаёт в
     ``from_raw_data``, дальше всё то же самое.
     """
     model: Type[models.Model]
     serializer: Type[serializers.ModelSerializer]
+    webhook_serializer: Type[serializers.Serializer] = BaseWebhookSerializer
     #: ``'crm.contact.list'``, ``'crm.deal.list'``, etc.
     api_method_list: str
     #: ``'crm.contact.get'``, ``'crm.deal.get'``, etc.
@@ -102,8 +131,12 @@ class BaseSync:
 
     def from_webhook(self, integration: Integration, webhook_data: dict
                      ) -> None:
-        # TODO прогонять через сериализатор
-        external_id = int(webhook_data['data']['FIELDS']['ID'])
+        webhook_serializer = self.webhook_serializer(data=webhook_data)
+        if not webhook_serializer.is_valid():
+            raise ValidationError(str(webhook_serializer.errors))
+
+        webhook_data = webhook_serializer.validated_data
+        external_id = webhook_data['data']['FIELDS']['ID']
         if webhook_data['event'].upper() == self.deletion_webhook.upper():
             self.handle_deletion(integration=integration,
                                  filter_kwargs={'bx_id': external_id})

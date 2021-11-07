@@ -118,7 +118,7 @@
 <code class="docutils literal notranslate"><span class="pre">from_raw_data</span></code> где каждый кусок прогоняется через сериализатор.
 Валидные данные из сериализатора передаются в <code class="docutils literal notranslate"><span class="pre">from_valid_data</span></code>, где
 происходит создание или обновление записи в базе.
-<code class="docutils literal notranslate"><span class="pre">from_webhook</span></code> принимает сингал с хука, получает данные и передаёт в
+<code class="docutils literal notranslate"><span class="pre">from_webhook</span></code> принимает сигнал с хука, получает данные и передаёт в
 <code class="docutils literal notranslate"><span class="pre">from_raw_data</span></code>, дальше всё то же самое.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.sync.base.BaseSync.api_method_get">
@@ -186,6 +186,11 @@
 <span class="sig-name descname"><span class="pre">get_thought_model</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">field_name</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">django.db.models.base.Model</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#bitrixapp.sync.base.BaseSync.get_thought_model" title="Ссылка на это определение"></a></dt>
 <dd></dd></dl>
 
+<dl class="py method">
+<dt class="sig sig-object py" id="bitrixapp.sync.base.BaseSync.handle_deletion">
+<span class="sig-name descname"><span class="pre">handle_deletion</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">integration</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">oauth_client.models.Integration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filter_kwargs</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">dict</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#bitrixapp.sync.base.BaseSync.handle_deletion" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.sync.base.BaseSync.model">
 <span class="sig-name descname"><span class="pre">model</span></span><em class="property"><span class="pre">:</span> <span class="pre">Type</span><span class="p"><span class="pre">[</span></span><span class="pre">django.db.models.base.Model</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#bitrixapp.sync.base.BaseSync.model" title="Ссылка на это определение"></a></dt>
@@ -208,6 +213,42 @@
 <span class="sig-name descname"><span class="pre">serializer</span></span><em class="property"><span class="pre">:</span> <span class="pre">Type</span><span class="p"><span class="pre">[</span></span><span class="pre">rest_framework.serializers.ModelSerializer</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#bitrixapp.sync.base.BaseSync.serializer" title="Ссылка на это определение"></a></dt>
 <dd></dd></dl>
 
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.sync.base.BaseSync.webhook_serializer">
+<span class="sig-name descname"><span class="pre">webhook_serializer</span></span><a class="headerlink" href="#bitrixapp.sync.base.BaseSync.webhook_serializer" title="Ссылка на это определение"></a></dt>
+<dd><p>alias of <a class="reference internal" href="#bitrixapp.sync.base.BaseWebhookSerializer" title="bitrixapp.sync.base.BaseWebhookSerializer"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.sync.base.BaseWebhookSerializer</span></code></a></p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.sync.base.BaseWebhookDataSerializer">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.sync.base.</span></span><span class="sig-name descname"><span class="pre">BaseWebhookDataSerializer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.sync.base.BaseWebhookDataSerializer" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">rest_framework.serializers.Serializer</span></code></p>
+</div></blockquote>
+<p>Рассчитан под сущности CRM. Структура:
+<code class="docutils literal notranslate"><span class="pre">{'FIELDS':</span> <span class="pre">{'ID':</span> <span class="pre">1}}</span></code></p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.sync.base.BaseWebhookFieldsSerializer">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.sync.base.</span></span><span class="sig-name descname"><span class="pre">BaseWebhookFieldsSerializer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.sync.base.BaseWebhookFieldsSerializer" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">rest_framework.serializers.Serializer</span></code></p>
+</div></blockquote>
+<p>Рассчитан под сущности CRM. Структура:
+<code class="docutils literal notranslate"><span class="pre">{'ID':</span> <span class="pre">1}</span></code></p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.sync.base.BaseWebhookSerializer">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.sync.base.</span></span><span class="sig-name descname"><span class="pre">BaseWebhookSerializer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.sync.base.BaseWebhookSerializer" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">rest_framework.serializers.Serializer</span></code></p>
+</div></blockquote>
+<p>Рассчитан под сущности CRM. Структура:
+<code class="docutils literal notranslate"><span class="pre">{'event':</span> <span class="pre">'onSomethingAdd',</span> <span class="pre">'data':</span> <span class="pre">{'FIELDS':</span> <span class="pre">{'ID':</span> <span class="pre">1}}}</span></code></p>
 </dd></dl>
 
 <dl class="py function">

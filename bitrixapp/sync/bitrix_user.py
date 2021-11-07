@@ -6,7 +6,7 @@ from django.db import models
 from oauth_client.models import Integration
 from rest_framework import serializers
 
-from .base import BaseSync
+from .base import BaseSync, BaseWebhookFieldsSerializer, BaseWebhookSerializer
 from .fields import BooleanField, CharField, PhoneField
 from ..models import BitrixUser
 
@@ -54,9 +54,18 @@ class SyncBitrixUserSerializer(serializers.ModelSerializer):
         ]
 
 
+class BitrixUserWebhookSerializer(BaseWebhookSerializer):
+    """
+    Внимание, структура отличается от вебхуков CRM:
+    ``{'event': 'onSomethingAdd', 'data': {'ID': 1}}``
+    """
+    data = BaseWebhookFieldsSerializer()
+
+
 class SyncBitrixUser(BaseSync):
     model = BitrixUser
     serializer = SyncBitrixUserSerializer
+    webhook_serializer = BitrixUserWebhookSerializer
     api_method_list = 'user.get'
     api_method_get = 'user.get'
 
