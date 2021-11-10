@@ -289,8 +289,13 @@ class WebhookView(APIView):
             return bool(lock_updated)
 
     def get_entity_id(self, webhook_data: dict) -> int:
+        # calendar
+        if 'id' in webhook_data['data']:
+            return webhook_data['data']['id']
+        # user
         if 'ID' in webhook_data['data']:
             return webhook_data['data']['ID']
+        # crm
         if 'FIELDS' in webhook_data['data']:
             return webhook_data['data']['FIELDS']['ID']
         raise NotImplementedError()
