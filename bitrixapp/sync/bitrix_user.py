@@ -61,6 +61,9 @@ class BitrixUserWebhookSerializer(BaseWebhookSerializer):
     """
     data = BaseWebhookFieldsSerializer()
 
+    def get_entity_id(self) -> int:
+        return self.validated_data['data']['ID']
+
 
 class SyncBitrixUser(BaseSync):
     model = BitrixUser

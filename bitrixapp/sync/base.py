@@ -39,6 +39,12 @@ class BaseWebhookSerializer(serializers.Serializer):
     #  ts
     #  auth
 
+    def get_event_uppercase(self) -> str:
+        return self.validated_data['event'].upper()
+
+    def get_entity_id(self) -> int:
+        return self.validated_data['data']['FIELDS']['ID']
+
 
 class BaseSync:
     """
@@ -135,14 +141,14 @@ class BaseSync:
         if not webhook_serializer.is_valid():
             raise ValidationError(str(webhook_serializer.errors))
 
-        webhook_data = webhook_serializer.validated_data
-        external_id = webhook_data['data']['FIELDS']['ID']
-        if webhook_data['event'].upper() == self.deletion_webhook.upper():
+        event = webhook_serializer.get_event_uppercase()
+        entity_id = webhook_serializer.get_entity_id()
+        if event == self.deletion_webhook.upper():
             self.handle_deletion(integration=integration,
-                                 filter_kwargs={'bx_id': external_id})
+                                 filter_kwargs={'bx_id': entity_id})
         else:
             self.from_external_id(integration=integration,
-                                  external_id=external_id)
+                                  external_id=entity_id)
 
     def from_external_id(self, integration: Integration, external_id: int
                          ) -> Tuple[Optional[models.Model], Optional[bool]]:
