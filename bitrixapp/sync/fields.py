@@ -114,8 +114,10 @@ class PhoneField(CharField):
             except phonenumbers.NumberParseException as e:
                 # господи, прости идиотов...
                 try:
-                    value2 = value.replace('+8', '+7', 1)
-                    numobj = phonenumbers.parse(value2, 'RU')
+                    value_fixed = value \
+                        .replace('+8', '+7', 1) \
+                        .replace('\t', '')
+                    numobj = phonenumbers.parse(value_fixed, 'RU')
                     value = phonenumbers.format_number(numobj, E164)
                 except phonenumbers.NumberParseException as e2:
                     msg = f'Failed to parse phone number "{value}"'
