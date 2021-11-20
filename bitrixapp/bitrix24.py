@@ -57,7 +57,17 @@ class UserTokenMixin:
     def call(self, method, params=None):
         if (self.user_token is not None) and self.user_token.is_expired:
             self.refresh_tokens()
-        return super().call(method, params)
+        data = super().call(method, params)
+        if data.get('error') == 'NOT_INSTALLED':
+            self.integration.install_start = None
+            self.integration.install_finish = None
+            self.integration.save(update_fields=['install_start',
+                                                 'install_finish'])
+            report('Integration disabled', level='warning', extra={
+                'integration': self.integration,
+                'data': data,
+            })
+        return data
 
     def refresh_tokens(self, **kwargs) -> dict:
         if self.user_token is None:
