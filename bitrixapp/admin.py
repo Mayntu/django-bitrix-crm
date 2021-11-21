@@ -1,7 +1,15 @@
 from django.contrib import admin
 
 from bitrixapp.models import Logging, Company, Contact, Deal, DealContact, \
-    DealUserField, DealCategory, Status, WebhookLock, Diff
+    DealUserField, DealCategory, Status, WebhookLock, Diff, Requisite
+
+
+@admin.register(Requisite)
+class RequisiteAdmin(admin.ModelAdmin):
+    search_fields = [
+        'integration__endpoint', 'bx_id', 'name',
+    ]
+    list_display = ['integration', 'bx_id', 'name']
 
 
 @admin.register(Company)

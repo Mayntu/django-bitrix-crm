@@ -18,6 +18,36 @@ class BaseBitrixModel(models.Model):
         unique_together = ['integration', 'bx_id']
 
 
+class BaseRequisite(BaseBitrixModel):
+    name = models.CharField(max_length=1000, blank=True)
+    company_full_name = models.CharField(max_length=255, blank=True)
+    company_name = models.CharField(max_length=255, blank=True)
+    company_reg_date = models.DateTimeField(blank=True, null=True)
+    inn = models.CharField(max_length=12, blank=True)
+    kpp = models.CharField(max_length=9, blank=True)
+    ogrn = models.CharField(max_length=15, blank=True)
+    ogrnip = models.CharField(max_length=15, blank=True)
+    okpo = models.CharField(max_length=30, blank=True)
+    oktmo = models.CharField(max_length=30, blank=True)
+    okved = models.CharField(max_length=30, blank=True)
+    first_name = models.CharField(max_length=255, blank=True)
+    last_name = models.CharField(max_length=255, blank=True)
+    second_name = models.CharField(max_length=255, blank=True)
+    director = models.CharField(max_length=255, blank=True)
+
+    class Meta(BaseBitrixModel.Meta):
+        abstract = True
+
+    def __str__(self):
+        return f'{self.integration} {self.bx_id} {self.name}'
+
+
+class Requisite(BaseRequisite):
+
+    class Meta(BaseRequisite.Meta):
+        pass
+
+
 class BaseCompany(BaseBitrixModel):
     title = models.CharField(max_length=1000, blank=True)
 

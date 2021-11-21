@@ -41,6 +41,35 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
                 self.assertTrue(s.is_valid())
                 self.assertEqual(s.validated_data['field'], expected)
 
+    def test_sync_requisite(self):
+        syncronizer = get_syncronizer(entity='crm.requisite')
+
+        integration = Integration.objects.get(id=1)
+        raw_data = {
+            'ID': '3',
+            'NAME': 'Тестовое название',
+            'RQ_COMPANY_NAME': 'Тест название компании',
+            'RQ_COMPANY_FULL_NAME': 'Тест Полное название компании',
+            'RQ_INN': '1233312',
+            'RQ_KPP': '436476575',
+            'RQ_COMPANY_REG_DATE': '2021-11-21 17:15:10.971779',
+            'RQ_OKPO': '121424',
+            'RQ_OKTMO': '213123',
+            'RQ_OKVED': '12344322',
+            'RQ_FIRST_NAME': 'Иван',
+            'RQ_LAST_NAME': 'Иванов',
+            'RQ_SECOND_NAME': 'Иванович',
+            'RQ_DIRECTOR': 'Пупкин',
+            'RQ_OGRN': '12324',
+            'RQ_OGRNIP': '324234',
+        }
+        syncronizer.from_integration(integration=integration)
+        # instance, created = syncronizer.from_raw_data(
+        #     integration=integration, raw_data=raw_data)
+        # instance.refresh_from_db()
+        # self.assertEqual(instance.bx_id, int(raw_data['ID']))
+        # self.assertEqual(instance.name, raw_data['NAME'])
+
     def test_sync_contact(self):
         syncronizer = get_syncronizer(entity='crm.contact')
 
@@ -138,6 +167,7 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
                 crm_contact=SyncConfig(
                     synchronizer='bitrixapp.sync.contact.SyncContact',
                     save_raw=True, save_diff=True))))
+
     def test_crm_contact_diff(self):
         syncronizer = get_syncronizer(entity='crm.contact')
         integration, _ = Integration.objects.get_or_create(endpoint='test')
