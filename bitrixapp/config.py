@@ -54,6 +54,7 @@ class SyncMapping(TypedDict, total=False):
     Keys here are the names of bitrix entities (dots replaced with
     underscores) and must be lowercase
     """
+    crm_requisite: SyncConfig
     crm_company: SyncConfig
     crm_contact: SyncConfig
     crm_deal: SyncConfig

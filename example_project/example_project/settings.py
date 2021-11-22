@@ -151,6 +151,8 @@ BITRIXAPP_CONFIG = BitrixappConfig(
     sync=SyncMapping(
         user=SyncConfig(
             synchronizer='bitrixapp.sync.bitrix_user.SyncBitrixUser', order=-1),
+        crm_requisite=SyncConfig(
+            synchronizer='bitrixapp.sync.requisite.SyncRequisite'),
         crm_company=SyncConfig(
             synchronizer='bitrixapp.sync.company.SyncCompany'),
         crm_contact=SyncConfig(
@@ -171,6 +173,11 @@ BITRIXAPP_CONFIG = BitrixappConfig(
                       sync_entity='crm_company'),
         WebhookConfig(event='onCrmCompanyUpdate',
                       sync_entity='crm_company'),
+
+        WebhookConfig(event='onCrmRequisiteAdd',
+                      sync_entity='crm_requisite'),
+        WebhookConfig(event='onCrmRequisiteUpdate',
+                      sync_entity='crm_requisite'),
 
         WebhookConfig(event='onCrmContactAdd',
                       sync_entity='crm_contact'),
