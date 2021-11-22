@@ -1,6 +1,8 @@
 import datetime
 from unittest import mock
 
+import pytz
+
 from bitrixapp.config import BitrixappConfig, SyncMapping, SyncConfig
 from django.contrib.auth import get_user_model
 from django.test import TransactionTestCase, override_settings
@@ -46,13 +48,15 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
         integration, _ = Integration.objects.get_or_create(endpoint='test')
 
         raw_data = {
-            'ID': '5',
+            'ID': '6',
             'NAME': '1Тестовое название',
             'RQ_COMPANY_NAME': '1Тест название компании',
             'RQ_COMPANY_FULL_NAME': 'Тест Полное название компании',
+            'RQ_COMPANY_REG_DATE': datetime.datetime.now(tz=pytz.UTC),
             'RQ_INN': '1233312',
             'RQ_KPP': '436476575',
-            'RQ_COMPANY_REG_DATE': '2021-11-21 17:15:10.971779',
+            'RQ_OGRN': '12324',
+            'RQ_OGRNIP': '324234',
             'RQ_OKPO': '121424',
             'RQ_OKTMO': '213123',
             'RQ_OKVED': '12344322',
@@ -60,15 +64,26 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
             'RQ_LAST_NAME': 'Иванов',
             'RQ_SECOND_NAME': 'Иванович',
             'RQ_DIRECTOR': 'Пупкин',
-            'RQ_OGRN': '12324',
-            'RQ_OGRNIP': '324234',
         }
-        # syncronizer.from_integration(integration=integration)
         instance, created = syncronizer.from_raw_data(
             integration=integration, raw_data=raw_data)
         instance.refresh_from_db()
         self.assertEqual(instance.bx_id, int(raw_data['ID']))
         self.assertEqual(instance.name, raw_data['NAME'])
+        self.assertEqual(instance.company_full_name, raw_data['RQ_COMPANY_FULL_NAME'])
+        self.assertEqual(instance.company_name, raw_data['RQ_COMPANY_NAME'])
+        self.assertEqual(instance.company_reg_date, raw_data['RQ_COMPANY_REG_DATE'])
+        self.assertEqual(instance.inn, raw_data['RQ_INN'])
+        self.assertEqual(instance.kpp, raw_data['RQ_KPP'])
+        self.assertEqual(instance.ogrn, raw_data['RQ_OGRN'])
+        self.assertEqual(instance.ogrnip, raw_data['RQ_OGRNIP'])
+        self.assertEqual(instance.okpo, raw_data['RQ_OKPO'])
+        self.assertEqual(instance.oktmo, raw_data['RQ_OKTMO'])
+        self.assertEqual(instance.okved, raw_data['RQ_OKVED'])
+        self.assertEqual(instance.first_name, raw_data['RQ_FIRST_NAME'])
+        self.assertEqual(instance.last_name, raw_data['RQ_LAST_NAME'])
+        self.assertEqual(instance.second_name, raw_data['RQ_SECOND_NAME'])
+        self.assertEqual(instance.director, raw_data['RQ_DIRECTOR'])
         print('test_sync_requisite is ok')
 
     def test_sync_contact(self):
