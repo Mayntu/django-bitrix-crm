@@ -2,6 +2,7 @@ import datetime
 from unittest import mock
 
 import pytz
+from django.utils.timezone import get_current_timezone
 
 from bitrixapp.config import BitrixappConfig, SyncMapping, SyncConfig
 from django.contrib.auth import get_user_model
@@ -52,7 +53,7 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
             'NAME': '1Тестовое название',
             'RQ_COMPANY_NAME': '1Тест название компании',
             'RQ_COMPANY_FULL_NAME': 'Тест Полное название компании',
-            'RQ_COMPANY_REG_DATE': datetime.datetime.now(tz=pytz.UTC),
+            'RQ_COMPANY_REG_DATE': '2021-11-22T11:02:10',
             'RQ_INN': '1233312',
             'RQ_KPP': '436476575',
             'RQ_OGRN': '12324',
@@ -70,10 +71,12 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
         instance.refresh_from_db()
         self.assertEqual(instance.bx_id, int(raw_data['ID']))
         self.assertEqual(instance.name, raw_data['NAME'])
-        self.assertEqual(instance.company_full_name, raw_data['RQ_COMPANY_FULL_NAME'])
+        self.assertEqual(instance.company_full_name,
+                         raw_data['RQ_COMPANY_FULL_NAME'])
         self.assertEqual(instance.company_name, raw_data['RQ_COMPANY_NAME'])
-        self.assertEqual(instance.company_reg_date, raw_data['RQ_COMPANY_REG_DATE'])
-        self.assertEqual(instance.inn, raw_data['RQ_INN'])
+        self.assertEqual(instance.company_reg_date,
+                         datetime.datetime(2021, 11, 22, 11, 2, 10,
+                                           tzinfo=get_current_timezone()))
         self.assertEqual(instance.kpp, raw_data['RQ_KPP'])
         self.assertEqual(instance.ogrn, raw_data['RQ_OGRN'])
         self.assertEqual(instance.ogrnip, raw_data['RQ_OGRNIP'])
@@ -183,7 +186,6 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
                 crm_contact=SyncConfig(
                     synchronizer='bitrixapp.sync.contact.SyncContact',
                     save_raw=True, save_diff=True))))
-
     def test_crm_contact_diff(self):
         syncronizer = get_syncronizer(entity='crm.contact')
         integration, _ = Integration.objects.get_or_create(endpoint='test')
