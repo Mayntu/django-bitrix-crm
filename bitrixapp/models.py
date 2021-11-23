@@ -18,6 +18,28 @@ class BaseBitrixModel(models.Model):
         unique_together = ['integration', 'bx_id']
 
 
+class BaseDepartment(BaseBitrixModel):
+    name = models.CharField(max_length=200, blank=True, null=True)
+    
+    class Meta(BaseBitrixModel.Meta):
+        abstract = True
+
+    def __str__(self):
+        return f'{self.name}'
+
+
+class Department(BaseDepartment):
+    parent = models.ForeignKey(
+        'self', on_delete=models.CASCADE,
+        related_name='child_departments', blank=True, null=True)
+    head = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
+        related_name='subordinate_departments', blank=True, null=True)
+
+    class Meta(BaseDepartment.Meta):
+      pass
+
+
 class BaseRequisite(BaseBitrixModel):
     class EntityType(models.IntegerChoices):
         CONTACT = 3,

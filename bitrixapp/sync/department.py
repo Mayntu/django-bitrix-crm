@@ -1,0 +1,40 @@
+from bitrixapp.sync.base import BaseSync
+from bitrixapp.sync.fields import CharField
+from rest_framework import serializers
+
+from models import Department
+
+
+class SyncDepartmentSerializer(serializers.ModelSerializer):
+    ID = serializers.IntegerField(source='bx_id')
+    NAME = CharField(source='name')
+    PARENT = serializers.IntegerField(
+        source='parent.bx_id', allow_null=True, required=False)
+    UF_HEAD =  serializers.IntegerField(
+        source='head.bx_id', allow_null=True, required=False)
+
+    class Meta:
+        model = Department
+        fields = [
+            'ID', 'NAME', 'PARENT', 'UF_HEAD'
+        ]
+
+
+class SyncDepartment(BaseSync):
+    model = Department
+    serializer = SyncDepartmentSerializer
+    api_method_get = 'department.get'
+    api_method_list = 'department.get'
+
+    def from_valid_data(self, integration, valid_data):
+        head_id = valid_data.pop('head', {}).get('bx_id', '')
+        parent_id = valid_data.pop('parent', {}).get('bx_id', '')
+        department, created = super().from_valid_data(integration, valid_data)
+        if parent_id:
+            self.attach_parent(integration, department, parent_id)
+        return department, created
+
+    def attach_parent(self, integration, department, parent_id):
+        super().attach_related(
+            integration=integration, instance=department, field_name='parent',
+            entity='department', external_id=parent_id)
