@@ -14,7 +14,7 @@ from pathlib import Path
 from django.utils.translation import gettext_lazy as _
 from bitrixapp.config import BitrixappConfig, SyncConfig, PlacementConfig, \
     WebhookConfig, SyncMapping
-
+print(BitrixappConfig)
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -157,6 +157,10 @@ BITRIXAPP_CONFIG = BitrixappConfig(
             synchronizer='bitrixapp.sync.company.SyncCompany'),
         crm_contact=SyncConfig(
             synchronizer='bitrixapp.sync.contact.SyncContact'),
+        crm_measure=SyncConfig(
+            synchronizer='bitrixapp.sync.measure.SyncMeasure'),
+        crm_product=SyncConfig(
+            synchronizer='bitrixapp.sync.product.SyncProduct'),
         crm_deal=SyncConfig(
             synchronizer='bitrixapp.sync.deal.SyncDeal'),
         crm_deal_userfield=SyncConfig(
@@ -197,5 +201,10 @@ BITRIXAPP_CONFIG = BitrixappConfig(
                       sync_entity='crm_deal_userfield'),
         WebhookConfig(event='onCrmDealUserFieldUpdate',
                       sync_entity='crm_deal_userfield'),
+
+        WebhookConfig(event='onCrmProductAdd',
+                      sync_entity='crm_product'),
+        WebhookConfig(event='onCrmProductUpdate',
+                      sync_entity='crm_product'),
     ],
 )

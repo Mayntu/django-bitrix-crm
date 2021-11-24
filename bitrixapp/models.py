@@ -68,7 +68,7 @@ class BaseContact(BaseBitrixModel):
     name = models.CharField(max_length=255, blank=True)
     last_name = models.CharField(max_length=255, blank=True)
     phone = models.CharField(max_length=255, blank=True)
-    email = models.EmailField(blank=True, null=True)
+    email = models.EmailField(blank=True)
 
     class Meta(BaseBitrixModel.Meta):
         abstract = True
@@ -272,10 +272,26 @@ class Logging(models.Model):
         pass
 
 
+class Measure(BaseBitrixModel):
+    code = models.IntegerField()
+    is_default = models.BooleanField()
+    title = models.CharField(max_length=257)
+    symbol_intl = models.CharField(max_length=257, blank=True)
+    symbol_letter_intl = models.CharField(max_length=257, blank=True)
+    symbol_rus = models.CharField(max_length=257, blank=True)
+
+    class Meta(BaseBitrixModel.Meta):
+        pass
+
+
 class BaseProduct(BaseBitrixModel):
     name = models.CharField(max_length=257, blank=True)
-    description = models.CharField(max_length=1000, blank=True, null=True)
+    description = models.CharField(max_length=257, blank=True)
     active = models.BooleanField(blank=True)
+    measure = models.ForeignKey(
+        'bitrixapp.Measure', on_delete=models.SET_NULL,
+        blank=True, null=True,
+        related_name='products')
     price = models.DecimalField(
         max_digits=32, decimal_places=2, blank=True, null=True)
 
@@ -288,19 +304,23 @@ class BaseProduct(BaseBitrixModel):
 
 class Product(BaseProduct):
     catalog_id = models.IntegerField(blank=True, null=True)
-    measure = models.IntegerField(blank=True, null=True)
 
     class Meta(BaseProduct.Meta):
         pass
 
 
-class DealProductRows(models.Model):
+class DealProductRows(BaseBitrixModel):
     deal = models.ForeignKey(
         'bitrixapp.Deal', on_delete=models.CASCADE,
-        related_name='deal_productrows')
+        related_name='deal_productrows',)
     product = models.ForeignKey(
         'bitrixapp.Product', on_delete=models.CASCADE,
-        related_name='deal_productrows')
-    quantity = models.FloatField('Количество/вес', blank=True, null=True)
+        related_name='productrows')
+    quantity = models.DecimalField(
+        max_digits=32, decimal_places=4,
+        blank=True, null=True)
     tax_rate = models.IntegerField(blank=True, null=True)
     tax_included = models.BooleanField(blank=True, null=True)
+
+    class Meta(BaseBitrixModel.Meta):
+        pass

@@ -5,23 +5,22 @@ from .fields import BooleanField, CharField
 from ..models import DealProductRows, Product
 
 
-
 class SyncProductSerializer(serializers.ModelSerializer):
     ID = serializers.IntegerField(source='bx_id')
     NAME = CharField(source='name', allow_blank=True)
-    DESCRIPTION = CharField(source='description',
-        allow_blank=True, allow_null=True)
+    DESCRIPTION = CharField(source='description', allow_blank=True)
     ACTIVE = BooleanField(source='active', allow_null=True)
     PRICE = serializers.DecimalField(
         source='price', max_digits=32, decimal_places=2, allow_null=True)
-    CATALOG_ID = serializers.IntegerField(source='catalog_id')
-    MEASURE = serializers.IntegerField(source='measure', allow_null=True)
+    CATALOG_ID = serializers.IntegerField(source='catalog_id', allow_null=True)
+    MEASURE = serializers.IntegerField(
+        source='measure', allow_null=True)
 
     class Meta:
         model = Product
         fields = [
-            'ID', 'NAME', 'DESCRIPTION', 'ACTIVE', 
-            'PRICE','CATALOG_ID', 'MEASURE'
+            'ID', 'NAME', 'DESCRIPTION', 'ACTIVE',
+            'PRICE', 'CATALOG_ID', 'MEASURE'
         ]
 
 
@@ -34,7 +33,8 @@ class SyncProduct(BaseSync):
 
 class SyncDealProductRowsSerializer(serializers.ModelSerializer):
     ID = serializers.IntegerField(source='bx_id')
-    QUANTITY = serializers.FloatField(source='quantity')
+    QUANTITY = serializers.DecimalField(
+        source='quantity', max_digits=32, decimal_places=4, allow_null=True)
     TAX_RATE = serializers.IntegerField(source='tax_rate', allow_null=True)
     TAX_INCLUDED = BooleanField(source='tax_included', allow_null=True)
 

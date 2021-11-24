@@ -51,7 +51,7 @@ class SyncDeal(BaseSync):
         self.attach_category(integration, deal, category_external_id)
         self.attach_company(integration, deal, company_external_id)
         self.attach_contacts(integration, deal)
-        self.attach_product(integration, deal)
+        self.attach_products(integration, deal)
         self.attach_status(integration, deal, status_id)
         return deal, deal_created
 
@@ -128,11 +128,11 @@ class SyncDeal(BaseSync):
                 deal_contact_model.objects \
                     .get_or_create(deal=deal, contact=contact)
 
-    def attach_product(self, integration: Integration, deal: Deal) -> None:
+    def attach_products(self, integration: Integration, deal: Deal) -> None:
         product_field = 'products'
         product_model = self.get_related_model(product_field)
-        deal_product_model = self.get_thought_model(product_field)
-        if not product_model or not deal_product_model:
+        deal_product_row_model = self.get_thought_model(product_field)
+        if not product_model or not deal_product_row_model:
             return
 
         # TODO оптимизировать производительность, лишние запросы
@@ -147,8 +147,9 @@ class SyncDeal(BaseSync):
                 external_id=product_bx_id)
             if product:
                 bx_id = product_row_raw['ID']
-                product_row , _ = deal_product_model.objects \
-                    .get_or_create(bx_id=bx_id, deal=deal, product=product)
+                product_row, _ = deal_product_row_model.objects \
+                    .get_or_create(bx_id=bx_id, integration=integration,
+                                   deal=deal, product=product)
                 serializer = SyncDealProductRowsSerializer(
                     instance=product_row, data=product_row_raw)
                 if serializer.is_valid():

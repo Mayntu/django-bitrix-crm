@@ -10,7 +10,7 @@ class SyncContactSerializer(serializers.ModelSerializer):
     NAME = CharField(source='name', allow_blank=True)
     LAST_NAME = CharField(source='last_name', allow_blank=True)
     PHONE = PhoneMultiField(source='phone', required=False)
-    # EMAIL = EmailMultiField(source='email', required=False)
+    EMAIL = EmailMultiField(source='email', required=False)
 
     class Meta:
         model = Contact

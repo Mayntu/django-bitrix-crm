@@ -1,5 +1,5 @@
-from django.db.models.fields import EmailField
 from rest_framework import serializers
+from rest_framework.fields import EmailField
 
 from bitrixapp.utils import report
 
