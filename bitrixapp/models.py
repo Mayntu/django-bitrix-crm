@@ -310,6 +310,9 @@ class Product(BaseProduct):
 
 
 class BaseDealProductRows(BaseBitrixModel):
+    price = models.DecimalField(
+        max_digits=32, decimal_places=2,
+        blank=True, null=True)
     quantity = models.DecimalField(
         max_digits=32, decimal_places=4,
         blank=True, null=True)

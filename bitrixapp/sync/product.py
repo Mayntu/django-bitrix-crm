@@ -33,6 +33,8 @@ class SyncProduct(BaseSync):
 
 class SyncDealProductRowsSerializer(serializers.ModelSerializer):
     ID = serializers.IntegerField(source='bx_id')
+    PRICE = serializers.DecimalField(
+        source='price', max_digits=32, decimal_places=2, allow_null=True)
     QUANTITY = serializers.DecimalField(
         source='quantity', max_digits=32, decimal_places=4, allow_null=True)
     TAX_RATE = serializers.IntegerField(source='tax_rate', allow_null=True)
@@ -40,4 +42,4 @@ class SyncDealProductRowsSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = DealProductRows
-        fields = ['ID', 'QUANTITY', 'TAX_RATE', 'TAX_INCLUDED']
+        fields = ['ID', 'PRICE', 'QUANTITY', 'TAX_RATE', 'TAX_INCLUDED']
