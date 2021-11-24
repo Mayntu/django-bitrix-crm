@@ -1,3 +1,4 @@
+from django.db.models.fields import EmailField
 from rest_framework import serializers
 
 from bitrixapp.utils import report
@@ -128,6 +129,13 @@ class PhoneField(CharField):
 class PhoneMultiField(MultiFieldMixin, PhoneField):
     """
     Для списочных полей вида ``[{'VALUE': '+79111111111'}]``
+    """
+    pass
+
+
+class EmailMultiField(MultiFieldMixin, EmailField):
+    """
+    Для списочных полей вида ``[{'VALUE': 'test@test.com'}]``
     """
     pass
 

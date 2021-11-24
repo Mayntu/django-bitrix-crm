@@ -1,8 +1,10 @@
 from typing import Dict, Tuple
+from bitrixapp.sync.product import SyncDealProductRowsSerializer
 
 from django.db import models
 from oauth_client.models import Integration
 from rest_framework import serializers
+from rest_framework.exceptions import ValidationError
 
 from . import sync_from_integration
 from .base import BaseSync, sync_from_local
@@ -49,6 +51,7 @@ class SyncDeal(BaseSync):
         self.attach_category(integration, deal, category_external_id)
         self.attach_company(integration, deal, company_external_id)
         self.attach_contacts(integration, deal)
+        self.attach_product(integration, deal)
         self.attach_status(integration, deal, status_id)
         return deal, deal_created
 
@@ -124,3 +127,31 @@ class SyncDeal(BaseSync):
             if contact:
                 deal_contact_model.objects \
                     .get_or_create(deal=deal, contact=contact)
+
+    def attach_product(self, integration: Integration, deal: Deal) -> None:
+        product_field = 'products'
+        product_model = self.get_related_model(product_field)
+        deal_product_model = self.get_thought_model(product_field)
+        if not product_model or not deal_product_model:
+            return
+
+        # TODO оптимизировать производительность, лишние запросы
+        api = get_api(integration=integration)
+        product_row_response = api.call(
+            'crm.deal.productrows.get', params={'id': deal.bx_id})
+        for product_row_raw in product_row_response['result']:
+            # TODO прогонять через сериализатор
+            product_bx_id = product_row_raw['PRODUCT_ID']
+            product = sync_from_local(
+                entity='crm.product', integration=integration,
+                external_id=product_bx_id)
+            if product:
+                bx_id = product_row_raw['ID']
+                product_row , _ = deal_product_model.objects \
+                    .get_or_create(bx_id=bx_id, deal=deal, product=product)
+                serializer = SyncDealProductRowsSerializer(
+                    instance=product_row, data=product_row_raw)
+                if serializer.is_valid():
+                    serializer.save()
+                else:
+                    raise ValidationError(str(serializer.errors))
