@@ -58,10 +58,10 @@ class SyncMapping(TypedDict, total=False):
     crm_company: SyncConfig
     crm_contact: SyncConfig
     crm_deal: SyncConfig
-    crm_measure: SyncConfig
-    crm_product: SyncConfig
     crm_deal_userfield: SyncConfig
     crm_dealcategory: SyncConfig
+    crm_measure: SyncConfig
+    crm_product: SyncConfig
     crm_status: SyncConfig
     user: SyncConfig
 

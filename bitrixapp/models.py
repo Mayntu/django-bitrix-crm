@@ -288,10 +288,6 @@ class BaseProduct(BaseBitrixModel):
     name = models.CharField(max_length=257, blank=True)
     description = models.CharField(max_length=257, blank=True)
     active = models.BooleanField(blank=True)
-    measure = models.ForeignKey(
-        'bitrixapp.Measure', on_delete=models.SET_NULL,
-        blank=True, null=True,
-        related_name='products')
     price = models.DecimalField(
         max_digits=32, decimal_places=2, blank=True, null=True)
 
@@ -304,18 +300,16 @@ class BaseProduct(BaseBitrixModel):
 
 class Product(BaseProduct):
     catalog_id = models.IntegerField(blank=True, null=True)
+    measure = models.ForeignKey(
+        'bitrixapp.Measure', on_delete=models.SET_NULL,
+        blank=True, null=True,
+        related_name='products')
 
     class Meta(BaseProduct.Meta):
         pass
 
 
-class DealProductRows(BaseBitrixModel):
-    deal = models.ForeignKey(
-        'bitrixapp.Deal', on_delete=models.CASCADE,
-        related_name='deal_productrows',)
-    product = models.ForeignKey(
-        'bitrixapp.Product', on_delete=models.CASCADE,
-        related_name='productrows')
+class BaseDealProductRows(BaseBitrixModel):
     quantity = models.DecimalField(
         max_digits=32, decimal_places=4,
         blank=True, null=True)
@@ -323,4 +317,16 @@ class DealProductRows(BaseBitrixModel):
     tax_included = models.BooleanField(blank=True, null=True)
 
     class Meta(BaseBitrixModel.Meta):
+        abstract = True
+
+
+class DealProductRows(BaseDealProductRows):
+    deal = models.ForeignKey(
+        'bitrixapp.Deal', on_delete=models.CASCADE,
+        related_name='deal_productrows',)
+    product = models.ForeignKey(
+        'bitrixapp.Product', on_delete=models.CASCADE,
+        related_name='productrows')
+
+    class Meta(BaseDealProductRows.Meta):
         pass

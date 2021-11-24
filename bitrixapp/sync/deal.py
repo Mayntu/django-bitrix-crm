@@ -2,9 +2,9 @@ from typing import Dict, Tuple
 from bitrixapp.sync.product import SyncDealProductRowsSerializer
 
 from django.db import models
+from django.forms import ValidationError
 from oauth_client.models import Integration
 from rest_framework import serializers
-from rest_framework.exceptions import ValidationError
 
 from . import sync_from_integration
 from .base import BaseSync, sync_from_local
