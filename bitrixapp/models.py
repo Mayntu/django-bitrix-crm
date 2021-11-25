@@ -286,7 +286,7 @@ class Measure(BaseBitrixModel):
 
 class BaseProduct(BaseBitrixModel):
     name = models.CharField(max_length=257, blank=True)
-    description = models.CharField(max_length=257, blank=True)
+    description = models.TextField(blank=True)
     active = models.BooleanField(blank=True)
     price = models.DecimalField(
         max_digits=32, decimal_places=2, blank=True, null=True)
