@@ -19,7 +19,15 @@ class BaseBitrixModel(models.Model):
 
 
 class BaseRequisite(BaseBitrixModel):
+    class EntityType(models.IntegerChoices):
+        CONTACT = 3,
+        COMPANY = 4,
+
     name = models.CharField(max_length=1000, blank=True)
+    entity_type = models.IntegerField(
+        choices=EntityType.choices,
+        blank=True, null=True)
+    entity_id = models.IntegerField(blank=True, null=True)
     company_full_name = models.CharField(max_length=255, blank=True)
     company_name = models.CharField(max_length=255, blank=True)
     company_reg_date = models.DateTimeField(blank=True, null=True)
@@ -43,6 +51,12 @@ class BaseRequisite(BaseBitrixModel):
 
 
 class Requisite(BaseRequisite):
+    company = models.ForeignKey(
+        'bitrixapp.Company', related_name='requisites',
+        on_delete=models.CASCADE, blank=True, null=True)
+    contact = models.ForeignKey(
+        'bitrixapp.Contact', related_name='requisites',
+        on_delete=models.CASCADE, blank=True, null=True)
 
     class Meta(BaseRequisite.Meta):
         pass
@@ -144,7 +158,6 @@ class BaseDealUserField(BaseBitrixModel):
 
 
 class DealUserField(BaseDealUserField):
-
     class Meta(BaseDealUserField.Meta):
         pass
 
@@ -162,7 +175,6 @@ class BaseDealCategory(BaseBitrixModel):
 
 
 class DealCategory(BaseDealCategory):
-
     class Meta(BaseDealCategory.Meta):
         pass
 
@@ -182,7 +194,6 @@ class BaseStatus(BaseBitrixModel):
 
 
 class Status(BaseStatus):
-
     class Meta(BaseStatus.Meta):
         pass
 

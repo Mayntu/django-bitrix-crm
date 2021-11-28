@@ -10,7 +10,7 @@ from django.test import TransactionTestCase, override_settings
 from oauth_client.models import Integration, Provider, UserToken
 from rest_framework import serializers
 
-from bitrixapp.models import Diff, Contact
+from bitrixapp.models import Diff, Contact, Company, Requisite
 from bitrixapp.sync.base import get_syncronizer
 from bitrixapp.sync.fields import BooleanField
 from bitrixapp.tests.mixins import CeleryAlwaysEagerMixin
@@ -47,46 +47,81 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
     def test_sync_requisite(self):
         syncronizer = get_syncronizer(entity='crm.requisite')
         integration, _ = Integration.objects.get_or_create(endpoint='test')
-
+        contact, _ = Contact.objects.get_or_create(integration=integration,
+                                                   bx_id=1, name='Vasya')
+        company, _ = Company.objects.get_or_create(integration=integration,
+                                                   bx_id=1,
+                                                   title='OOO Compashka')
+        entity_type_ids = ['3', '4']
         raw_data = {
-            'ID': '6',
-            'NAME': '1Тестовое название',
-            'RQ_COMPANY_NAME': '1Тест название компании',
-            'RQ_COMPANY_FULL_NAME': 'Тест Полное название компании',
-            'RQ_COMPANY_REG_DATE': '2021-11-22T11:02:10',
-            'RQ_INN': '1233312',
-            'RQ_KPP': '436476575',
-            'RQ_OGRN': '12324',
-            'RQ_OGRNIP': '324234',
-            'RQ_OKPO': '121424',
-            'RQ_OKTMO': '213123',
-            'RQ_OKVED': '12344322',
-            'RQ_FIRST_NAME': 'Иван',
-            'RQ_LAST_NAME': 'Иванов',
-            'RQ_SECOND_NAME': 'Иванович',
-            'RQ_DIRECTOR': 'Пупкин',
-        }
-        instance, created = syncronizer.from_raw_data(
-            integration=integration, raw_data=raw_data)
-        instance.refresh_from_db()
-        self.assertEqual(instance.bx_id, int(raw_data['ID']))
-        self.assertEqual(instance.name, raw_data['NAME'])
-        self.assertEqual(instance.company_full_name,
-                         raw_data['RQ_COMPANY_FULL_NAME'])
-        self.assertEqual(instance.company_name, raw_data['RQ_COMPANY_NAME'])
-        self.assertEqual(instance.company_reg_date,
-                         datetime.datetime(2021, 11, 22, 11, 2, 10,
-                                           tzinfo=get_current_timezone()))
-        self.assertEqual(instance.kpp, raw_data['RQ_KPP'])
-        self.assertEqual(instance.ogrn, raw_data['RQ_OGRN'])
-        self.assertEqual(instance.ogrnip, raw_data['RQ_OGRNIP'])
-        self.assertEqual(instance.okpo, raw_data['RQ_OKPO'])
-        self.assertEqual(instance.oktmo, raw_data['RQ_OKTMO'])
-        self.assertEqual(instance.okved, raw_data['RQ_OKVED'])
-        self.assertEqual(instance.first_name, raw_data['RQ_FIRST_NAME'])
-        self.assertEqual(instance.last_name, raw_data['RQ_LAST_NAME'])
-        self.assertEqual(instance.second_name, raw_data['RQ_SECOND_NAME'])
-        self.assertEqual(instance.director, raw_data['RQ_DIRECTOR'])
+                'ID': '1',
+                'NAME': '1Тестовое название',
+                'ENTITY_TYPE_ID': '',  # '3' for Contact, '4' for Company
+                'ENTITY_ID': '1',
+                'RQ_COMPANY_NAME': '1Тест название компании',
+                'RQ_COMPANY_FULL_NAME': 'Тест Полное название компании',
+                'RQ_COMPANY_REG_DATE': '2021-11-22T11:02:10',
+                'RQ_INN': '1233312',
+                'RQ_KPP': '436476575',
+                'RQ_OGRN': '12324',
+                'RQ_OGRNIP': '324234',
+                'RQ_OKPO': '121424',
+                'RQ_OKTMO': '213123',
+                'RQ_OKVED': '12344322',
+                'RQ_FIRST_NAME': 'Иван',
+                'RQ_LAST_NAME': 'Иванов',
+                'RQ_SECOND_NAME': 'Иванович',
+                'RQ_DIRECTOR': 'Пупкин',
+            }
+
+        for entity_type_id in entity_type_ids:
+            raw_data['ENTITY_TYPE_ID'] = entity_type_id
+            with self.subTest(data=raw_data):
+                instance, created = syncronizer.from_raw_data(
+                    integration=integration, raw_data=raw_data)
+                instance.refresh_from_db()
+
+                self.assertEqual(instance.bx_id, int(raw_data['ID']))
+                self.assertEqual(instance.name, raw_data['NAME'])
+                self.assertEqual(instance.entity_type,
+                                 int(raw_data['ENTITY_TYPE_ID']))
+                self.assertEqual(instance.entity_id, int(raw_data['ENTITY_ID']))
+                self.assertEqual(instance.company_full_name,
+                                 raw_data['RQ_COMPANY_FULL_NAME'])
+                self.assertEqual(instance.company_name,
+                                 raw_data['RQ_COMPANY_NAME'])
+                self.assertEqual(instance.company_reg_date,
+                                 datetime.datetime(2021, 11, 22, 11, 2, 10,
+                                                   tzinfo=get_current_timezone()))
+                self.assertEqual(instance.kpp, raw_data['RQ_KPP'])
+                self.assertEqual(instance.ogrn, raw_data['RQ_OGRN'])
+                self.assertEqual(instance.ogrnip, raw_data['RQ_OGRNIP'])
+                self.assertEqual(instance.okpo, raw_data['RQ_OKPO'])
+                self.assertEqual(instance.oktmo, raw_data['RQ_OKTMO'])
+                self.assertEqual(instance.okved, raw_data['RQ_OKVED'])
+                self.assertEqual(instance.first_name, raw_data['RQ_FIRST_NAME'])
+                self.assertEqual(instance.last_name, raw_data['RQ_LAST_NAME'])
+                self.assertEqual(instance.second_name,
+                                 raw_data['RQ_SECOND_NAME'])
+                self.assertEqual(instance.director, raw_data['RQ_DIRECTOR'])
+
+                if raw_data['ENTITY_TYPE_ID'] == Requisite.EntityType.CONTACT:
+                    self.assertEqual(instance.contact.bx_id,
+                                     int(raw_data['ENTITY_ID']))
+                    self.assertEqual(instance, Contact.objects.get(
+                        integration=integration, bx_id=1).requisites.first())
+                    # Checking for missing references to other entities
+                    self.assertEqual(instance.company, None)
+
+                if raw_data['ENTITY_TYPE_ID'] == Requisite.EntityType.COMPANY:
+                    self.assertEqual(instance.company.bx_id,
+                                     int(raw_data['ENTITY_ID']))
+                    self.assertEqual(instance, Company.objects.get(
+                        integration=integration,
+                        bx_id=1).requisites.filter(id=instance.id).first())
+                    # Checking for missing references to other entities
+                    self.assertEqual(instance.contact, None)
+
         print('test_sync_requisite is ok')
 
     def test_sync_contact(self):

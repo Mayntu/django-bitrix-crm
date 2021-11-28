@@ -1,33 +1,58 @@
+from typing import Dict, Tuple
+
+from django.db import models
+from django.db.models import Model
+from oauth_client.models import Integration
 from rest_framework import serializers
 
 from .base import BaseSync
 from .fields import BooleanField, CharField, DateTimeField, PhoneField
-from ..models import Requisite
+from ..models import Requisite, Company, Contact, BaseRequisite
 
 
 class SyncRequisiteSerializer(serializers.ModelSerializer):
-    ID = serializers.IntegerField(source='bx_id')
-    NAME = CharField(source='name', allow_blank=True)
+    ID = serializers.IntegerField(
+        source='bx_id')
+    NAME = CharField(
+        source='name', allow_blank=True)
+    ENTITY_TYPE_ID = serializers.IntegerField(
+        source='entity_type', allow_null=True)
+    ENTITY_ID = serializers.IntegerField(
+        source='entity_id', allow_null=True)
 
-    RQ_COMPANY_NAME = CharField(source='company_name', allow_blank=True)
-    RQ_COMPANY_FULL_NAME = CharField(source='company_full_name', allow_blank=True)
-    RQ_INN = CharField(source='inn', allow_blank=True)
-    RQ_KPP = CharField(source='kpp', allow_blank=True)
-    RQ_COMPANY_REG_DATE = DateTimeField(source='company_reg_date', required=False)
-    RQ_OKPO = CharField(source='okpo', allow_blank=True)
-    RQ_OKTMO = CharField(source='oktmo', allow_blank=True)
-    RQ_OKVED = CharField(source='okved', allow_blank=True)
-    RQ_FIRST_NAME = CharField(source='first_name', allow_blank=True)
-    RQ_LAST_NAME = CharField(source='last_name', allow_blank=True)
-    RQ_SECOND_NAME = CharField(source='second_name', allow_blank=True)  # В документации нет такого поля
+    RQ_COMPANY_NAME = CharField(
+        source='company_name', allow_blank=True)
+    RQ_COMPANY_FULL_NAME = CharField(
+        source='company_full_name', allow_blank=True)
+    RQ_INN = CharField(
+        source='inn', allow_blank=True)
+    RQ_KPP = CharField(
+        source='kpp', allow_blank=True)
+    RQ_COMPANY_REG_DATE = DateTimeField(
+        source='company_reg_date', required=False)
+    RQ_OKPO = CharField(
+        source='okpo', allow_blank=True)
+    RQ_OKTMO = CharField(
+        source='oktmo', allow_blank=True)
+    RQ_OKVED = CharField(
+        source='okved', allow_blank=True)
+    RQ_FIRST_NAME = CharField(
+        source='first_name', allow_blank=True)
+    RQ_LAST_NAME = CharField(
+        source='last_name', allow_blank=True)
+    # В документации нет такого поля
     # https://dev.1c-bitrix.ru/rest_help/crm/requisite/requisite_fields.php
-    RQ_DIRECTOR = CharField(source='director', allow_blank=True)
-    RQ_OGRN = CharField(source='ogrn', allow_blank=True)
-    RQ_OGRNIP = CharField(source='ogrnip', allow_blank=True)
+    RQ_SECOND_NAME = CharField(
+        source='second_name', allow_blank=True)
+    RQ_DIRECTOR = CharField(
+        source='director', allow_blank=True)
+    RQ_OGRN = CharField(
+        source='ogrn', allow_blank=True)
+    RQ_OGRNIP = CharField(
+        source='ogrnip', allow_blank=True)
 
     # CODE = serializers.IntegerField(source='code', allow_blank=True)
     # FIELD_TITLE = CharField(source='field_title', allow_blank=True)
-    # ENTITY_ID = serializers.IntegerField(source='entity_id', allow_null=True)
     # PRESET_ID = serializers.IntegerField(source='preset_id', allow_null=True)
     # DATE_CREATE = DateTimeField(source='date_create', allow_null=True)
     # DATE_MODIFY = DateTimeField(source='date_modify', allow_null=True)
@@ -67,9 +92,12 @@ class SyncRequisiteSerializer(serializers.ModelSerializer):
     class Meta:
         model = Requisite
         fields = [
-            'ID', 'NAME', 'RQ_COMPANY_NAME', 'RQ_COMPANY_FULL_NAME', 'RQ_INN', 'RQ_KPP',
-            'RQ_COMPANY_REG_DATE', 'RQ_OKPO', 'RQ_OKTMO', 'RQ_OKVED', 'RQ_FIRST_NAME',
-            'RQ_LAST_NAME', 'RQ_SECOND_NAME', 'RQ_DIRECTOR', 'RQ_OGRN', 'RQ_OGRNIP',
+            'ID', 'NAME', 'ENTITY_TYPE_ID', 'ENTITY_ID', 'RQ_COMPANY_NAME',
+            'RQ_COMPANY_FULL_NAME', 'RQ_INN', 'RQ_KPP',
+            'RQ_COMPANY_REG_DATE', 'RQ_OKPO', 'RQ_OKTMO', 'RQ_OKVED',
+            'RQ_FIRST_NAME',
+            'RQ_LAST_NAME', 'RQ_SECOND_NAME', 'RQ_DIRECTOR', 'RQ_OGRN',
+            'RQ_OGRNIP',
         ]
 
 
@@ -78,3 +106,33 @@ class SyncRequisite(BaseSync):
     serializer = SyncRequisiteSerializer
     api_method_list = 'crm.requisite.list'
     api_method_get = 'crm.requisite.get'
+
+    def from_valid_data(self, integration: Integration, valid_data: Dict
+                        ) -> Tuple[models.Model, bool]:
+        requisite, requisite_created = super().from_valid_data(
+            integration, valid_data)
+
+        if requisite.entity_type == requisite.EntityType.CONTACT:
+            self.attach_contact(integration, requisite, requisite.entity_id)
+            if requisite.contact:
+                requisite.company = None
+                requisite.save(update_fields=['company'])
+        if requisite.entity_type == requisite.EntityType.COMPANY:
+            self.attach_company(integration, requisite, requisite.entity_id)
+            if requisite.company:
+                requisite.contact = None
+                requisite.save(update_fields=['contact'])
+
+        return requisite, requisite_created
+
+    def attach_contact(self, integration: Integration, requisite: Model,
+                       contact_external_id: int) -> None:
+        super().attach_related(
+            integration=integration, instance=requisite, field_name='contact',
+            entity='crm.contact', external_id=contact_external_id)
+
+    def attach_company(self, integration: Integration, requisite: Model,
+                       company_external_id: int) -> None:
+        super().attach_related(
+            integration=integration, instance=requisite, field_name='company',
+            entity='crm.company', external_id=company_external_id)
