@@ -64,6 +64,7 @@ class SyncMapping(TypedDict, total=False):
     crm_product: SyncConfig
     crm_status: SyncConfig
     user: SyncConfig
+    department: SyncConfig
 
 
 @dataclass

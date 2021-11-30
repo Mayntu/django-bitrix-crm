@@ -2,7 +2,7 @@ from bitrixapp.sync.base import BaseSync
 from bitrixapp.sync.fields import CharField
 from rest_framework import serializers
 
-from models import Department
+from ..models import Department
 
 
 class SyncDepartmentSerializer(serializers.ModelSerializer):
@@ -27,14 +27,19 @@ class SyncDepartment(BaseSync):
     api_method_list = 'department.get'
 
     def from_valid_data(self, integration, valid_data):
-        head_id = valid_data.pop('head', {}).get('bx_id', '')
-        parent_id = valid_data.pop('parent', {}).get('bx_id', '')
+        head_id = valid_data.pop('head', {}).get('bx_id', None)
+        parent_id = valid_data.pop('parent', {}).get('bx_id', None)
         department, created = super().from_valid_data(integration, valid_data)
-        if parent_id:
-            self.attach_parent(integration, department, parent_id)
+        self.attach_parent(integration, department, parent_id)
+        self.attach_head(integration, department, head_id)
         return department, created
 
     def attach_parent(self, integration, department, parent_id):
         super().attach_related(
             integration=integration, instance=department, field_name='parent',
             entity='department', external_id=parent_id)
+
+    def attach_head(self, integration, department, head_id):
+        super().attach_related(
+            integration=integration, instance=department, field_name='head',
+            entity='user', external_id=head_id)

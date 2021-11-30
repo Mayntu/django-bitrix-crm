@@ -30,10 +30,10 @@ class BaseDepartment(BaseBitrixModel):
 
 class Department(BaseDepartment):
     parent = models.ForeignKey(
-        'self', on_delete=models.CASCADE,
+        'self', on_delete=models.SET_NULL,
         related_name='child_departments', blank=True, null=True)
     head = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
+        'bitrixapp.BitrixUser', on_delete=models.SET_NULL,
         related_name='subordinate_departments', blank=True, null=True)
 
     class Meta(BaseDepartment.Meta):
