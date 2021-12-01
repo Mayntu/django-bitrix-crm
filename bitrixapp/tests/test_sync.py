@@ -10,7 +10,7 @@ from django.test import TransactionTestCase, override_settings
 from oauth_client.models import Integration, Provider, UserToken
 from rest_framework import serializers
 
-from bitrixapp.models import Diff, Contact, Company, Requisite
+from bitrixapp.models import Department, Diff, Contact, Company, Requisite
 from bitrixapp.sync.base import get_syncronizer
 from bitrixapp.sync.fields import BooleanField
 from bitrixapp.tests.mixins import CeleryAlwaysEagerMixin
@@ -478,3 +478,41 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
                 }
             ]
         )
+
+    @mock.patch('bitrixapp.bitrix24.Bitrix24.call')
+    def test_sync_department(self, call_mock):
+        call_mock.side_effect = [
+            {
+                'result': 
+                    
+                    {
+                        'ID': '2',
+                        'NAME': 'Деп_2',
+                        'PARENT': '1',
+                        'UF_HEAD': '1'
+                    }
+                
+            },
+        ]
+
+        department_parent = Department.objects.create(
+            integration=self.integration, bx_id=1, name='Деп_1')
+        department_subordinate = Department.objects.create(
+            integration=self.integration, bx_id=2, name='Деп_2')
+
+        self.assertEqual(department_subordinate.parent, None)
+        self.assertEqual(department_subordinate.head, None)
+
+        syncronizer = get_syncronizer(entity='department')
+        raw_data = {
+            'ID':'2',
+            'NAME':'Деп_2',
+            'PARENT':'1',
+            'UF_HEAD':'1',
+        }
+        instance, created = syncronizer.from_raw_data(
+            integration=self.integration, raw_data=raw_data)
+        instance.refresh_from_db()
+        
+        self.assertEqual(instance.parent.bx_id, int(raw_data['PARENT']))
+        self.assertEqual(instance.head.pk, int(raw_data['UF_HEAD']))
