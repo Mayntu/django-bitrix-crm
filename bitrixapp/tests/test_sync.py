@@ -182,7 +182,9 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
             # company
             {'result': {'ID': 1, 'TITLE': 'test'}},
             # contacts
-            {'result': [{'CONTACT_ID': 1}]}
+            {'result': [{'CONTACT_ID': 1}]},
+            # products
+            {'result': [{'PRODUCT_ID': 1}]}
         ]
 
         contact = Contact.objects.create(integration=self.integration, bx_id=1)
@@ -363,9 +365,14 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
                 crm_deal=SyncConfig(
                     synchronizer='bitrixapp.sync.deal.SyncDeal',
                     save_raw=True, save_diff=True))))
+    @mock.patch('bitrixapp.sync.deal.SyncDeal.attach_products')
     @mock.patch('bitrixapp.sync.deal.SyncDeal.attach_contacts')
-    def test_crm_deal_diff(self, attach_contacts_mock):
+    def test_crm_deal_diff(
+        self, attach_products_mock, attach_contacts_mock):
+
         attach_contacts_mock.side_effect = None
+        attach_products_mock.side_effect = None
+
         syncronizer = get_syncronizer(entity='crm.deal')
         integration, _ = Integration.objects.get_or_create(endpoint='test')
 
@@ -482,14 +489,12 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
     @mock.patch('bitrixapp.bitrix24.Bitrix24.call')
     def test_sync_department(self, call_mock):
         call_mock.side_effect = [
+            # bitrixuser
             {
                 'result': 
                     
                     {
-                        'ID': '2',
-                        'NAME': 'Деп_2',
-                        'PARENT': '1',
-                        'UF_HEAD': '1'
+                        'ID': '1',
                     }
                 
             },
