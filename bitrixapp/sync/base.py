@@ -10,6 +10,7 @@ from rest_framework import serializers
 from bitrixapp.bitrix24 import get_api
 from bitrixapp.config import SyncConfig
 from bitrixapp.models import Diff
+from bitrixapp.utils import report
 
 
 class BaseWebhookFieldsSerializer(serializers.Serializer):
@@ -83,11 +84,7 @@ class BaseSync:
 
     def from_raw_data(self, integration: Integration, raw_data: dict
                       ) -> Tuple[models.Model, bool]:
-        serializer = self.serializer(data=raw_data)
-        if not serializer.is_valid():
-            raise ValidationError(str(serializer.errors))
-
-        valid_data = serializer.validated_data
+        valid_data = self.clean_raw_data(raw_data)
 
         old_instance = None
         if self.config.save_diff:
@@ -128,7 +125,16 @@ class BaseSync:
 
             for raw_data in response['result']:
                 params['filter']['>ID'] = raw_data['ID']
-                self.from_raw_data(integration=integration, raw_data=raw_data)
+                try:
+                    self.from_raw_data(
+                        integration=integration, raw_data=raw_data)
+                except ValidationError as e:
+                    report('Validation error', level='warning', extra={
+                        'integration': integration,
+                        'raw_data': raw_data,
+                        'synchronizer': self.__class__.__name__,
+                    })
+                    continue
 
             # при получении пользовательских полей не работает фильтр >ID,
             # но в ответе появляется ненулевой total, используем его для выхода
@@ -186,6 +192,27 @@ class BaseSync:
         except self.model.DoesNotExist:
             instance = None
         return instance
+
+    def clean_raw_data(self, raw_data):
+        serializer = self.serializer(data=raw_data)
+        if not serializer.is_valid():
+            # raw_data не трогаем, чтоб была возможность сообщение об ошибке
+            # послать со всеми проблемными полями
+            refined_data = raw_data.copy()
+            for field_name in serializer.errors.keys():
+                field = serializer.fields[field_name]
+                if not field.requied:
+                    refined_data.pop(field_name, None)
+                elif field.allow_null:
+                    refined_data[field_name] = None
+                elif field.allow_blank:
+                    refined_data[field_name] = ''
+
+            serializer = self.serializer(data=refined_data)
+            if not serializer.is_valid():
+                raise ValidationError(str(serializer.errors))
+
+        return serializer.validated_data
 
     def get_related_model(self, field_name: str) -> Optional[models.Model]:
         try:
