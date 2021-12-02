@@ -201,7 +201,7 @@ class BaseSync:
             refined_data = raw_data.copy()
             for field_name in serializer.errors.keys():
                 field = serializer.fields[field_name]
-                if not field.requied:
+                if not field.required:
                     refined_data.pop(field_name, None)
                 elif field.allow_null:
                     refined_data[field_name] = None
