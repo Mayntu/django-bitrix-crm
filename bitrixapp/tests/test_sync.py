@@ -489,35 +489,28 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
     @mock.patch('bitrixapp.bitrix24.Bitrix24.call')
     def test_sync_department(self, call_mock):
         call_mock.side_effect = [
-            # bitrixuser
-            {
-                'result': 
-                    
-                    {
-                        'ID': '1',
-                    }
-                
-            },
+            # head, bitrix user
+            {'result': [{'ID': '110'}]},
         ]
 
         department_parent = Department.objects.create(
-            integration=self.integration, bx_id=1, name='Деп_1')
+            integration=self.integration, bx_id=210, name='Деп_1')
         department_subordinate = Department.objects.create(
-            integration=self.integration, bx_id=2, name='Деп_2')
+            integration=self.integration, bx_id=220, name='Деп_2')
 
         self.assertEqual(department_subordinate.parent, None)
         self.assertEqual(department_subordinate.head, None)
 
         syncronizer = get_syncronizer(entity='department')
         raw_data = {
-            'ID':'2',
+            'ID':'220',
             'NAME':'Деп_2',
-            'PARENT':'1',
-            'UF_HEAD':'1',
+            'PARENT':'210',
+            'UF_HEAD':'110',
         }
         instance, created = syncronizer.from_raw_data(
             integration=self.integration, raw_data=raw_data)
         instance.refresh_from_db()
-        
+
         self.assertEqual(instance.parent.bx_id, int(raw_data['PARENT']))
-        self.assertEqual(instance.head.pk, int(raw_data['UF_HEAD']))
+        self.assertEqual(instance.head.bx_id, int(raw_data['UF_HEAD']))
