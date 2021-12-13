@@ -298,6 +298,9 @@ class WebhookView(APIView):
         # crm
         if 'FIELDS' in webhook_data['data']:
             return webhook_data['data']['FIELDS']['ID']
+        # task
+        if 'FIELDS_BEFORE':
+            return webhook_data['data']['FIELDS_BEFORE']['ID']
         raise NotImplementedError()
 
 

@@ -171,6 +171,8 @@ BITRIXAPP_CONFIG = BitrixappConfig(
             synchronizer='bitrixapp.sync.dealcategory.SyncDealCategory'),
         crm_status=SyncConfig(
             synchronizer='bitrixapp.sync.status.SyncStatus'),
+        task=SyncConfig(
+            synchronizer='bitrixapp.sync.task.SyncTask'),
     ),
     fields=[],
     placements=[],
@@ -217,5 +219,12 @@ BITRIXAPP_CONFIG = BitrixappConfig(
                       sync_entity='crm_measure'),
         WebhookConfig(event='onCrmMeasureDelete',
                       sync_entity='crm_measure'),
+
+        WebhookConfig(event='onTaskAdd',
+                      sync_entity='task'),
+        WebhookConfig(event='onTaskUpdate',
+                      sync_entity='task'),
+        WebhookConfig(event='onTaskDelete',
+                      sync_entity='task'),
     ],
 )

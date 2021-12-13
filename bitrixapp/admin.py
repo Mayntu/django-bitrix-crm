@@ -2,7 +2,7 @@ from django.contrib import admin
 
 from bitrixapp.models import Company, Contact, Deal, DealCategory, \
     DealContact, DealUserField, Department, Diff, Logging, \
-    Requisite, Status, WebhookLock
+    Requisite, Status, Task, WebhookLock
 
 
 @admin.register(Department)
@@ -95,4 +95,14 @@ class LoggingAdmin(admin.ModelAdmin):
     ]
     search_fields = [
         'integration__endpoint', 'method', 'error', 'response', 'params'
+    ]
+
+
+@admin.register(Task)
+class TaskAdmin(admin.ModelAdmin):
+    search_fields = [
+        'integration__endpoint', 'bx_id', 'title',
+    ]
+    search_fields = [
+        'integration__endpoint', 'bx_id', 'title',
     ]

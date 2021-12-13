@@ -3,7 +3,7 @@ from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import models
-
+from django.db.models.enums import IntegerChoices
 
 class BaseBitrixModel(models.Model):
     integration = models.ForeignKey(
@@ -366,3 +366,45 @@ class DealProductRows(BaseDealProductRows):
 
     class Meta(BaseDealProductRows.Meta):
         pass
+
+
+class BaseTask(BaseBitrixModel):
+    title = models.CharField(max_length=257, blank=True)
+    description = models.TextField(blank=True, null=True)
+    close_datetime = models.DateTimeField(blank=True, null=True)
+    deadline = models.DateTimeField(blank=True, null=True)
+
+    class Meta(BaseBitrixModel.Meta):
+        abstract = True
+
+
+class Task(BaseTask):
+    class PriorityChoices(IntegerChoices):
+        hight = 2, 'Высокий'
+        medium = 1, 'Средний'
+        low = 0, 'Низкий'
+
+    class StatusChoices(IntegerChoices):
+        waiting = 2, 'Ждет выполнения'
+        in_progress = 3, 'Выполняется'
+        awaiting = 4, 'Ожидает контроля'
+        completed = 5, 'Завершена'
+        postponed = 6, 'Отложена'
+    
+    parent = models.ForeignKey(
+        'bitrixapp.Task', on_delete=models.SET_NULL,
+        related_name='tasks', blank=True, null=True)
+    priority = models.IntegerField(choices=PriorityChoices.choices)
+    status = models.IntegerField(choices=StatusChoices.choices)
+    created_by = models.ForeignKey(
+        'bitrixapp.BitrixUser', on_delete=models.SET_NULL,
+        related_name='created_tasks', blank=True, null=True)
+    responsible = models.ForeignKey(
+        'bitrixapp.BitrixUser', on_delete=models.SET_NULL,
+        related_name='responsible_tasks', blank=True, null=True)
+    accomplice = models.ForeignKey(
+        'bitrixapp.BitrixUser', on_delete=models.SET_NULL,
+        related_name='accomplice_tasks', blank=True, null=True)
+
+    def __str__(self):
+        return f'{self.integration} {self.bx_id} {self.title}'
