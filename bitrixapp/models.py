@@ -5,6 +5,7 @@ from django.core.serializers.json import DjangoJSONEncoder
 from django.db import models
 from django.db.models.enums import IntegerChoices
 
+
 class BaseBitrixModel(models.Model):
     integration = models.ForeignKey(
         'oauth_client.Integration', on_delete=models.CASCADE,
@@ -405,6 +406,12 @@ class Task(BaseTask):
     accomplice = models.ForeignKey(
         'bitrixapp.BitrixUser', on_delete=models.SET_NULL,
         related_name='accomplice_tasks', blank=True, null=True)
+    contacts = models.ManyToManyField(
+        'bitrixapp.Contact', related_name='tasks')
+    companies = models.ManyToManyField(
+        'bitrixapp.Company', related_name='tasks')
+    deals = models.ManyToManyField(
+        'bitrixapp.Deal', related_name='tasks')
 
     def __str__(self):
         return f'{self.integration} {self.bx_id} {self.title}'

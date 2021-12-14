@@ -122,9 +122,13 @@ class BaseSync:
             response = api.call(self.api_method_list, params=params)
             if not response.get('result'):
                 break
-
-            for raw_data in response['result']:
-                params['filter']['>ID'] = raw_data['ID']
+            result = response['result']
+            if 'tasks' in result:
+                result = result['tasks']
+            for raw_data in result:
+                
+                params['filter']['>ID'] = raw_data.get('ID') \
+                    or raw_data.get('id')
                 try:
                     self.from_raw_data(
                         integration=integration, raw_data=raw_data)
@@ -165,10 +169,15 @@ class BaseSync:
         params = {}
         if self.api_method_get == 'sonet_group.get':
             params['FILTER'] = {'ID': external_id}
+        elif self.api_method_get == 'tasks.task.get':
+            params['taskId'] = external_id
         else:
             params['ID'] = external_id
         response = api.call(self.api_method_get, params=params)
         raw_data = response.get('result')
+        if isinstance(raw_data, dict):
+            if 'task' in raw_data:
+                raw_data = raw_data['task']
         if self.api_method_get == self.api_method_list and \
                 isinstance(raw_data, list) and \
                 len(raw_data):
@@ -205,8 +214,9 @@ class BaseSync:
                     refined_data.pop(field_name, None)
                 elif field.allow_null:
                     refined_data[field_name] = None
-                elif field.allow_blank:
-                    refined_data[field_name] = ''
+                elif hasattr(field, 'allow_blank'):
+                    if field.allow_blank:
+                        refined_data[field_name] = ''
 
             serializer = self.serializer(data=refined_data)
             if not serializer.is_valid():
