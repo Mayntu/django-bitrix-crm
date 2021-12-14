@@ -127,12 +127,12 @@ class SyncRequisite(BaseSync):
 
     def attach_contact(self, integration: Integration, requisite: Model,
                        contact_external_id: int) -> None:
-        super().attach_related(
+        self.attach_related(
             integration=integration, instance=requisite, field_name='contact',
             entity='crm.contact', external_id=contact_external_id)
 
     def attach_company(self, integration: Integration, requisite: Model,
                        company_external_id: int) -> None:
-        super().attach_related(
+        self.attach_related(
             integration=integration, instance=requisite, field_name='company',
             entity='crm.company', external_id=company_external_id)

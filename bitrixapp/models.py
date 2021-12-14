@@ -403,15 +403,14 @@ class Task(BaseTask):
     responsible = models.ForeignKey(
         'bitrixapp.BitrixUser', on_delete=models.SET_NULL,
         related_name='responsible_tasks', blank=True, null=True)
-    accomplice = models.ForeignKey(
-        'bitrixapp.BitrixUser', on_delete=models.SET_NULL,
-        related_name='accomplice_tasks', blank=True, null=True)
+    accomplices = models.ManyToManyField(
+        'bitrixapp.BitrixUser', related_name='accomplice_tasks', blank=True)
     contacts = models.ManyToManyField(
-        'bitrixapp.Contact', related_name='tasks')
+        'bitrixapp.Contact', related_name='tasks', blank=True)
     companies = models.ManyToManyField(
-        'bitrixapp.Company', related_name='tasks')
+        'bitrixapp.Company', related_name='tasks', blank=True)
     deals = models.ManyToManyField(
-        'bitrixapp.Deal', related_name='tasks')
+        'bitrixapp.Deal', related_name='tasks', blank=True)
 
     def __str__(self):
         return f'{self.integration} {self.bx_id} {self.title}'

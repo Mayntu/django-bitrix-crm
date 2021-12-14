@@ -1,14 +1,12 @@
-from typing import Dict, Tuple
+from typing import Dict, Tuple, List
 
-from bitrixapp.bitrix24 import get_api
 from django.db import models
 from oauth_client.models import Integration
 from rest_framework import serializers
 from rest_framework.fields import IntegerField
 
 from ..models import Task
-from .base import (BaseSync, BaseWebhookFieldsSerializer,
-                   BaseWebhookSerializer, sync_from_external_id)
+from .base import BaseSync, BaseWebhookFieldsSerializer, BaseWebhookSerializer
 from .fields import DateTimeField
 
 
@@ -19,6 +17,10 @@ class SyncTaskSerializer(serializers.ModelSerializer):
     parentId = IntegerField(allow_null=True)
     createdBy = IntegerField()
     responsibleId = IntegerField(allow_null=True)
+    accomplices = serializers.ListSerializer(
+        child=serializers.IntegerField(), required=False)
+    ufCrmTask = serializers.ListSerializer(
+        child=serializers.CharField(), source='crm_relations', required=False)
 
     class Meta:
         model = Task
@@ -26,7 +28,8 @@ class SyncTaskSerializer(serializers.ModelSerializer):
             'id', 'title', 'description',
             'closedDate', 'deadline',
             'priority', 'status',
-            'parentId', 'createdBy', 'responsibleId'
+            'parentId', 'createdBy', 'responsibleId', 'accomplices',
+            'ufCrmTask',
         ]
 
 
@@ -47,12 +50,11 @@ class SyncTask(BaseSync):
     api_method_list = 'tasks.task.list'
     api_method_get = 'tasks.task.get'
     webhook_serializer = TaskWebhookSerializer
-    # task_entity_field: {'entity': 'task MTM Field'}
-    task_entity_field = {
-        'crm_deal': 'deals',
-        'crm_contact': 'contacts',
-        'crm_company': 'companies'
-    }
+
+    def get_fields_to_select(self) -> List[str]:
+        # эти добрые люди поля для выбора пишут в SCREAMING_SNAKE_CASE а
+        # возвращают в camelCase
+        return ['*', 'UF_*'] + self.multifields
 
     def from_valid_data(self, integration: Integration, valid_data: Dict
                         ) -> Tuple[models.Model, bool]:
@@ -60,53 +62,58 @@ class SyncTask(BaseSync):
         parent_bx_id = valid_data.pop('parentId')
         created_by_bx_id = valid_data.pop('createdBy')
         responsible_bx_id = valid_data.pop('responsibleId')
+        accomplices = valid_data.pop('accomplices', [])
+        crm_relations = valid_data.pop('crm_relations', [])
         task, task_created = super().from_valid_data(integration, valid_data)
         self.attach_parent(integration, task, parent_bx_id)
         self.attach_creator(integration, task, created_by_bx_id)
         self.attach_responsible(integration, task, responsible_bx_id)
-        self.attach_crm_task(integration, task)
+        self.attach_accomplices(integration, task, accomplices)
+        self.attach_crm_relations(integration, task, crm_relations)
         return task, task_created
 
     def attach_parent(self, integration, task, parent_id):
-        super().attach_related(
+        self.attach_related(
             integration=integration, instance=task, field_name='parent',
             entity='task', external_id=parent_id)
 
     def attach_creator(self, integration, task, bx_user_id):
-        super().attach_related(
+        self.attach_related(
             integration=integration, instance=task, field_name='created_by',
             entity='user', external_id=bx_user_id)
 
     def attach_responsible(self, integration, task, bx_user_id):
-        super().attach_related(
+        self.attach_related(
             integration=integration, instance=task, field_name='responsible',
             entity='user', external_id=bx_user_id)
 
-    def attach_crm_task(self, integration, task):
-        task_entities_names = {
-            'D': 'crm_deal',
-            'C': 'crm_contact',
-            'CO': 'crm_company'
-        }
-        api = get_api(integration=integration)
-        response = api.call(
-            'tasks.task.get',
-            params={'taskId': task.bx_id,
-                    'select': ['ID', 'UF_CRM_TASK']})
-        raw_data = response.get('result')
-        if 'task' in raw_data:
-            raw_data = raw_data['task']
-        if raw_data: 
-            # ['D_8', 'CO_4', 'C_6']
-            # TODO  Собирать список всех одинаковых
-            #       сущностей и делать групповой запрос
-            for crm_info in raw_data['ufCrmTask']:
-                entity_name, bx_id = crm_info.split('_')
-                entity = task_entities_names.get(entity_name)
-                task_field = self.task_entity_field.get(entity)
-                if entity and task_field:
-                    instance, created = sync_from_external_id(
-                        entity=entity, integration=integration,
-                        external_id=int(bx_id))
-                    if instance:
-                        getattr(task, task_field).add(instance)
+    def attach_accomplices(self, integration, task, external_ids):
+        self.attach_related_many(
+            integration=integration, instance=task, field_name='accomplices',
+            entity='user', external_ids=external_ids)
+
+    def attach_crm_relations(self, integration, task, crm_relations):
+        companies = []
+        contacts = []
+        deals = []
+
+        for crm_relation in crm_relations:
+            entity_codename, external_id = crm_relation.split('_')
+            if entity_codename == 'CO':
+                companies.append(external_id)
+            elif entity_codename == 'C':
+                contacts.append(external_id)
+            elif entity_codename == 'D':
+                deals.append(external_id)
+
+        self.attach_related_many(
+            integration=integration, instance=task, field_name='companies',
+            entity='crm_company', external_ids=companies)
+
+        self.attach_related_many(
+            integration=integration, instance=task, field_name='contacts',
+            entity='crm_contact', external_ids=contacts)
+
+        self.attach_related_many(
+            integration=integration, instance=task, field_name='deals',
+            entity='crm_deal', external_ids=deals)

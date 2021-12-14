@@ -57,13 +57,13 @@ class SyncDeal(BaseSync):
 
     def attach_category(self, integration: Integration, deal: Deal,
                         category_external_id: int) -> None:
-        super().attach_related(
+        self.attach_related(
             integration=integration, instance=deal, field_name='category',
             entity='crm.dealcategory', external_id=category_external_id)
 
     def attach_company(self, integration: Integration, deal: Deal,
                        company_external_id: int) -> None:
-        super().attach_related(
+        self.attach_related(
             integration=integration, instance=deal, field_name='company',
             entity='crm.company', external_id=company_external_id)
 

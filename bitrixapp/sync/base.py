@@ -114,21 +114,20 @@ class BaseSync:
             'filter': {'>ID': 0},
             'start': -1,
         }
-        if self.config.save_raw:
-            params['select'] = ['*', 'UF_*'] + self.multifields
-        else:
-            params['select'] = self.serializer.Meta.fields
+        params['select'] = self.get_fields_to_select()
         while True:
             response = api.call(self.api_method_list, params=params)
-            if not response.get('result'):
+            result = response.get('result')
+            if not result:
                 break
-            result = response['result']
-            if 'tasks' in result:
-                result = result['tasks']
+
+            id_key = 'ID'
+            if self.api_method_list == 'tasks.task.list':
+                result = result.get('tasks', [])
+                id_key = 'id'
+
             for raw_data in result:
-                
-                params['filter']['>ID'] = raw_data.get('ID') \
-                    or raw_data.get('id')
+                params['filter']['>ID'] = raw_data[id_key]
                 try:
                     self.from_raw_data(
                         integration=integration, raw_data=raw_data)
@@ -171,17 +170,23 @@ class BaseSync:
             params['FILTER'] = {'ID': external_id}
         elif self.api_method_get == 'tasks.task.get':
             params['taskId'] = external_id
+            params['select'] = self.get_fields_to_select()
         else:
             params['ID'] = external_id
         response = api.call(self.api_method_get, params=params)
-        raw_data = response.get('result')
-        if isinstance(raw_data, dict):
-            if 'task' in raw_data:
-                raw_data = raw_data['task']
+        result = response.get('result')
+        if not result:
+            return None, None
+
+        raw_data = result
+        if self.api_method_get == 'tasks.task.get':
+            raw_data = result.get('task')
+
         if self.api_method_get == self.api_method_list and \
                 isinstance(raw_data, list) and \
                 len(raw_data):
             raw_data = raw_data[0]
+
         if raw_data:
             instance, created = self.from_raw_data(
                 integration=integration, raw_data=raw_data)
@@ -214,9 +219,8 @@ class BaseSync:
                     refined_data.pop(field_name, None)
                 elif field.allow_null:
                     refined_data[field_name] = None
-                elif hasattr(field, 'allow_blank'):
-                    if field.allow_blank:
-                        refined_data[field_name] = ''
+                elif getattr(field, 'allow_blank', False):
+                    refined_data[field_name] = ''
 
             serializer = self.serializer(data=refined_data)
             if not serializer.is_valid():
@@ -239,7 +243,7 @@ class BaseSync:
             return None
 
     def attach_related(self, integration: Integration, instance: models.Model,
-                       field_name: str, entity: str, external_id: int):
+                       field_name: str, entity: str, external_id: int) -> None:
         related_model = self.get_related_model(field_name)
         if not related_model:
             return
@@ -252,15 +256,34 @@ class BaseSync:
                 instance.save(update_fields=[field_name])
         else:
             if related_external_id != external_id:
-                related_object = sync_from_local(
+                related_object, _ = get_or_sync(
                     entity=entity, integration=integration,
                     external_id=external_id)
-                if related_object is None:
-                    related_object, _ = sync_from_external_id(
-                        entity=entity, integration=integration,
-                        external_id=external_id)
                 setattr(instance, field_name, related_object)
                 instance.save(update_fields=[field_name])
+
+    def attach_related_many(self, integration: Integration,
+                            instance: models.Model, field_name: str,
+                            entity: str, external_ids: List[int]) -> None:
+        related_model = self.get_related_model(field_name)
+        if not related_model:
+            return
+
+        related_objects = []
+        for external_id in external_ids:
+            related_object, _ = get_or_sync(
+                entity=entity, integration=integration,
+                external_id=external_id)
+            if related_object is not None:
+                related_objects.append(related_object)
+        getattr(instance, field_name).set(related_objects)
+
+    def get_fields_to_select(self) -> List[str]:
+        if self.config.save_raw:
+            fields_to_select = ['*', 'UF_*'] + self.multifields
+        else:
+            fields_to_select = self.serializer.Meta.fields
+        return fields_to_select
 
     def save_diff(self, old_instance: models.Model,
                   instance: models.Model) -> Diff:
@@ -329,3 +352,14 @@ def sync_from_local(entity: str, integration: Integration, external_id: int
     instance = syncronizer.from_local(integration=integration,
                                       external_id=external_id)
     return instance
+
+
+def get_or_sync(entity: str, integration: Integration, external_id: int
+                ) -> Tuple[Optional[models.Model], Optional[bool]]:
+    instance = sync_from_local(
+        entity=entity, integration=integration, external_id=external_id)
+    created = False
+    if instance is None:
+        instance, created = sync_from_external_id(
+            entity=entity, integration=integration, external_id=external_id)
+    return instance, created

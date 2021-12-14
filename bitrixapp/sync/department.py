@@ -35,11 +35,11 @@ class SyncDepartment(BaseSync):
         return department, created
 
     def attach_parent(self, integration, department, parent_id):
-        super().attach_related(
+        self.attach_related(
             integration=integration, instance=department, field_name='parent',
             entity='department', external_id=parent_id)
 
     def attach_head(self, integration, department, head_id):
-        super().attach_related(
+        self.attach_related(
             integration=integration, instance=department, field_name='head',
             entity='user', external_id=head_id)
