@@ -299,8 +299,11 @@ class WebhookView(APIView):
         if 'FIELDS' in webhook_data['data']:
             return webhook_data['data']['FIELDS']['ID']
         # task
-        if 'FIELDS_BEFORE':
+        if 'FIELDS_BEFORE' in webhook_data['data']:
             return webhook_data['data']['FIELDS_BEFORE']['ID']
+        # task
+        if 'FIELDS_AFTER' in webhook_data['data']:
+            return webhook_data['data']['FIELDS_AFTER']['ID']
         raise NotImplementedError()
 
 
