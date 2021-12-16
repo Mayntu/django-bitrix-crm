@@ -115,16 +115,16 @@ class BaseSync:
             'start': -1,
         }
         params['select'] = self.get_fields_to_select()
+        id_key = 'ID'
+        if self.api_method_list == 'tasks.task.list':
+            id_key = 'id'
         while True:
             response = api.call(self.api_method_list, params=params)
             result = response.get('result')
+            if self.api_method_list == 'tasks.task.list':
+                result = (result or {}).get('tasks')
             if not result:
                 break
-
-            id_key = 'ID'
-            if self.api_method_list == 'tasks.task.list':
-                result = result.get('tasks', [])
-                id_key = 'id'
 
             for raw_data in result:
                 params['filter']['>ID'] = raw_data[id_key]
