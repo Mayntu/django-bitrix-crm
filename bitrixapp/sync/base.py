@@ -95,12 +95,11 @@ class BaseSync:
             except self.model.DoesNotExist:
                 old_instance = self.model()
 
+        if self.config.save_raw:
+            valid_data['raw_data'] = raw_data
+
         instance, created = self.from_valid_data(
             integration=integration, valid_data=valid_data)
-
-        if self.config.save_raw:
-            instance.raw_data = raw_data
-            instance.save(update_fields=['raw_data'])
 
         if self.config.save_diff:
             self.save_diff(old_instance, instance)
@@ -226,7 +225,7 @@ class BaseSync:
             if not serializer.is_valid():
                 raise ValidationError(str(serializer.errors))
 
-        return serializer.validated_data
+        return serializer.validated_data.copy()
 
     def get_related_model(self, field_name: str) -> Optional[models.Model]:
         try:
