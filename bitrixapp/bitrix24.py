@@ -134,7 +134,7 @@ class ThrottleMixin:
 
         for attempt in range(5):
             response = super().call(method=method, params=params)
-            error = response.get('error', '')
+            error = str(response.get('error', ''))
             if error.casefold() == 'QUERY_LIMIT_EXCEEDED'.casefold():
                 sleep(0.5 * attempt)
                 continue
