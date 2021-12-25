@@ -111,12 +111,9 @@ class BaseSync:
         params = {
             'order': {'ID': 'ASC'},
             'filter': {'>ID': 0},
+            'select': self.get_fields_to_select(),
             'start': -1,
         }
-        params['select'] = self.get_fields_to_select()
-        id_key = 'ID'
-        if self.api_method_list == 'tasks.task.list':
-            id_key = 'id'
         while True:
             response = api.call(self.api_method_list, params=params)
             result = response.get('result')
@@ -124,9 +121,13 @@ class BaseSync:
                 result = (result or {}).get('tasks')
             if not result:
                 break
+            offset = self.get_offset(params, result)
+            if offset is None:
+                break
+            else:
+                params['filter']['>ID'] = offset
 
             for raw_data in result:
-                params['filter']['>ID'] = raw_data[id_key]
                 try:
                     self.from_raw_data(
                         integration=integration, raw_data=raw_data)
@@ -283,6 +284,20 @@ class BaseSync:
         else:
             fields_to_select = self.serializer.Meta.fields
         return fields_to_select
+
+    def get_offset(self, params, result):
+        """
+        Предотвращает зацикливание в ``from_integration``. Если предыдущий
+        оффсет не применился и данные приехали повторно, то возвращает None,
+        что является синналом к прекращению обработки.
+        """
+        id_key = 'id' if self.api_method_list == 'tasks.task.list' else 'ID'
+        current_offset = int(params['filter']['>ID'])
+        next_offset = int(result[-1][id_key])
+        if current_offset < next_offset:
+            return next_offset
+        else:
+            return None
 
     def save_diff(self, old_instance: models.Model,
                   instance: models.Model) -> Diff:
