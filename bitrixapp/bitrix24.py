@@ -213,6 +213,24 @@ class PlacementMixin:
                 'title': placement.title})
 
 
+class ReadOnlyException(Exception):
+    pass
+
+
+class ReadOnlyMixin:
+    integration: Optional[Integration] = None
+    write_methods = [
+        'add', 'update', 'delete', 'set', 'expose', 'reset',
+        'forceCommonScopeForAll', 'kill', 'start', 'terminate'
+    ]
+
+    def call(self, method, params=None):
+        if self.integration.read_only and \
+                method.split('.')[-1] in self.write_methods:
+            raise ReadOnlyException()
+        return super().call(method, params)
+
+
 class WebhookMixin:
     integration: Optional[Integration] = None
 
@@ -282,7 +300,7 @@ class UserFieldMixin:
 
 
 class Bitrix24(UserTokenMixin, ThrottleMixin, RetryMixin,
-               PlacementMixin, WebhookMixin, UserFieldMixin,
+               PlacementMixin, ReadOnlyMixin, WebhookMixin, UserFieldMixin,
                LoggingMixin, pybitrix24.Bitrix24):
 
     def call_method(self, method, params=None):
@@ -295,7 +313,8 @@ class Bitrix24(UserTokenMixin, ThrottleMixin, RetryMixin,
 
 
 # FIXME с PlacementMixin работать не будет, т.к. нужен токен
-class Bitrix24RestHook(RetryMixin, PlacementMixin, WebhookMixin, UserFieldMixin):
+class Bitrix24RestHook(RetryMixin, PlacementMixin, ReadOnlyMixin, WebhookMixin,
+                       UserFieldMixin):
 
     def call(self, method, params=None):
         """

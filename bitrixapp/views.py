@@ -93,7 +93,8 @@ class BaseEntrypointView(View):
         netloc = self.request.get_host()
         app_url = urlunsplit((scheme, netloc, '', '', ''))
         integration, _ = Integration.objects.update_or_create(
-            endpoint=endpoint, defaults={'app_url': app_url})
+            endpoint=endpoint, defaults={
+                'app_url': app_url, 'read_only': self.provider.read_only})
         return integration
 
     def get_api(self) -> Bitrix24:
