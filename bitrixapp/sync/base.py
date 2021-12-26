@@ -75,15 +75,15 @@ class BaseSync:
         super().__init__()
         self.config = config
 
-    def from_valid_data(self, integration: Integration, valid_data: dict
-                        ) -> Tuple[models.Model, bool]:
+    def from_valid_data(self, integration: Integration, valid_data: dict,
+                        **kwargs) -> Tuple[models.Model, bool]:
         bx_id = valid_data.pop('bx_id')
         instance, created = self.model.objects.update_or_create(
             integration=integration, bx_id=bx_id, defaults=valid_data)
         return instance, created
 
-    def from_raw_data(self, integration: Integration, raw_data: dict
-                      ) -> Tuple[models.Model, bool]:
+    def from_raw_data(self, integration: Integration, raw_data: dict,
+                      **kwargs) -> Tuple[models.Model, bool]:
         valid_data = self.clean_raw_data(raw_data)
 
         old_instance = None
@@ -99,18 +99,25 @@ class BaseSync:
             valid_data['raw_data'] = raw_data
 
         instance, created = self.from_valid_data(
-            integration=integration, valid_data=valid_data)
+            integration=integration, valid_data=valid_data, **kwargs)
 
         if self.config.save_diff:
             self.save_diff(old_instance, instance)
 
         return instance, created
 
-    def from_integration(self, integration: Integration) -> None:
+    def from_integration(self, integration: Integration, **kwargs) -> None:
+        """
+        Принимает необязательный аргумент ``extra_filter`` для дополнительной
+        фильтрации. Фильтрация по ``ID`` (кроме ``>ID``) пока не
+        поддерживается и может привести к непредсказуемым последствиям.
+        """
         api = get_api(integration=integration)
+        filter_ = {'>ID': 0}
+        filter_.update(kwargs.pop('extra_filter', {}))
         params = {
             'order': {'ID': 'ASC'},
-            'filter': {'>ID': 0},
+            'filter': filter_,
             'select': self.get_fields_to_select(),
             'start': -1,
         }
@@ -130,7 +137,7 @@ class BaseSync:
             for raw_data in result:
                 try:
                     self.from_raw_data(
-                        integration=integration, raw_data=raw_data)
+                        integration=integration, raw_data=raw_data, **kwargs)
                 except ValidationError as e:
                     report('Validation error', level='warning', extra={
                         'integration': integration,
@@ -144,8 +151,8 @@ class BaseSync:
             if response.get('total'):
                 break
 
-    def from_webhook(self, integration: Integration, webhook_data: dict
-                     ) -> None:
+    def from_webhook(self, integration: Integration, webhook_data: dict,
+                     **kwargs) -> None:
         webhook_serializer = self.webhook_serializer(data=webhook_data)
         if not webhook_serializer.is_valid():
             raise ValidationError(str(webhook_serializer.errors))
@@ -157,10 +164,10 @@ class BaseSync:
                                  filter_kwargs={'bx_id': entity_id})
         else:
             self.from_external_id(integration=integration,
-                                  external_id=entity_id)
+                                  external_id=entity_id, **kwargs)
 
-    def from_external_id(self, integration: Integration, external_id: int
-                         ) -> Tuple[Optional[models.Model], Optional[bool]]:
+    def from_external_id(self, integration: Integration, external_id: int,
+                         **kwargs) -> Tuple[Optional[models.Model], Optional[bool]]:
         """
         Запрашивает из битрикса объект по интеграции и внешнему id
         """
@@ -189,7 +196,7 @@ class BaseSync:
 
         if raw_data:
             instance, created = self.from_raw_data(
-                integration=integration, raw_data=raw_data)
+                integration=integration, raw_data=raw_data, **kwargs)
             return instance, created
         else:
             return None, None
@@ -339,24 +346,26 @@ def get_syncronizer(entity: str) -> BaseSync:
     return syncronizer_class(config=syncronizer_config)
 
 
-def sync_from_integration(entity: str, integration: Integration) -> None:
+def sync_from_integration(entity: str, integration: Integration,
+                          **kwargs) -> None:
     syncronizer = get_syncronizer(entity)
-    syncronizer.from_integration(integration=integration)
+    syncronizer.from_integration(integration=integration, **kwargs)
 
 
 def sync_from_webhook(entity: str, integration: Integration,
-                      webhook_data: dict) -> None:
+                      webhook_data: dict, **kwargs) -> None:
     syncronizer = get_syncronizer(entity)
     syncronizer.from_webhook(integration=integration,
-                             webhook_data=webhook_data)
+                             webhook_data=webhook_data, **kwargs)
 
 
 def sync_from_external_id(entity: str, integration: Integration,
-                          external_id: int
+                          external_id: int, **kwargs
                           ) -> Tuple[Optional[models.Model], Optional[bool]]:
     syncronizer = get_syncronizer(entity)
     instance, created = syncronizer.from_external_id(integration=integration,
-                                                     external_id=external_id)
+                                                     external_id=external_id,
+                                                     **kwargs)
     return instance, created
 
 
@@ -368,12 +377,13 @@ def sync_from_local(entity: str, integration: Integration, external_id: int
     return instance
 
 
-def get_or_sync(entity: str, integration: Integration, external_id: int
-                ) -> Tuple[Optional[models.Model], Optional[bool]]:
+def get_or_sync(entity: str, integration: Integration, external_id: int,
+                **kwargs) -> Tuple[Optional[models.Model], Optional[bool]]:
     instance = sync_from_local(
         entity=entity, integration=integration, external_id=external_id)
     created = False
     if instance is None:
         instance, created = sync_from_external_id(
-            entity=entity, integration=integration, external_id=external_id)
+            entity=entity, integration=integration, external_id=external_id,
+            **kwargs)
     return instance, created
