@@ -265,14 +265,24 @@ class BitrixUser(BaseBitrixUser):
 
 
 class WebhookLock(models.Model):
+    """
+    - Первый вешает "я работаю, следующий не ранее чем через 3 секунды"
+    - Следующий смотрит "о, следующий не ранее чем через 3 секунды, вешаю
+      delay с countdown=3 и флаг об этом в БД"
+    - Следующий пришедший смотрит "висит с coundown datetime > now()" я
+      игнорируюсь!
+    """
     integration = models.ForeignKey(
         'oauth_client.Integration', on_delete=models.CASCADE, related_name='+')
+
     event = models.CharField(max_length=64)
     entity_id = models.IntegerField()
-    lock_datetime = models.DateTimeField()
+
+    task_eta = models.DateTimeField()
+    task_id = models.UUIDField(blank=True, null=True)
 
     class Meta:
-        unique_together = ['integration', 'event', 'entity_id']
+        unique_together = ['integration', 'event', 'entity_id', 'task_eta']
 
 
 class Diff(models.Model):

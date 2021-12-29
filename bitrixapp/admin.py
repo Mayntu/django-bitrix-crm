@@ -84,7 +84,7 @@ class StatusAdmin(admin.ModelAdmin):
 @admin.register(WebhookLock)
 class WebhookLockAdmin(admin.ModelAdmin):
     raw_id_fields = ['integration']
-    list_display = ['integration', 'event', 'entity_id', 'lock_datetime']
+    list_display = ['integration', 'event', 'entity_id', 'task_id', 'task_eta']
     search_fields = ['integration__endpoint', 'event', 'entity_id']
 
 

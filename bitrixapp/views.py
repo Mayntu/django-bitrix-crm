@@ -248,6 +248,17 @@ class WebhookView(APIView):
     authentication_classes = []
     permission_classes = []
 
+    def setup(self, request, *args, **kwargs):
+        # нормально контролировать уникальность можно только для конкретной
+        # секунды, а не для промежутков, поэтому время запоминаем как можно
+        # раньше, чтобы в случае гонки последующая обработка не создавала
+        # дополнительного рассинхрона, и одинаковые запросы с большей
+        # вероятностью пришлись на одну и ту же секунду
+        self.task_eta_now = timezone.now().replace(microsecond=0)
+        self.task_eta_prev = self.task_eta_now - timedelta(seconds=3)
+        self.task_eta_next = self.task_eta_now + timedelta(seconds=3)
+        super().setup(request, *args, **kwargs)
+
     @transaction.non_atomic_requests
     def dispatch(self, request, *args, **kwargs):
         return super().dispatch(request, *args, **kwargs)
@@ -261,33 +272,43 @@ class WebhookView(APIView):
         integration_id = signer.unsign(signed_integration_id)
 
         integration = Integration.objects.get(id=integration_id)
-        if integration.is_installed:
-            if self.lock_webhook(integration=integration,
-                                 webhook_data=webhook_data):
-                process_webhook_task.delay(integration_id=integration.id,
-                                           webhook_data=webhook_data)
-        return Response({'status': 'ok'})
+        if not integration.is_installed:
+            return Response({'status': 'ok'})
 
-    def lock_webhook(self, integration: Integration, webhook_data: dict
-                     ) -> bool:
         event = webhook_data['event'].upper()
         entity_id = self.get_entity_id(webhook_data=webhook_data)
-        now = timezone.now()
+        lock_kwargs = {
+            'integration': integration,
+            'event': event,
+            'entity_id': entity_id,
+        }
+
+        # задача уже запланирована на будущее - выходим
+        if WebhookLock.objects \
+                .filter(task_eta__gt=self.task_eta_now, **lock_kwargs) \
+                .exists():
+            return Response({'status': 'ok'})
+
+        # если ещё действует предыдущий лок - откладываем задачу
+        if WebhookLock.objects \
+                .filter(task_eta__gt=self.task_eta_prev, **lock_kwargs) \
+                .exists():
+            task_eta = self.task_eta_next
+        else:
+            task_eta = self.task_eta_now
+
         try:
-            lock_created = WebhookLock.objects \
-                .create(integration=integration,
-                        event=event,
-                        entity_id=entity_id,
-                        lock_datetime=now)
-            return True
+            lock = WebhookLock.objects.create(task_eta=task_eta, **lock_kwargs)
+            async_result = process_webhook_task.apply_async(
+                kwargs={'integration_id': integration.id,
+                        'webhook_data': webhook_data},
+                eta=lock.task_eta)
+            lock.task_id = async_result.id
+            lock.save(update_fields=['task_id'])
         except IntegrityError:
-            lock_updated = WebhookLock.objects \
-                .filter(integration=integration,
-                        event=event,
-                        entity_id=entity_id,
-                        lock_datetime__lt=now - timedelta(seconds=6)) \
-                .update(lock_datetime=now)
-            return bool(lock_updated)
+            pass  # гонка, на это время запланировался конкурент
+
+        return Response({'status': 'ok'})
 
     def get_entity_id(self, webhook_data: dict) -> int:
         # calendar
