@@ -2,12 +2,12 @@ from typing import Tuple, Optional, Type, List
 
 from django.conf import settings
 from django.core.exceptions import ValidationError, FieldDoesNotExist
-from django.db import models
+from django.db.models import Model
 from django.utils.module_loading import import_string
 from oauth_client.models import Integration
 from rest_framework import serializers
 
-from bitrixapp.bitrix24 import get_api
+from bitrixapp.bitrix24 import get_api, Bitrix24
 from bitrixapp.config import SyncConfig
 from bitrixapp.models import Diff
 from bitrixapp.utils import report
@@ -58,7 +58,7 @@ class BaseSync:
     ``from_webhook`` принимает сигнал с хука, получает данные и передаёт в
     ``from_raw_data``, дальше всё то же самое.
     """
-    model: Type[models.Model]
+    model: Type[Model]
     serializer: Type[serializers.ModelSerializer]
     webhook_serializer: Type[serializers.Serializer] = BaseWebhookSerializer
     #: ``'crm.contact.list'``, ``'crm.deal.list'``, etc.
@@ -76,15 +76,23 @@ class BaseSync:
         self.config = config
 
     def from_valid_data(self, integration: Integration, valid_data: dict,
-                        **kwargs) -> Tuple[models.Model, bool]:
+                        **kwargs) -> Tuple[Model, bool]:
         bx_id = valid_data.pop('bx_id')
         instance, created = self.model.objects.update_or_create(
             integration=integration, bx_id=bx_id, defaults=valid_data)
         return instance, created
 
     def from_raw_data(self, integration: Integration, raw_data: dict,
-                      **kwargs) -> Tuple[models.Model, bool]:
-        valid_data = self.clean_raw_data(raw_data)
+                      **kwargs) -> Tuple[Optional[Model], Optional[bool]]:
+        try:
+            valid_data = self.clean_raw_data(raw_data)
+        except ValidationError as e:
+            report('Validation error', level='warning', extra={
+                'integration': integration,
+                'raw_data': raw_data,
+                'synchronizer': self.__class__.__name__,
+            })
+            return None, None
 
         old_instance = None
         if self.config.save_diff:
@@ -113,6 +121,37 @@ class BaseSync:
         поддерживается и может привести к непредсказуемым последствиям.
         """
         api = get_api(integration=integration)
+        if self.api_method_list in ['user.get', 'department.get']:
+            self.user_department_list_api(integration, api, **kwargs)
+        elif self.api_method_list in ['tasks.task.list']:
+            self.task_list_api(integration, api, **kwargs)
+        elif self.api_method_list.startswith('crm.'):
+            if self.api_method_list.endswith('.userfield.list'):
+                self.crm_userfield_list_api(integration, api, **kwargs)
+            else:
+                self.crm_list_api(integration, api, **kwargs)
+        else:
+            raise NotImplementedError()
+
+    def user_department_list_api(self, integration: Integration,
+                                 api: Bitrix24, **kwargs) -> None:
+        params = {
+            'sort': 'ID',
+            'order': 'ASC',
+            'start': 0,
+        }
+        while True:
+            response = api.call(self.api_method_list, params=params)
+            result = response.get('result', [])
+            for raw_data in result:
+                self.from_raw_data(integration, raw_data, **kwargs)
+            if 'next' in response:
+                params['start'] = response['next']
+            else:
+                break
+
+    def task_list_api(self, integration: Integration,
+                      api: Bitrix24, **kwargs) -> None:
         filter_ = {'>ID': 0}
         filter_.update(kwargs.pop('extra_filter', {}))
         params = {
@@ -123,32 +162,43 @@ class BaseSync:
         }
         while True:
             response = api.call(self.api_method_list, params=params)
-            result = response.get('result')
-            if self.api_method_list == 'tasks.task.list':
-                result = (result or {}).get('tasks')
-            if not result:
-                break
-            offset = self.get_offset(params, result)
-            if offset is None:
-                break
-            else:
-                params['filter']['>ID'] = offset
-
+            result = response.get('result', {}).get('tasks', [])
             for raw_data in result:
-                try:
-                    self.from_raw_data(
-                        integration=integration, raw_data=raw_data, **kwargs)
-                except ValidationError as e:
-                    report('Validation error', level='warning', extra={
-                        'integration': integration,
-                        'raw_data': raw_data,
-                        'synchronizer': self.__class__.__name__,
-                    })
-                    continue
+                self.from_raw_data(integration, raw_data, **kwargs)
+            if result:
+                params['filter']['>ID'] = result[-1]['id']
+            else:
+                break
 
-            # при получении пользовательских полей не работает фильтр >ID,
-            # но в ответе появляется ненулевой total, используем его для выхода
-            if response.get('total'):
+    def crm_userfield_list_api(self, integration: Integration,
+                               api: Bitrix24, **kwargs) -> None:
+        """Поля отдаются без пагинации"""
+        params = {
+            'order': {'SORT': 'ASC'},
+        }
+        response = api.call(self.api_method_list, params=params)
+        result = response.get('result', [])
+        for raw_data in result:
+            self.from_raw_data(integration, raw_data, **kwargs)
+
+    def crm_list_api(self, integration: Integration,
+                     api: Bitrix24, **kwargs) -> None:
+        filter_ = {'>ID': 0}
+        filter_.update(kwargs.pop('extra_filter', {}))
+        params = {
+            'order': {'ID': 'ASC'},
+            'filter': filter_,
+            'select': self.get_fields_to_select(),
+            'start': -1,
+        }
+        while True:
+            response = api.call(self.api_method_list, params=params)
+            result = response.get('result', [])
+            for raw_data in result:
+                self.from_raw_data(integration, raw_data, **kwargs)
+            if result:
+                params['filter']['>ID'] = result[-1]['ID']
+            else:
                 break
 
     def from_webhook(self, integration: Integration, webhook_data: dict,
@@ -167,7 +217,7 @@ class BaseSync:
                                   external_id=entity_id, **kwargs)
 
     def from_external_id(self, integration: Integration, external_id: int,
-                         **kwargs) -> Tuple[Optional[models.Model], Optional[bool]]:
+                         **kwargs) -> Tuple[Optional[Model], Optional[bool]]:
         """
         Запрашивает из битрикса объект по интеграции и внешнему id
         """
@@ -202,7 +252,7 @@ class BaseSync:
             return None, None
 
     def from_local(self, integration: Integration, external_id: int
-                   ) -> Optional[models.Model]:
+                   ) -> Optional[Model]:
         """
         Ищет в локальной базе объект по интеграции и внешнему id (для моделей,
         построенных на BaseBitrixModel эта пара уникальна)
@@ -235,21 +285,21 @@ class BaseSync:
 
         return serializer.validated_data.copy()
 
-    def get_related_model(self, field_name: str) -> Optional[models.Model]:
+    def get_related_model(self, field_name: str) -> Optional[Model]:
         try:
             field = self.model._meta.get_field(field_name)
             return field.related_model
         except FieldDoesNotExist:
             return None
 
-    def get_thought_model(self, field_name: str) -> Optional[models.Model]:
+    def get_thought_model(self, field_name: str) -> Optional[Model]:
         try:
             field = self.model._meta.get_field(field_name)
             return field.remote_field.through
         except FieldDoesNotExist:
             return None
 
-    def attach_related(self, integration: Integration, instance: models.Model,
+    def attach_related(self, integration: Integration, instance: Model,
                        field_name: str, entity: str, external_id: int) -> None:
         related_model = self.get_related_model(field_name)
         if not related_model:
@@ -270,7 +320,7 @@ class BaseSync:
                 instance.save(update_fields=[field_name])
 
     def attach_related_many(self, integration: Integration,
-                            instance: models.Model, field_name: str,
+                            instance: Model, field_name: str,
                             entity: str, external_ids: List[int]) -> None:
         related_model = self.get_related_model(field_name)
         if not related_model:
@@ -292,22 +342,8 @@ class BaseSync:
             fields_to_select = self.serializer.Meta.fields
         return fields_to_select
 
-    def get_offset(self, params, result):
-        """
-        Предотвращает зацикливание в ``from_integration``. Если предыдущий
-        оффсет не применился и данные приехали повторно, то возвращает None,
-        что является синналом к прекращению обработки.
-        """
-        id_key = 'id' if self.api_method_list == 'tasks.task.list' else 'ID'
-        current_offset = int(params['filter']['>ID'])
-        next_offset = int(result[-1][id_key])
-        if current_offset < next_offset:
-            return next_offset
-        else:
-            return None
-
-    def save_diff(self, old_instance: models.Model,
-                  instance: models.Model) -> Diff:
+    def save_diff(self, old_instance: Model,
+                  instance: Model) -> Diff:
         valid_data = {}
         raw_data = {}
         for field in self.model._meta.concrete_fields:
@@ -361,7 +397,7 @@ def sync_from_webhook(entity: str, integration: Integration,
 
 def sync_from_external_id(entity: str, integration: Integration,
                           external_id: int, **kwargs
-                          ) -> Tuple[Optional[models.Model], Optional[bool]]:
+                          ) -> Tuple[Optional[Model], Optional[bool]]:
     syncronizer = get_syncronizer(entity)
     instance, created = syncronizer.from_external_id(integration=integration,
                                                      external_id=external_id,
@@ -370,7 +406,7 @@ def sync_from_external_id(entity: str, integration: Integration,
 
 
 def sync_from_local(entity: str, integration: Integration, external_id: int
-                    ) -> Optional[models.Model]:
+                    ) -> Optional[Model]:
     syncronizer = get_syncronizer(entity)
     instance = syncronizer.from_local(integration=integration,
                                       external_id=external_id)
@@ -378,12 +414,11 @@ def sync_from_local(entity: str, integration: Integration, external_id: int
 
 
 def get_or_sync(entity: str, integration: Integration, external_id: int,
-                **kwargs) -> Tuple[Optional[models.Model], Optional[bool]]:
-    instance = sync_from_local(
-        entity=entity, integration=integration, external_id=external_id)
-    created = False
+                **kwargs) -> Tuple[Optional[Model], Optional[bool]]:
+    syncronizer = get_syncronizer(entity)
+    instance, created = syncronizer.from_local(
+        integration=integration, external_id=external_id), False
     if instance is None:
-        instance, created = sync_from_external_id(
-            entity=entity, integration=integration, external_id=external_id,
-            **kwargs)
+        instance, created = syncronizer.from_external_id(
+            integration=integration, external_id=external_id, **kwargs)
     return instance, created
