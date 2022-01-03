@@ -38,7 +38,7 @@ class Department(BaseDepartment):
         related_name='subordinate_departments', blank=True, null=True)
 
     class Meta(BaseDepartment.Meta):
-      pass
+        pass
 
 
 class BaseRequisite(BaseBitrixModel):
@@ -259,6 +259,8 @@ class BitrixUser(BaseBitrixUser):
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, related_name='+',
         blank=True, null=True, default=None)
+    departments = models.ManyToManyField(
+        'bitrixapp.Department', blank=True)
 
     class Meta(BaseBitrixUser.Meta):
         pass

@@ -244,7 +244,7 @@ class LoggedOAuth2CallbackView(LoggingMixin,
     pass
 
 
-class WebhookView(APIView):
+class WebhookView(LoggingMixin, APIView):
     authentication_classes = []
     permission_classes = []
 

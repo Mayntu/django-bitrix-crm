@@ -2,12 +2,19 @@ from django.contrib import admin
 
 from bitrixapp.models import Company, Contact, Deal, DealCategory, \
     DealContact, DealUserField, Department, Diff, Logging, \
-    Requisite, Status, Task, WebhookLock
+    Requisite, Status, Task, WebhookLock, BitrixUser
+
+
+@admin.register(BitrixUser)
+class BitrixUserAdmin(admin.ModelAdmin):
+    list_display = ['__str__', 'integration', 'bx_id']
+    raw_id_fields = ['user', 'departments']
 
 
 @admin.register(Department)
 class DepartmentAdmin(admin.ModelAdmin):
     list_display = ['__str__', 'integration', 'bx_id']
+    raw_id_fields = ['parent', 'head']
 
 
 @admin.register(Requisite)
@@ -85,6 +92,7 @@ class StatusAdmin(admin.ModelAdmin):
 class WebhookLockAdmin(admin.ModelAdmin):
     raw_id_fields = ['integration']
     list_display = ['integration', 'event', 'entity_id', 'task_id', 'task_eta']
+    list_filter = ['integration', 'event']
     search_fields = ['integration__endpoint', 'event', 'entity_id']
 
 
@@ -93,6 +101,9 @@ class LoggingAdmin(admin.ModelAdmin):
     list_display = [
         'integration', 'date', 'method', 'error', 'response', 'params'
     ]
+    list_filter = [
+        'integration', 'method', 'error',
+    ]
     search_fields = [
         'integration__endpoint', 'method', 'error', 'response', 'params'
     ]
@@ -100,9 +111,6 @@ class LoggingAdmin(admin.ModelAdmin):
 
 @admin.register(Task)
 class TaskAdmin(admin.ModelAdmin):
-    search_fields = [
-        'integration__endpoint', 'bx_id', 'title',
-    ]
     search_fields = [
         'integration__endpoint', 'bx_id', 'title',
     ]

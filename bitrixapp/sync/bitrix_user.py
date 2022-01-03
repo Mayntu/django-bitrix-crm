@@ -2,7 +2,7 @@ from typing import Tuple
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import make_password
-from django.db import models
+from django.db.models import Model
 from oauth_client.models import Integration
 from rest_framework import serializers
 
@@ -37,6 +37,9 @@ class SyncBitrixUserSerializer(serializers.ModelSerializer):
     #     source='time_zone_offset', allow_null=True, required=False)
     WORK_POSITION = CharField(
         source='work_position', allow_blank=True, required=False)
+    UF_DEPARTMENT = serializers.ListField(
+        child=serializers.IntegerField(), source='departments',
+        required=False)
 
     class Meta:
         model = BitrixUser
@@ -51,6 +54,7 @@ class SyncBitrixUserSerializer(serializers.ModelSerializer):
             'PERSONAL_MOBILE',
             # 'TIME_ZONE_OFFSET',
             'WORK_POSITION',
+            'UF_DEPARTMENT',
         ]
 
 
@@ -72,12 +76,22 @@ class SyncBitrixUser(BaseSync):
     api_method_list = 'user.get'
     api_method_get = 'user.get'
 
-    def from_valid_data(self, integration: Integration,
-                        valid_data: dict) -> Tuple[models.Model, bool]:
+    def from_valid_data(self, integration: Integration, valid_data: dict,
+                        **kwargs) -> Tuple[Model, bool]:
+        department_bx_ids = valid_data.pop('departments', [])
         bitrix_user, bitrix_user_created = \
-            super().from_valid_data(integration, valid_data)
+            super().from_valid_data(integration, valid_data, **kwargs)
+        self.attach_departments(integration, bitrix_user, department_bx_ids)
         user, user_created = self.ensure_user(integration, bitrix_user)
         return bitrix_user, bitrix_user_created
+
+    def attach_departments(self, integration: Integration,
+                           bitrix_user: BitrixUser,
+                           external_ids: list) -> None:
+        self.attach_related_many(
+            integration=integration, instance=bitrix_user,
+            field_name='departments', entity='department',
+            external_ids=external_ids)
 
     def ensure_user(self, integration: Integration,
                     bitrix_user: BitrixUser) -> Tuple[User, bool]:
