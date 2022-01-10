@@ -415,6 +415,9 @@ def sync_from_local(entity: str, integration: Integration, external_id: int
 
 def get_or_sync(entity: str, integration: Integration, external_id: int,
                 **kwargs) -> Tuple[Optional[Model], Optional[bool]]:
+    if external_id is None:
+        return None, None
+
     syncronizer = get_syncronizer(entity)
     instance, created = syncronizer.from_local(
         integration=integration, external_id=external_id), False
