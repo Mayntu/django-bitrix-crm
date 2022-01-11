@@ -1,3 +1,6 @@
+from datetime import datetime, date
+
+import pytz
 from rest_framework import serializers
 from rest_framework.fields import EmailField
 
@@ -94,6 +97,23 @@ class DateTimeField(serializers.DateTimeField):
         if data == '':
             data = None
         return super().run_validation(data)
+
+
+class DateField(DateTimeField):
+    """
+    Похоже, что в битриксе могут быть только datetime поля
+    """
+    def to_internal_value(self, value):
+        value = super().to_internal_value(value)
+        if isinstance(value, datetime):
+            value = value.date()
+        return value
+
+    def to_representation(self, value):
+        if isinstance(value, date):
+            value = datetime.combine(value, datetime.min.time(),
+                                     tzinfo=pytz.UTC)
+        return super().to_representation(value)
 
 
 class PhoneField(CharField):
