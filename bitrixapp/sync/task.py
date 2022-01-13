@@ -6,7 +6,7 @@ from rest_framework import serializers
 from rest_framework.fields import IntegerField
 
 from ..models import Task
-from .base import BaseSync, BaseWebhookFieldsSerializer, BaseWebhookSerializer
+from .base import BaseSync
 from .fields import DateTimeField
 
 
@@ -33,23 +33,11 @@ class SyncTaskSerializer(serializers.ModelSerializer):
         ]
 
 
-class TaskWebhookDataSerializer(serializers.Serializer):
-    FIELDS_AFTER = BaseWebhookFieldsSerializer()
-
-
-class TaskWebhookSerializer(BaseWebhookSerializer):
-    data = TaskWebhookDataSerializer()
-
-    def get_entity_id(self) -> int:
-        return self.validated_data['data']['FIELDS_AFTER']['ID']
-
-
 class SyncTask(BaseSync):
     model = Task
     serializer = SyncTaskSerializer
     api_method_list = 'tasks.task.list'
     api_method_get = 'tasks.task.get'
-    webhook_serializer = TaskWebhookSerializer
 
     def get_fields_to_select(self) -> List[str]:
         # эти добрые люди поля для выбора пишут в SCREAMING_SNAKE_CASE а

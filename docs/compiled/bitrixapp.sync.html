@@ -134,8 +134,29 @@
 
 <dl class="py method">
 <dt class="sig sig-object py" id="bitrixapp.sync.base.BaseSync.attach_related">
-<span class="sig-name descname"><span class="pre">attach_related</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">integration</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">oauth_client.models.Integration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">instance</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">django.db.models.base.Model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">field_name</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">entity</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">external_id</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.sync.base.BaseSync.attach_related" title="Ссылка на это определение"></a></dt>
+<span class="sig-name descname"><span class="pre">attach_related</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">integration</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">oauth_client.models.Integration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">instance</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">django.db.models.base.Model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">field_name</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">entity</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">external_id</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#bitrixapp.sync.base.BaseSync.attach_related" title="Ссылка на это определение"></a></dt>
 <dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="bitrixapp.sync.base.BaseSync.attach_related_many">
+<span class="sig-name descname"><span class="pre">attach_related_many</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">integration</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">oauth_client.models.Integration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">instance</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">django.db.models.base.Model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">field_name</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">entity</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">external_ids</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#bitrixapp.sync.base.BaseSync.attach_related_many" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="bitrixapp.sync.base.BaseSync.clean_raw_data">
+<span class="sig-name descname"><span class="pre">clean_raw_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">raw_data</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.sync.base.BaseSync.clean_raw_data" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="bitrixapp.sync.base.BaseSync.crm_list_api">
+<span class="sig-name descname"><span class="pre">crm_list_api</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">integration</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">oauth_client.models.Integration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">api</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><a class="reference internal" href="bitrixapp.html#bitrixapp.bitrix24.Bitrix24" title="bitrixapp.bitrix24.Bitrix24"><span class="pre">bitrixapp.bitrix24.Bitrix24</span></a></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#bitrixapp.sync.base.BaseSync.crm_list_api" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="bitrixapp.sync.base.BaseSync.crm_userfield_list_api">
+<span class="sig-name descname"><span class="pre">crm_userfield_list_api</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">integration</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">oauth_client.models.Integration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">api</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><a class="reference internal" href="bitrixapp.html#bitrixapp.bitrix24.Bitrix24" title="bitrixapp.bitrix24.Bitrix24"><span class="pre">bitrixapp.bitrix24.Bitrix24</span></a></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#bitrixapp.sync.base.BaseSync.crm_userfield_list_api" title="Ссылка на это определение"></a></dt>
+<dd><p>Поля отдаются без пагинации</p>
+</dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.sync.base.BaseSync.deletion_webhook">
@@ -145,14 +166,17 @@
 
 <dl class="py method">
 <dt class="sig sig-object py" id="bitrixapp.sync.base.BaseSync.from_external_id">
-<span class="sig-name descname"><span class="pre">from_external_id</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">integration</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">oauth_client.models.Integration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">external_id</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">django.db.models.base.Model</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span> </span><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">bool</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#bitrixapp.sync.base.BaseSync.from_external_id" title="Ссылка на это определение"></a></dt>
+<span class="sig-name descname"><span class="pre">from_external_id</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">integration</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">oauth_client.models.Integration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">external_id</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">django.db.models.base.Model</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span> </span><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">bool</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#bitrixapp.sync.base.BaseSync.from_external_id" title="Ссылка на это определение"></a></dt>
 <dd><p>Запрашивает из битрикса объект по интеграции и внешнему id</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="bitrixapp.sync.base.BaseSync.from_integration">
-<span class="sig-name descname"><span class="pre">from_integration</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">integration</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">oauth_client.models.Integration</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#bitrixapp.sync.base.BaseSync.from_integration" title="Ссылка на это определение"></a></dt>
-<dd></dd></dl>
+<span class="sig-name descname"><span class="pre">from_integration</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">integration</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">oauth_client.models.Integration</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#bitrixapp.sync.base.BaseSync.from_integration" title="Ссылка на это определение"></a></dt>
+<dd><p>Принимает необязательный аргумент <code class="docutils literal notranslate"><span class="pre">extra_filter</span></code> для дополнительной
+фильтрации. Фильтрация по <code class="docutils literal notranslate"><span class="pre">ID</span></code> (кроме <code class="docutils literal notranslate"><span class="pre">&gt;ID</span></code>) пока не
+поддерживается и может привести к непредсказуемым последствиям.</p>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="bitrixapp.sync.base.BaseSync.from_local">
@@ -163,17 +187,22 @@
 
 <dl class="py method">
 <dt class="sig sig-object py" id="bitrixapp.sync.base.BaseSync.from_raw_data">
-<span class="sig-name descname"><span class="pre">from_raw_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">integration</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">oauth_client.models.Integration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">raw_data</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">dict</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">django.db.models.base.Model</span><span class="p"><span class="pre">,</span> </span><span class="pre">bool</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#bitrixapp.sync.base.BaseSync.from_raw_data" title="Ссылка на это определение"></a></dt>
+<span class="sig-name descname"><span class="pre">from_raw_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">integration</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">oauth_client.models.Integration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">raw_data</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">dict</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">django.db.models.base.Model</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span> </span><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">bool</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#bitrixapp.sync.base.BaseSync.from_raw_data" title="Ссылка на это определение"></a></dt>
 <dd></dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="bitrixapp.sync.base.BaseSync.from_valid_data">
-<span class="sig-name descname"><span class="pre">from_valid_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">integration</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">oauth_client.models.Integration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">valid_data</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">dict</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">django.db.models.base.Model</span><span class="p"><span class="pre">,</span> </span><span class="pre">bool</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#bitrixapp.sync.base.BaseSync.from_valid_data" title="Ссылка на это определение"></a></dt>
+<span class="sig-name descname"><span class="pre">from_valid_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">integration</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">oauth_client.models.Integration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">valid_data</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">dict</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">django.db.models.base.Model</span><span class="p"><span class="pre">,</span> </span><span class="pre">bool</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#bitrixapp.sync.base.BaseSync.from_valid_data" title="Ссылка на это определение"></a></dt>
 <dd></dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="bitrixapp.sync.base.BaseSync.from_webhook">
-<span class="sig-name descname"><span class="pre">from_webhook</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">integration</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">oauth_client.models.Integration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">webhook_data</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">dict</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#bitrixapp.sync.base.BaseSync.from_webhook" title="Ссылка на это определение"></a></dt>
+<span class="sig-name descname"><span class="pre">from_webhook</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">integration</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">oauth_client.models.Integration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">event</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">external_id</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#bitrixapp.sync.base.BaseSync.from_webhook" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="bitrixapp.sync.base.BaseSync.get_fields_to_select">
+<span class="sig-name descname"><span class="pre">get_fields_to_select</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#bitrixapp.sync.base.BaseSync.get_fields_to_select" title="Ссылка на это определение"></a></dt>
 <dd></dd></dl>
 
 <dl class="py method">
@@ -213,43 +242,22 @@
 <span class="sig-name descname"><span class="pre">serializer</span></span><em class="property"><span class="pre">:</span> <span class="pre">Type</span><span class="p"><span class="pre">[</span></span><span class="pre">rest_framework.serializers.ModelSerializer</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#bitrixapp.sync.base.BaseSync.serializer" title="Ссылка на это определение"></a></dt>
 <dd></dd></dl>
 
-<dl class="py attribute">
-<dt class="sig sig-object py" id="bitrixapp.sync.base.BaseSync.webhook_serializer">
-<span class="sig-name descname"><span class="pre">webhook_serializer</span></span><a class="headerlink" href="#bitrixapp.sync.base.BaseSync.webhook_serializer" title="Ссылка на это определение"></a></dt>
-<dd><p>alias of <a class="reference internal" href="#bitrixapp.sync.base.BaseWebhookSerializer" title="bitrixapp.sync.base.BaseWebhookSerializer"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.sync.base.BaseWebhookSerializer</span></code></a></p>
-</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="bitrixapp.sync.base.BaseSync.task_list_api">
+<span class="sig-name descname"><span class="pre">task_list_api</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">integration</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">oauth_client.models.Integration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">api</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><a class="reference internal" href="bitrixapp.html#bitrixapp.bitrix24.Bitrix24" title="bitrixapp.bitrix24.Bitrix24"><span class="pre">bitrixapp.bitrix24.Bitrix24</span></a></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#bitrixapp.sync.base.BaseSync.task_list_api" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="bitrixapp.sync.base.BaseSync.user_department_list_api">
+<span class="sig-name descname"><span class="pre">user_department_list_api</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">integration</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">oauth_client.models.Integration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">api</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><a class="reference internal" href="bitrixapp.html#bitrixapp.bitrix24.Bitrix24" title="bitrixapp.bitrix24.Bitrix24"><span class="pre">bitrixapp.bitrix24.Bitrix24</span></a></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#bitrixapp.sync.base.BaseSync.user_department_list_api" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
 
 </dd></dl>
 
-<dl class="py class">
-<dt class="sig sig-object py" id="bitrixapp.sync.base.BaseWebhookDataSerializer">
-<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.sync.base.</span></span><span class="sig-name descname"><span class="pre">BaseWebhookDataSerializer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.sync.base.BaseWebhookDataSerializer" title="Ссылка на это определение"></a></dt>
-<dd><blockquote>
-<div><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">rest_framework.serializers.Serializer</span></code></p>
-</div></blockquote>
-<p>Рассчитан под сущности CRM. Структура:
-<code class="docutils literal notranslate"><span class="pre">{'FIELDS':</span> <span class="pre">{'ID':</span> <span class="pre">1}}</span></code></p>
-</dd></dl>
-
-<dl class="py class">
-<dt class="sig sig-object py" id="bitrixapp.sync.base.BaseWebhookFieldsSerializer">
-<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.sync.base.</span></span><span class="sig-name descname"><span class="pre">BaseWebhookFieldsSerializer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.sync.base.BaseWebhookFieldsSerializer" title="Ссылка на это определение"></a></dt>
-<dd><blockquote>
-<div><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">rest_framework.serializers.Serializer</span></code></p>
-</div></blockquote>
-<p>Рассчитан под сущности CRM. Структура:
-<code class="docutils literal notranslate"><span class="pre">{'ID':</span> <span class="pre">1}</span></code></p>
-</dd></dl>
-
-<dl class="py class">
-<dt class="sig sig-object py" id="bitrixapp.sync.base.BaseWebhookSerializer">
-<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.sync.base.</span></span><span class="sig-name descname"><span class="pre">BaseWebhookSerializer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.sync.base.BaseWebhookSerializer" title="Ссылка на это определение"></a></dt>
-<dd><blockquote>
-<div><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">rest_framework.serializers.Serializer</span></code></p>
-</div></blockquote>
-<p>Рассчитан под сущности CRM. Структура:
-<code class="docutils literal notranslate"><span class="pre">{'event':</span> <span class="pre">'onSomethingAdd',</span> <span class="pre">'data':</span> <span class="pre">{'FIELDS':</span> <span class="pre">{'ID':</span> <span class="pre">1}}}</span></code></p>
-</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="bitrixapp.sync.base.get_or_sync">
+<span class="sig-prename descclassname"><span class="pre">bitrixapp.sync.base.</span></span><span class="sig-name descname"><span class="pre">get_or_sync</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">entity</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">integration</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">oauth_client.models.Integration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">external_id</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">django.db.models.base.Model</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span> </span><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">bool</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#bitrixapp.sync.base.get_or_sync" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="bitrixapp.sync.base.get_syncronizer">
@@ -263,12 +271,12 @@
 
 <dl class="py function">
 <dt class="sig sig-object py" id="bitrixapp.sync.base.sync_from_external_id">
-<span class="sig-prename descclassname"><span class="pre">bitrixapp.sync.base.</span></span><span class="sig-name descname"><span class="pre">sync_from_external_id</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">entity</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">integration</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">oauth_client.models.Integration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">external_id</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">django.db.models.base.Model</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span> </span><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">bool</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#bitrixapp.sync.base.sync_from_external_id" title="Ссылка на это определение"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">bitrixapp.sync.base.</span></span><span class="sig-name descname"><span class="pre">sync_from_external_id</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">entity</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">integration</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">oauth_client.models.Integration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">external_id</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">django.db.models.base.Model</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span> </span><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">bool</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#bitrixapp.sync.base.sync_from_external_id" title="Ссылка на это определение"></a></dt>
 <dd></dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="bitrixapp.sync.base.sync_from_integration">
-<span class="sig-prename descclassname"><span class="pre">bitrixapp.sync.base.</span></span><span class="sig-name descname"><span class="pre">sync_from_integration</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">entity</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">integration</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">oauth_client.models.Integration</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#bitrixapp.sync.base.sync_from_integration" title="Ссылка на это определение"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">bitrixapp.sync.base.</span></span><span class="sig-name descname"><span class="pre">sync_from_integration</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">entity</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">integration</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">oauth_client.models.Integration</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#bitrixapp.sync.base.sync_from_integration" title="Ссылка на это определение"></a></dt>
 <dd></dd></dl>
 
 <dl class="py function">
@@ -278,7 +286,7 @@
 
 <dl class="py function">
 <dt class="sig sig-object py" id="bitrixapp.sync.base.sync_from_webhook">
-<span class="sig-prename descclassname"><span class="pre">bitrixapp.sync.base.</span></span><span class="sig-name descname"><span class="pre">sync_from_webhook</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">entity</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">integration</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">oauth_client.models.Integration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">webhook_data</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">dict</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#bitrixapp.sync.base.sync_from_webhook" title="Ссылка на это определение"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">bitrixapp.sync.base.</span></span><span class="sig-name descname"><span class="pre">sync_from_webhook</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">entity</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">integration</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">oauth_client.models.Integration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">event</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">external_id</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#bitrixapp.sync.base.sync_from_webhook" title="Ссылка на это определение"></a></dt>
 <dd></dd></dl>
 
 </section>
@@ -399,7 +407,7 @@
 </div></blockquote>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.sync.contact.SyncContactSerializer.Meta.fields">
-<span class="sig-name descname"><span class="pre">fields</span></span><em class="property"> <span class="pre">=</span> <span class="pre">['ID',</span> <span class="pre">'NAME',</span> <span class="pre">'LAST_NAME',</span> <span class="pre">'PHONE']</span></em><a class="headerlink" href="#bitrixapp.sync.contact.SyncContactSerializer.Meta.fields" title="Ссылка на это определение"></a></dt>
+<span class="sig-name descname"><span class="pre">fields</span></span><em class="property"> <span class="pre">=</span> <span class="pre">['ID',</span> <span class="pre">'NAME',</span> <span class="pre">'LAST_NAME',</span> <span class="pre">'PHONE',</span> <span class="pre">'EMAIL']</span></em><a class="headerlink" href="#bitrixapp.sync.contact.SyncContactSerializer.Meta.fields" title="Ссылка на это определение"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
@@ -446,6 +454,11 @@
 <dl class="py method">
 <dt class="sig sig-object py" id="bitrixapp.sync.deal.SyncDeal.attach_contacts">
 <span class="sig-name descname"><span class="pre">attach_contacts</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">integration</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">oauth_client.models.Integration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">deal</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><a class="reference internal" href="bitrixapp.html#bitrixapp.models.Deal" title="bitrixapp.models.Deal"><span class="pre">bitrixapp.models.Deal</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#bitrixapp.sync.deal.SyncDeal.attach_contacts" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="bitrixapp.sync.deal.SyncDeal.attach_products">
+<span class="sig-name descname"><span class="pre">attach_products</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">integration</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">oauth_client.models.Integration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">deal</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><a class="reference internal" href="bitrixapp.html#bitrixapp.models.Deal" title="bitrixapp.models.Deal"><span class="pre">bitrixapp.models.Deal</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#bitrixapp.sync.deal.SyncDeal.attach_products" title="Ссылка на это определение"></a></dt>
 <dd></dd></dl>
 
 <dl class="py method">
@@ -591,7 +604,10 @@
 <dl class="py method">
 <dt class="sig sig-object py" id="bitrixapp.sync.dealcategory.SyncDealCategory.from_integration">
 <span class="sig-name descname"><span class="pre">from_integration</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">integration</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">oauth_client.models.Integration</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#bitrixapp.sync.dealcategory.SyncDealCategory.from_integration" title="Ссылка на это определение"></a></dt>
-<dd></dd></dl>
+<dd><p>Принимает необязательный аргумент <code class="docutils literal notranslate"><span class="pre">extra_filter</span></code> для дополнительной
+фильтрации. Фильтрация по <code class="docutils literal notranslate"><span class="pre">ID</span></code> (кроме <code class="docutils literal notranslate"><span class="pre">&gt;ID</span></code>) пока не
+поддерживается и может привести к непредсказуемым последствиям.</p>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="bitrixapp.sync.dealcategory.SyncDealCategory.from_valid_data">
@@ -698,6 +714,27 @@ validated data.</p>
 </dd></dl>
 
 <dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.sync.fields.DateField">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.sync.fields.</span></span><span class="sig-name descname"><span class="pre">DateField</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.sync.fields.DateField" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <a class="reference internal" href="#bitrixapp.sync.fields.DateTimeField" title="bitrixapp.sync.fields.DateTimeField"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.sync.fields.DateTimeField</span></code></a></p>
+</div></blockquote>
+<p>Похоже, что в битриксе могут быть только datetime поля</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="bitrixapp.sync.fields.DateField.to_internal_value">
+<span class="sig-name descname"><span class="pre">to_internal_value</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.sync.fields.DateField.to_internal_value" title="Ссылка на это определение"></a></dt>
+<dd><p>Transform the <em>incoming</em> primitive data into a native value.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="bitrixapp.sync.fields.DateField.to_representation">
+<span class="sig-name descname"><span class="pre">to_representation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.sync.fields.DateField.to_representation" title="Ссылка на это определение"></a></dt>
+<dd><p>Transform the <em>outgoing</em> native value into primitive data.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
 <dt class="sig sig-object py" id="bitrixapp.sync.fields.DateTimeField">
 <em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.sync.fields.</span></span><span class="sig-name descname"><span class="pre">DateTimeField</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.sync.fields.DateTimeField" title="Ссылка на это определение"></a></dt>
 <dd><blockquote>
@@ -738,6 +775,15 @@ validated data.</p>
 <dd><p>Transform the <em>outgoing</em> native value into primitive data.</p>
 </dd></dl>
 
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.sync.fields.EmailMultiField">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.sync.fields.</span></span><span class="sig-name descname"><span class="pre">EmailMultiField</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.sync.fields.EmailMultiField" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <a class="reference internal" href="#bitrixapp.sync.fields.MultiFieldMixin" title="bitrixapp.sync.fields.MultiFieldMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.sync.fields.MultiFieldMixin</span></code></a>, <code class="xref py py-class docutils literal notranslate"><span class="pre">rest_framework.fields.EmailField</span></code></p>
+</div></blockquote>
+<p>Для списочных полей вида <code class="docutils literal notranslate"><span class="pre">[{'VALUE':</span> <span class="pre">'test&#64;test.com'}]</span></code></p>
 </dd></dl>
 
 <dl class="py class">

@@ -31,16 +31,17 @@ def sync_from_all_integrations_task(entity: str) -> None:
 
 
 @shared_task
-def process_webhook_task(integration_id: int, webhook_data: dict) -> None:
+def process_webhook_task(integration_id: int, event: str, entity_id: int
+                         ) -> None:
     integration = Integration.objects.get(id=integration_id)
-    api = get_api(integration)
 
     for webhook_config in settings.BITRIXAPP_CONFIG.webhooks:
-        if webhook_config.event.casefold() == webhook_data['event'].casefold():
+        if webhook_config.event.casefold() == event.casefold():
             if webhook_config.handler:
+                api = get_api(integration)
                 handler = import_string(webhook_config.handler)
-                handler(api, integration, webhook_data)
+                handler(api, integration, event, entity_id)
             elif webhook_config.sync_entity:
                 sync_from_webhook(
                     entity=webhook_config.sync_entity, integration=integration,
-                    webhook_data=webhook_data)
+                    event=event, external_id=entity_id)

@@ -13,40 +13,6 @@ from bitrixapp.models import Diff
 from bitrixapp.utils import report
 
 
-class BaseWebhookFieldsSerializer(serializers.Serializer):
-    """
-    Рассчитан под сущности CRM. Структура:
-    ``{'ID': 1}``
-    """
-    ID = serializers.IntegerField()
-
-
-class BaseWebhookDataSerializer(serializers.Serializer):
-    """
-    Рассчитан под сущности CRM. Структура:
-    ``{'FIELDS': {'ID': 1}}``
-    """
-    FIELDS = BaseWebhookFieldsSerializer()
-
-
-class BaseWebhookSerializer(serializers.Serializer):
-    """
-    Рассчитан под сущности CRM. Структура:
-    ``{'event': 'onSomethingAdd', 'data': {'FIELDS': {'ID': 1}}}``
-    """
-    event = serializers.CharField()
-    data = BaseWebhookDataSerializer()
-    # TODO:
-    #  ts
-    #  auth
-
-    def get_event_uppercase(self) -> str:
-        return self.validated_data['event'].upper()
-
-    def get_entity_id(self) -> int:
-        return self.validated_data['data']['FIELDS']['ID']
-
-
 class BaseSync:
     """
     Суть ниженаписанного в разделении процесса синхронизации на этапы.
@@ -60,7 +26,6 @@ class BaseSync:
     """
     model: Type[Model]
     serializer: Type[serializers.ModelSerializer]
-    webhook_serializer: Type[serializers.Serializer] = BaseWebhookSerializer
     #: ``'crm.contact.list'``, ``'crm.deal.list'``, etc.
     api_method_list: str
     #: ``'crm.contact.get'``, ``'crm.deal.get'``, etc.
@@ -201,20 +166,14 @@ class BaseSync:
             else:
                 break
 
-    def from_webhook(self, integration: Integration, webhook_data: dict,
-                     **kwargs) -> None:
-        webhook_serializer = self.webhook_serializer(data=webhook_data)
-        if not webhook_serializer.is_valid():
-            raise ValidationError(str(webhook_serializer.errors))
-
-        event = webhook_serializer.get_event_uppercase()
-        entity_id = webhook_serializer.get_entity_id()
-        if event == self.deletion_webhook.upper():
+    def from_webhook(self, integration: Integration, event: str,
+                     external_id: int) -> None:
+        if event.casefold() == self.deletion_webhook.casefold():
             self.handle_deletion(integration=integration,
-                                 filter_kwargs={'bx_id': entity_id})
+                                 filter_kwargs={'bx_id': external_id})
         else:
             self.from_external_id(integration=integration,
-                                  external_id=entity_id, **kwargs)
+                                  external_id=external_id)
 
     def from_external_id(self, integration: Integration, external_id: int,
                          **kwargs) -> Tuple[Optional[Model], Optional[bool]]:
@@ -388,11 +347,11 @@ def sync_from_integration(entity: str, integration: Integration,
     syncronizer.from_integration(integration=integration, **kwargs)
 
 
-def sync_from_webhook(entity: str, integration: Integration,
-                      webhook_data: dict, **kwargs) -> None:
+def sync_from_webhook(entity: str, integration: Integration, event: str,
+                      external_id: int) -> None:
     syncronizer = get_syncronizer(entity)
-    syncronizer.from_webhook(integration=integration,
-                             webhook_data=webhook_data, **kwargs)
+    syncronizer.from_webhook(integration=integration, event=event,
+                             external_id=external_id)
 
 
 def sync_from_external_id(entity: str, integration: Integration,

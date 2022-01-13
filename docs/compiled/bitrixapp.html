@@ -122,6 +122,29 @@
 <section id="module-bitrixapp.admin">
 <span id="bitrixapp-admin-module"></span><h2>bitrixapp.admin module<a class="headerlink" href="#module-bitrixapp.admin" title="Ссылка на этот заголовок"></a></h2>
 <dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.admin.BitrixUserAdmin">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">BitrixUserAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.BitrixUserAdmin" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">django.contrib.admin.options.ModelAdmin</span></code></p>
+</div></blockquote>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.BitrixUserAdmin.list_display">
+<span class="sig-name descname"><span class="pre">list_display</span></span><em class="property"> <span class="pre">=</span> <span class="pre">['__str__',</span> <span class="pre">'integration',</span> <span class="pre">'bx_id']</span></em><a class="headerlink" href="#bitrixapp.admin.BitrixUserAdmin.list_display" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="bitrixapp.admin.BitrixUserAdmin.media">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">media</span></span><a class="headerlink" href="#bitrixapp.admin.BitrixUserAdmin.media" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.BitrixUserAdmin.raw_id_fields">
+<span class="sig-name descname"><span class="pre">raw_id_fields</span></span><em class="property"> <span class="pre">=</span> <span class="pre">['user',</span> <span class="pre">'departments']</span></em><a class="headerlink" href="#bitrixapp.admin.BitrixUserAdmin.raw_id_fields" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
 <dt class="sig sig-object py" id="bitrixapp.admin.CompanyAdmin">
 <em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">CompanyAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.CompanyAdmin" title="Ссылка на это определение"></a></dt>
 <dd><blockquote>
@@ -260,6 +283,29 @@
 </dd></dl>
 
 <dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.admin.DepartmentAdmin">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">DepartmentAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.DepartmentAdmin" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">django.contrib.admin.options.ModelAdmin</span></code></p>
+</div></blockquote>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.DepartmentAdmin.list_display">
+<span class="sig-name descname"><span class="pre">list_display</span></span><em class="property"> <span class="pre">=</span> <span class="pre">['__str__',</span> <span class="pre">'integration',</span> <span class="pre">'bx_id']</span></em><a class="headerlink" href="#bitrixapp.admin.DepartmentAdmin.list_display" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="bitrixapp.admin.DepartmentAdmin.media">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">media</span></span><a class="headerlink" href="#bitrixapp.admin.DepartmentAdmin.media" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.DepartmentAdmin.raw_id_fields">
+<span class="sig-name descname"><span class="pre">raw_id_fields</span></span><em class="property"> <span class="pre">=</span> <span class="pre">['parent',</span> <span class="pre">'head']</span></em><a class="headerlink" href="#bitrixapp.admin.DepartmentAdmin.raw_id_fields" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
 <dt class="sig sig-object py" id="bitrixapp.admin.DiffAdmin">
 <em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">DiffAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.DiffAdmin" title="Ссылка на это определение"></a></dt>
 <dd><blockquote>
@@ -293,6 +339,11 @@
 <span class="sig-name descname"><span class="pre">list_display</span></span><em class="property"> <span class="pre">=</span> <span class="pre">['integration',</span> <span class="pre">'date',</span> <span class="pre">'method',</span> <span class="pre">'error',</span> <span class="pre">'response',</span> <span class="pre">'params']</span></em><a class="headerlink" href="#bitrixapp.admin.LoggingAdmin.list_display" title="Ссылка на это определение"></a></dt>
 <dd></dd></dl>
 
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.LoggingAdmin.list_filter">
+<span class="sig-name descname"><span class="pre">list_filter</span></span><em class="property"> <span class="pre">=</span> <span class="pre">['integration',</span> <span class="pre">'method',</span> <span class="pre">'error']</span></em><a class="headerlink" href="#bitrixapp.admin.LoggingAdmin.list_filter" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
 <dl class="py property">
 <dt class="sig sig-object py" id="bitrixapp.admin.LoggingAdmin.media">
 <em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">media</span></span><a class="headerlink" href="#bitrixapp.admin.LoggingAdmin.media" title="Ссылка на это определение"></a></dt>
@@ -301,6 +352,29 @@
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.admin.LoggingAdmin.search_fields">
 <span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"> <span class="pre">=</span> <span class="pre">['integration__endpoint',</span> <span class="pre">'method',</span> <span class="pre">'error',</span> <span class="pre">'response',</span> <span class="pre">'params']</span></em><a class="headerlink" href="#bitrixapp.admin.LoggingAdmin.search_fields" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.admin.RequisiteAdmin">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">RequisiteAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.RequisiteAdmin" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">django.contrib.admin.options.ModelAdmin</span></code></p>
+</div></blockquote>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.RequisiteAdmin.list_display">
+<span class="sig-name descname"><span class="pre">list_display</span></span><em class="property"> <span class="pre">=</span> <span class="pre">['integration',</span> <span class="pre">'bx_id',</span> <span class="pre">'name']</span></em><a class="headerlink" href="#bitrixapp.admin.RequisiteAdmin.list_display" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="bitrixapp.admin.RequisiteAdmin.media">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">media</span></span><a class="headerlink" href="#bitrixapp.admin.RequisiteAdmin.media" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.RequisiteAdmin.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"> <span class="pre">=</span> <span class="pre">['integration__endpoint',</span> <span class="pre">'bx_id',</span> <span class="pre">'name']</span></em><a class="headerlink" href="#bitrixapp.admin.RequisiteAdmin.search_fields" title="Ссылка на это определение"></a></dt>
 <dd></dd></dl>
 
 </dd></dl>
@@ -329,6 +403,24 @@
 </dd></dl>
 
 <dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.admin.TaskAdmin">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">TaskAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.TaskAdmin" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">django.contrib.admin.options.ModelAdmin</span></code></p>
+</div></blockquote>
+<dl class="py property">
+<dt class="sig sig-object py" id="bitrixapp.admin.TaskAdmin.media">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">media</span></span><a class="headerlink" href="#bitrixapp.admin.TaskAdmin.media" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.TaskAdmin.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"> <span class="pre">=</span> <span class="pre">['integration__endpoint',</span> <span class="pre">'bx_id',</span> <span class="pre">'title']</span></em><a class="headerlink" href="#bitrixapp.admin.TaskAdmin.search_fields" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
 <dt class="sig sig-object py" id="bitrixapp.admin.WebhookLockAdmin">
 <em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">WebhookLockAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.WebhookLockAdmin" title="Ссылка на это определение"></a></dt>
 <dd><blockquote>
@@ -336,7 +428,12 @@
 </div></blockquote>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.admin.WebhookLockAdmin.list_display">
-<span class="sig-name descname"><span class="pre">list_display</span></span><em class="property"> <span class="pre">=</span> <span class="pre">['integration',</span> <span class="pre">'event',</span> <span class="pre">'entity_id',</span> <span class="pre">'lock_datetime']</span></em><a class="headerlink" href="#bitrixapp.admin.WebhookLockAdmin.list_display" title="Ссылка на это определение"></a></dt>
+<span class="sig-name descname"><span class="pre">list_display</span></span><em class="property"> <span class="pre">=</span> <span class="pre">['integration',</span> <span class="pre">'event',</span> <span class="pre">'entity_id',</span> <span class="pre">'task_id',</span> <span class="pre">'task_eta']</span></em><a class="headerlink" href="#bitrixapp.admin.WebhookLockAdmin.list_display" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.WebhookLockAdmin.list_filter">
+<span class="sig-name descname"><span class="pre">list_filter</span></span><em class="property"> <span class="pre">=</span> <span class="pre">['integration',</span> <span class="pre">'event']</span></em><a class="headerlink" href="#bitrixapp.admin.WebhookLockAdmin.list_filter" title="Ссылка на это определение"></a></dt>
 <dd></dd></dl>
 
 <dl class="py property">
@@ -390,7 +487,7 @@
 <dt class="sig sig-object py" id="bitrixapp.bitrix24.Bitrix24">
 <em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.bitrix24.</span></span><span class="sig-name descname"><span class="pre">Bitrix24</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.bitrix24.Bitrix24" title="Ссылка на это определение"></a></dt>
 <dd><blockquote>
-<div><p>Базовые классы: <a class="reference internal" href="#bitrixapp.bitrix24.UserTokenMixin" title="bitrixapp.bitrix24.UserTokenMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.bitrix24.UserTokenMixin</span></code></a>, <a class="reference internal" href="#bitrixapp.bitrix24.ThrottleMixin" title="bitrixapp.bitrix24.ThrottleMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.bitrix24.ThrottleMixin</span></code></a>, <a class="reference internal" href="#bitrixapp.bitrix24.RetryMixin" title="bitrixapp.bitrix24.RetryMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.bitrix24.RetryMixin</span></code></a>, <a class="reference internal" href="#bitrixapp.bitrix24.PlacementMixin" title="bitrixapp.bitrix24.PlacementMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.bitrix24.PlacementMixin</span></code></a>, <a class="reference internal" href="#bitrixapp.bitrix24.WebhookMixin" title="bitrixapp.bitrix24.WebhookMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.bitrix24.WebhookMixin</span></code></a>, <a class="reference internal" href="#bitrixapp.bitrix24.UserFieldMixin" title="bitrixapp.bitrix24.UserFieldMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.bitrix24.UserFieldMixin</span></code></a>, <a class="reference internal" href="#bitrixapp.bitrix24.LoggingMixin" title="bitrixapp.bitrix24.LoggingMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.bitrix24.LoggingMixin</span></code></a>, <code class="xref py py-class docutils literal notranslate"><span class="pre">pybitrix24.bitrix24.Bitrix24</span></code></p>
+<div><p>Базовые классы: <a class="reference internal" href="#bitrixapp.bitrix24.UserTokenMixin" title="bitrixapp.bitrix24.UserTokenMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.bitrix24.UserTokenMixin</span></code></a>, <a class="reference internal" href="#bitrixapp.bitrix24.ThrottleMixin" title="bitrixapp.bitrix24.ThrottleMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.bitrix24.ThrottleMixin</span></code></a>, <a class="reference internal" href="#bitrixapp.bitrix24.RetryMixin" title="bitrixapp.bitrix24.RetryMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.bitrix24.RetryMixin</span></code></a>, <a class="reference internal" href="#bitrixapp.bitrix24.PlacementMixin" title="bitrixapp.bitrix24.PlacementMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.bitrix24.PlacementMixin</span></code></a>, <a class="reference internal" href="#bitrixapp.bitrix24.ReadOnlyMixin" title="bitrixapp.bitrix24.ReadOnlyMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.bitrix24.ReadOnlyMixin</span></code></a>, <a class="reference internal" href="#bitrixapp.bitrix24.WebhookMixin" title="bitrixapp.bitrix24.WebhookMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.bitrix24.WebhookMixin</span></code></a>, <a class="reference internal" href="#bitrixapp.bitrix24.UserFieldMixin" title="bitrixapp.bitrix24.UserFieldMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.bitrix24.UserFieldMixin</span></code></a>, <a class="reference internal" href="#bitrixapp.bitrix24.LoggingMixin" title="bitrixapp.bitrix24.LoggingMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.bitrix24.LoggingMixin</span></code></a>, <code class="xref py py-class docutils literal notranslate"><span class="pre">pybitrix24.bitrix24.Bitrix24</span></code></p>
 </div></blockquote>
 <dl class="py method">
 <dt class="sig sig-object py" id="bitrixapp.bitrix24.Bitrix24.call_method">
@@ -403,7 +500,7 @@
 <dt class="sig sig-object py" id="bitrixapp.bitrix24.Bitrix24RestHook">
 <em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.bitrix24.</span></span><span class="sig-name descname"><span class="pre">Bitrix24RestHook</span></span><a class="headerlink" href="#bitrixapp.bitrix24.Bitrix24RestHook" title="Ссылка на это определение"></a></dt>
 <dd><blockquote>
-<div><p>Базовые классы: <a class="reference internal" href="#bitrixapp.bitrix24.RetryMixin" title="bitrixapp.bitrix24.RetryMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.bitrix24.RetryMixin</span></code></a>, <a class="reference internal" href="#bitrixapp.bitrix24.PlacementMixin" title="bitrixapp.bitrix24.PlacementMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.bitrix24.PlacementMixin</span></code></a>, <a class="reference internal" href="#bitrixapp.bitrix24.WebhookMixin" title="bitrixapp.bitrix24.WebhookMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.bitrix24.WebhookMixin</span></code></a>, <a class="reference internal" href="#bitrixapp.bitrix24.UserFieldMixin" title="bitrixapp.bitrix24.UserFieldMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.bitrix24.UserFieldMixin</span></code></a></p>
+<div><p>Базовые классы: <a class="reference internal" href="#bitrixapp.bitrix24.RetryMixin" title="bitrixapp.bitrix24.RetryMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.bitrix24.RetryMixin</span></code></a>, <a class="reference internal" href="#bitrixapp.bitrix24.PlacementMixin" title="bitrixapp.bitrix24.PlacementMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.bitrix24.PlacementMixin</span></code></a>, <a class="reference internal" href="#bitrixapp.bitrix24.ReadOnlyMixin" title="bitrixapp.bitrix24.ReadOnlyMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.bitrix24.ReadOnlyMixin</span></code></a>, <a class="reference internal" href="#bitrixapp.bitrix24.WebhookMixin" title="bitrixapp.bitrix24.WebhookMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.bitrix24.WebhookMixin</span></code></a>, <a class="reference internal" href="#bitrixapp.bitrix24.UserFieldMixin" title="bitrixapp.bitrix24.UserFieldMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.bitrix24.UserFieldMixin</span></code></a></p>
 </div></blockquote>
 <dl class="py method">
 <dt class="sig sig-object py" id="bitrixapp.bitrix24.Bitrix24RestHook.call">
@@ -464,6 +561,37 @@
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.bitrix24.PlacementMixin.user_token">
 <span class="sig-name descname"><span class="pre">user_token</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">oauth_client.models.UserToken</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">None</span></em><a class="headerlink" href="#bitrixapp.bitrix24.PlacementMixin.user_token" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="bitrixapp.bitrix24.ReadOnlyException">
+<em class="property"><span class="pre">exception</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.bitrix24.</span></span><span class="sig-name descname"><span class="pre">ReadOnlyException</span></span><a class="headerlink" href="#bitrixapp.bitrix24.ReadOnlyException" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">Exception</span></code></p>
+</div></blockquote>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.bitrix24.ReadOnlyMixin">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.bitrix24.</span></span><span class="sig-name descname"><span class="pre">ReadOnlyMixin</span></span><a class="headerlink" href="#bitrixapp.bitrix24.ReadOnlyMixin" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+</div></blockquote>
+<dl class="py method">
+<dt class="sig sig-object py" id="bitrixapp.bitrix24.ReadOnlyMixin.call">
+<span class="sig-name descname"><span class="pre">call</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">method</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.bitrix24.ReadOnlyMixin.call" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.bitrix24.ReadOnlyMixin.integration">
+<span class="sig-name descname"><span class="pre">integration</span></span><em class="property"><span class="pre">:</span> <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">oauth_client.models.Integration</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">None</span></em><a class="headerlink" href="#bitrixapp.bitrix24.ReadOnlyMixin.integration" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.bitrix24.ReadOnlyMixin.write_methods">
+<span class="sig-name descname"><span class="pre">write_methods</span></span><em class="property"> <span class="pre">=</span> <span class="pre">['add',</span> <span class="pre">'update',</span> <span class="pre">'delete',</span> <span class="pre">'set',</span> <span class="pre">'expose',</span> <span class="pre">'reset',</span> <span class="pre">'forceCommonScopeForAll',</span> <span class="pre">'kill',</span> <span class="pre">'start',</span> <span class="pre">'terminate']</span></em><a class="headerlink" href="#bitrixapp.bitrix24.ReadOnlyMixin.write_methods" title="Ссылка на это определение"></a></dt>
 <dd></dd></dl>
 
 </dd></dl>
@@ -768,8 +896,33 @@ underscores) and must be lowercase</p>
 <dd></dd></dl>
 
 <dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.config.SyncMapping.crm_measure">
+<span class="sig-name descname"><span class="pre">crm_measure</span></span><em class="property"><span class="pre">:</span> <a class="reference internal" href="#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">bitrixapp.config.SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_measure" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.config.SyncMapping.crm_product">
+<span class="sig-name descname"><span class="pre">crm_product</span></span><em class="property"><span class="pre">:</span> <a class="reference internal" href="#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">bitrixapp.config.SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_product" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.config.SyncMapping.crm_requisite">
+<span class="sig-name descname"><span class="pre">crm_requisite</span></span><em class="property"><span class="pre">:</span> <a class="reference internal" href="#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">bitrixapp.config.SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_requisite" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.config.SyncMapping.crm_status">
 <span class="sig-name descname"><span class="pre">crm_status</span></span><em class="property"><span class="pre">:</span> <a class="reference internal" href="#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">bitrixapp.config.SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_status" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.config.SyncMapping.department">
+<span class="sig-name descname"><span class="pre">department</span></span><em class="property"><span class="pre">:</span> <a class="reference internal" href="#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">bitrixapp.config.SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.department" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.config.SyncMapping.task">
+<span class="sig-name descname"><span class="pre">task</span></span><em class="property"><span class="pre">:</span> <a class="reference internal" href="#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">bitrixapp.config.SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.task" title="Ссылка на это определение"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
@@ -1077,6 +1230,13 @@ object the first time, the query is executed.</p>
 </dd></dl>
 
 <dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseContact.email">
+<span class="sig-name descname"><span class="pre">email</span></span><a class="headerlink" href="#bitrixapp.models.BaseContact.email" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.models.BaseContact.integration">
 <span class="sig-name descname"><span class="pre">integration</span></span><a class="headerlink" href="#bitrixapp.models.BaseContact.integration" title="Ссылка на это определение"></a></dt>
 <dd><p>Accessor to the related object on the forward side of a many-to-one or
@@ -1237,6 +1397,68 @@ object the first time, the query is executed.</p>
 </dd></dl>
 
 <dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseDealProductRows">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.models.</span></span><span class="sig-name descname"><span class="pre">BaseDealProductRows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.models.BaseDealProductRows" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <a class="reference internal" href="#bitrixapp.models.BaseBitrixModel" title="bitrixapp.models.BaseBitrixModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.models.BaseBitrixModel</span></code></a></p>
+</div></blockquote>
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseDealProductRows.Meta">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">Meta</span></span><a class="headerlink" href="#bitrixapp.models.BaseDealProductRows.Meta" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <a class="reference internal" href="#bitrixapp.models.BaseBitrixModel.Meta" title="bitrixapp.models.BaseBitrixModel.Meta"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.models.BaseBitrixModel.Meta</span></code></a></p>
+</div></blockquote>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseDealProductRows.Meta.abstract">
+<span class="sig-name descname"><span class="pre">abstract</span></span><em class="property"> <span class="pre">=</span> <span class="pre">False</span></em><a class="headerlink" href="#bitrixapp.models.BaseDealProductRows.Meta.abstract" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseDealProductRows.integration">
+<span class="sig-name descname"><span class="pre">integration</span></span><a class="headerlink" href="#bitrixapp.models.BaseDealProductRows.integration" title="Ссылка на это определение"></a></dt>
+<dd><p>Accessor to the related object on the forward side of a many-to-one or
+one-to-one (via ForwardOneToOneDescriptor subclass) relation.</p>
+<p>In the example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">Child</span><span class="p">(</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">parent</span> <span class="o">=</span> <span class="n">ForeignKey</span><span class="p">(</span><span class="n">Parent</span><span class="p">,</span> <span class="n">related_name</span><span class="o">=</span><span class="s1">&#39;children&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Child.parent</span></code> is a <code class="docutils literal notranslate"><span class="pre">ForwardManyToOneDescriptor</span></code> instance.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseDealProductRows.price">
+<span class="sig-name descname"><span class="pre">price</span></span><a class="headerlink" href="#bitrixapp.models.BaseDealProductRows.price" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseDealProductRows.quantity">
+<span class="sig-name descname"><span class="pre">quantity</span></span><a class="headerlink" href="#bitrixapp.models.BaseDealProductRows.quantity" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseDealProductRows.tax_included">
+<span class="sig-name descname"><span class="pre">tax_included</span></span><a class="headerlink" href="#bitrixapp.models.BaseDealProductRows.tax_included" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseDealProductRows.tax_rate">
+<span class="sig-name descname"><span class="pre">tax_rate</span></span><a class="headerlink" href="#bitrixapp.models.BaseDealProductRows.tax_rate" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
 <dt class="sig sig-object py" id="bitrixapp.models.BaseDealUserField">
 <em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.models.</span></span><span class="sig-name descname"><span class="pre">BaseDealUserField</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.models.BaseDealUserField" title="Ссылка на это определение"></a></dt>
 <dd><blockquote>
@@ -1285,6 +1507,286 @@ object the first time, the query is executed.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.models.BaseDealUserField.user_type_id">
 <span class="sig-name descname"><span class="pre">user_type_id</span></span><a class="headerlink" href="#bitrixapp.models.BaseDealUserField.user_type_id" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseDepartment">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.models.</span></span><span class="sig-name descname"><span class="pre">BaseDepartment</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.models.BaseDepartment" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <a class="reference internal" href="#bitrixapp.models.BaseBitrixModel" title="bitrixapp.models.BaseBitrixModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.models.BaseBitrixModel</span></code></a></p>
+</div></blockquote>
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseDepartment.Meta">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">Meta</span></span><a class="headerlink" href="#bitrixapp.models.BaseDepartment.Meta" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <a class="reference internal" href="#bitrixapp.models.BaseBitrixModel.Meta" title="bitrixapp.models.BaseBitrixModel.Meta"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.models.BaseBitrixModel.Meta</span></code></a></p>
+</div></blockquote>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseDepartment.Meta.abstract">
+<span class="sig-name descname"><span class="pre">abstract</span></span><em class="property"> <span class="pre">=</span> <span class="pre">False</span></em><a class="headerlink" href="#bitrixapp.models.BaseDepartment.Meta.abstract" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseDepartment.integration">
+<span class="sig-name descname"><span class="pre">integration</span></span><a class="headerlink" href="#bitrixapp.models.BaseDepartment.integration" title="Ссылка на это определение"></a></dt>
+<dd><p>Accessor to the related object on the forward side of a many-to-one or
+one-to-one (via ForwardOneToOneDescriptor subclass) relation.</p>
+<p>In the example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">Child</span><span class="p">(</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">parent</span> <span class="o">=</span> <span class="n">ForeignKey</span><span class="p">(</span><span class="n">Parent</span><span class="p">,</span> <span class="n">related_name</span><span class="o">=</span><span class="s1">&#39;children&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Child.parent</span></code> is a <code class="docutils literal notranslate"><span class="pre">ForwardManyToOneDescriptor</span></code> instance.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseDepartment.name">
+<span class="sig-name descname"><span class="pre">name</span></span><a class="headerlink" href="#bitrixapp.models.BaseDepartment.name" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseProduct">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.models.</span></span><span class="sig-name descname"><span class="pre">BaseProduct</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.models.BaseProduct" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <a class="reference internal" href="#bitrixapp.models.BaseBitrixModel" title="bitrixapp.models.BaseBitrixModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.models.BaseBitrixModel</span></code></a></p>
+</div></blockquote>
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseProduct.Meta">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">Meta</span></span><a class="headerlink" href="#bitrixapp.models.BaseProduct.Meta" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <a class="reference internal" href="#bitrixapp.models.BaseBitrixModel.Meta" title="bitrixapp.models.BaseBitrixModel.Meta"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.models.BaseBitrixModel.Meta</span></code></a></p>
+</div></blockquote>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseProduct.Meta.abstract">
+<span class="sig-name descname"><span class="pre">abstract</span></span><em class="property"> <span class="pre">=</span> <span class="pre">False</span></em><a class="headerlink" href="#bitrixapp.models.BaseProduct.Meta.abstract" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseProduct.active">
+<span class="sig-name descname"><span class="pre">active</span></span><a class="headerlink" href="#bitrixapp.models.BaseProduct.active" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseProduct.description">
+<span class="sig-name descname"><span class="pre">description</span></span><a class="headerlink" href="#bitrixapp.models.BaseProduct.description" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseProduct.integration">
+<span class="sig-name descname"><span class="pre">integration</span></span><a class="headerlink" href="#bitrixapp.models.BaseProduct.integration" title="Ссылка на это определение"></a></dt>
+<dd><p>Accessor to the related object on the forward side of a many-to-one or
+one-to-one (via ForwardOneToOneDescriptor subclass) relation.</p>
+<p>In the example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">Child</span><span class="p">(</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">parent</span> <span class="o">=</span> <span class="n">ForeignKey</span><span class="p">(</span><span class="n">Parent</span><span class="p">,</span> <span class="n">related_name</span><span class="o">=</span><span class="s1">&#39;children&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Child.parent</span></code> is a <code class="docutils literal notranslate"><span class="pre">ForwardManyToOneDescriptor</span></code> instance.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseProduct.name">
+<span class="sig-name descname"><span class="pre">name</span></span><a class="headerlink" href="#bitrixapp.models.BaseProduct.name" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseProduct.price">
+<span class="sig-name descname"><span class="pre">price</span></span><a class="headerlink" href="#bitrixapp.models.BaseProduct.price" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseRequisite">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.models.</span></span><span class="sig-name descname"><span class="pre">BaseRequisite</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.models.BaseRequisite" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <a class="reference internal" href="#bitrixapp.models.BaseBitrixModel" title="bitrixapp.models.BaseBitrixModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.models.BaseBitrixModel</span></code></a></p>
+</div></blockquote>
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseRequisite.EntityType">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">EntityType</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.models.BaseRequisite.EntityType" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">django.db.models.enums.IntegerChoices</span></code></p>
+</div></blockquote>
+<p>An enumeration.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseRequisite.EntityType.COMPANY">
+<span class="sig-name descname"><span class="pre">COMPANY</span></span><em class="property"> <span class="pre">=</span> <span class="pre">4</span></em><a class="headerlink" href="#bitrixapp.models.BaseRequisite.EntityType.COMPANY" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseRequisite.EntityType.CONTACT">
+<span class="sig-name descname"><span class="pre">CONTACT</span></span><em class="property"> <span class="pre">=</span> <span class="pre">3</span></em><a class="headerlink" href="#bitrixapp.models.BaseRequisite.EntityType.CONTACT" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseRequisite.Meta">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">Meta</span></span><a class="headerlink" href="#bitrixapp.models.BaseRequisite.Meta" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <a class="reference internal" href="#bitrixapp.models.BaseBitrixModel.Meta" title="bitrixapp.models.BaseBitrixModel.Meta"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.models.BaseBitrixModel.Meta</span></code></a></p>
+</div></blockquote>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseRequisite.Meta.abstract">
+<span class="sig-name descname"><span class="pre">abstract</span></span><em class="property"> <span class="pre">=</span> <span class="pre">False</span></em><a class="headerlink" href="#bitrixapp.models.BaseRequisite.Meta.abstract" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseRequisite.company_full_name">
+<span class="sig-name descname"><span class="pre">company_full_name</span></span><a class="headerlink" href="#bitrixapp.models.BaseRequisite.company_full_name" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseRequisite.company_name">
+<span class="sig-name descname"><span class="pre">company_name</span></span><a class="headerlink" href="#bitrixapp.models.BaseRequisite.company_name" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseRequisite.company_reg_date">
+<span class="sig-name descname"><span class="pre">company_reg_date</span></span><a class="headerlink" href="#bitrixapp.models.BaseRequisite.company_reg_date" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseRequisite.director">
+<span class="sig-name descname"><span class="pre">director</span></span><a class="headerlink" href="#bitrixapp.models.BaseRequisite.director" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseRequisite.entity_id">
+<span class="sig-name descname"><span class="pre">entity_id</span></span><a class="headerlink" href="#bitrixapp.models.BaseRequisite.entity_id" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseRequisite.entity_type">
+<span class="sig-name descname"><span class="pre">entity_type</span></span><a class="headerlink" href="#bitrixapp.models.BaseRequisite.entity_type" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseRequisite.first_name">
+<span class="sig-name descname"><span class="pre">first_name</span></span><a class="headerlink" href="#bitrixapp.models.BaseRequisite.first_name" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseRequisite.get_entity_type_display">
+<span class="sig-name descname"><span class="pre">get_entity_type_display</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">*</span></em>, <em class="sig-param"><span class="pre">field=&lt;django.db.models.fields.IntegerField:</span> <span class="pre">entity_type&gt;</span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.models.BaseRequisite.get_entity_type_display" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseRequisite.inn">
+<span class="sig-name descname"><span class="pre">inn</span></span><a class="headerlink" href="#bitrixapp.models.BaseRequisite.inn" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseRequisite.integration">
+<span class="sig-name descname"><span class="pre">integration</span></span><a class="headerlink" href="#bitrixapp.models.BaseRequisite.integration" title="Ссылка на это определение"></a></dt>
+<dd><p>Accessor to the related object on the forward side of a many-to-one or
+one-to-one (via ForwardOneToOneDescriptor subclass) relation.</p>
+<p>In the example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">Child</span><span class="p">(</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">parent</span> <span class="o">=</span> <span class="n">ForeignKey</span><span class="p">(</span><span class="n">Parent</span><span class="p">,</span> <span class="n">related_name</span><span class="o">=</span><span class="s1">&#39;children&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Child.parent</span></code> is a <code class="docutils literal notranslate"><span class="pre">ForwardManyToOneDescriptor</span></code> instance.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseRequisite.kpp">
+<span class="sig-name descname"><span class="pre">kpp</span></span><a class="headerlink" href="#bitrixapp.models.BaseRequisite.kpp" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseRequisite.last_name">
+<span class="sig-name descname"><span class="pre">last_name</span></span><a class="headerlink" href="#bitrixapp.models.BaseRequisite.last_name" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseRequisite.name">
+<span class="sig-name descname"><span class="pre">name</span></span><a class="headerlink" href="#bitrixapp.models.BaseRequisite.name" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseRequisite.ogrn">
+<span class="sig-name descname"><span class="pre">ogrn</span></span><a class="headerlink" href="#bitrixapp.models.BaseRequisite.ogrn" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseRequisite.ogrnip">
+<span class="sig-name descname"><span class="pre">ogrnip</span></span><a class="headerlink" href="#bitrixapp.models.BaseRequisite.ogrnip" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseRequisite.okpo">
+<span class="sig-name descname"><span class="pre">okpo</span></span><a class="headerlink" href="#bitrixapp.models.BaseRequisite.okpo" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseRequisite.oktmo">
+<span class="sig-name descname"><span class="pre">oktmo</span></span><a class="headerlink" href="#bitrixapp.models.BaseRequisite.oktmo" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseRequisite.okved">
+<span class="sig-name descname"><span class="pre">okved</span></span><a class="headerlink" href="#bitrixapp.models.BaseRequisite.okved" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseRequisite.second_name">
+<span class="sig-name descname"><span class="pre">second_name</span></span><a class="headerlink" href="#bitrixapp.models.BaseRequisite.second_name" title="Ссылка на это определение"></a></dt>
 <dd><p>A wrapper for a deferred-loading field. When the value is read from this
 object the first time, the query is executed.</p>
 </dd></dl>
@@ -1361,6 +1863,68 @@ object the first time, the query is executed.</p>
 </dd></dl>
 
 <dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseTask">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.models.</span></span><span class="sig-name descname"><span class="pre">BaseTask</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.models.BaseTask" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <a class="reference internal" href="#bitrixapp.models.BaseBitrixModel" title="bitrixapp.models.BaseBitrixModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.models.BaseBitrixModel</span></code></a></p>
+</div></blockquote>
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseTask.Meta">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">Meta</span></span><a class="headerlink" href="#bitrixapp.models.BaseTask.Meta" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <a class="reference internal" href="#bitrixapp.models.BaseBitrixModel.Meta" title="bitrixapp.models.BaseBitrixModel.Meta"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.models.BaseBitrixModel.Meta</span></code></a></p>
+</div></blockquote>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseTask.Meta.abstract">
+<span class="sig-name descname"><span class="pre">abstract</span></span><em class="property"> <span class="pre">=</span> <span class="pre">False</span></em><a class="headerlink" href="#bitrixapp.models.BaseTask.Meta.abstract" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseTask.close_datetime">
+<span class="sig-name descname"><span class="pre">close_datetime</span></span><a class="headerlink" href="#bitrixapp.models.BaseTask.close_datetime" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseTask.deadline">
+<span class="sig-name descname"><span class="pre">deadline</span></span><a class="headerlink" href="#bitrixapp.models.BaseTask.deadline" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseTask.description">
+<span class="sig-name descname"><span class="pre">description</span></span><a class="headerlink" href="#bitrixapp.models.BaseTask.description" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseTask.integration">
+<span class="sig-name descname"><span class="pre">integration</span></span><a class="headerlink" href="#bitrixapp.models.BaseTask.integration" title="Ссылка на это определение"></a></dt>
+<dd><p>Accessor to the related object on the forward side of a many-to-one or
+one-to-one (via ForwardOneToOneDescriptor subclass) relation.</p>
+<p>In the example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">Child</span><span class="p">(</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">parent</span> <span class="o">=</span> <span class="n">ForeignKey</span><span class="p">(</span><span class="n">Parent</span><span class="p">,</span> <span class="n">related_name</span><span class="o">=</span><span class="s1">&#39;children&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Child.parent</span></code> is a <code class="docutils literal notranslate"><span class="pre">ForwardManyToOneDescriptor</span></code> instance.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BaseTask.title">
+<span class="sig-name descname"><span class="pre">title</span></span><a class="headerlink" href="#bitrixapp.models.BaseTask.title" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
 <dt class="sig sig-object py" id="bitrixapp.models.BitrixUser">
 <em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.models.</span></span><span class="sig-name descname"><span class="pre">BitrixUser</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">integration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bx_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">raw_data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">active</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">email</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">last_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">second_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">personal_phone</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">personal_mobile</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_zone_offset</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">work_position</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">user</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.models.BitrixUser" title="Ссылка на это определение"></a></dt>
 <dd><blockquote>
@@ -1380,6 +1944,53 @@ object the first time, the query is executed.</p>
 <dd><blockquote>
 <div><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">django.core.exceptions.MultipleObjectsReturned</span></code></p>
 </div></blockquote>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BitrixUser.accomplice_tasks">
+<span class="sig-name descname"><span class="pre">accomplice_tasks</span></span><a class="headerlink" href="#bitrixapp.models.BitrixUser.accomplice_tasks" title="Ссылка на это определение"></a></dt>
+<dd><p>Accessor to the related objects manager on the forward and reverse sides of
+a many-to-many relation.</p>
+<p>In the example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">Pizza</span><span class="p">(</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">toppings</span> <span class="o">=</span> <span class="n">ManyToManyField</span><span class="p">(</span><span class="n">Topping</span><span class="p">,</span> <span class="n">related_name</span><span class="o">=</span><span class="s1">&#39;pizzas&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Pizza.toppings</span></code> and <code class="docutils literal notranslate"><span class="pre">Topping.pizzas</span></code> are <code class="docutils literal notranslate"><span class="pre">ManyToManyDescriptor</span></code>
+instances.</p>
+<p>Most of the implementation is delegated to a dynamically defined manager
+class built by <code class="docutils literal notranslate"><span class="pre">create_forward_many_to_many_manager()</span></code> defined below.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BitrixUser.created_tasks">
+<span class="sig-name descname"><span class="pre">created_tasks</span></span><a class="headerlink" href="#bitrixapp.models.BitrixUser.created_tasks" title="Ссылка на это определение"></a></dt>
+<dd><p>Accessor to the related objects manager on the reverse side of a
+many-to-one relation.</p>
+<p>In the example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">Child</span><span class="p">(</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">parent</span> <span class="o">=</span> <span class="n">ForeignKey</span><span class="p">(</span><span class="n">Parent</span><span class="p">,</span> <span class="n">related_name</span><span class="o">=</span><span class="s1">&#39;children&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Parent.children</span></code> is a <code class="docutils literal notranslate"><span class="pre">ReverseManyToOneDescriptor</span></code> instance.</p>
+<p>Most of the implementation is delegated to a dynamically defined manager
+class built by <code class="docutils literal notranslate"><span class="pre">create_forward_many_to_many_manager()</span></code> defined below.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BitrixUser.departments">
+<span class="sig-name descname"><span class="pre">departments</span></span><a class="headerlink" href="#bitrixapp.models.BitrixUser.departments" title="Ссылка на это определение"></a></dt>
+<dd><p>Accessor to the related objects manager on the forward and reverse sides of
+a many-to-many relation.</p>
+<p>In the example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">Pizza</span><span class="p">(</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">toppings</span> <span class="o">=</span> <span class="n">ManyToManyField</span><span class="p">(</span><span class="n">Topping</span><span class="p">,</span> <span class="n">related_name</span><span class="o">=</span><span class="s1">&#39;pizzas&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Pizza.toppings</span></code> and <code class="docutils literal notranslate"><span class="pre">Topping.pizzas</span></code> are <code class="docutils literal notranslate"><span class="pre">ManyToManyDescriptor</span></code>
+instances.</p>
+<p>Most of the implementation is delegated to a dynamically defined manager
+class built by <code class="docutils literal notranslate"><span class="pre">create_forward_many_to_many_manager()</span></code> defined below.</p>
 </dd></dl>
 
 <dl class="py attribute">
@@ -1406,6 +2017,36 @@ one-to-one (via ForwardOneToOneDescriptor subclass) relation.</p>
 <dt class="sig sig-object py" id="bitrixapp.models.BitrixUser.objects">
 <span class="sig-name descname"><span class="pre">objects</span></span><em class="property"> <span class="pre">=</span> <span class="pre">&lt;django.db.models.manager.Manager</span> <span class="pre">object&gt;</span></em><a class="headerlink" href="#bitrixapp.models.BitrixUser.objects" title="Ссылка на это определение"></a></dt>
 <dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BitrixUser.responsible_tasks">
+<span class="sig-name descname"><span class="pre">responsible_tasks</span></span><a class="headerlink" href="#bitrixapp.models.BitrixUser.responsible_tasks" title="Ссылка на это определение"></a></dt>
+<dd><p>Accessor to the related objects manager on the reverse side of a
+many-to-one relation.</p>
+<p>In the example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">Child</span><span class="p">(</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">parent</span> <span class="o">=</span> <span class="n">ForeignKey</span><span class="p">(</span><span class="n">Parent</span><span class="p">,</span> <span class="n">related_name</span><span class="o">=</span><span class="s1">&#39;children&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Parent.children</span></code> is a <code class="docutils literal notranslate"><span class="pre">ReverseManyToOneDescriptor</span></code> instance.</p>
+<p>Most of the implementation is delegated to a dynamically defined manager
+class built by <code class="docutils literal notranslate"><span class="pre">create_forward_many_to_many_manager()</span></code> defined below.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.BitrixUser.subordinate_departments">
+<span class="sig-name descname"><span class="pre">subordinate_departments</span></span><a class="headerlink" href="#bitrixapp.models.BitrixUser.subordinate_departments" title="Ссылка на это определение"></a></dt>
+<dd><p>Accessor to the related objects manager on the reverse side of a
+many-to-one relation.</p>
+<p>In the example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">Child</span><span class="p">(</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">parent</span> <span class="o">=</span> <span class="n">ForeignKey</span><span class="p">(</span><span class="n">Parent</span><span class="p">,</span> <span class="n">related_name</span><span class="o">=</span><span class="s1">&#39;children&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Parent.children</span></code> is a <code class="docutils literal notranslate"><span class="pre">ReverseManyToOneDescriptor</span></code> instance.</p>
+<p>Most of the implementation is delegated to a dynamically defined manager
+class built by <code class="docutils literal notranslate"><span class="pre">create_forward_many_to_many_manager()</span></code> defined below.</p>
+</dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.models.BitrixUser.user">
@@ -1489,11 +2130,42 @@ one-to-one (via ForwardOneToOneDescriptor subclass) relation.</p>
 <span class="sig-name descname"><span class="pre">objects</span></span><em class="property"> <span class="pre">=</span> <span class="pre">&lt;django.db.models.manager.Manager</span> <span class="pre">object&gt;</span></em><a class="headerlink" href="#bitrixapp.models.Company.objects" title="Ссылка на это определение"></a></dt>
 <dd></dd></dl>
 
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Company.requisites">
+<span class="sig-name descname"><span class="pre">requisites</span></span><a class="headerlink" href="#bitrixapp.models.Company.requisites" title="Ссылка на это определение"></a></dt>
+<dd><p>Accessor to the related objects manager on the reverse side of a
+many-to-one relation.</p>
+<p>In the example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">Child</span><span class="p">(</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">parent</span> <span class="o">=</span> <span class="n">ForeignKey</span><span class="p">(</span><span class="n">Parent</span><span class="p">,</span> <span class="n">related_name</span><span class="o">=</span><span class="s1">&#39;children&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Parent.children</span></code> is a <code class="docutils literal notranslate"><span class="pre">ReverseManyToOneDescriptor</span></code> instance.</p>
+<p>Most of the implementation is delegated to a dynamically defined manager
+class built by <code class="docutils literal notranslate"><span class="pre">create_forward_many_to_many_manager()</span></code> defined below.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Company.tasks">
+<span class="sig-name descname"><span class="pre">tasks</span></span><a class="headerlink" href="#bitrixapp.models.Company.tasks" title="Ссылка на это определение"></a></dt>
+<dd><p>Accessor to the related objects manager on the forward and reverse sides of
+a many-to-many relation.</p>
+<p>In the example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">Pizza</span><span class="p">(</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">toppings</span> <span class="o">=</span> <span class="n">ManyToManyField</span><span class="p">(</span><span class="n">Topping</span><span class="p">,</span> <span class="n">related_name</span><span class="o">=</span><span class="s1">&#39;pizzas&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Pizza.toppings</span></code> and <code class="docutils literal notranslate"><span class="pre">Topping.pizzas</span></code> are <code class="docutils literal notranslate"><span class="pre">ManyToManyDescriptor</span></code>
+instances.</p>
+<p>Most of the implementation is delegated to a dynamically defined manager
+class built by <code class="docutils literal notranslate"><span class="pre">create_forward_many_to_many_manager()</span></code> defined below.</p>
+</dd></dl>
+
 </dd></dl>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="bitrixapp.models.Contact">
-<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.models.</span></span><span class="sig-name descname"><span class="pre">Contact</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">integration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bx_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">raw_data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">last_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">phone</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.models.Contact" title="Ссылка на это определение"></a></dt>
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.models.</span></span><span class="sig-name descname"><span class="pre">Contact</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">integration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bx_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">raw_data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">last_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">phone</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">email</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.models.Contact" title="Ссылка на это определение"></a></dt>
 <dd><blockquote>
 <div><p>Базовые классы: <a class="reference internal" href="#bitrixapp.models.BaseContact" title="bitrixapp.models.BaseContact"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.models.BaseContact</span></code></a></p>
 </div></blockquote>
@@ -1568,6 +2240,37 @@ one-to-one (via ForwardOneToOneDescriptor subclass) relation.</p>
 <dt class="sig sig-object py" id="bitrixapp.models.Contact.objects">
 <span class="sig-name descname"><span class="pre">objects</span></span><em class="property"> <span class="pre">=</span> <span class="pre">&lt;django.db.models.manager.Manager</span> <span class="pre">object&gt;</span></em><a class="headerlink" href="#bitrixapp.models.Contact.objects" title="Ссылка на это определение"></a></dt>
 <dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Contact.requisites">
+<span class="sig-name descname"><span class="pre">requisites</span></span><a class="headerlink" href="#bitrixapp.models.Contact.requisites" title="Ссылка на это определение"></a></dt>
+<dd><p>Accessor to the related objects manager on the reverse side of a
+many-to-one relation.</p>
+<p>In the example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">Child</span><span class="p">(</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">parent</span> <span class="o">=</span> <span class="n">ForeignKey</span><span class="p">(</span><span class="n">Parent</span><span class="p">,</span> <span class="n">related_name</span><span class="o">=</span><span class="s1">&#39;children&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Parent.children</span></code> is a <code class="docutils literal notranslate"><span class="pre">ReverseManyToOneDescriptor</span></code> instance.</p>
+<p>Most of the implementation is delegated to a dynamically defined manager
+class built by <code class="docutils literal notranslate"><span class="pre">create_forward_many_to_many_manager()</span></code> defined below.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Contact.tasks">
+<span class="sig-name descname"><span class="pre">tasks</span></span><a class="headerlink" href="#bitrixapp.models.Contact.tasks" title="Ссылка на это определение"></a></dt>
+<dd><p>Accessor to the related objects manager on the forward and reverse sides of
+a many-to-many relation.</p>
+<p>In the example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">Pizza</span><span class="p">(</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">toppings</span> <span class="o">=</span> <span class="n">ManyToManyField</span><span class="p">(</span><span class="n">Topping</span><span class="p">,</span> <span class="n">related_name</span><span class="o">=</span><span class="s1">&#39;pizzas&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Pizza.toppings</span></code> and <code class="docutils literal notranslate"><span class="pre">Topping.pizzas</span></code> are <code class="docutils literal notranslate"><span class="pre">ManyToManyDescriptor</span></code>
+instances.</p>
+<p>Most of the implementation is delegated to a dynamically defined manager
+class built by <code class="docutils literal notranslate"><span class="pre">create_forward_many_to_many_manager()</span></code> defined below.</p>
+</dd></dl>
 
 </dd></dl>
 
@@ -1661,6 +2364,21 @@ class built by <code class="docutils literal notranslate"><span class="pre">crea
 </dd></dl>
 
 <dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Deal.deal_productrows">
+<span class="sig-name descname"><span class="pre">deal_productrows</span></span><a class="headerlink" href="#bitrixapp.models.Deal.deal_productrows" title="Ссылка на это определение"></a></dt>
+<dd><p>Accessor to the related objects manager on the reverse side of a
+many-to-one relation.</p>
+<p>In the example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">Child</span><span class="p">(</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">parent</span> <span class="o">=</span> <span class="n">ForeignKey</span><span class="p">(</span><span class="n">Parent</span><span class="p">,</span> <span class="n">related_name</span><span class="o">=</span><span class="s1">&#39;children&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Parent.children</span></code> is a <code class="docutils literal notranslate"><span class="pre">ReverseManyToOneDescriptor</span></code> instance.</p>
+<p>Most of the implementation is delegated to a dynamically defined manager
+class built by <code class="docutils literal notranslate"><span class="pre">create_forward_many_to_many_manager()</span></code> defined below.</p>
+</dd></dl>
+
+<dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.models.Deal.id">
 <span class="sig-name descname"><span class="pre">id</span></span><a class="headerlink" href="#bitrixapp.models.Deal.id" title="Ссылка на это определение"></a></dt>
 <dd><p>A wrapper for a deferred-loading field. When the value is read from this
@@ -1686,6 +2404,22 @@ one-to-one (via ForwardOneToOneDescriptor subclass) relation.</p>
 <dd></dd></dl>
 
 <dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Deal.products">
+<span class="sig-name descname"><span class="pre">products</span></span><a class="headerlink" href="#bitrixapp.models.Deal.products" title="Ссылка на это определение"></a></dt>
+<dd><p>Accessor to the related objects manager on the forward and reverse sides of
+a many-to-many relation.</p>
+<p>In the example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">Pizza</span><span class="p">(</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">toppings</span> <span class="o">=</span> <span class="n">ManyToManyField</span><span class="p">(</span><span class="n">Topping</span><span class="p">,</span> <span class="n">related_name</span><span class="o">=</span><span class="s1">&#39;pizzas&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Pizza.toppings</span></code> and <code class="docutils literal notranslate"><span class="pre">Topping.pizzas</span></code> are <code class="docutils literal notranslate"><span class="pre">ManyToManyDescriptor</span></code>
+instances.</p>
+<p>Most of the implementation is delegated to a dynamically defined manager
+class built by <code class="docutils literal notranslate"><span class="pre">create_forward_many_to_many_manager()</span></code> defined below.</p>
+</dd></dl>
+
+<dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.models.Deal.status">
 <span class="sig-name descname"><span class="pre">status</span></span><a class="headerlink" href="#bitrixapp.models.Deal.status" title="Ссылка на это определение"></a></dt>
 <dd><p>Accessor to the related object on the forward side of a many-to-one or
@@ -1702,6 +2436,22 @@ one-to-one (via ForwardOneToOneDescriptor subclass) relation.</p>
 <dt class="sig sig-object py" id="bitrixapp.models.Deal.status_id">
 <span class="sig-name descname"><span class="pre">status_id</span></span><a class="headerlink" href="#bitrixapp.models.Deal.status_id" title="Ссылка на это определение"></a></dt>
 <dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Deal.tasks">
+<span class="sig-name descname"><span class="pre">tasks</span></span><a class="headerlink" href="#bitrixapp.models.Deal.tasks" title="Ссылка на это определение"></a></dt>
+<dd><p>Accessor to the related objects manager on the forward and reverse sides of
+a many-to-many relation.</p>
+<p>In the example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">Pizza</span><span class="p">(</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">toppings</span> <span class="o">=</span> <span class="n">ManyToManyField</span><span class="p">(</span><span class="n">Topping</span><span class="p">,</span> <span class="n">related_name</span><span class="o">=</span><span class="s1">&#39;pizzas&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Pizza.toppings</span></code> and <code class="docutils literal notranslate"><span class="pre">Topping.pizzas</span></code> are <code class="docutils literal notranslate"><span class="pre">ManyToManyDescriptor</span></code>
+instances.</p>
+<p>Most of the implementation is delegated to a dynamically defined manager
+class built by <code class="docutils literal notranslate"><span class="pre">create_forward_many_to_many_manager()</span></code> defined below.</p>
+</dd></dl>
 
 </dd></dl>
 
@@ -1842,6 +2592,91 @@ object the first time, the query is executed.</p>
 </dd></dl>
 
 <dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.models.DealProductRows">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.models.</span></span><span class="sig-name descname"><span class="pre">DealProductRows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">integration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bx_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">raw_data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">price</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">quantity</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tax_rate</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tax_included</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">deal</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">product</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.models.DealProductRows" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <a class="reference internal" href="#bitrixapp.models.BaseDealProductRows" title="bitrixapp.models.BaseDealProductRows"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.models.BaseDealProductRows</span></code></a></p>
+</div></blockquote>
+<dl class="py exception">
+<dt class="sig sig-object py" id="bitrixapp.models.DealProductRows.DoesNotExist">
+<em class="property"><span class="pre">exception</span> </em><span class="sig-name descname"><span class="pre">DoesNotExist</span></span><a class="headerlink" href="#bitrixapp.models.DealProductRows.DoesNotExist" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">django.core.exceptions.ObjectDoesNotExist</span></code></p>
+</div></blockquote>
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="bitrixapp.models.DealProductRows.MultipleObjectsReturned">
+<em class="property"><span class="pre">exception</span> </em><span class="sig-name descname"><span class="pre">MultipleObjectsReturned</span></span><a class="headerlink" href="#bitrixapp.models.DealProductRows.MultipleObjectsReturned" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">django.core.exceptions.MultipleObjectsReturned</span></code></p>
+</div></blockquote>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.DealProductRows.deal">
+<span class="sig-name descname"><span class="pre">deal</span></span><a class="headerlink" href="#bitrixapp.models.DealProductRows.deal" title="Ссылка на это определение"></a></dt>
+<dd><p>Accessor to the related object on the forward side of a many-to-one or
+one-to-one (via ForwardOneToOneDescriptor subclass) relation.</p>
+<p>In the example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">Child</span><span class="p">(</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">parent</span> <span class="o">=</span> <span class="n">ForeignKey</span><span class="p">(</span><span class="n">Parent</span><span class="p">,</span> <span class="n">related_name</span><span class="o">=</span><span class="s1">&#39;children&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Child.parent</span></code> is a <code class="docutils literal notranslate"><span class="pre">ForwardManyToOneDescriptor</span></code> instance.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.DealProductRows.deal_id">
+<span class="sig-name descname"><span class="pre">deal_id</span></span><a class="headerlink" href="#bitrixapp.models.DealProductRows.deal_id" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.DealProductRows.id">
+<span class="sig-name descname"><span class="pre">id</span></span><a class="headerlink" href="#bitrixapp.models.DealProductRows.id" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.DealProductRows.integration">
+<span class="sig-name descname"><span class="pre">integration</span></span><a class="headerlink" href="#bitrixapp.models.DealProductRows.integration" title="Ссылка на это определение"></a></dt>
+<dd><p>Accessor to the related object on the forward side of a many-to-one or
+one-to-one (via ForwardOneToOneDescriptor subclass) relation.</p>
+<p>In the example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">Child</span><span class="p">(</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">parent</span> <span class="o">=</span> <span class="n">ForeignKey</span><span class="p">(</span><span class="n">Parent</span><span class="p">,</span> <span class="n">related_name</span><span class="o">=</span><span class="s1">&#39;children&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Child.parent</span></code> is a <code class="docutils literal notranslate"><span class="pre">ForwardManyToOneDescriptor</span></code> instance.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.DealProductRows.objects">
+<span class="sig-name descname"><span class="pre">objects</span></span><em class="property"> <span class="pre">=</span> <span class="pre">&lt;django.db.models.manager.Manager</span> <span class="pre">object&gt;</span></em><a class="headerlink" href="#bitrixapp.models.DealProductRows.objects" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.DealProductRows.product">
+<span class="sig-name descname"><span class="pre">product</span></span><a class="headerlink" href="#bitrixapp.models.DealProductRows.product" title="Ссылка на это определение"></a></dt>
+<dd><p>Accessor to the related object on the forward side of a many-to-one or
+one-to-one (via ForwardOneToOneDescriptor subclass) relation.</p>
+<p>In the example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">Child</span><span class="p">(</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">parent</span> <span class="o">=</span> <span class="n">ForeignKey</span><span class="p">(</span><span class="n">Parent</span><span class="p">,</span> <span class="n">related_name</span><span class="o">=</span><span class="s1">&#39;children&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Child.parent</span></code> is a <code class="docutils literal notranslate"><span class="pre">ForwardManyToOneDescriptor</span></code> instance.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.DealProductRows.product_id">
+<span class="sig-name descname"><span class="pre">product_id</span></span><a class="headerlink" href="#bitrixapp.models.DealProductRows.product_id" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
 <dt class="sig sig-object py" id="bitrixapp.models.DealUserField">
 <em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.models.</span></span><span class="sig-name descname"><span class="pre">DealUserField</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">integration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bx_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">raw_data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">field_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">user_type_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">list</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.models.DealUserField" title="Ссылка на это определение"></a></dt>
 <dd><blockquote>
@@ -1886,6 +2721,122 @@ one-to-one (via ForwardOneToOneDescriptor subclass) relation.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.models.DealUserField.objects">
 <span class="sig-name descname"><span class="pre">objects</span></span><em class="property"> <span class="pre">=</span> <span class="pre">&lt;django.db.models.manager.Manager</span> <span class="pre">object&gt;</span></em><a class="headerlink" href="#bitrixapp.models.DealUserField.objects" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.models.Department">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.models.</span></span><span class="sig-name descname"><span class="pre">Department</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">integration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bx_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">raw_data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parent</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">head</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.models.Department" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <a class="reference internal" href="#bitrixapp.models.BaseDepartment" title="bitrixapp.models.BaseDepartment"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.models.BaseDepartment</span></code></a></p>
+</div></blockquote>
+<dl class="py exception">
+<dt class="sig sig-object py" id="bitrixapp.models.Department.DoesNotExist">
+<em class="property"><span class="pre">exception</span> </em><span class="sig-name descname"><span class="pre">DoesNotExist</span></span><a class="headerlink" href="#bitrixapp.models.Department.DoesNotExist" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">django.core.exceptions.ObjectDoesNotExist</span></code></p>
+</div></blockquote>
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="bitrixapp.models.Department.MultipleObjectsReturned">
+<em class="property"><span class="pre">exception</span> </em><span class="sig-name descname"><span class="pre">MultipleObjectsReturned</span></span><a class="headerlink" href="#bitrixapp.models.Department.MultipleObjectsReturned" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">django.core.exceptions.MultipleObjectsReturned</span></code></p>
+</div></blockquote>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Department.bitrixuser_set">
+<span class="sig-name descname"><span class="pre">bitrixuser_set</span></span><a class="headerlink" href="#bitrixapp.models.Department.bitrixuser_set" title="Ссылка на это определение"></a></dt>
+<dd><p>Accessor to the related objects manager on the forward and reverse sides of
+a many-to-many relation.</p>
+<p>In the example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">Pizza</span><span class="p">(</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">toppings</span> <span class="o">=</span> <span class="n">ManyToManyField</span><span class="p">(</span><span class="n">Topping</span><span class="p">,</span> <span class="n">related_name</span><span class="o">=</span><span class="s1">&#39;pizzas&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Pizza.toppings</span></code> and <code class="docutils literal notranslate"><span class="pre">Topping.pizzas</span></code> are <code class="docutils literal notranslate"><span class="pre">ManyToManyDescriptor</span></code>
+instances.</p>
+<p>Most of the implementation is delegated to a dynamically defined manager
+class built by <code class="docutils literal notranslate"><span class="pre">create_forward_many_to_many_manager()</span></code> defined below.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Department.child_departments">
+<span class="sig-name descname"><span class="pre">child_departments</span></span><a class="headerlink" href="#bitrixapp.models.Department.child_departments" title="Ссылка на это определение"></a></dt>
+<dd><p>Accessor to the related objects manager on the reverse side of a
+many-to-one relation.</p>
+<p>In the example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">Child</span><span class="p">(</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">parent</span> <span class="o">=</span> <span class="n">ForeignKey</span><span class="p">(</span><span class="n">Parent</span><span class="p">,</span> <span class="n">related_name</span><span class="o">=</span><span class="s1">&#39;children&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Parent.children</span></code> is a <code class="docutils literal notranslate"><span class="pre">ReverseManyToOneDescriptor</span></code> instance.</p>
+<p>Most of the implementation is delegated to a dynamically defined manager
+class built by <code class="docutils literal notranslate"><span class="pre">create_forward_many_to_many_manager()</span></code> defined below.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Department.head">
+<span class="sig-name descname"><span class="pre">head</span></span><a class="headerlink" href="#bitrixapp.models.Department.head" title="Ссылка на это определение"></a></dt>
+<dd><p>Accessor to the related object on the forward side of a many-to-one or
+one-to-one (via ForwardOneToOneDescriptor subclass) relation.</p>
+<p>In the example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">Child</span><span class="p">(</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">parent</span> <span class="o">=</span> <span class="n">ForeignKey</span><span class="p">(</span><span class="n">Parent</span><span class="p">,</span> <span class="n">related_name</span><span class="o">=</span><span class="s1">&#39;children&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Child.parent</span></code> is a <code class="docutils literal notranslate"><span class="pre">ForwardManyToOneDescriptor</span></code> instance.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Department.head_id">
+<span class="sig-name descname"><span class="pre">head_id</span></span><a class="headerlink" href="#bitrixapp.models.Department.head_id" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Department.id">
+<span class="sig-name descname"><span class="pre">id</span></span><a class="headerlink" href="#bitrixapp.models.Department.id" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Department.integration">
+<span class="sig-name descname"><span class="pre">integration</span></span><a class="headerlink" href="#bitrixapp.models.Department.integration" title="Ссылка на это определение"></a></dt>
+<dd><p>Accessor to the related object on the forward side of a many-to-one or
+one-to-one (via ForwardOneToOneDescriptor subclass) relation.</p>
+<p>In the example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">Child</span><span class="p">(</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">parent</span> <span class="o">=</span> <span class="n">ForeignKey</span><span class="p">(</span><span class="n">Parent</span><span class="p">,</span> <span class="n">related_name</span><span class="o">=</span><span class="s1">&#39;children&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Child.parent</span></code> is a <code class="docutils literal notranslate"><span class="pre">ForwardManyToOneDescriptor</span></code> instance.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Department.objects">
+<span class="sig-name descname"><span class="pre">objects</span></span><em class="property"> <span class="pre">=</span> <span class="pre">&lt;django.db.models.manager.Manager</span> <span class="pre">object&gt;</span></em><a class="headerlink" href="#bitrixapp.models.Department.objects" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Department.parent">
+<span class="sig-name descname"><span class="pre">parent</span></span><a class="headerlink" href="#bitrixapp.models.Department.parent" title="Ссылка на это определение"></a></dt>
+<dd><p>Accessor to the related object on the forward side of a many-to-one or
+one-to-one (via ForwardOneToOneDescriptor subclass) relation.</p>
+<p>In the example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">Child</span><span class="p">(</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">parent</span> <span class="o">=</span> <span class="n">ForeignKey</span><span class="p">(</span><span class="n">Parent</span><span class="p">,</span> <span class="n">related_name</span><span class="o">=</span><span class="s1">&#39;children&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Child.parent</span></code> is a <code class="docutils literal notranslate"><span class="pre">ForwardManyToOneDescriptor</span></code> instance.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Department.parent_id">
+<span class="sig-name descname"><span class="pre">parent_id</span></span><a class="headerlink" href="#bitrixapp.models.Department.parent_id" title="Ссылка на это определение"></a></dt>
 <dd></dd></dl>
 
 </dd></dl>
@@ -2091,6 +3042,307 @@ object the first time, the query is executed.</p>
 </dd></dl>
 
 <dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.models.Measure">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.models.</span></span><span class="sig-name descname"><span class="pre">Measure</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">integration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bx_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">raw_data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">code</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">is_default</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">symbol_intl</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">symbol_letter_intl</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">symbol_rus</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.models.Measure" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <a class="reference internal" href="#bitrixapp.models.BaseBitrixModel" title="bitrixapp.models.BaseBitrixModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.models.BaseBitrixModel</span></code></a></p>
+</div></blockquote>
+<dl class="py exception">
+<dt class="sig sig-object py" id="bitrixapp.models.Measure.DoesNotExist">
+<em class="property"><span class="pre">exception</span> </em><span class="sig-name descname"><span class="pre">DoesNotExist</span></span><a class="headerlink" href="#bitrixapp.models.Measure.DoesNotExist" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">django.core.exceptions.ObjectDoesNotExist</span></code></p>
+</div></blockquote>
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="bitrixapp.models.Measure.MultipleObjectsReturned">
+<em class="property"><span class="pre">exception</span> </em><span class="sig-name descname"><span class="pre">MultipleObjectsReturned</span></span><a class="headerlink" href="#bitrixapp.models.Measure.MultipleObjectsReturned" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">django.core.exceptions.MultipleObjectsReturned</span></code></p>
+</div></blockquote>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Measure.code">
+<span class="sig-name descname"><span class="pre">code</span></span><a class="headerlink" href="#bitrixapp.models.Measure.code" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Measure.id">
+<span class="sig-name descname"><span class="pre">id</span></span><a class="headerlink" href="#bitrixapp.models.Measure.id" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Measure.integration">
+<span class="sig-name descname"><span class="pre">integration</span></span><a class="headerlink" href="#bitrixapp.models.Measure.integration" title="Ссылка на это определение"></a></dt>
+<dd><p>Accessor to the related object on the forward side of a many-to-one or
+one-to-one (via ForwardOneToOneDescriptor subclass) relation.</p>
+<p>In the example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">Child</span><span class="p">(</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">parent</span> <span class="o">=</span> <span class="n">ForeignKey</span><span class="p">(</span><span class="n">Parent</span><span class="p">,</span> <span class="n">related_name</span><span class="o">=</span><span class="s1">&#39;children&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Child.parent</span></code> is a <code class="docutils literal notranslate"><span class="pre">ForwardManyToOneDescriptor</span></code> instance.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Measure.is_default">
+<span class="sig-name descname"><span class="pre">is_default</span></span><a class="headerlink" href="#bitrixapp.models.Measure.is_default" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Measure.objects">
+<span class="sig-name descname"><span class="pre">objects</span></span><em class="property"> <span class="pre">=</span> <span class="pre">&lt;django.db.models.manager.Manager</span> <span class="pre">object&gt;</span></em><a class="headerlink" href="#bitrixapp.models.Measure.objects" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Measure.products">
+<span class="sig-name descname"><span class="pre">products</span></span><a class="headerlink" href="#bitrixapp.models.Measure.products" title="Ссылка на это определение"></a></dt>
+<dd><p>Accessor to the related objects manager on the reverse side of a
+many-to-one relation.</p>
+<p>In the example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">Child</span><span class="p">(</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">parent</span> <span class="o">=</span> <span class="n">ForeignKey</span><span class="p">(</span><span class="n">Parent</span><span class="p">,</span> <span class="n">related_name</span><span class="o">=</span><span class="s1">&#39;children&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Parent.children</span></code> is a <code class="docutils literal notranslate"><span class="pre">ReverseManyToOneDescriptor</span></code> instance.</p>
+<p>Most of the implementation is delegated to a dynamically defined manager
+class built by <code class="docutils literal notranslate"><span class="pre">create_forward_many_to_many_manager()</span></code> defined below.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Measure.symbol_intl">
+<span class="sig-name descname"><span class="pre">symbol_intl</span></span><a class="headerlink" href="#bitrixapp.models.Measure.symbol_intl" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Measure.symbol_letter_intl">
+<span class="sig-name descname"><span class="pre">symbol_letter_intl</span></span><a class="headerlink" href="#bitrixapp.models.Measure.symbol_letter_intl" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Measure.symbol_rus">
+<span class="sig-name descname"><span class="pre">symbol_rus</span></span><a class="headerlink" href="#bitrixapp.models.Measure.symbol_rus" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Measure.title">
+<span class="sig-name descname"><span class="pre">title</span></span><a class="headerlink" href="#bitrixapp.models.Measure.title" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.models.Product">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.models.</span></span><span class="sig-name descname"><span class="pre">Product</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">integration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bx_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">raw_data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">description</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">active</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">price</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">catalog_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">measure</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.models.Product" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <a class="reference internal" href="#bitrixapp.models.BaseProduct" title="bitrixapp.models.BaseProduct"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.models.BaseProduct</span></code></a></p>
+</div></blockquote>
+<dl class="py exception">
+<dt class="sig sig-object py" id="bitrixapp.models.Product.DoesNotExist">
+<em class="property"><span class="pre">exception</span> </em><span class="sig-name descname"><span class="pre">DoesNotExist</span></span><a class="headerlink" href="#bitrixapp.models.Product.DoesNotExist" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">django.core.exceptions.ObjectDoesNotExist</span></code></p>
+</div></blockquote>
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="bitrixapp.models.Product.MultipleObjectsReturned">
+<em class="property"><span class="pre">exception</span> </em><span class="sig-name descname"><span class="pre">MultipleObjectsReturned</span></span><a class="headerlink" href="#bitrixapp.models.Product.MultipleObjectsReturned" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">django.core.exceptions.MultipleObjectsReturned</span></code></p>
+</div></blockquote>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Product.catalog_id">
+<span class="sig-name descname"><span class="pre">catalog_id</span></span><a class="headerlink" href="#bitrixapp.models.Product.catalog_id" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Product.deals">
+<span class="sig-name descname"><span class="pre">deals</span></span><a class="headerlink" href="#bitrixapp.models.Product.deals" title="Ссылка на это определение"></a></dt>
+<dd><p>Accessor to the related objects manager on the forward and reverse sides of
+a many-to-many relation.</p>
+<p>In the example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">Pizza</span><span class="p">(</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">toppings</span> <span class="o">=</span> <span class="n">ManyToManyField</span><span class="p">(</span><span class="n">Topping</span><span class="p">,</span> <span class="n">related_name</span><span class="o">=</span><span class="s1">&#39;pizzas&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Pizza.toppings</span></code> and <code class="docutils literal notranslate"><span class="pre">Topping.pizzas</span></code> are <code class="docutils literal notranslate"><span class="pre">ManyToManyDescriptor</span></code>
+instances.</p>
+<p>Most of the implementation is delegated to a dynamically defined manager
+class built by <code class="docutils literal notranslate"><span class="pre">create_forward_many_to_many_manager()</span></code> defined below.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Product.id">
+<span class="sig-name descname"><span class="pre">id</span></span><a class="headerlink" href="#bitrixapp.models.Product.id" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Product.integration">
+<span class="sig-name descname"><span class="pre">integration</span></span><a class="headerlink" href="#bitrixapp.models.Product.integration" title="Ссылка на это определение"></a></dt>
+<dd><p>Accessor to the related object on the forward side of a many-to-one or
+one-to-one (via ForwardOneToOneDescriptor subclass) relation.</p>
+<p>In the example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">Child</span><span class="p">(</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">parent</span> <span class="o">=</span> <span class="n">ForeignKey</span><span class="p">(</span><span class="n">Parent</span><span class="p">,</span> <span class="n">related_name</span><span class="o">=</span><span class="s1">&#39;children&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Child.parent</span></code> is a <code class="docutils literal notranslate"><span class="pre">ForwardManyToOneDescriptor</span></code> instance.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Product.measure">
+<span class="sig-name descname"><span class="pre">measure</span></span><a class="headerlink" href="#bitrixapp.models.Product.measure" title="Ссылка на это определение"></a></dt>
+<dd><p>Accessor to the related object on the forward side of a many-to-one or
+one-to-one (via ForwardOneToOneDescriptor subclass) relation.</p>
+<p>In the example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">Child</span><span class="p">(</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">parent</span> <span class="o">=</span> <span class="n">ForeignKey</span><span class="p">(</span><span class="n">Parent</span><span class="p">,</span> <span class="n">related_name</span><span class="o">=</span><span class="s1">&#39;children&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Child.parent</span></code> is a <code class="docutils literal notranslate"><span class="pre">ForwardManyToOneDescriptor</span></code> instance.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Product.measure_id">
+<span class="sig-name descname"><span class="pre">measure_id</span></span><a class="headerlink" href="#bitrixapp.models.Product.measure_id" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Product.objects">
+<span class="sig-name descname"><span class="pre">objects</span></span><em class="property"> <span class="pre">=</span> <span class="pre">&lt;django.db.models.manager.Manager</span> <span class="pre">object&gt;</span></em><a class="headerlink" href="#bitrixapp.models.Product.objects" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Product.productrows">
+<span class="sig-name descname"><span class="pre">productrows</span></span><a class="headerlink" href="#bitrixapp.models.Product.productrows" title="Ссылка на это определение"></a></dt>
+<dd><p>Accessor to the related objects manager on the reverse side of a
+many-to-one relation.</p>
+<p>In the example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">Child</span><span class="p">(</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">parent</span> <span class="o">=</span> <span class="n">ForeignKey</span><span class="p">(</span><span class="n">Parent</span><span class="p">,</span> <span class="n">related_name</span><span class="o">=</span><span class="s1">&#39;children&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Parent.children</span></code> is a <code class="docutils literal notranslate"><span class="pre">ReverseManyToOneDescriptor</span></code> instance.</p>
+<p>Most of the implementation is delegated to a dynamically defined manager
+class built by <code class="docutils literal notranslate"><span class="pre">create_forward_many_to_many_manager()</span></code> defined below.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.models.Requisite">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.models.</span></span><span class="sig-name descname"><span class="pre">Requisite</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">integration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bx_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">raw_data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">entity_type</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">entity_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">company_full_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">company_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">company_reg_date</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">inn</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kpp</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ogrn</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ogrnip</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">okpo</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">oktmo</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">okved</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">first_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">last_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">second_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">director</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">company</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">contact</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.models.Requisite" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <a class="reference internal" href="#bitrixapp.models.BaseRequisite" title="bitrixapp.models.BaseRequisite"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.models.BaseRequisite</span></code></a></p>
+</div></blockquote>
+<dl class="py exception">
+<dt class="sig sig-object py" id="bitrixapp.models.Requisite.DoesNotExist">
+<em class="property"><span class="pre">exception</span> </em><span class="sig-name descname"><span class="pre">DoesNotExist</span></span><a class="headerlink" href="#bitrixapp.models.Requisite.DoesNotExist" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">django.core.exceptions.ObjectDoesNotExist</span></code></p>
+</div></blockquote>
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="bitrixapp.models.Requisite.MultipleObjectsReturned">
+<em class="property"><span class="pre">exception</span> </em><span class="sig-name descname"><span class="pre">MultipleObjectsReturned</span></span><a class="headerlink" href="#bitrixapp.models.Requisite.MultipleObjectsReturned" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">django.core.exceptions.MultipleObjectsReturned</span></code></p>
+</div></blockquote>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Requisite.company">
+<span class="sig-name descname"><span class="pre">company</span></span><a class="headerlink" href="#bitrixapp.models.Requisite.company" title="Ссылка на это определение"></a></dt>
+<dd><p>Accessor to the related object on the forward side of a many-to-one or
+one-to-one (via ForwardOneToOneDescriptor subclass) relation.</p>
+<p>In the example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">Child</span><span class="p">(</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">parent</span> <span class="o">=</span> <span class="n">ForeignKey</span><span class="p">(</span><span class="n">Parent</span><span class="p">,</span> <span class="n">related_name</span><span class="o">=</span><span class="s1">&#39;children&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Child.parent</span></code> is a <code class="docutils literal notranslate"><span class="pre">ForwardManyToOneDescriptor</span></code> instance.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Requisite.company_id">
+<span class="sig-name descname"><span class="pre">company_id</span></span><a class="headerlink" href="#bitrixapp.models.Requisite.company_id" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Requisite.contact">
+<span class="sig-name descname"><span class="pre">contact</span></span><a class="headerlink" href="#bitrixapp.models.Requisite.contact" title="Ссылка на это определение"></a></dt>
+<dd><p>Accessor to the related object on the forward side of a many-to-one or
+one-to-one (via ForwardOneToOneDescriptor subclass) relation.</p>
+<p>In the example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">Child</span><span class="p">(</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">parent</span> <span class="o">=</span> <span class="n">ForeignKey</span><span class="p">(</span><span class="n">Parent</span><span class="p">,</span> <span class="n">related_name</span><span class="o">=</span><span class="s1">&#39;children&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Child.parent</span></code> is a <code class="docutils literal notranslate"><span class="pre">ForwardManyToOneDescriptor</span></code> instance.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Requisite.contact_id">
+<span class="sig-name descname"><span class="pre">contact_id</span></span><a class="headerlink" href="#bitrixapp.models.Requisite.contact_id" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="bitrixapp.models.Requisite.get_entity_type_display">
+<span class="sig-name descname"><span class="pre">get_entity_type_display</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">*</span></em>, <em class="sig-param"><span class="pre">field=&lt;django.db.models.fields.IntegerField:</span> <span class="pre">entity_type&gt;</span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.models.Requisite.get_entity_type_display" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Requisite.id">
+<span class="sig-name descname"><span class="pre">id</span></span><a class="headerlink" href="#bitrixapp.models.Requisite.id" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Requisite.integration">
+<span class="sig-name descname"><span class="pre">integration</span></span><a class="headerlink" href="#bitrixapp.models.Requisite.integration" title="Ссылка на это определение"></a></dt>
+<dd><p>Accessor to the related object on the forward side of a many-to-one or
+one-to-one (via ForwardOneToOneDescriptor subclass) relation.</p>
+<p>In the example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">Child</span><span class="p">(</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">parent</span> <span class="o">=</span> <span class="n">ForeignKey</span><span class="p">(</span><span class="n">Parent</span><span class="p">,</span> <span class="n">related_name</span><span class="o">=</span><span class="s1">&#39;children&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Child.parent</span></code> is a <code class="docutils literal notranslate"><span class="pre">ForwardManyToOneDescriptor</span></code> instance.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Requisite.objects">
+<span class="sig-name descname"><span class="pre">objects</span></span><em class="property"> <span class="pre">=</span> <span class="pre">&lt;django.db.models.manager.Manager</span> <span class="pre">object&gt;</span></em><a class="headerlink" href="#bitrixapp.models.Requisite.objects" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
 <dt class="sig sig-object py" id="bitrixapp.models.Status">
 <em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.models.</span></span><span class="sig-name descname"><span class="pre">Status</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">integration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bx_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">raw_data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">entity_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">status_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">category_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">system</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.models.Status" title="Ссылка на это определение"></a></dt>
 <dd><blockquote>
@@ -2155,11 +3407,282 @@ one-to-one (via ForwardOneToOneDescriptor subclass) relation.</p>
 </dd></dl>
 
 <dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.models.Task">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.models.</span></span><span class="sig-name descname"><span class="pre">Task</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">integration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bx_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">raw_data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">description</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">close_datetime</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">deadline</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parent</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">priority</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">status</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">created_by</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">responsible</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.models.Task" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <a class="reference internal" href="#bitrixapp.models.BaseTask" title="bitrixapp.models.BaseTask"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.models.BaseTask</span></code></a></p>
+</div></blockquote>
+<dl class="py exception">
+<dt class="sig sig-object py" id="bitrixapp.models.Task.DoesNotExist">
+<em class="property"><span class="pre">exception</span> </em><span class="sig-name descname"><span class="pre">DoesNotExist</span></span><a class="headerlink" href="#bitrixapp.models.Task.DoesNotExist" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">django.core.exceptions.ObjectDoesNotExist</span></code></p>
+</div></blockquote>
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="bitrixapp.models.Task.MultipleObjectsReturned">
+<em class="property"><span class="pre">exception</span> </em><span class="sig-name descname"><span class="pre">MultipleObjectsReturned</span></span><a class="headerlink" href="#bitrixapp.models.Task.MultipleObjectsReturned" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">django.core.exceptions.MultipleObjectsReturned</span></code></p>
+</div></blockquote>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.models.Task.PriorityChoices">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">PriorityChoices</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.models.Task.PriorityChoices" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">django.db.models.enums.IntegerChoices</span></code></p>
+</div></blockquote>
+<p>An enumeration.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Task.PriorityChoices.hight">
+<span class="sig-name descname"><span class="pre">hight</span></span><em class="property"> <span class="pre">=</span> <span class="pre">2</span></em><a class="headerlink" href="#bitrixapp.models.Task.PriorityChoices.hight" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Task.PriorityChoices.low">
+<span class="sig-name descname"><span class="pre">low</span></span><em class="property"> <span class="pre">=</span> <span class="pre">0</span></em><a class="headerlink" href="#bitrixapp.models.Task.PriorityChoices.low" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Task.PriorityChoices.medium">
+<span class="sig-name descname"><span class="pre">medium</span></span><em class="property"> <span class="pre">=</span> <span class="pre">1</span></em><a class="headerlink" href="#bitrixapp.models.Task.PriorityChoices.medium" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.models.Task.StatusChoices">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">StatusChoices</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.models.Task.StatusChoices" title="Ссылка на это определение"></a></dt>
+<dd><blockquote>
+<div><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">django.db.models.enums.IntegerChoices</span></code></p>
+</div></blockquote>
+<p>An enumeration.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Task.StatusChoices.awaiting">
+<span class="sig-name descname"><span class="pre">awaiting</span></span><em class="property"> <span class="pre">=</span> <span class="pre">4</span></em><a class="headerlink" href="#bitrixapp.models.Task.StatusChoices.awaiting" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Task.StatusChoices.completed">
+<span class="sig-name descname"><span class="pre">completed</span></span><em class="property"> <span class="pre">=</span> <span class="pre">5</span></em><a class="headerlink" href="#bitrixapp.models.Task.StatusChoices.completed" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Task.StatusChoices.in_progress">
+<span class="sig-name descname"><span class="pre">in_progress</span></span><em class="property"> <span class="pre">=</span> <span class="pre">3</span></em><a class="headerlink" href="#bitrixapp.models.Task.StatusChoices.in_progress" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Task.StatusChoices.postponed">
+<span class="sig-name descname"><span class="pre">postponed</span></span><em class="property"> <span class="pre">=</span> <span class="pre">6</span></em><a class="headerlink" href="#bitrixapp.models.Task.StatusChoices.postponed" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Task.StatusChoices.waiting">
+<span class="sig-name descname"><span class="pre">waiting</span></span><em class="property"> <span class="pre">=</span> <span class="pre">2</span></em><a class="headerlink" href="#bitrixapp.models.Task.StatusChoices.waiting" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Task.accomplices">
+<span class="sig-name descname"><span class="pre">accomplices</span></span><a class="headerlink" href="#bitrixapp.models.Task.accomplices" title="Ссылка на это определение"></a></dt>
+<dd><p>Accessor to the related objects manager on the forward and reverse sides of
+a many-to-many relation.</p>
+<p>In the example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">Pizza</span><span class="p">(</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">toppings</span> <span class="o">=</span> <span class="n">ManyToManyField</span><span class="p">(</span><span class="n">Topping</span><span class="p">,</span> <span class="n">related_name</span><span class="o">=</span><span class="s1">&#39;pizzas&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Pizza.toppings</span></code> and <code class="docutils literal notranslate"><span class="pre">Topping.pizzas</span></code> are <code class="docutils literal notranslate"><span class="pre">ManyToManyDescriptor</span></code>
+instances.</p>
+<p>Most of the implementation is delegated to a dynamically defined manager
+class built by <code class="docutils literal notranslate"><span class="pre">create_forward_many_to_many_manager()</span></code> defined below.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Task.companies">
+<span class="sig-name descname"><span class="pre">companies</span></span><a class="headerlink" href="#bitrixapp.models.Task.companies" title="Ссылка на это определение"></a></dt>
+<dd><p>Accessor to the related objects manager on the forward and reverse sides of
+a many-to-many relation.</p>
+<p>In the example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">Pizza</span><span class="p">(</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">toppings</span> <span class="o">=</span> <span class="n">ManyToManyField</span><span class="p">(</span><span class="n">Topping</span><span class="p">,</span> <span class="n">related_name</span><span class="o">=</span><span class="s1">&#39;pizzas&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Pizza.toppings</span></code> and <code class="docutils literal notranslate"><span class="pre">Topping.pizzas</span></code> are <code class="docutils literal notranslate"><span class="pre">ManyToManyDescriptor</span></code>
+instances.</p>
+<p>Most of the implementation is delegated to a dynamically defined manager
+class built by <code class="docutils literal notranslate"><span class="pre">create_forward_many_to_many_manager()</span></code> defined below.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Task.contacts">
+<span class="sig-name descname"><span class="pre">contacts</span></span><a class="headerlink" href="#bitrixapp.models.Task.contacts" title="Ссылка на это определение"></a></dt>
+<dd><p>Accessor to the related objects manager on the forward and reverse sides of
+a many-to-many relation.</p>
+<p>In the example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">Pizza</span><span class="p">(</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">toppings</span> <span class="o">=</span> <span class="n">ManyToManyField</span><span class="p">(</span><span class="n">Topping</span><span class="p">,</span> <span class="n">related_name</span><span class="o">=</span><span class="s1">&#39;pizzas&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Pizza.toppings</span></code> and <code class="docutils literal notranslate"><span class="pre">Topping.pizzas</span></code> are <code class="docutils literal notranslate"><span class="pre">ManyToManyDescriptor</span></code>
+instances.</p>
+<p>Most of the implementation is delegated to a dynamically defined manager
+class built by <code class="docutils literal notranslate"><span class="pre">create_forward_many_to_many_manager()</span></code> defined below.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Task.created_by">
+<span class="sig-name descname"><span class="pre">created_by</span></span><a class="headerlink" href="#bitrixapp.models.Task.created_by" title="Ссылка на это определение"></a></dt>
+<dd><p>Accessor to the related object on the forward side of a many-to-one or
+one-to-one (via ForwardOneToOneDescriptor subclass) relation.</p>
+<p>In the example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">Child</span><span class="p">(</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">parent</span> <span class="o">=</span> <span class="n">ForeignKey</span><span class="p">(</span><span class="n">Parent</span><span class="p">,</span> <span class="n">related_name</span><span class="o">=</span><span class="s1">&#39;children&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Child.parent</span></code> is a <code class="docutils literal notranslate"><span class="pre">ForwardManyToOneDescriptor</span></code> instance.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Task.created_by_id">
+<span class="sig-name descname"><span class="pre">created_by_id</span></span><a class="headerlink" href="#bitrixapp.models.Task.created_by_id" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Task.deals">
+<span class="sig-name descname"><span class="pre">deals</span></span><a class="headerlink" href="#bitrixapp.models.Task.deals" title="Ссылка на это определение"></a></dt>
+<dd><p>Accessor to the related objects manager on the forward and reverse sides of
+a many-to-many relation.</p>
+<p>In the example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">Pizza</span><span class="p">(</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">toppings</span> <span class="o">=</span> <span class="n">ManyToManyField</span><span class="p">(</span><span class="n">Topping</span><span class="p">,</span> <span class="n">related_name</span><span class="o">=</span><span class="s1">&#39;pizzas&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Pizza.toppings</span></code> and <code class="docutils literal notranslate"><span class="pre">Topping.pizzas</span></code> are <code class="docutils literal notranslate"><span class="pre">ManyToManyDescriptor</span></code>
+instances.</p>
+<p>Most of the implementation is delegated to a dynamically defined manager
+class built by <code class="docutils literal notranslate"><span class="pre">create_forward_many_to_many_manager()</span></code> defined below.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="bitrixapp.models.Task.get_priority_display">
+<span class="sig-name descname"><span class="pre">get_priority_display</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">*</span></em>, <em class="sig-param"><span class="pre">field=&lt;django.db.models.fields.IntegerField:</span> <span class="pre">priority&gt;</span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.models.Task.get_priority_display" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="bitrixapp.models.Task.get_status_display">
+<span class="sig-name descname"><span class="pre">get_status_display</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">*</span></em>, <em class="sig-param"><span class="pre">field=&lt;django.db.models.fields.IntegerField:</span> <span class="pre">status&gt;</span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.models.Task.get_status_display" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Task.id">
+<span class="sig-name descname"><span class="pre">id</span></span><a class="headerlink" href="#bitrixapp.models.Task.id" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Task.integration">
+<span class="sig-name descname"><span class="pre">integration</span></span><a class="headerlink" href="#bitrixapp.models.Task.integration" title="Ссылка на это определение"></a></dt>
+<dd><p>Accessor to the related object on the forward side of a many-to-one or
+one-to-one (via ForwardOneToOneDescriptor subclass) relation.</p>
+<p>In the example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">Child</span><span class="p">(</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">parent</span> <span class="o">=</span> <span class="n">ForeignKey</span><span class="p">(</span><span class="n">Parent</span><span class="p">,</span> <span class="n">related_name</span><span class="o">=</span><span class="s1">&#39;children&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Child.parent</span></code> is a <code class="docutils literal notranslate"><span class="pre">ForwardManyToOneDescriptor</span></code> instance.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Task.objects">
+<span class="sig-name descname"><span class="pre">objects</span></span><em class="property"> <span class="pre">=</span> <span class="pre">&lt;django.db.models.manager.Manager</span> <span class="pre">object&gt;</span></em><a class="headerlink" href="#bitrixapp.models.Task.objects" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Task.parent">
+<span class="sig-name descname"><span class="pre">parent</span></span><a class="headerlink" href="#bitrixapp.models.Task.parent" title="Ссылка на это определение"></a></dt>
+<dd><p>Accessor to the related object on the forward side of a many-to-one or
+one-to-one (via ForwardOneToOneDescriptor subclass) relation.</p>
+<p>In the example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">Child</span><span class="p">(</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">parent</span> <span class="o">=</span> <span class="n">ForeignKey</span><span class="p">(</span><span class="n">Parent</span><span class="p">,</span> <span class="n">related_name</span><span class="o">=</span><span class="s1">&#39;children&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Child.parent</span></code> is a <code class="docutils literal notranslate"><span class="pre">ForwardManyToOneDescriptor</span></code> instance.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Task.parent_id">
+<span class="sig-name descname"><span class="pre">parent_id</span></span><a class="headerlink" href="#bitrixapp.models.Task.parent_id" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Task.priority">
+<span class="sig-name descname"><span class="pre">priority</span></span><a class="headerlink" href="#bitrixapp.models.Task.priority" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Task.responsible">
+<span class="sig-name descname"><span class="pre">responsible</span></span><a class="headerlink" href="#bitrixapp.models.Task.responsible" title="Ссылка на это определение"></a></dt>
+<dd><p>Accessor to the related object on the forward side of a many-to-one or
+one-to-one (via ForwardOneToOneDescriptor subclass) relation.</p>
+<p>In the example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">Child</span><span class="p">(</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">parent</span> <span class="o">=</span> <span class="n">ForeignKey</span><span class="p">(</span><span class="n">Parent</span><span class="p">,</span> <span class="n">related_name</span><span class="o">=</span><span class="s1">&#39;children&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Child.parent</span></code> is a <code class="docutils literal notranslate"><span class="pre">ForwardManyToOneDescriptor</span></code> instance.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Task.responsible_id">
+<span class="sig-name descname"><span class="pre">responsible_id</span></span><a class="headerlink" href="#bitrixapp.models.Task.responsible_id" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Task.status">
+<span class="sig-name descname"><span class="pre">status</span></span><a class="headerlink" href="#bitrixapp.models.Task.status" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.Task.tasks">
+<span class="sig-name descname"><span class="pre">tasks</span></span><a class="headerlink" href="#bitrixapp.models.Task.tasks" title="Ссылка на это определение"></a></dt>
+<dd><p>Accessor to the related objects manager on the reverse side of a
+many-to-one relation.</p>
+<p>In the example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">Child</span><span class="p">(</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">parent</span> <span class="o">=</span> <span class="n">ForeignKey</span><span class="p">(</span><span class="n">Parent</span><span class="p">,</span> <span class="n">related_name</span><span class="o">=</span><span class="s1">&#39;children&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Parent.children</span></code> is a <code class="docutils literal notranslate"><span class="pre">ReverseManyToOneDescriptor</span></code> instance.</p>
+<p>Most of the implementation is delegated to a dynamically defined manager
+class built by <code class="docutils literal notranslate"><span class="pre">create_forward_many_to_many_manager()</span></code> defined below.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
 <dt class="sig sig-object py" id="bitrixapp.models.WebhookLock">
-<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.models.</span></span><span class="sig-name descname"><span class="pre">WebhookLock</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">integration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">event</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">entity_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lock_datetime</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.models.WebhookLock" title="Ссылка на это определение"></a></dt>
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.models.</span></span><span class="sig-name descname"><span class="pre">WebhookLock</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.models.WebhookLock" title="Ссылка на это определение"></a></dt>
 <dd><blockquote>
 <div><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">django.db.models.base.Model</span></code></p>
 </div></blockquote>
+<ul class="simple">
+<li><p>Первый вешает «я работаю, следующий не ранее чем через 3 секунды»</p></li>
+<li><p>Следующий смотрит «о, следующий не ранее чем через 3 секунды, вешаю
+delay с countdown=3 и флаг об этом в БД»</p></li>
+<li><p>Следующий пришедший смотрит «висит с coundown datetime &gt; now()» я
+игнорируюсь!</p></li>
+</ul>
 <dl class="py exception">
 <dt class="sig sig-object py" id="bitrixapp.models.WebhookLock.DoesNotExist">
 <em class="property"><span class="pre">exception</span> </em><span class="sig-name descname"><span class="pre">DoesNotExist</span></span><a class="headerlink" href="#bitrixapp.models.WebhookLock.DoesNotExist" title="Ссылка на это определение"></a></dt>
@@ -2191,13 +3714,13 @@ object the first time, the query is executed.</p>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="bitrixapp.models.WebhookLock.get_next_by_lock_datetime">
-<span class="sig-name descname"><span class="pre">get_next_by_lock_datetime</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">*</span></em>, <em class="sig-param"><span class="pre">field=&lt;django.db.models.fields.DateTimeField:</span> <span class="pre">lock_datetime&gt;</span></em>, <em class="sig-param"><span class="pre">is_next=True</span></em>, <em class="sig-param"><span class="pre">**kwargs</span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.models.WebhookLock.get_next_by_lock_datetime" title="Ссылка на это определение"></a></dt>
+<dt class="sig sig-object py" id="bitrixapp.models.WebhookLock.get_next_by_task_eta">
+<span class="sig-name descname"><span class="pre">get_next_by_task_eta</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">*</span></em>, <em class="sig-param"><span class="pre">field=&lt;django.db.models.fields.DateTimeField:</span> <span class="pre">task_eta&gt;</span></em>, <em class="sig-param"><span class="pre">is_next=True</span></em>, <em class="sig-param"><span class="pre">**kwargs</span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.models.WebhookLock.get_next_by_task_eta" title="Ссылка на это определение"></a></dt>
 <dd></dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="bitrixapp.models.WebhookLock.get_previous_by_lock_datetime">
-<span class="sig-name descname"><span class="pre">get_previous_by_lock_datetime</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">*</span></em>, <em class="sig-param"><span class="pre">field=&lt;django.db.models.fields.DateTimeField:</span> <span class="pre">lock_datetime&gt;</span></em>, <em class="sig-param"><span class="pre">is_next=False</span></em>, <em class="sig-param"><span class="pre">**kwargs</span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.models.WebhookLock.get_previous_by_lock_datetime" title="Ссылка на это определение"></a></dt>
+<dt class="sig sig-object py" id="bitrixapp.models.WebhookLock.get_previous_by_task_eta">
+<span class="sig-name descname"><span class="pre">get_previous_by_task_eta</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">*</span></em>, <em class="sig-param"><span class="pre">field=&lt;django.db.models.fields.DateTimeField:</span> <span class="pre">task_eta&gt;</span></em>, <em class="sig-param"><span class="pre">is_next=False</span></em>, <em class="sig-param"><span class="pre">**kwargs</span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.models.WebhookLock.get_previous_by_task_eta" title="Ссылка на это определение"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
@@ -2226,16 +3749,23 @@ one-to-one (via ForwardOneToOneDescriptor subclass) relation.</p>
 <dd></dd></dl>
 
 <dl class="py attribute">
-<dt class="sig sig-object py" id="bitrixapp.models.WebhookLock.lock_datetime">
-<span class="sig-name descname"><span class="pre">lock_datetime</span></span><a class="headerlink" href="#bitrixapp.models.WebhookLock.lock_datetime" title="Ссылка на это определение"></a></dt>
+<dt class="sig sig-object py" id="bitrixapp.models.WebhookLock.objects">
+<span class="sig-name descname"><span class="pre">objects</span></span><em class="property"> <span class="pre">=</span> <span class="pre">&lt;django.db.models.manager.Manager</span> <span class="pre">object&gt;</span></em><a class="headerlink" href="#bitrixapp.models.WebhookLock.objects" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.models.WebhookLock.task_eta">
+<span class="sig-name descname"><span class="pre">task_eta</span></span><a class="headerlink" href="#bitrixapp.models.WebhookLock.task_eta" title="Ссылка на это определение"></a></dt>
 <dd><p>A wrapper for a deferred-loading field. When the value is read from this
 object the first time, the query is executed.</p>
 </dd></dl>
 
 <dl class="py attribute">
-<dt class="sig sig-object py" id="bitrixapp.models.WebhookLock.objects">
-<span class="sig-name descname"><span class="pre">objects</span></span><em class="property"> <span class="pre">=</span> <span class="pre">&lt;django.db.models.manager.Manager</span> <span class="pre">object&gt;</span></em><a class="headerlink" href="#bitrixapp.models.WebhookLock.objects" title="Ссылка на это определение"></a></dt>
-<dd></dd></dl>
+<dt class="sig sig-object py" id="bitrixapp.models.WebhookLock.task_id">
+<span class="sig-name descname"><span class="pre">task_id</span></span><a class="headerlink" href="#bitrixapp.models.WebhookLock.task_id" title="Ссылка на это определение"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
 
 </dd></dl>
 
@@ -2267,7 +3797,7 @@ object the first time, the query is executed.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="bitrixapp.tasks.process_webhook_task">
-<span class="sig-prename descclassname"><span class="pre">bitrixapp.tasks.</span></span><span class="sig-name descname"><span class="pre">process_webhook_task</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">integration_id</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">webhook_data</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">dict</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#bitrixapp.tasks.process_webhook_task" title="Ссылка на это определение"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">bitrixapp.tasks.</span></span><span class="sig-name descname"><span class="pre">process_webhook_task</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">integration_id</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">event</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">entity_id</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#bitrixapp.tasks.process_webhook_task" title="Ссылка на это определение"></a></dt>
 <dd></dd></dl>
 
 </section>
@@ -2510,9 +4040,9 @@ object the first time, the query is executed.</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="bitrixapp.views.WebhookView">
-<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.views.</span></span><span class="sig-name descname"><span class="pre">WebhookView</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.views.WebhookView" title="Ссылка на это определение"></a></dt>
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">bitrixapp.views.</span></span><span class="sig-name descname"><span class="pre">WebhookView</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.views.WebhookView" title="Ссылка на это определение"></a></dt>
 <dd><blockquote>
-<div><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">rest_framework.views.APIView</span></code></p>
+<div><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">rest_framework_tracking.mixins.LoggingMixin</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">rest_framework.views.APIView</span></code></p>
 </div></blockquote>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.views.WebhookView.authentication_classes">
@@ -2531,11 +4061,6 @@ but with extra hooks for startup, finalize, and exception handling.</p>
 <span class="sig-name descname"><span class="pre">get_entity_id</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">webhook_data</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">dict</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span></span></span><a class="headerlink" href="#bitrixapp.views.WebhookView.get_entity_id" title="Ссылка на это определение"></a></dt>
 <dd></dd></dl>
 
-<dl class="py method">
-<dt class="sig sig-object py" id="bitrixapp.views.WebhookView.lock_webhook">
-<span class="sig-name descname"><span class="pre">lock_webhook</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">integration</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">oauth_client.models.Integration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">webhook_data</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">dict</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#bitrixapp.views.WebhookView.lock_webhook" title="Ссылка на это определение"></a></dt>
-<dd></dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.views.WebhookView.permission_classes">
 <span class="sig-name descname"><span class="pre">permission_classes</span></span><em class="property"> <span class="pre">=</span> <span class="pre">[]</span></em><a class="headerlink" href="#bitrixapp.views.WebhookView.permission_classes" title="Ссылка на это определение"></a></dt>
@@ -2545,6 +4070,12 @@ but with extra hooks for startup, finalize, and exception handling.</p>
 <dt class="sig sig-object py" id="bitrixapp.views.WebhookView.post">
 <span class="sig-name descname"><span class="pre">post</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">request</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.views.WebhookView.post" title="Ссылка на это определение"></a></dt>
 <dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="bitrixapp.views.WebhookView.setup">
+<span class="sig-name descname"><span class="pre">setup</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">request</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.views.WebhookView.setup" title="Ссылка на это определение"></a></dt>
+<dd><p>Initialize attributes shared by all view methods.</p>
+</dd></dl>
 
 </dd></dl>
 

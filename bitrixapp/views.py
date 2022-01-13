@@ -277,32 +277,31 @@ class WebhookView(LoggingMixin, APIView):
 
         event = webhook_data['event'].upper()
         entity_id = self.get_entity_id(webhook_data=webhook_data)
-        lock_kwargs = {
-            'integration': integration,
+
+        parsed_data = {
+            'integration_id': integration.id,
             'event': event,
             'entity_id': entity_id,
         }
 
         # задача уже запланирована на будущее - выходим
         if WebhookLock.objects \
-                .filter(task_eta__gt=self.task_eta_now, **lock_kwargs) \
+                .filter(task_eta__gt=self.task_eta_now, **parsed_data) \
                 .exists():
             return Response({'status': 'ok'})
 
         # если ещё действует предыдущий лок - откладываем задачу
         if WebhookLock.objects \
-                .filter(task_eta__gt=self.task_eta_prev, **lock_kwargs) \
+                .filter(task_eta__gt=self.task_eta_prev, **parsed_data) \
                 .exists():
             task_eta = self.task_eta_next
         else:
             task_eta = self.task_eta_now
 
         try:
-            lock = WebhookLock.objects.create(task_eta=task_eta, **lock_kwargs)
+            lock = WebhookLock.objects.create(task_eta=task_eta, **parsed_data)
             async_result = process_webhook_task.apply_async(
-                kwargs={'integration_id': integration.id,
-                        'webhook_data': webhook_data},
-                eta=lock.task_eta)
+                kwargs=parsed_data, eta=lock.task_eta)
             lock.task_id = async_result.id
             lock.save(update_fields=['task_id'])
         except IntegrityError:
@@ -313,17 +312,17 @@ class WebhookView(LoggingMixin, APIView):
     def get_entity_id(self, webhook_data: dict) -> int:
         # calendar
         if 'id' in webhook_data['data']:
-            return webhook_data['data']['id']
+            return int(webhook_data['data']['id'])
         # user
         if 'ID' in webhook_data['data']:
-            return webhook_data['data']['ID']
+            return int(webhook_data['data']['ID'])
         # crm
         if 'FIELDS' in webhook_data['data']:
-            return webhook_data['data']['FIELDS']['ID']
+            return int(webhook_data['data']['FIELDS']['ID'])
         # task
         for key in ['FIELDS_BEFORE', 'FIELDS_AFTER']:
             try:
-                return webhook_data['data'][key]['ID']
+                return int(webhook_data['data'][key]['ID'])
             except (KeyError, TypeError):
                 continue
         raise NotImplementedError()
