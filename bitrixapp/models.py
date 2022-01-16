@@ -85,6 +85,27 @@ class Requisite(BaseRequisite):
         pass
 
 
+class BaseLead(BaseBitrixModel):
+    title = models.CharField(max_length=255, blank=True)
+
+    name = models.CharField(max_length=255, blank=True)
+    second_name = models.CharField(max_length=255, blank=True)
+    last_name = models.CharField(max_length=255, blank=True)
+
+    phone = models.CharField(max_length=255, blank=True)
+    email = models.EmailField(blank=True)
+
+    class Meta(BaseBitrixModel.Meta):
+        abstract = True
+
+    def __str__(self):
+        return f'{self.integration} {self.bx_id} {self.title}'
+
+
+class Lead(BaseLead):
+    pass
+
+
 class BaseCompany(BaseBitrixModel):
     title = models.CharField(max_length=1000, blank=True)
 
@@ -103,7 +124,9 @@ class Company(BaseCompany):
 
 class BaseContact(BaseBitrixModel):
     name = models.CharField(max_length=255, blank=True)
+    second_name = models.CharField(max_length=255, blank=True)
     last_name = models.CharField(max_length=255, blank=True)
+
     phone = models.CharField(max_length=255, blank=True)
     email = models.EmailField(blank=True)
 
@@ -423,6 +446,8 @@ class Task(BaseTask):
         'bitrixapp.Company', related_name='tasks', blank=True)
     deals = models.ManyToManyField(
         'bitrixapp.Deal', related_name='tasks', blank=True)
+    leads = models.ManyToManyField(
+        'bitrixapp.Lead', related_name='tasks', blank=True)
 
     def __str__(self):
         return f'{self.integration} {self.bx_id} {self.title}'

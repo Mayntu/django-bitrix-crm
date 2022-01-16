@@ -84,6 +84,7 @@ class SyncTask(BaseSync):
         companies = []
         contacts = []
         deals = []
+        leads = []
 
         for crm_relation in crm_relations:
             entity_codename, external_id = crm_relation.split('_')
@@ -93,6 +94,8 @@ class SyncTask(BaseSync):
                 contacts.append(external_id)
             elif entity_codename == 'D':
                 deals.append(external_id)
+            elif entity_codename == 'L':
+                leads.append(external_id)
 
         self.attach_related_many(
             integration=integration, instance=task, field_name='companies',
@@ -105,3 +108,7 @@ class SyncTask(BaseSync):
         self.attach_related_many(
             integration=integration, instance=task, field_name='deals',
             entity='crm_deal', external_ids=deals)
+
+        self.attach_related_many(
+            integration=integration, instance=task, field_name='leads',
+            entity='crm_lead', external_ids=deals)

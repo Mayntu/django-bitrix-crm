@@ -2,7 +2,7 @@ from django.contrib import admin
 
 from bitrixapp.models import Company, Contact, Deal, DealCategory, \
     DealContact, DealUserField, Department, Diff, Logging, \
-    Requisite, Status, Task, WebhookLock, BitrixUser
+    Requisite, Status, Task, WebhookLock, BitrixUser, Lead
 
 
 @admin.register(BitrixUser)
@@ -23,6 +23,14 @@ class RequisiteAdmin(admin.ModelAdmin):
         'integration__endpoint', 'bx_id', 'name',
     ]
     list_display = ['integration', 'bx_id', 'name']
+
+
+@admin.register(Lead)
+class LeadAdmin(admin.ModelAdmin):
+    search_fields = [
+        'integration__endpoint', 'bx_id', 'title',
+    ]
+    list_display = ['integration', 'bx_id', 'title']
 
 
 @admin.register(Company)

@@ -55,6 +55,7 @@ class SyncMapping(TypedDict, total=False):
     underscores) and must be lowercase
     """
     crm_requisite: SyncConfig
+    crm_lead: SyncConfig
     crm_company: SyncConfig
     crm_contact: SyncConfig
     crm_deal: SyncConfig

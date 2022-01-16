@@ -7,14 +7,17 @@ from ..models import Contact
 
 class SyncContactSerializer(serializers.ModelSerializer):
     ID = serializers.IntegerField(source='bx_id')
+
     NAME = CharField(source='name', allow_blank=True)
+    SECOND_NAME = CharField(source='second_name', allow_blank=True)
     LAST_NAME = CharField(source='last_name', allow_blank=True)
+
     PHONE = PhoneMultiField(source='phone', required=False)
     EMAIL = EmailMultiField(source='email', required=False)
 
     class Meta:
         model = Contact
-        fields = ['ID', 'NAME', 'LAST_NAME', 'PHONE', 'EMAIL']
+        fields = ['ID', 'NAME', 'SECOND_NAME', 'LAST_NAME', 'PHONE', 'EMAIL']
 
 
 class SyncContact(BaseSync):
