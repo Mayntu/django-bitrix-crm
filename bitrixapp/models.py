@@ -106,6 +106,23 @@ class Lead(BaseLead):
     pass
 
 
+class BaseLeadUserField(BaseBitrixModel):
+    field_name = models.CharField(max_length=64)
+    user_type_id = models.CharField(max_length=64)
+    list = models.JSONField(blank=True, default=list)
+
+    class Meta(BaseBitrixModel.Meta):
+        abstract = True
+
+    def __str__(self):
+        return f'{self.integration} {self.bx_id} {self.field_name}'
+
+
+class LeadUserField(BaseLeadUserField):
+    class Meta(BaseLeadUserField.Meta):
+        pass
+
+
 class BaseCompany(BaseBitrixModel):
     title = models.CharField(max_length=1000, blank=True)
 

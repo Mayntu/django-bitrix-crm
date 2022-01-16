@@ -157,6 +157,8 @@ BITRIXAPP_CONFIG = BitrixappConfig(
             synchronizer='bitrixapp.sync.requisite.SyncRequisite'),
         crm_lead=SyncConfig(
             synchronizer='bitrixapp.sync.lead.SyncLead'),
+        crm_lead_userfield=SyncConfig(
+            synchronizer='bitrixapp.sync.lead_userfield.SyncLeadUserField'),
         crm_company=SyncConfig(
             synchronizer='bitrixapp.sync.company.SyncCompany'),
         crm_contact=SyncConfig(
@@ -200,6 +202,13 @@ BITRIXAPP_CONFIG = BitrixappConfig(
                       sync_entity='crm_lead'),
         WebhookConfig(event='onCrmLeadDelete',
                       sync_entity='crm_lead'),
+
+        WebhookConfig(event='onCrmLeadUserFieldAdd',
+                      sync_entity='crm_lead_userfield'),
+        WebhookConfig(event='onCrmLeadUserFieldSetEnumValues',
+                      sync_entity='crm_lead_userfield'),
+        WebhookConfig(event='onCrmLeadUserFieldUpdate',
+                      sync_entity='crm_lead_userfield'),
 
         WebhookConfig(event='onCrmDealAdd',
                       sync_entity='crm_deal'),

@@ -113,6 +113,10 @@
 </li>
         <li><a href="bitrixapp.html#bitrixapp.models.BaseDepartment.Meta.abstract">(атрибут bitrixapp.models.BaseDepartment.Meta)</a>
 </li>
+        <li><a href="bitrixapp.html#bitrixapp.models.BaseLead.Meta.abstract">(атрибут bitrixapp.models.BaseLead.Meta)</a>
+</li>
+        <li><a href="bitrixapp.html#bitrixapp.models.BaseLeadUserField.Meta.abstract">(атрибут bitrixapp.models.BaseLeadUserField.Meta)</a>
+</li>
         <li><a href="bitrixapp.html#bitrixapp.models.BaseProduct.Meta.abstract">(атрибут bitrixapp.models.BaseProduct.Meta)</a>
 </li>
         <li><a href="bitrixapp.html#bitrixapp.models.BaseRequisite.Meta.abstract">(атрибут bitrixapp.models.BaseRequisite.Meta)</a>
@@ -236,6 +240,14 @@
 </li>
       <li><a href="bitrixapp.html#bitrixapp.views.BaseEntrypointView">BaseEntrypointView (класс в bitrixapp.views)</a>
 </li>
+      <li><a href="bitrixapp.html#bitrixapp.models.BaseLead">BaseLead (класс в bitrixapp.models)</a>
+</li>
+      <li><a href="bitrixapp.html#bitrixapp.models.BaseLead.Meta">BaseLead.Meta (класс в bitrixapp.models)</a>
+</li>
+      <li><a href="bitrixapp.html#bitrixapp.models.BaseLeadUserField">BaseLeadUserField (класс в bitrixapp.models)</a>
+</li>
+      <li><a href="bitrixapp.html#bitrixapp.models.BaseLeadUserField.Meta">BaseLeadUserField.Meta (класс в bitrixapp.models)</a>
+</li>
       <li><a href="bitrixapp.html#bitrixapp.models.BaseProduct">BaseProduct (класс в bitrixapp.models)</a>
 </li>
       <li><a href="bitrixapp.html#bitrixapp.models.BaseProduct.Meta">BaseProduct.Meta (класс в bitrixapp.models)</a>
@@ -306,6 +318,8 @@
         <li><a href="bitrixapp.html#module-bitrixapp.config">модуль</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     bitrixapp.forms
 
@@ -313,8 +327,6 @@
         <li><a href="bitrixapp.html#module-bitrixapp.forms">модуль</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     bitrixapp.models
 
@@ -613,7 +625,9 @@
 </li>
       <li><a href="bitrixapp.html#bitrixapp.config.SyncMapping.crm_dealcategory">crm_dealcategory (атрибут bitrixapp.config.SyncMapping)</a>
 </li>
-      <li><a href="bitrixapp.sync.html#bitrixapp.sync.base.BaseSync.crm_list_api">crm_list_api() (метод bitrixapp.sync.base.BaseSync)</a>
+      <li><a href="bitrixapp.html#bitrixapp.config.SyncMapping.crm_lead">crm_lead (атрибут bitrixapp.config.SyncMapping)</a>
+</li>
+      <li><a href="bitrixapp.html#bitrixapp.config.SyncMapping.crm_lead_userfield">crm_lead_userfield (атрибут bitrixapp.config.SyncMapping)</a>
 </li>
       <li><a href="bitrixapp.html#bitrixapp.config.SyncMapping.crm_measure">crm_measure (атрибут bitrixapp.config.SyncMapping)</a>
 </li>
@@ -622,8 +636,6 @@
       <li><a href="bitrixapp.html#bitrixapp.config.SyncMapping.crm_requisite">crm_requisite (атрибут bitrixapp.config.SyncMapping)</a>
 </li>
       <li><a href="bitrixapp.html#bitrixapp.config.SyncMapping.crm_status">crm_status (атрибут bitrixapp.config.SyncMapping)</a>
-</li>
-      <li><a href="bitrixapp.sync.html#bitrixapp.sync.base.BaseSync.crm_userfield_list_api">crm_userfield_list_api() (метод bitrixapp.sync.base.BaseSync)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -778,6 +790,8 @@
       <ul>
         <li><a href="bitrixapp.html#bitrixapp.models.BaseContact.email">(атрибут bitrixapp.models.BaseContact)</a>
 </li>
+        <li><a href="bitrixapp.html#bitrixapp.models.BaseLead.email">(атрибут bitrixapp.models.BaseLead)</a>
+</li>
       </ul></li>
       <li><a href="bitrixapp.sync.html#bitrixapp.sync.fields.EmailMultiField">EmailMultiField (класс в bitrixapp.sync.fields)</a>
 </li>
@@ -820,7 +834,11 @@
       <li><a href="bitrixapp.html#bitrixapp.config.FieldConfig.field_info">field_info (атрибут bitrixapp.config.FieldConfig)</a>
 </li>
       <li><a href="bitrixapp.html#bitrixapp.models.BaseDealUserField.field_name">field_name (атрибут bitrixapp.models.BaseDealUserField)</a>
+
+      <ul>
+        <li><a href="bitrixapp.html#bitrixapp.models.BaseLeadUserField.field_name">(атрибут bitrixapp.models.BaseLeadUserField)</a>
 </li>
+      </ul></li>
       <li><a href="bitrixapp.html#bitrixapp.config.FieldConfig">FieldConfig (класс в bitrixapp.config)</a>
 </li>
       <li><a href="bitrixapp.html#bitrixapp.config.BitrixappConfig.fields">fields (атрибут bitrixapp.config.BitrixappConfig)</a>
@@ -841,10 +859,10 @@
       </ul></li>
       <li><a href="bitrixapp.html#bitrixapp.models.BaseRequisite.first_name">first_name (атрибут bitrixapp.models.BaseRequisite)</a>
 </li>
-      <li><a href="bitrixapp.html#bitrixapp.bitrix24.UserTokenMixin.from_credentials">from_credentials() (метод класса bitrixapp.bitrix24.UserTokenMixin)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="bitrixapp.html#bitrixapp.bitrix24.UserTokenMixin.from_credentials">from_credentials() (метод класса bitrixapp.bitrix24.UserTokenMixin)</a>
+</li>
       <li><a href="bitrixapp.sync.html#bitrixapp.sync.base.BaseSync.from_external_id">from_external_id() (метод bitrixapp.sync.base.BaseSync)</a>
 
       <ul>
@@ -1002,6 +1020,10 @@
 </li>
         <li><a href="bitrixapp.html#bitrixapp.models.Diff.id">(атрибут bitrixapp.models.Diff)</a>
 </li>
+        <li><a href="bitrixapp.html#bitrixapp.models.Lead.id">(атрибут bitrixapp.models.Lead)</a>
+</li>
+        <li><a href="bitrixapp.html#bitrixapp.models.LeadUserField.id">(атрибут bitrixapp.models.LeadUserField)</a>
+</li>
         <li><a href="bitrixapp.html#bitrixapp.models.Logging.id">(атрибут bitrixapp.models.Logging)</a>
 </li>
         <li><a href="bitrixapp.html#bitrixapp.models.Measure.id">(атрибут bitrixapp.models.Measure)</a>
@@ -1054,6 +1076,10 @@
 </li>
         <li><a href="bitrixapp.html#bitrixapp.models.BaseDepartment.integration">(атрибут bitrixapp.models.BaseDepartment)</a>
 </li>
+        <li><a href="bitrixapp.html#bitrixapp.models.BaseLead.integration">(атрибут bitrixapp.models.BaseLead)</a>
+</li>
+        <li><a href="bitrixapp.html#bitrixapp.models.BaseLeadUserField.integration">(атрибут bitrixapp.models.BaseLeadUserField)</a>
+</li>
         <li><a href="bitrixapp.html#bitrixapp.models.BaseProduct.integration">(атрибут bitrixapp.models.BaseProduct)</a>
 </li>
         <li><a href="bitrixapp.html#bitrixapp.models.BaseRequisite.integration">(атрибут bitrixapp.models.BaseRequisite)</a>
@@ -1077,6 +1103,10 @@
         <li><a href="bitrixapp.html#bitrixapp.models.DealUserField.integration">(атрибут bitrixapp.models.DealUserField)</a>
 </li>
         <li><a href="bitrixapp.html#bitrixapp.models.Department.integration">(атрибут bitrixapp.models.Department)</a>
+</li>
+        <li><a href="bitrixapp.html#bitrixapp.models.Lead.integration">(атрибут bitrixapp.models.Lead)</a>
+</li>
+        <li><a href="bitrixapp.html#bitrixapp.models.LeadUserField.integration">(атрибут bitrixapp.models.LeadUserField)</a>
 </li>
         <li><a href="bitrixapp.html#bitrixapp.models.Logging.integration">(атрибут bitrixapp.models.Logging)</a>
 </li>
@@ -1128,11 +1158,35 @@
       <ul>
         <li><a href="bitrixapp.html#bitrixapp.models.BaseContact.last_name">(атрибут bitrixapp.models.BaseContact)</a>
 </li>
+        <li><a href="bitrixapp.html#bitrixapp.models.BaseLead.last_name">(атрибут bitrixapp.models.BaseLead)</a>
+</li>
         <li><a href="bitrixapp.html#bitrixapp.models.BaseRequisite.last_name">(атрибут bitrixapp.models.BaseRequisite)</a>
 </li>
       </ul></li>
-      <li><a href="bitrixapp.html#bitrixapp.models.BaseDealUserField.list">list (атрибут bitrixapp.models.BaseDealUserField)</a>
+      <li><a href="bitrixapp.html#bitrixapp.models.Lead">Lead (класс в bitrixapp.models)</a>
 </li>
+      <li><a href="bitrixapp.html#bitrixapp.models.Lead.DoesNotExist">Lead.DoesNotExist</a>
+</li>
+      <li><a href="bitrixapp.html#bitrixapp.models.Lead.MultipleObjectsReturned">Lead.MultipleObjectsReturned</a>
+</li>
+      <li><a href="bitrixapp.html#bitrixapp.admin.LeadAdmin">LeadAdmin (класс в bitrixapp.admin)</a>
+</li>
+      <li><a href="bitrixapp.html#bitrixapp.models.Task.leads">leads (атрибут bitrixapp.models.Task)</a>
+</li>
+      <li><a href="bitrixapp.html#bitrixapp.models.LeadUserField">LeadUserField (класс в bitrixapp.models)</a>
+</li>
+      <li><a href="bitrixapp.html#bitrixapp.models.LeadUserField.DoesNotExist">LeadUserField.DoesNotExist</a>
+</li>
+      <li><a href="bitrixapp.html#bitrixapp.models.LeadUserField.MultipleObjectsReturned">LeadUserField.MultipleObjectsReturned</a>
+</li>
+      <li><a href="bitrixapp.html#bitrixapp.admin.LeadUserFieldAdmin">LeadUserFieldAdmin (класс в bitrixapp.admin)</a>
+</li>
+      <li><a href="bitrixapp.html#bitrixapp.models.BaseDealUserField.list">list (атрибут bitrixapp.models.BaseDealUserField)</a>
+
+      <ul>
+        <li><a href="bitrixapp.html#bitrixapp.models.BaseLeadUserField.list">(атрибут bitrixapp.models.BaseLeadUserField)</a>
+</li>
+      </ul></li>
       <li><a href="bitrixapp.html#bitrixapp.admin.BitrixUserAdmin.list_display">list_display (атрибут bitrixapp.admin.BitrixUserAdmin)</a>
 
       <ul>
@@ -1151,6 +1205,10 @@
         <li><a href="bitrixapp.html#bitrixapp.admin.DepartmentAdmin.list_display">(атрибут bitrixapp.admin.DepartmentAdmin)</a>
 </li>
         <li><a href="bitrixapp.html#bitrixapp.admin.DiffAdmin.list_display">(атрибут bitrixapp.admin.DiffAdmin)</a>
+</li>
+        <li><a href="bitrixapp.html#bitrixapp.admin.LeadAdmin.list_display">(атрибут bitrixapp.admin.LeadAdmin)</a>
+</li>
+        <li><a href="bitrixapp.html#bitrixapp.admin.LeadUserFieldAdmin.list_display">(атрибут bitrixapp.admin.LeadUserFieldAdmin)</a>
 </li>
         <li><a href="bitrixapp.html#bitrixapp.admin.LoggingAdmin.list_display">(атрибут bitrixapp.admin.LoggingAdmin)</a>
 </li>
@@ -1228,6 +1286,10 @@
 </li>
         <li><a href="bitrixapp.html#bitrixapp.admin.DiffAdmin.media">(bitrixapp.admin.DiffAdmin property)</a>
 </li>
+        <li><a href="bitrixapp.html#bitrixapp.admin.LeadAdmin.media">(bitrixapp.admin.LeadAdmin property)</a>
+</li>
+        <li><a href="bitrixapp.html#bitrixapp.admin.LeadUserFieldAdmin.media">(bitrixapp.admin.LeadUserFieldAdmin property)</a>
+</li>
         <li><a href="bitrixapp.html#bitrixapp.admin.LoggingAdmin.media">(bitrixapp.admin.LoggingAdmin property)</a>
 </li>
         <li><a href="bitrixapp.html#bitrixapp.admin.RequisiteAdmin.media">(bitrixapp.admin.RequisiteAdmin property)</a>
@@ -1302,6 +1364,8 @@
 </li>
         <li><a href="bitrixapp.html#bitrixapp.models.BaseDepartment.name">(атрибут bitrixapp.models.BaseDepartment)</a>
 </li>
+        <li><a href="bitrixapp.html#bitrixapp.models.BaseLead.name">(атрибут bitrixapp.models.BaseLead)</a>
+</li>
         <li><a href="bitrixapp.html#bitrixapp.models.BaseProduct.name">(атрибут bitrixapp.models.BaseProduct)</a>
 </li>
         <li><a href="bitrixapp.html#bitrixapp.models.BaseRequisite.name">(атрибут bitrixapp.models.BaseRequisite)</a>
@@ -1339,6 +1403,10 @@
         <li><a href="bitrixapp.html#bitrixapp.models.Department.objects">(атрибут bitrixapp.models.Department)</a>
 </li>
         <li><a href="bitrixapp.html#bitrixapp.models.Diff.objects">(атрибут bitrixapp.models.Diff)</a>
+</li>
+        <li><a href="bitrixapp.html#bitrixapp.models.Lead.objects">(атрибут bitrixapp.models.Lead)</a>
+</li>
+        <li><a href="bitrixapp.html#bitrixapp.models.LeadUserField.objects">(атрибут bitrixapp.models.LeadUserField)</a>
 </li>
         <li><a href="bitrixapp.html#bitrixapp.models.Logging.objects">(атрибут bitrixapp.models.Logging)</a>
 </li>
@@ -1396,7 +1464,11 @@
       <li><a href="bitrixapp.html#bitrixapp.models.BaseBitrixUser.personal_phone">personal_phone (атрибут bitrixapp.models.BaseBitrixUser)</a>
 </li>
       <li><a href="bitrixapp.html#bitrixapp.models.BaseContact.phone">phone (атрибут bitrixapp.models.BaseContact)</a>
+
+      <ul>
+        <li><a href="bitrixapp.html#bitrixapp.models.BaseLead.phone">(атрибут bitrixapp.models.BaseLead)</a>
 </li>
+      </ul></li>
       <li><a href="bitrixapp.sync.html#bitrixapp.sync.fields.PhoneField">PhoneField (класс в bitrixapp.sync.fields)</a>
 </li>
       <li><a href="bitrixapp.sync.html#bitrixapp.sync.fields.PhoneMultiField">PhoneMultiField (класс в bitrixapp.sync.fields)</a>
@@ -1578,6 +1650,8 @@
 </li>
         <li><a href="bitrixapp.html#bitrixapp.admin.DiffAdmin.search_fields">(атрибут bitrixapp.admin.DiffAdmin)</a>
 </li>
+        <li><a href="bitrixapp.html#bitrixapp.admin.LeadAdmin.search_fields">(атрибут bitrixapp.admin.LeadAdmin)</a>
+</li>
         <li><a href="bitrixapp.html#bitrixapp.admin.LoggingAdmin.search_fields">(атрибут bitrixapp.admin.LoggingAdmin)</a>
 </li>
         <li><a href="bitrixapp.html#bitrixapp.admin.RequisiteAdmin.search_fields">(атрибут bitrixapp.admin.RequisiteAdmin)</a>
@@ -1592,6 +1666,10 @@
       <li><a href="bitrixapp.html#bitrixapp.models.BaseBitrixUser.second_name">second_name (атрибут bitrixapp.models.BaseBitrixUser)</a>
 
       <ul>
+        <li><a href="bitrixapp.html#bitrixapp.models.BaseContact.second_name">(атрибут bitrixapp.models.BaseContact)</a>
+</li>
+        <li><a href="bitrixapp.html#bitrixapp.models.BaseLead.second_name">(атрибут bitrixapp.models.BaseLead)</a>
+</li>
         <li><a href="bitrixapp.html#bitrixapp.models.BaseRequisite.second_name">(атрибут bitrixapp.models.BaseRequisite)</a>
 </li>
       </ul></li>
@@ -1641,14 +1719,14 @@
 </li>
       <li><a href="bitrixapp.html#bitrixapp.models.BaseDealCategory.status_entity_id">status_entity_id (атрибут bitrixapp.models.BaseDealCategory)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="bitrixapp.html#bitrixapp.models.BaseStatus.status_id">status_id (атрибут bitrixapp.models.BaseStatus)</a>
 
       <ul>
         <li><a href="bitrixapp.html#bitrixapp.models.Deal.status_id">(атрибут bitrixapp.models.Deal)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="bitrixapp.html#bitrixapp.admin.StatusAdmin">StatusAdmin (класс в bitrixapp.admin)</a>
 </li>
       <li><a href="bitrixapp.html#bitrixapp.models.BitrixUser.subordinate_departments">subordinate_departments (атрибут bitrixapp.models.BitrixUser)</a>
@@ -1749,8 +1827,6 @@
 </li>
       <li><a href="bitrixapp.html#bitrixapp.models.WebhookLock.task_id">task_id (атрибут bitrixapp.models.WebhookLock)</a>
 </li>
-      <li><a href="bitrixapp.sync.html#bitrixapp.sync.base.BaseSync.task_list_api">task_list_api() (метод bitrixapp.sync.base.BaseSync)</a>
-</li>
       <li><a href="bitrixapp.html#bitrixapp.admin.TaskAdmin">TaskAdmin (класс в bitrixapp.admin)</a>
 </li>
       <li><a href="bitrixapp.html#bitrixapp.models.Company.tasks">tasks (атрибут bitrixapp.models.Company)</a>
@@ -1759,6 +1835,8 @@
         <li><a href="bitrixapp.html#bitrixapp.models.Contact.tasks">(атрибут bitrixapp.models.Contact)</a>
 </li>
         <li><a href="bitrixapp.html#bitrixapp.models.Deal.tasks">(атрибут bitrixapp.models.Deal)</a>
+</li>
+        <li><a href="bitrixapp.html#bitrixapp.models.Lead.tasks">(атрибут bitrixapp.models.Lead)</a>
 </li>
         <li><a href="bitrixapp.html#bitrixapp.models.Task.tasks">(атрибут bitrixapp.models.Task)</a>
 </li>
@@ -1777,10 +1855,10 @@
         <li><a href="bitrixapp.html#bitrixapp.views.ProviderListView.template_name">(атрибут bitrixapp.views.ProviderListView)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="bitrixapp.tests.html#bitrixapp.tests.test_views.ViewsTest.test_bitrix_views">test_bitrix_views() (метод bitrixapp.tests.test_views.ViewsTest)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="bitrixapp.tests.html#bitrixapp.tests.test_sync.BitrixappSyncTestCase.test_boolean_field">test_boolean_field() (метод bitrixapp.tests.test_sync.BitrixappSyncTestCase)</a>
 </li>
       <li><a href="bitrixapp.tests.html#bitrixapp.tests.test_sync.BitrixappSyncTestCase.test_crm_contact_diff">test_crm_contact_diff() (метод bitrixapp.tests.test_sync.BitrixappSyncTestCase)</a>
@@ -1805,6 +1883,8 @@
         <li><a href="bitrixapp.html#bitrixapp.models.BaseCompany.title">(атрибут bitrixapp.models.BaseCompany)</a>
 </li>
         <li><a href="bitrixapp.html#bitrixapp.models.BaseDeal.title">(атрибут bitrixapp.models.BaseDeal)</a>
+</li>
+        <li><a href="bitrixapp.html#bitrixapp.models.BaseLead.title">(атрибут bitrixapp.models.BaseLead)</a>
 </li>
         <li><a href="bitrixapp.html#bitrixapp.models.BaseTask.title">(атрибут bitrixapp.models.BaseTask)</a>
 </li>
@@ -1843,20 +1923,22 @@
         <li><a href="bitrixapp.html#bitrixapp.models.BitrixUser.user">(атрибут bitrixapp.models.BitrixUser)</a>
 </li>
       </ul></li>
-      <li><a href="bitrixapp.sync.html#bitrixapp.sync.base.BaseSync.user_department_list_api">user_department_list_api() (метод bitrixapp.sync.base.BaseSync)</a>
-</li>
       <li><a href="bitrixapp.html#bitrixapp.models.BitrixUser.user_id">user_id (атрибут bitrixapp.models.BitrixUser)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="bitrixapp.html#bitrixapp.bitrix24.PlacementMixin.user_token">user_token (атрибут bitrixapp.bitrix24.PlacementMixin)</a>
 
       <ul>
         <li><a href="bitrixapp.html#bitrixapp.bitrix24.UserTokenMixin.user_token">(атрибут bitrixapp.bitrix24.UserTokenMixin)</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="bitrixapp.html#bitrixapp.models.BaseDealUserField.user_type_id">user_type_id (атрибут bitrixapp.models.BaseDealUserField)</a>
+
+      <ul>
+        <li><a href="bitrixapp.html#bitrixapp.models.BaseLeadUserField.user_type_id">(атрибут bitrixapp.models.BaseLeadUserField)</a>
 </li>
+      </ul></li>
       <li><a href="bitrixapp.html#bitrixapp.bitrix24.UserFieldMixin">UserFieldMixin (класс в bitrixapp.bitrix24)</a>
 </li>
       <li><a href="bitrixapp.html#bitrixapp.bitrix24.UserTokenMixin">UserTokenMixin (класс в bitrixapp.bitrix24)</a>
