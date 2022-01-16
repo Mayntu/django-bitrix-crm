@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from .api_mixins import CrmApiMixin
 from .base import BaseSync
 from .fields import CharField, EmailMultiField, PhoneMultiField
 from ..models import Contact
@@ -20,7 +21,7 @@ class SyncContactSerializer(serializers.ModelSerializer):
         fields = ['ID', 'NAME', 'SECOND_NAME', 'LAST_NAME', 'PHONE', 'EMAIL']
 
 
-class SyncContact(BaseSync):
+class SyncContact(CrmApiMixin, BaseSync):
     model = Contact
     serializer = SyncContactSerializer
     api_method_list = 'crm.contact.list'

@@ -5,6 +5,7 @@ from oauth_client.models import Integration
 from rest_framework import serializers
 from rest_framework.fields import IntegerField
 
+from .api_mixins import TasksApiMixin
 from ..models import Task
 from .base import BaseSync
 from .fields import DateTimeField
@@ -33,7 +34,7 @@ class SyncTaskSerializer(serializers.ModelSerializer):
         ]
 
 
-class SyncTask(BaseSync):
+class SyncTask(TasksApiMixin, BaseSync):
     model = Task
     serializer = SyncTaskSerializer
     api_method_list = 'tasks.task.list'

@@ -7,6 +7,7 @@ from oauth_client.models import Integration
 from rest_framework import serializers
 
 from . import sync_from_integration
+from .api_mixins import CrmApiMixin
 from .base import BaseSync, sync_from_local
 from .fields import BooleanField, CharField, DateTimeField
 from ..bitrix24 import get_api
@@ -36,7 +37,7 @@ class SyncDealSerializer(serializers.ModelSerializer):
         ]
 
 
-class SyncDeal(BaseSync):
+class SyncDeal(CrmApiMixin, BaseSync):
     model = Deal
     serializer = SyncDealSerializer
     api_method_list = 'crm.deal.list'

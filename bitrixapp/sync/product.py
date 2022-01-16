@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from .api_mixins import CrmApiMixin
 from .base import BaseSync
 from .fields import BooleanField, CharField
 from ..models import DealProductRows, Product
@@ -24,7 +25,7 @@ class SyncProductSerializer(serializers.ModelSerializer):
         ]
 
 
-class SyncProduct(BaseSync):
+class SyncProduct(CrmApiMixin, BaseSync):
     model = Product
     serializer = SyncProductSerializer
     api_method_list = 'crm.product.list'

@@ -6,6 +6,7 @@ from django.db.models import Model
 from oauth_client.models import Integration
 from rest_framework import serializers
 
+from .api_mixins import UserDepartmentApiMixin
 from .base import BaseSync
 from .fields import BooleanField, CharField, PhoneField
 from ..models import BitrixUser
@@ -58,7 +59,7 @@ class SyncBitrixUserSerializer(serializers.ModelSerializer):
         ]
 
 
-class SyncBitrixUser(BaseSync):
+class SyncBitrixUser(UserDepartmentApiMixin, BaseSync):
     model = BitrixUser
     serializer = SyncBitrixUserSerializer
     api_method_list = 'user.get'

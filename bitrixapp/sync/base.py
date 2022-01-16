@@ -7,7 +7,6 @@ from django.utils.module_loading import import_string
 from oauth_client.models import Integration
 from rest_framework import serializers
 
-from bitrixapp.bitrix24 import get_api, Bitrix24
 from bitrixapp.config import SyncConfig
 from bitrixapp.models import Diff
 from bitrixapp.utils import report
@@ -81,90 +80,16 @@ class BaseSync:
 
     def from_integration(self, integration: Integration, **kwargs) -> None:
         """
-        Принимает необязательный аргумент ``extra_filter`` для дополнительной
-        фильтрации. Фильтрация по ``ID`` (кроме ``>ID``) пока не
-        поддерживается и может привести к непредсказуемым последствиям.
+        Запрашивает из битрикса все объекты по интеграции
         """
-        api = get_api(integration=integration)
-        if self.api_method_list in ['user.get', 'department.get']:
-            self.user_department_list_api(integration, api, **kwargs)
-        elif self.api_method_list in ['tasks.task.list']:
-            self.task_list_api(integration, api, **kwargs)
-        elif self.api_method_list.startswith('crm.'):
-            if self.api_method_list.endswith('.userfield.list'):
-                self.crm_userfield_list_api(integration, api, **kwargs)
-            else:
-                self.crm_list_api(integration, api, **kwargs)
-        else:
-            raise NotImplementedError()
+        raise NotImplementedError()
 
-    def user_department_list_api(self, integration: Integration,
-                                 api: Bitrix24, **kwargs) -> None:
-        params = {
-            'sort': 'ID',
-            'order': 'ASC',
-            'start': 0,
-        }
-        while True:
-            response = api.call(self.api_method_list, params=params)
-            result = response.get('result', [])
-            for raw_data in result:
-                self.from_raw_data(integration, raw_data, **kwargs)
-            if 'next' in response:
-                params['start'] = response['next']
-            else:
-                break
-
-    def task_list_api(self, integration: Integration,
-                      api: Bitrix24, **kwargs) -> None:
-        filter_ = {'>ID': 0}
-        filter_.update(kwargs.pop('extra_filter', {}))
-        params = {
-            'order': {'ID': 'ASC'},
-            'filter': filter_,
-            'select': self.get_fields_to_select(),
-            'start': -1,
-        }
-        while True:
-            response = api.call(self.api_method_list, params=params)
-            result = response.get('result', {}).get('tasks', [])
-            for raw_data in result:
-                self.from_raw_data(integration, raw_data, **kwargs)
-            if result:
-                params['filter']['>ID'] = result[-1]['id']
-            else:
-                break
-
-    def crm_userfield_list_api(self, integration: Integration,
-                               api: Bitrix24, **kwargs) -> None:
-        """Поля отдаются без пагинации"""
-        params = {
-            'order': {'SORT': 'ASC'},
-        }
-        response = api.call(self.api_method_list, params=params)
-        result = response.get('result', [])
-        for raw_data in result:
-            self.from_raw_data(integration, raw_data, **kwargs)
-
-    def crm_list_api(self, integration: Integration,
-                     api: Bitrix24, **kwargs) -> None:
-        filter_ = {'>ID': 0}
-        filter_.update(kwargs.pop('extra_filter', {}))
-        params = {
-            'order': {'ID': 'ASC'},
-            'filter': filter_,
-            'select': self.get_fields_to_select(),
-            'start': -1,
-        }
-        while True:
-            response = api.call(self.api_method_list, params=params)
-            result = response.get('result', [])
-            for raw_data in result:
-                self.from_raw_data(integration, raw_data, **kwargs)
-            if result:
-                params['filter']['>ID'] = result[-1]['ID']
-            else:
-                break
+    def from_external_id(self, integration: Integration, external_id: int,
+                         **kwargs) -> Tuple[Optional[Model], Optional[bool]]:
+        """
+        Запрашивает из битрикса объект по интеграции и внешнему id
+        """
+        raise NotImplementedError()
 
     def from_webhook(self, integration: Integration, event: str,
                      external_id: int) -> None:
@@ -174,41 +99,6 @@ class BaseSync:
         else:
             self.from_external_id(integration=integration,
                                   external_id=external_id)
-
-    def from_external_id(self, integration: Integration, external_id: int,
-                         **kwargs) -> Tuple[Optional[Model], Optional[bool]]:
-        """
-        Запрашивает из битрикса объект по интеграции и внешнему id
-        """
-        api = get_api(integration=integration)
-        params = {}
-        if self.api_method_get == 'sonet_group.get':
-            params['FILTER'] = {'ID': external_id}
-        elif self.api_method_get == 'tasks.task.get':
-            params['taskId'] = external_id
-            params['select'] = self.get_fields_to_select()
-        else:
-            params['ID'] = external_id
-        response = api.call(self.api_method_get, params=params)
-        result = response.get('result')
-        if not result:
-            return None, None
-
-        raw_data = result
-        if self.api_method_get == 'tasks.task.get':
-            raw_data = result.get('task')
-
-        if self.api_method_get == self.api_method_list and \
-                isinstance(raw_data, list) and \
-                len(raw_data):
-            raw_data = raw_data[0]
-
-        if raw_data:
-            instance, created = self.from_raw_data(
-                integration=integration, raw_data=raw_data, **kwargs)
-            return instance, created
-        else:
-            return None, None
 
     def from_local(self, integration: Integration, external_id: int
                    ) -> Optional[Model]:

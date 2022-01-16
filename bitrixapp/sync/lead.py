@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from .api_mixins import CrmApiMixin
 from .base import BaseSync
 from .fields import CharField, EmailMultiField, PhoneMultiField
 from ..models import Lead
@@ -24,7 +25,7 @@ class SyncLeadSerializer(serializers.ModelSerializer):
         ]
 
 
-class SyncLead(BaseSync):
+class SyncLead(CrmApiMixin, BaseSync):
     model = Lead
     serializer = SyncLeadSerializer
     api_method_list = 'crm.lead.list'

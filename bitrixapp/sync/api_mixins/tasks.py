@@ -1,0 +1,43 @@
+from typing import Tuple, Optional
+
+from django.db.models import Model
+from oauth_client.models import Integration
+
+from bitrixapp.bitrix24 import get_api
+
+
+class TasksApiMixin:
+    def from_integration(self, integration: Integration, **kwargs) -> None:
+        api = get_api(integration=integration)
+        filter_ = {'>ID': 0}
+        filter_.update(kwargs.pop('extra_filter', {}))
+        params = {
+            'order': {'ID': 'ASC'},
+            'filter': filter_,
+            'select': self.get_fields_to_select(),
+            'start': -1,
+        }
+        while True:
+            response = api.call(self.api_method_list, params=params)
+            result = response.get('result', {}).get('tasks', [])
+            for raw_data in result:
+                self.from_raw_data(integration, raw_data, **kwargs)
+            if result:
+                params['filter']['>ID'] = result[-1]['id']
+            else:
+                break
+
+    def from_external_id(self, integration: Integration, external_id: int,
+                         **kwargs) -> Tuple[Optional[Model], Optional[bool]]:
+        api = get_api(integration=integration)
+        params = {
+            'taskId': external_id,
+            'select': self.get_fields_to_select(),
+        }
+        response = api.call(self.api_method_get, params=params)
+        raw_data = response.get('result', {}).get('task')
+        if not raw_data:
+            return None, None
+
+        instance, created = self.from_raw_data(integration, raw_data, **kwargs)
+        return instance, created

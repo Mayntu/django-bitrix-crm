@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from .api_mixins import CrmApiMixin
 from .base import BaseSync
 from .fields import BooleanField, CharField
 from ..models import Status
@@ -21,7 +22,7 @@ class SyncStatusSerializer(serializers.ModelSerializer):
         ]
 
 
-class SyncStatus(BaseSync):
+class SyncStatus(CrmApiMixin, BaseSync):
     model = Status
     serializer = SyncStatusSerializer
     api_method_list = 'crm.status.list'

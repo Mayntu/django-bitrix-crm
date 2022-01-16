@@ -5,6 +5,7 @@ from django.db.models import Model
 from oauth_client.models import Integration
 from rest_framework import serializers
 
+from .api_mixins import CrmApiMixin
 from .base import BaseSync
 from .fields import BooleanField, CharField, DateTimeField, PhoneField
 from ..models import Requisite, Company, Contact, BaseRequisite
@@ -101,7 +102,7 @@ class SyncRequisiteSerializer(serializers.ModelSerializer):
         ]
 
 
-class SyncRequisite(BaseSync):
+class SyncRequisite(CrmApiMixin, BaseSync):
     model = Requisite
     serializer = SyncRequisiteSerializer
     api_method_list = 'crm.requisite.list'

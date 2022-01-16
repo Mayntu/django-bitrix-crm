@@ -2,6 +2,7 @@ from bitrixapp.sync.base import BaseSync
 from bitrixapp.sync.fields import CharField
 from rest_framework import serializers
 
+from .api_mixins import UserDepartmentApiMixin
 from ..models import Department
 
 
@@ -20,7 +21,7 @@ class SyncDepartmentSerializer(serializers.ModelSerializer):
         ]
 
 
-class SyncDepartment(BaseSync):
+class SyncDepartment(UserDepartmentApiMixin, BaseSync):
     model = Department
     serializer = SyncDepartmentSerializer
     api_method_get = 'department.get'

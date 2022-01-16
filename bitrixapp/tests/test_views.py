@@ -45,7 +45,7 @@ class ViewsTest(CeleryAlwaysEagerMixin, TransactionTestCase):
         }
         call_mock.side_effect = [
             {'result': {'ID': 1}},  # user.current
-            {'result': {'ID': 1, 'NAME': 'Тестовый'}},  # sync user in view
+            {'result': [{'ID': 1, 'NAME': 'Тестовый'}]},  # sync user in view
             {'result': {}},  # placement list
             {'result': {}},  # webhook list
             {'result': [{'ID': 1, 'NAME': 'Тестовый'}]},  # sync user in setup
@@ -72,7 +72,7 @@ class ViewsTest(CeleryAlwaysEagerMixin, TransactionTestCase):
         }
         call_mock.side_effect = [
             {'result': {'ID': 1}},  # user.current
-            {'result': {'ID': 1, 'NAME': 'Тестовый'}},  # sync user in view
+            {'result': [{'ID': 1, 'NAME': 'Тестовый'}]},  # sync user in view
         ]
         response = http_bitrix.post(url, data=data)
         self.assertEqual(response.status_code, 302)
