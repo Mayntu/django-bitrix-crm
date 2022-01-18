@@ -318,7 +318,10 @@ class WebhookView(LoggingMixin, APIView):
             return int(webhook_data['data']['ID'])
         # crm
         if 'FIELDS' in webhook_data['data']:
-            return int(webhook_data['data']['FIELDS']['ID'])
+            if isinstance(webhook_data['data']['FIELDS']['ID'], str):
+                if webhook_data['data']['FIELDS']['ID'].isdigit():
+                    return int(webhook_data['data']['FIELDS']['ID'])
+            return webhook_data['data']['FIELDS']['ID']
         # task
         for key in ['FIELDS_BEFORE', 'FIELDS_AFTER']:
             try:

@@ -163,6 +163,8 @@ BITRIXAPP_CONFIG = BitrixappConfig(
             synchronizer='bitrixapp.sync.company.SyncCompany'),
         crm_contact=SyncConfig(
             synchronizer='bitrixapp.sync.contact.SyncContact'),
+        crm_currency=SyncConfig(
+            synchronizer='bitrixapp.sync.currency.SyncCurrency'),
         crm_measure=SyncConfig(
             synchronizer='bitrixapp.sync.measure.SyncMeasure'),
         crm_product=SyncConfig(
@@ -244,5 +246,12 @@ BITRIXAPP_CONFIG = BitrixappConfig(
                       sync_entity='task'),
         WebhookConfig(event='onTaskDelete',
                       sync_entity='task'),
+        
+        WebhookConfig(event='onCrmCurrencyAdd',
+                      sync_entity='crm_currency'),
+        WebhookConfig(event='onCrmCurrencyUpdate',
+                      sync_entity='crm_currency'),
+        WebhookConfig(event='onCrmCurrencyDelete',
+                      sync_entity='crm_currency'),
     ],
 )

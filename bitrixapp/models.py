@@ -318,7 +318,7 @@ class WebhookLock(models.Model):
         'oauth_client.Integration', on_delete=models.CASCADE, related_name='+')
 
     event = models.CharField(max_length=64)
-    entity_id = models.IntegerField()
+    entity_id = models.CharField(max_length=64)
 
     task_eta = models.DateTimeField()
     task_id = models.UUIDField(blank=True, null=True)
@@ -468,3 +468,29 @@ class Task(BaseTask):
 
     def __str__(self):
         return f'{self.integration} {self.bx_id} {self.title}'
+
+
+class BaseCurrency(BaseBitrixModel):
+    bx_id = models.CharField(
+        'Код валюты', max_length=257, blank=True, null=True)
+    amount_cnt = models.IntegerField('Номинал', blank=True, null=True)
+    amount = models.DecimalField(
+        verbose_name='Курс обмена', max_digits=32, decimal_places=2,
+        blank=True, null=True, default=None)
+    full_name = models.CharField(
+        'Название', max_length=257, blank=True, null=True)
+    format_string = models.CharField(
+        'Строка формата для вывода валюты', max_length=257,
+        blank=True, null=True)
+    base = models.BooleanField(blank=True, null=True)
+
+    class Meta(BaseBitrixModel.Meta):
+        abstract = True
+
+    def __str__(self):
+        return f'{self.integration} {self.bx_id} {self.full_name}'
+
+
+class Currency(BaseCurrency):
+    class Meta(BaseCurrency.Meta):
+        pass
