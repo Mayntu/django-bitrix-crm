@@ -1,7 +1,6 @@
-
 from rest_framework import serializers
 
-from .api_mixins import CrmCurrencyApiMixin
+from .api_mixins import CrmSimpleApiMixin
 from .base import BaseSync
 from .fields import CharField, BooleanField
 from ..models import Currency
@@ -22,7 +21,7 @@ class SyncCurrencySerializer(serializers.ModelSerializer):
                   'FULL_NAME', 'FORMAT_STRING', 'BASE']
 
 
-class SyncCurrency(CrmCurrencyApiMixin, BaseSync):
+class SyncCurrency(CrmSimpleApiMixin, BaseSync):
     model = Currency
     serializer = SyncCurrencySerializer
     api_method_list = 'crm.currency.list'

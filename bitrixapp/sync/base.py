@@ -12,6 +12,8 @@ from bitrixapp.models import Diff
 from bitrixapp.utils import report
 
 
+# TODO начали появляться сущности со строковым bx_id, подумать над хинтами
+#  и конвертацией
 class BaseSync:
     """
     Суть ниженаписанного в разделении процесса синхронизации на этапы.
@@ -120,13 +122,14 @@ class BaseSync:
             # послать со всеми проблемными полями
             refined_data = raw_data.copy()
             for field_name in serializer.errors.keys():
-                field = serializer.fields[field_name]
-                if not field.required:
-                    refined_data.pop(field_name, None)
-                elif field.allow_null:
-                    refined_data[field_name] = None
-                elif getattr(field, 'allow_blank', False):
-                    refined_data[field_name] = ''
+                if field_name in serializer.fields:
+                    field = serializer.fields[field_name]
+                    if not field.required:
+                        refined_data.pop(field_name, None)
+                    elif field.allow_null:
+                        refined_data[field_name] = None
+                    elif getattr(field, 'allow_blank', False):
+                        refined_data[field_name] = ''
 
             serializer = self.serializer(data=refined_data)
             if not serializer.is_valid():
@@ -156,7 +159,8 @@ class BaseSync:
 
         related_object = getattr(instance, field_name, None)
         related_external_id = getattr(related_object, 'bx_id', None)
-        if external_id is None:
+        # TODO подумать насчёт 0 (теоретически может указывать на дефолт)
+        if external_id in ['', None]:
             if related_object:
                 setattr(instance, field_name, None)
                 instance.save(update_fields=[field_name])

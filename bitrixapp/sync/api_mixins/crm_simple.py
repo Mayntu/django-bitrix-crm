@@ -6,9 +6,9 @@ from oauth_client.models import Integration
 from bitrixapp.bitrix24 import get_api
 
 
-class CrmUserfieldApiMixin:
+class CrmSimpleApiMixin:
     def from_integration(self, integration: Integration, **kwargs) -> None:
-        """Поля отдаются без пагинации"""
+        """Пагинация, выбор полей и фильтрация не поддерживается"""
         api = get_api(integration=integration)
         params = {
             'order': {'SORT': 'ASC'},

@@ -28,7 +28,8 @@ class SyncDealSerializer(serializers.ModelSerializer):
     COMPANY_ID = serializers.IntegerField(
         source='company.bx_id', allow_null=True)
     STAGE_ID = CharField(source='status.status_id', allow_blank=True)
-    CURRENCY_ID = CharField(source='currency.bx_id', allow_blank=True)
+    CURRENCY_ID = CharField(
+        source='currency.bx_id', allow_blank=True)
 
     class Meta:
         model = Deal
@@ -44,19 +45,19 @@ class SyncDeal(CrmApiMixin, BaseSync):
     api_method_list = 'crm.deal.list'
     api_method_get = 'crm.deal.get'
 
-    def from_valid_data(self, integration: Integration, valid_data: Dict
-                        ) -> Tuple[models.Model, bool]:
+    def from_valid_data(self, integration: Integration, valid_data: Dict,
+                        **kwargs) -> Tuple[models.Model, bool]:
         category_external_id = valid_data.pop('category', {}).get('bx_id')
         company_external_id = valid_data.pop('company', {}).get('bx_id')
-        currency_id = valid_data.pop('currency', {})
+        currency_external_id = valid_data.pop('currency', {}).get('bx_id')
         status_id = valid_data.pop('status', {}).get('status_id', '')
         deal, deal_created = super().from_valid_data(integration, valid_data)
         self.attach_category(integration, deal, category_external_id)
         self.attach_company(integration, deal, company_external_id)
+        self.attach_currency(integration, deal, currency_external_id)
         self.attach_contacts(integration, deal)
         self.attach_products(integration, deal)
         self.attach_status(integration, deal, status_id)
-        self.attach_currency(integration, deal, currency_id)
         return deal, deal_created
 
     def attach_category(self, integration: Integration, deal: Deal,
@@ -161,8 +162,8 @@ class SyncDeal(CrmApiMixin, BaseSync):
                 else:
                     raise ValidationError(str(serializer.errors))
 
-    def attach_currency(self, integration: Integration,
-                        deal: Deal, currency_id: str) -> None:
+    def attach_currency(self, integration: Integration, deal: Deal,
+                        currency_external_id: str) -> None:
         self.attach_related(
             integration=integration, instance=deal, field_name='currency',
-            entity='crm.currency', external_id=currency_id)
+            entity='crm.currency', external_id=currency_external_id)

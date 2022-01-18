@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .api_mixins import CrmUserfieldApiMixin
+from .api_mixins import CrmSimpleApiMixin
 from .base import BaseSync
 from .fields import CharField
 from ..models import LeadUserField
@@ -17,7 +17,7 @@ class SyncLeadUserFieldSerializer(serializers.ModelSerializer):
         fields = ['ID', 'FIELD_NAME', 'USER_TYPE_ID', 'LIST']
 
 
-class SyncLeadUserField(CrmUserfieldApiMixin, BaseSync):
+class SyncLeadUserField(CrmSimpleApiMixin, BaseSync):
     model = LeadUserField
     serializer = SyncLeadUserFieldSerializer
     api_method_list = 'crm.lead.userfield.list'

@@ -181,6 +181,8 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
             {'result': 'DEAL_STAGE'},
             # company
             {'result': {'ID': 1, 'TITLE': 'test'}},
+            # currency
+            {'result': {'CURRENCY': 'RUB'}},
             # contacts
             {'result': [{'CONTACT_ID': 1}]},
             # products
@@ -199,6 +201,7 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
             'CLOSED': 'N',
             'CATEGORY_ID': '1',
             'COMPANY_ID': '1',
+            'CURRENCY_ID': 'RUB',
             'STAGE_ID': '',
         }
         instance, created = syncronizer.from_raw_data(
@@ -214,6 +217,8 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
             instance.category.status_entity_id, 'DEAL_STAGE')
         self.assertEqual(
             instance.company.bx_id, int(raw_data['COMPANY_ID']))
+        self.assertEqual(
+            instance.currency.bx_id, raw_data['CURRENCY_ID'])
         self.assertEqual(
             instance.contacts.first(), contact)
 
@@ -388,6 +393,7 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
             'CATEGORY_ID': None,
             'COMPANY_ID': None,
             'STAGE_ID': '',
+            'CURRENCY_ID': '',
         }
         syncronizer.from_raw_data(integration=integration, raw_data=raw_data)
 
@@ -403,6 +409,7 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
             'CATEGORY_ID': None,
             'COMPANY_ID': None,
             'STAGE_ID': '',
+            'CURRENCY_ID': '',
         }
         syncronizer.from_raw_data(integration=integration, raw_data=raw_data)
 
@@ -459,6 +466,10 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
                             'old': None
                         },
                         'CLOSEDATE': {
+                            'new': '',
+                            'old': None
+                        },
+                        'CURRENCY_ID': {
                             'new': '',
                             'old': None
                         },

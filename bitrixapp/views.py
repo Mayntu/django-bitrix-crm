@@ -276,7 +276,7 @@ class WebhookView(LoggingMixin, APIView):
             return Response({'status': 'ok'})
 
         event = webhook_data['event'].upper()
-        entity_id = self.get_entity_id(webhook_data=webhook_data)
+        entity_id = self.get_entity_id(webhook_data=webhook_data).strip()
 
         parsed_data = {
             'integration_id': integration.id,
@@ -309,23 +309,20 @@ class WebhookView(LoggingMixin, APIView):
 
         return Response({'status': 'ok'})
 
-    def get_entity_id(self, webhook_data: dict) -> int:
+    def get_entity_id(self, webhook_data: dict) -> str:
         # calendar
         if 'id' in webhook_data['data']:
-            return int(webhook_data['data']['id'])
+            return str(webhook_data['data']['id'])
         # user
         if 'ID' in webhook_data['data']:
-            return int(webhook_data['data']['ID'])
+            return str(webhook_data['data']['ID'])
         # crm
         if 'FIELDS' in webhook_data['data']:
-            if isinstance(webhook_data['data']['FIELDS']['ID'], str):
-                if webhook_data['data']['FIELDS']['ID'].isdigit():
-                    return int(webhook_data['data']['FIELDS']['ID'])
-            return webhook_data['data']['FIELDS']['ID']
+            return str(webhook_data['data']['FIELDS']['ID'])
         # task
         for key in ['FIELDS_BEFORE', 'FIELDS_AFTER']:
             try:
-                return int(webhook_data['data'][key]['ID'])
+                return str(webhook_data['data'][key]['ID'])
             except (KeyError, TypeError):
                 continue
         raise NotImplementedError()

@@ -31,9 +31,11 @@ def sync_from_all_integrations_task(entity: str) -> None:
 
 
 @shared_task
-def process_webhook_task(integration_id: int, event: str, entity_id: int
+def process_webhook_task(integration_id: int, event: str, entity_id: str
                          ) -> None:
     integration = Integration.objects.get(id=integration_id)
+    if entity_id.isdigit():
+        entity_id = int(entity_id)
 
     for webhook_config in settings.BITRIXAPP_CONFIG.webhooks:
         if webhook_config.event.casefold() == event.casefold():

@@ -188,6 +188,8 @@ class Deal(BaseDeal):
         through='bitrixapp.DealProductRows', blank=True)
     status = models.ForeignKey(
         'bitrixapp.Status', on_delete=models.SET_NULL, blank=True, null=True)
+    currency = models.ForeignKey(
+        'bitrixapp.Currency', on_delete=models.SET_NULL, blank=True, null=True)
 
     class Meta(BaseDeal.Meta):
         pass
@@ -472,16 +474,17 @@ class Task(BaseTask):
 
 class BaseCurrency(BaseBitrixModel):
     bx_id = models.CharField(
-        'Код валюты', max_length=257, blank=True, null=True)
-    amount_cnt = models.IntegerField('Номинал', blank=True, null=True)
+        verbose_name='Код валюты', max_length=16)
+    amount_cnt = models.IntegerField(
+        verbose_name='Номинал', blank=True, null=True)
     amount = models.DecimalField(
-        verbose_name='Курс обмена', max_digits=32, decimal_places=2,
+        verbose_name='Курс обмена', max_digits=32, decimal_places=4,
         blank=True, null=True, default=None)
     full_name = models.CharField(
-        'Название', max_length=257, blank=True, null=True)
+        verbose_name='Название', max_length=257, blank=True)
     format_string = models.CharField(
-        'Строка формата для вывода валюты', max_length=257,
-        blank=True, null=True)
+        verbose_name='Строка формата для вывода валюты', max_length=16,
+        blank=True)
     base = models.BooleanField(blank=True, null=True)
 
     class Meta(BaseBitrixModel.Meta):
