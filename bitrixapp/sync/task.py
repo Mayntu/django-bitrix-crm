@@ -112,4 +112,4 @@ class SyncTask(TasksApiMixin, BaseSync):
 
         self.attach_related_many(
             integration=integration, instance=task, field_name='leads',
-            entity='crm_lead', external_ids=deals)
+            entity='crm_lead', external_ids=leads)
