@@ -161,8 +161,12 @@ BITRIXAPP_CONFIG = BitrixappConfig(
             synchronizer='bitrixapp.sync.lead_userfield.SyncLeadUserField'),
         crm_company=SyncConfig(
             synchronizer='bitrixapp.sync.company.SyncCompany'),
+        crm_company_userfield=SyncConfig(
+            synchronizer='bitrixapp.sync.company_userfield.SyncCompanyUserField'),
         crm_contact=SyncConfig(
             synchronizer='bitrixapp.sync.contact.SyncContact'),
+        crm_contact_userfield=SyncConfig(
+            synchronizer='bitrixapp.sync.contact_userfield.SyncContactUserField'),
         crm_currency=SyncConfig(
             synchronizer='bitrixapp.sync.currency.SyncCurrency'),
         crm_measure=SyncConfig(
@@ -188,6 +192,13 @@ BITRIXAPP_CONFIG = BitrixappConfig(
         WebhookConfig(event='onCrmCompanyUpdate',
                       sync_entity='crm_company'),
 
+        WebhookConfig(event='onCrmCompanyUserFieldAdd',
+                      sync_entity='crm_company_userfield'),
+        WebhookConfig(event='onCrmCompanyUserFieldSetEnumValues',
+                      sync_entity='crm_company_userfield'),
+        WebhookConfig(event='onCrmCompanyUserFieldUpdate',
+                      sync_entity='crm_company_userfield'),
+
         WebhookConfig(event='onCrmRequisiteAdd',
                       sync_entity='crm_requisite'),
         WebhookConfig(event='onCrmRequisiteUpdate',
@@ -197,6 +208,13 @@ BITRIXAPP_CONFIG = BitrixappConfig(
                       sync_entity='crm_contact'),
         WebhookConfig(event='onCrmContactUpdate',
                       sync_entity='crm_contact'),
+
+        WebhookConfig(event='onCrmContactUserFieldAdd',
+                      sync_entity='crm_contact_userfield'),
+        WebhookConfig(event='onCrmContactUserFieldSetEnumValues',
+                      sync_entity='crm_contact_userfield'),
+        WebhookConfig(event='onCrmContactUserFieldUpdate',
+                      sync_entity='crm_contact_userfield'),
 
         WebhookConfig(event='onCrmLeadAdd',
                       sync_entity='crm_lead'),

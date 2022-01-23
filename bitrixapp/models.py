@@ -19,6 +19,18 @@ class BaseBitrixModel(models.Model):
         unique_together = ['integration', 'bx_id']
 
 
+class BaseUserField(BaseBitrixModel):
+    list = models.JSONField(blank=True, default=list)
+    user_type_id = models.CharField(max_length=64)
+    field_name = models.CharField(max_length=64)
+
+    class Meta(BaseBitrixModel.Meta):
+        abstract = True
+
+    def __str__(self):
+        return f'{self.integration} {self.bx_id} {self.field_name}'
+
+
 class BaseDepartment(BaseBitrixModel):
     name = models.CharField(max_length=200, blank=True, null=True)
     
@@ -106,16 +118,9 @@ class Lead(BaseLead):
     pass
 
 
-class BaseLeadUserField(BaseBitrixModel):
-    field_name = models.CharField(max_length=64)
-    user_type_id = models.CharField(max_length=64)
-    list = models.JSONField(blank=True, default=list)
-
+class BaseLeadUserField(BaseUserField):
     class Meta(BaseBitrixModel.Meta):
         abstract = True
-
-    def __str__(self):
-        return f'{self.integration} {self.bx_id} {self.field_name}'
 
 
 class LeadUserField(BaseLeadUserField):
@@ -139,6 +144,16 @@ class Company(BaseCompany):
         pass
 
 
+class BaseCompanyUserField(BaseUserField):
+    class Meta(BaseBitrixModel.Meta):
+        abstract = True
+
+
+class CompanyUserField(BaseCompanyUserField):
+    class Meta(BaseCompanyUserField.Meta):
+        pass
+
+
 class BaseContact(BaseBitrixModel):
     name = models.CharField(max_length=255, blank=True)
     second_name = models.CharField(max_length=255, blank=True)
@@ -157,6 +172,16 @@ class BaseContact(BaseBitrixModel):
 class Contact(BaseContact):
 
     class Meta(BaseContact.Meta):
+        pass
+
+
+class BaseContactUserField(BaseUserField):
+    class Meta(BaseBitrixModel.Meta):
+        abstract = True
+
+
+class ContactUserField(BaseContactUserField):
+    class Meta(BaseContactUserField.Meta):
         pass
 
 
@@ -210,16 +235,9 @@ class DealContact(models.Model):
         return f'{self.deal} - {self.contact}'
 
 
-class BaseDealUserField(BaseBitrixModel):
-    field_name = models.CharField(max_length=64)
-    user_type_id = models.CharField(max_length=64)
-    list = models.JSONField(blank=True, default=list)
-
+class BaseDealUserField(BaseUserField):
     class Meta(BaseBitrixModel.Meta):
         abstract = True
-
-    def __str__(self):
-        return f'{self.integration} {self.bx_id} {self.field_name}'
 
 
 class DealUserField(BaseDealUserField):
