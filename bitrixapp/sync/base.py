@@ -152,10 +152,14 @@ class BaseSync:
             return None
 
     def attach_related(self, integration: Integration, instance: Model,
-                       field_name: str, entity: str, external_id: int) -> None:
+                       field_name: str, entity: str, external_id: int,
+                       save: bool = True) -> List[str]:
+        """
+        Возвращает список обновившихся полей
+        """
         related_model = self.get_related_model(field_name)
         if not related_model:
-            return
+            return []
 
         related_object = getattr(instance, field_name, None)
         related_external_id = getattr(related_object, 'bx_id', None)
@@ -163,14 +167,22 @@ class BaseSync:
         if external_id in ['', None]:
             if related_object:
                 setattr(instance, field_name, None)
-                instance.save(update_fields=[field_name])
+                update_fields = [field_name]
+                if save:
+                    instance.save(update_fields=update_fields)
+                return update_fields
         else:
             if related_external_id != external_id:
                 related_object, _ = get_or_sync(
                     entity=entity, integration=integration,
                     external_id=external_id)
                 setattr(instance, field_name, related_object)
-                instance.save(update_fields=[field_name])
+                update_fields = [field_name]
+                if save:
+                    instance.save(update_fields=update_fields)
+                return update_fields
+
+        return []
 
     def attach_related_many(self, integration: Integration,
                             instance: Model, field_name: str,

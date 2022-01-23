@@ -45,36 +45,52 @@ class SyncTask(TasksApiMixin, BaseSync):
         # возвращают в camelCase
         return ['*', 'UF_*'] + self.multifields
 
-    def from_valid_data(self, integration: Integration, valid_data: Dict
-                        ) -> Tuple[models.Model, bool]:
-
+    def from_valid_data(self, integration: Integration, valid_data: Dict,
+                        **kwargs) -> Tuple[models.Model, bool]:
         parent_bx_id = valid_data.pop('parentId')
         created_by_bx_id = valid_data.pop('createdBy')
         responsible_bx_id = valid_data.pop('responsibleId')
         accomplices = valid_data.pop('accomplices', [])
         crm_relations = valid_data.pop('crm_relations', [])
-        task, task_created = super().from_valid_data(integration, valid_data)
-        self.attach_parent(integration, task, parent_bx_id)
-        self.attach_creator(integration, task, created_by_bx_id)
-        self.attach_responsible(integration, task, responsible_bx_id)
+
+        task, task_created = super().from_valid_data(
+            integration, valid_data, **kwargs)
+
+        update_fields = []
+        update_fields += self.attach_parent(
+            integration, task, parent_bx_id, save=False)
+        update_fields += self.attach_creator(
+            integration, task, created_by_bx_id, save=False)
+        update_fields += self.attach_responsible(
+            integration, task, responsible_bx_id, save=False)
+        if update_fields:
+            task.save()
+
         self.attach_accomplices(integration, task, accomplices)
         self.attach_crm_relations(integration, task, crm_relations)
+
         return task, task_created
 
-    def attach_parent(self, integration, task, parent_id):
-        self.attach_related(
+    def attach_parent(self, integration, task, parent_id,
+                      save: bool = True) -> List[str]:
+        update_fields = self.attach_related(
             integration=integration, instance=task, field_name='parent',
-            entity='task', external_id=parent_id)
+            entity='task', external_id=parent_id, save=save)
+        return update_fields
 
-    def attach_creator(self, integration, task, bx_user_id):
-        self.attach_related(
+    def attach_creator(self, integration, task, bx_user_id,
+                       save: bool = True) -> List[str]:
+        update_fields = self.attach_related(
             integration=integration, instance=task, field_name='created_by',
-            entity='user', external_id=bx_user_id)
+            entity='user', external_id=bx_user_id, save=save)
+        return update_fields
 
-    def attach_responsible(self, integration, task, bx_user_id):
-        self.attach_related(
+    def attach_responsible(self, integration, task, bx_user_id,
+                           save: bool = True) -> List[str]:
+        update_fields = self.attach_related(
             integration=integration, instance=task, field_name='responsible',
-            entity='user', external_id=bx_user_id)
+            entity='user', external_id=bx_user_id, save=save)
+        return update_fields
 
     def attach_accomplices(self, integration, task, external_ids):
         self.attach_related_many(

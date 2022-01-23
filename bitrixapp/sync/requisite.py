@@ -108,16 +108,17 @@ class SyncRequisite(CrmApiMixin, BaseSync):
     api_method_list = 'crm.requisite.list'
     api_method_get = 'crm.requisite.get'
 
-    def from_valid_data(self, integration: Integration, valid_data: Dict
-                        ) -> Tuple[models.Model, bool]:
+    def from_valid_data(self, integration: Integration, valid_data: Dict,
+                        **kwargs) -> Tuple[models.Model, bool]:
         requisite, requisite_created = super().from_valid_data(
-            integration, valid_data)
+            integration, valid_data, **kwargs)
 
         if requisite.entity_type == requisite.EntityType.CONTACT:
             self.attach_contact(integration, requisite, requisite.entity_id)
             if requisite.contact:
                 requisite.company = None
                 requisite.save(update_fields=['company'])
+
         if requisite.entity_type == requisite.EntityType.COMPANY:
             self.attach_company(integration, requisite, requisite.entity_id)
             if requisite.company:

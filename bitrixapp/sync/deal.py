@@ -1,4 +1,4 @@
-from typing import Dict, Tuple
+from typing import Dict, Tuple, List
 from bitrixapp.sync.product import SyncDealProductRowsSerializer
 
 from django.db import models
@@ -48,35 +48,61 @@ class SyncDeal(CrmApiMixin, BaseSync):
     def from_valid_data(self, integration: Integration, valid_data: Dict,
                         **kwargs) -> Tuple[models.Model, bool]:
         category_external_id = valid_data.pop('category', {}).get('bx_id')
-        company_external_id = valid_data.pop('company', {}).get('bx_id')
+        # пустая компания приходит как 0
+        company_external_id = valid_data.pop('company', {}).get('bx_id') or None
         currency_external_id = valid_data.pop('currency', {}).get('bx_id')
         status_id = valid_data.pop('status', {}).get('status_id', '')
-        deal, deal_created = super().from_valid_data(integration, valid_data)
-        self.attach_category(integration, deal, category_external_id)
-        self.attach_company(integration, deal, company_external_id)
-        self.attach_currency(integration, deal, currency_external_id)
+
+        deal, deal_created = super().from_valid_data(
+            integration, valid_data, **kwargs)
+
+        update_fields = []
+        update_fields += self.attach_category(
+            integration, deal, category_external_id, save=False)
+        update_fields += self.attach_company(
+            integration, deal, company_external_id, save=False)
+        update_fields += self.attach_currency(
+            integration, deal, currency_external_id, save=False)
+        update_fields += self.attach_status(
+            integration, deal, status_id, save=False)
+        if update_fields:
+            deal.save(update_fields=update_fields)
+
         self.attach_contacts(integration, deal)
         self.attach_products(integration, deal)
-        self.attach_status(integration, deal, status_id)
+
         return deal, deal_created
 
     def attach_category(self, integration: Integration, deal: Deal,
-                        category_external_id: int) -> None:
-        self.attach_related(
+                        category_external_id: int,
+                        save: bool = True) -> List[str]:
+        update_fields = self.attach_related(
             integration=integration, instance=deal, field_name='category',
-            entity='crm.dealcategory', external_id=category_external_id)
+            entity='crm.dealcategory', external_id=category_external_id,
+            save=save)
+        return update_fields
 
     def attach_company(self, integration: Integration, deal: Deal,
-                       company_external_id: int) -> None:
-        self.attach_related(
+                       company_external_id: int,
+                       save: bool = True) -> List[str]:
+        update_fields = self.attach_related(
             integration=integration, instance=deal, field_name='company',
-            entity='crm.company', external_id=company_external_id)
+            entity='crm.company', external_id=company_external_id, save=save)
+        return update_fields
+
+    def attach_currency(self, integration: Integration, deal: Deal,
+                        currency_external_id: str,
+                        save: bool = True) -> List[str]:
+        update_fields = self.attach_related(
+            integration=integration, instance=deal, field_name='currency',
+            entity='crm.currency', external_id=currency_external_id, save=save)
+        return update_fields
 
     def attach_status(self, integration: Integration, deal: Deal,
-                      status_id: str) -> None:
+                      status_id: str, save: bool = True) -> List[str]:
         # в производной модели может не быть такого поля
         if not hasattr(deal, 'status'):
-            return
+            return []
 
         if status_id:
             existing_status_id = getattr(deal.status, 'status_id', '')
@@ -103,14 +129,22 @@ class SyncDeal(CrmApiMixin, BaseSync):
                         'statuses': list(
                             status_qs.values_list('id', flat=True)),
                     })
-                    return
+                    return []
 
                 deal.status = status_qs.first()
-                deal.save(update_fields=['status'])
+                update_fields = ['status']
+                if save:
+                    deal.save(update_fields=update_fields)
+                return update_fields
         else:
             if deal.status:
                 deal.status = None
-                deal.save(update_fields=['status'])
+                update_fields = ['status']
+                if save:
+                    deal.save(update_fields=update_fields)
+                return update_fields
+
+        return []
 
     def attach_contacts(self, integration: Integration, deal: Deal) -> None:
         contacts_field = 'contacts'
@@ -161,9 +195,3 @@ class SyncDeal(CrmApiMixin, BaseSync):
                     serializer.save()
                 else:
                     raise ValidationError(str(serializer.errors))
-
-    def attach_currency(self, integration: Integration, deal: Deal,
-                        currency_external_id: str) -> None:
-        self.attach_related(
-            integration=integration, instance=deal, field_name='currency',
-            entity='crm.currency', external_id=currency_external_id)
