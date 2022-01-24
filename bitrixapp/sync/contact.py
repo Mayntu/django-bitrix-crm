@@ -1,3 +1,7 @@
+from typing import Tuple, List
+
+from django.db.models import Model
+from oauth_client.models import Integration
 from rest_framework import serializers
 
 from .api_mixins import CrmApiMixin
@@ -16,9 +20,15 @@ class SyncContactSerializer(serializers.ModelSerializer):
     PHONE = PhoneMultiField(source='phone', required=False)
     EMAIL = EmailMultiField(source='email', required=False)
 
+    ASSIGNED_BY_ID = serializers.IntegerField(
+        source='assigned_by.bx_id', allow_null=True, required=False)
+
     class Meta:
         model = Contact
-        fields = ['ID', 'NAME', 'SECOND_NAME', 'LAST_NAME', 'PHONE', 'EMAIL']
+        fields = [
+            'ID', 'NAME', 'SECOND_NAME', 'LAST_NAME', 'PHONE', 'EMAIL',
+            'ASSIGNED_BY_ID'
+        ]
 
 
 class SyncContact(CrmApiMixin, BaseSync):
@@ -27,3 +37,26 @@ class SyncContact(CrmApiMixin, BaseSync):
     api_method_list = 'crm.contact.list'
     api_method_get = 'crm.contact.get'
     multifields = ['PHONE', 'EMAIL', 'WEB', 'IM']
+
+    def from_valid_data(self, integration: Integration, valid_data: dict,
+                        **kwargs) -> Tuple[Model, bool]:
+        assigned_by_external_id = valid_data.pop('assigned_by', {}).get('bx_id')
+
+        contact, contact_created = super().from_valid_data(
+            integration, valid_data, **kwargs)
+
+        update_fields = []
+        update_fields += self.attach_assigned_by(
+            integration, contact, assigned_by_external_id, save=False)
+        if update_fields:
+            contact.save(update_fields=update_fields)
+
+        return contact, contact_created
+
+    def attach_assigned_by(self, integration: Integration, contact: Contact,
+                           assigned_by_external_id: int,
+                           save: bool = True) -> List[str]:
+        return self.attach_related(
+            integration=integration, instance=contact,
+            field_name='assigned_by', entity='user',
+            external_id=assigned_by_external_id, save=save)

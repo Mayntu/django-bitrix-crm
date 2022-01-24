@@ -73,24 +73,21 @@ class SyncTask(TasksApiMixin, BaseSync):
 
     def attach_parent(self, integration, task, parent_id,
                       save: bool = True) -> List[str]:
-        update_fields = self.attach_related(
+        return self.attach_related(
             integration=integration, instance=task, field_name='parent',
             entity='task', external_id=parent_id, save=save)
-        return update_fields
 
     def attach_creator(self, integration, task, bx_user_id,
                        save: bool = True) -> List[str]:
-        update_fields = self.attach_related(
+        return self.attach_related(
             integration=integration, instance=task, field_name='created_by',
             entity='user', external_id=bx_user_id, save=save)
-        return update_fields
 
     def attach_responsible(self, integration, task, bx_user_id,
                            save: bool = True) -> List[str]:
-        update_fields = self.attach_related(
+        return self.attach_related(
             integration=integration, instance=task, field_name='responsible',
             entity='user', external_id=bx_user_id, save=save)
-        return update_fields
 
     def attach_accomplices(self, integration, task, external_ids):
         self.attach_related_many(

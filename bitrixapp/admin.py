@@ -31,6 +31,7 @@ class LeadAdmin(admin.ModelAdmin):
         'integration__endpoint', 'bx_id', 'title',
     ]
     list_display = ['integration', 'bx_id', 'title']
+    raw_id_fields = ['assigned_by']
 
 
 @admin.register(LeadUserField)
@@ -44,6 +45,7 @@ class CompanyAdmin(admin.ModelAdmin):
         'integration__endpoint', 'bx_id', 'title',
     ]
     list_display = ['integration', 'bx_id', 'title']
+    raw_id_fields = ['assigned_by']
 
 
 @admin.register(Contact)
@@ -53,6 +55,7 @@ class ContactAdmin(admin.ModelAdmin):
     ]
     list_display = [
         'integration', 'bx_id', 'name', 'last_name', 'phone']
+    raw_id_fields = ['assigned_by']
 
 
 @admin.register(Deal)
@@ -60,7 +63,7 @@ class DealAdmin(admin.ModelAdmin):
     search_fields = [
         'integration__endpoint', 'bx_id', 'title',
     ]
-    raw_id_fields = ['company']
+    raw_id_fields = ['company', 'assigned_by']
     list_display = ['integration', 'bx_id', 'title']
 
 

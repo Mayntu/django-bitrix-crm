@@ -49,9 +49,6 @@ class Department(BaseDepartment):
         'bitrixapp.BitrixUser', on_delete=models.SET_NULL,
         related_name='subordinate_departments', blank=True, null=True)
 
-    class Meta(BaseDepartment.Meta):
-        pass
-
 
 class BaseRequisite(BaseBitrixModel):
     class EntityType(models.IntegerChoices):
@@ -93,9 +90,6 @@ class Requisite(BaseRequisite):
         'bitrixapp.Contact', related_name='requisites',
         on_delete=models.CASCADE, blank=True, null=True)
 
-    class Meta(BaseRequisite.Meta):
-        pass
-
 
 class BaseLead(BaseBitrixModel):
     title = models.CharField(max_length=255, blank=True)
@@ -115,7 +109,9 @@ class BaseLead(BaseBitrixModel):
 
 
 class Lead(BaseLead):
-    pass
+    assigned_by = models.ForeignKey(
+        'bitrixapp.BitrixUser', on_delete=models.SET_NULL,
+        related_name='+', blank=True, null=True)
 
 
 class BaseLeadUserField(BaseUserField):
@@ -124,8 +120,7 @@ class BaseLeadUserField(BaseUserField):
 
 
 class LeadUserField(BaseLeadUserField):
-    class Meta(BaseLeadUserField.Meta):
-        pass
+    pass
 
 
 class BaseCompany(BaseBitrixModel):
@@ -139,9 +134,9 @@ class BaseCompany(BaseBitrixModel):
 
 
 class Company(BaseCompany):
-
-    class Meta(BaseCompany.Meta):
-        pass
+    assigned_by = models.ForeignKey(
+        'bitrixapp.BitrixUser', on_delete=models.SET_NULL,
+        related_name='+', blank=True, null=True)
 
 
 class BaseCompanyUserField(BaseUserField):
@@ -150,8 +145,7 @@ class BaseCompanyUserField(BaseUserField):
 
 
 class CompanyUserField(BaseCompanyUserField):
-    class Meta(BaseCompanyUserField.Meta):
-        pass
+    pass
 
 
 class BaseContact(BaseBitrixModel):
@@ -170,9 +164,9 @@ class BaseContact(BaseBitrixModel):
 
 
 class Contact(BaseContact):
-
-    class Meta(BaseContact.Meta):
-        pass
+    assigned_by = models.ForeignKey(
+        'bitrixapp.BitrixUser', on_delete=models.SET_NULL,
+        related_name='+', blank=True, null=True)
 
 
 class BaseContactUserField(BaseUserField):
@@ -181,13 +175,12 @@ class BaseContactUserField(BaseUserField):
 
 
 class ContactUserField(BaseContactUserField):
-    class Meta(BaseContactUserField.Meta):
-        pass
+    pass
 
 
 class BaseDeal(BaseBitrixModel):
     title = models.CharField(max_length=1000, blank=True)
-    assigned_by_id = models.IntegerField(blank=True, null=True)
+    assigned_by_bx_id = models.IntegerField(blank=True, null=True)
     begindate = models.DateTimeField(blank=True, null=True)
     closedate = models.DateTimeField(blank=True, null=True)
     closed = models.BooleanField(blank=True, null=True)
@@ -200,6 +193,9 @@ class BaseDeal(BaseBitrixModel):
 
 
 class Deal(BaseDeal):
+    assigned_by = models.ForeignKey(
+        'bitrixapp.BitrixUser', on_delete=models.SET_NULL,
+        related_name='+', blank=True, null=True)
     category = models.ForeignKey(
         'bitrixapp.DealCategory', on_delete=models.SET_NULL, blank=True,
         null=True)
@@ -215,9 +211,6 @@ class Deal(BaseDeal):
         'bitrixapp.Status', on_delete=models.SET_NULL, blank=True, null=True)
     currency = models.ForeignKey(
         'bitrixapp.Currency', on_delete=models.SET_NULL, blank=True, null=True)
-
-    class Meta(BaseDeal.Meta):
-        pass
 
 
 class DealContact(models.Model):
@@ -241,8 +234,7 @@ class BaseDealUserField(BaseUserField):
 
 
 class DealUserField(BaseDealUserField):
-    class Meta(BaseDealUserField.Meta):
-        pass
+    pass
 
 
 class BaseDealCategory(BaseBitrixModel):
@@ -258,8 +250,7 @@ class BaseDealCategory(BaseBitrixModel):
 
 
 class DealCategory(BaseDealCategory):
-    class Meta(BaseDealCategory.Meta):
-        pass
+    pass
 
 
 class BaseStatus(BaseBitrixModel):
@@ -277,8 +268,7 @@ class BaseStatus(BaseBitrixModel):
 
 
 class Status(BaseStatus):
-    class Meta(BaseStatus.Meta):
-        pass
+    pass
 
 
 class BaseBitrixUser(BaseBitrixModel):
@@ -322,9 +312,6 @@ class BitrixUser(BaseBitrixUser):
     departments = models.ManyToManyField(
         'bitrixapp.Department', blank=True)
 
-    class Meta(BaseBitrixUser.Meta):
-        pass
-
 
 class WebhookLock(models.Model):
     """
@@ -361,9 +348,6 @@ class Diff(models.Model):
         default=dict, encoder=DjangoJSONEncoder,
         help_text='{"key": {"old": old_value, "new": new_value}}')
 
-    class Meta:
-        pass
-
 
 class Logging(models.Model):
     integration = models.ForeignKey(
@@ -374,9 +358,6 @@ class Logging(models.Model):
     response = models.JSONField(default=dict)
     error = models.BooleanField()
 
-    class Meta:
-        pass
-
 
 class Measure(BaseBitrixModel):
     code = models.IntegerField()
@@ -385,9 +366,6 @@ class Measure(BaseBitrixModel):
     symbol_intl = models.CharField(max_length=257, blank=True)
     symbol_letter_intl = models.CharField(max_length=257, blank=True)
     symbol_rus = models.CharField(max_length=257, blank=True)
-
-    class Meta(BaseBitrixModel.Meta):
-        pass
 
 
 class BaseProduct(BaseBitrixModel):
@@ -411,9 +389,6 @@ class Product(BaseProduct):
         blank=True, null=True,
         related_name='products')
 
-    class Meta(BaseProduct.Meta):
-        pass
-
 
 class BaseDealProductRows(BaseBitrixModel):
     price = models.DecimalField(
@@ -436,9 +411,6 @@ class DealProductRows(BaseDealProductRows):
     product = models.ForeignKey(
         'bitrixapp.Product', on_delete=models.CASCADE,
         related_name='productrows')
-
-    class Meta(BaseDealProductRows.Meta):
-        pass
 
 
 class BaseTask(BaseBitrixModel):
@@ -513,5 +485,4 @@ class BaseCurrency(BaseBitrixModel):
 
 
 class Currency(BaseCurrency):
-    class Meta(BaseCurrency.Meta):
-        pass
+    pass

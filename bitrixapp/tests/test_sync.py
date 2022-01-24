@@ -175,6 +175,8 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
     @mock.patch('bitrixapp.bitrix24.Bitrix24.call')
     def test_sync_deal(self, call_mock):
         call_mock.side_effect = [
+            # assigned_by
+            {'result': [{'ID': 1}]},
             # dealcategory
             {'result': {'ID': 1, 'NAME': 'test', 'IS_LOCKED': 'Y'}},
             # dealcategory.status_entity_id
@@ -210,7 +212,7 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
         self.assertEqual(instance.bx_id, int(raw_data['ID']))
         self.assertEqual(instance.title, raw_data['TITLE'])
         self.assertEqual(
-            instance.assigned_by_id, int(raw_data['ASSIGNED_BY_ID']))
+            instance.assigned_by.bx_id, int(raw_data['ASSIGNED_BY_ID']))
         self.assertEqual(
             instance.category.bx_id, int(raw_data['CATEGORY_ID']))
         self.assertEqual(

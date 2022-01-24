@@ -48,14 +48,12 @@ class SyncDepartment(UserDepartmentApiMixin, BaseSync):
 
     def attach_parent(self, integration, department, parent_id,
                       save: bool = True) -> List[str]:
-        update_fields = self.attach_related(
+        return self.attach_related(
             integration=integration, instance=department, field_name='parent',
             entity='department', external_id=parent_id, save=save)
-        return update_fields
 
     def attach_head(self, integration, department, head_id,
                     save: bool = True) -> List[str]:
-        update_fields = self.attach_related(
+        return self.attach_related(
             integration=integration, instance=department, field_name='head',
             entity='user', external_id=head_id, save=save)
-        return update_fields

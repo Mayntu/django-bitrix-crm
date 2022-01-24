@@ -19,7 +19,7 @@ class SyncDealSerializer(serializers.ModelSerializer):
     ID = serializers.IntegerField(source='bx_id')
     TITLE = CharField(source='title', allow_blank=True)
     ASSIGNED_BY_ID = serializers.IntegerField(
-        source='assigned_by_id', allow_null=True)
+        source='assigned_by.bx_id', allow_null=True, required=False)
     BEGINDATE = DateTimeField(source='begindate', allow_null=True)
     CLOSEDATE = DateTimeField(source='closedate', allow_null=True)
     CLOSED = BooleanField(source='closed', allow_null=True)
@@ -35,7 +35,8 @@ class SyncDealSerializer(serializers.ModelSerializer):
         model = Deal
         fields = [
             'ID', 'TITLE', 'ASSIGNED_BY_ID', 'BEGINDATE', 'CLOSEDATE',
-            'CLOSED', 'CATEGORY_ID', 'COMPANY_ID', 'STAGE_ID', 'CURRENCY_ID'
+            'CLOSED', 'CATEGORY_ID', 'COMPANY_ID', 'STAGE_ID', 'CURRENCY_ID',
+            'ASSIGNED_BY_ID'
         ]
 
 
@@ -47,6 +48,7 @@ class SyncDeal(CrmApiMixin, BaseSync):
 
     def from_valid_data(self, integration: Integration, valid_data: Dict,
                         **kwargs) -> Tuple[models.Model, bool]:
+        assigned_by_external_id = valid_data.pop('assigned_by', {}).get('bx_id')
         category_external_id = valid_data.pop('category', {}).get('bx_id')
         # пустая компания приходит как 0
         company_external_id = valid_data.pop('company', {}).get('bx_id') or None
@@ -57,6 +59,8 @@ class SyncDeal(CrmApiMixin, BaseSync):
             integration, valid_data, **kwargs)
 
         update_fields = []
+        update_fields += self.attach_assigned_by(
+            integration, deal, assigned_by_external_id, save=False)
         update_fields += self.attach_category(
             integration, deal, category_external_id, save=False)
         update_fields += self.attach_company(
@@ -73,30 +77,34 @@ class SyncDeal(CrmApiMixin, BaseSync):
 
         return deal, deal_created
 
+    def attach_assigned_by(self, integration: Integration, deal: Deal,
+                           assigned_by_external_id: int,
+                           save: bool = True) -> List[str]:
+        return self.attach_related(
+            integration=integration, instance=deal, field_name='assigned_by',
+            entity='user', external_id=assigned_by_external_id, save=save)
+
     def attach_category(self, integration: Integration, deal: Deal,
                         category_external_id: int,
                         save: bool = True) -> List[str]:
-        update_fields = self.attach_related(
+        return self.attach_related(
             integration=integration, instance=deal, field_name='category',
             entity='crm.dealcategory', external_id=category_external_id,
             save=save)
-        return update_fields
 
     def attach_company(self, integration: Integration, deal: Deal,
                        company_external_id: int,
                        save: bool = True) -> List[str]:
-        update_fields = self.attach_related(
+        return self.attach_related(
             integration=integration, instance=deal, field_name='company',
             entity='crm.company', external_id=company_external_id, save=save)
-        return update_fields
 
     def attach_currency(self, integration: Integration, deal: Deal,
                         currency_external_id: str,
                         save: bool = True) -> List[str]:
-        update_fields = self.attach_related(
+        return self.attach_related(
             integration=integration, instance=deal, field_name='currency',
             entity='crm.currency', external_id=currency_external_id, save=save)
-        return update_fields
 
     def attach_status(self, integration: Integration, deal: Deal,
                       status_id: str, save: bool = True) -> List[str]:
