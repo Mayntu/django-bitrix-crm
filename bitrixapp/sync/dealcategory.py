@@ -28,36 +28,38 @@ class SyncDealCategory(CrmApiMixin, BaseSync):
     api_method_list = 'crm.dealcategory.list'
     api_method_get = 'crm.dealcategory.get'
 
-    def from_valid_data(self, integration: Integration, valid_data: dict
-                        ) -> Tuple[models.Model, bool]:
-        dealcategory, created = super().from_valid_data(integration, valid_data)
+    def from_valid_data(self, integration: Integration, valid_data: dict,
+                        **kwargs) -> Tuple[models.Model, bool]:
+        dealcategory, created = super().from_valid_data(
+            integration, valid_data, **kwargs)
         self.set_status_entity_id(integration=integration,
                                   dealcategory=dealcategory)
         return dealcategory, created
 
-    def from_integration(self, integration: Integration) -> None:
+    def from_integration(self, integration: Integration, **kwargs) -> None:
         api = get_api(integration=integration)
         response = api.call('crm.dealcategory.default.get')
         raw_data = response.get('result')
         if raw_data:
-            self.from_raw_data(integration=integration, raw_data=raw_data)
+            self.from_raw_data(
+                integration=integration, raw_data=raw_data, **kwargs)
 
-        super().from_integration(integration)
+        super().from_integration(integration, **kwargs)
 
-    def from_external_id(self, integration: Integration, external_id: int
-                         ) -> Tuple[Optional[models.Model], Optional[bool]]:
+    def from_external_id(self, integration: Integration, external_id: int,
+                         **kwargs) -> Tuple[Optional[models.Model], Optional[bool]]:
         if external_id == 0:
             api = get_api(integration=integration)
             response = api.call('crm.dealcategory.default.get')
             raw_data = response.get('result')
             if raw_data:
                 instance, created = self.from_raw_data(
-                    integration=integration, raw_data=raw_data)
+                    integration=integration, raw_data=raw_data, **kwargs)
                 return instance, created
             else:
                 return None, None
         else:
-            return super().from_external_id(integration, external_id)
+            return super().from_external_id(integration, external_id, **kwargs)
 
     def set_status_entity_id(self, integration: Integration,
                              dealcategory: DealCategory) -> None:

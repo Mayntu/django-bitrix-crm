@@ -19,7 +19,7 @@ class TasksApiMixin:
         }
         while True:
             response = api.call(self.api_method_list, params=params)
-            result = response.get('result', {}).get('tasks', [])
+            result = (response.get('result', {}) or {}).get('tasks', [])
             for raw_data in result:
                 self.from_raw_data(integration, raw_data, **kwargs)
             if result:
