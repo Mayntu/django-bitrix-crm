@@ -220,6 +220,7 @@ class DealContact(models.Model):
     contact = models.ForeignKey(
         'bitrixapp.Contact', on_delete=models.CASCADE,
         related_name='deal_contacts')
+    is_primary = models.BooleanField()
 
     class Meta:
         unique_together = ['deal', 'contact']
@@ -277,15 +278,15 @@ class BaseBitrixUser(BaseBitrixModel):
     email = models.CharField(
         verbose_name='E-Mail', max_length=254, blank=True)
     name = models.CharField(
-        verbose_name='Имя', max_length=100, blank=True)
+        verbose_name='Имя', max_length=255, blank=True)
     last_name = models.CharField(
-        verbose_name='Фамилия', max_length=100, blank=True)
+        verbose_name='Фамилия', max_length=255, blank=True)
     second_name = models.CharField(
-        verbose_name='Отчество', max_length=100, blank=True)
+        verbose_name='Отчество', max_length=255, blank=True)
     personal_phone = models.CharField(
-        verbose_name='Личный телефон', max_length=30, blank=True)
+        verbose_name='Личный телефон', max_length=255, blank=True)
     personal_mobile = models.CharField(
-        verbose_name='Личный мобильный', max_length=30, blank=True)
+        verbose_name='Личный мобильный', max_length=255, blank=True)
     # TODO уточнить, возможно это должен быть null-абельный decimal
     time_zone_offset = models.SmallIntegerField(
         verbose_name='Часовой пояс (сдвиг)', default=0)

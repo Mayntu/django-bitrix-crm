@@ -1,17 +1,15 @@
 from typing import Dict, Tuple, List
-from bitrixapp.sync.product import SyncDealProductRowsSerializer
 
 from django.db import models
-from django.forms import ValidationError
 from oauth_client.models import Integration
 from rest_framework import serializers
 
-from . import sync_from_integration
+from . import sync_from_integration, get_or_sync
 from .api_mixins import CrmApiMixin
-from .base import BaseSync, sync_from_local
+from .base import BaseSync
 from .fields import BooleanField, CharField, DateTimeField
 from ..bitrix24 import get_api
-from ..models import Deal
+from ..models import Deal, DealContact, DealProductRows
 from ..utils import report
 
 
@@ -37,6 +35,32 @@ class SyncDealSerializer(serializers.ModelSerializer):
             'ID', 'TITLE', 'ASSIGNED_BY_ID', 'BEGINDATE', 'CLOSEDATE',
             'CLOSED', 'CATEGORY_ID', 'COMPANY_ID', 'STAGE_ID', 'CURRENCY_ID',
             'ASSIGNED_BY_ID'
+        ]
+
+
+class SyncDealContactSerializer(serializers.ModelSerializer):
+    CONTACT_ID = serializers.IntegerField(source='contact.bx_id')
+    IS_PRIMARY = BooleanField(source='is_primary', default=True)
+
+    class Meta:
+        model = DealContact
+        fields = ['CONTACT_ID', 'IS_PRIMARY']
+
+
+class SyncDealProductRowsSerializer(serializers.ModelSerializer):
+    ID = serializers.IntegerField(source='bx_id')
+    PRODUCT_ID = serializers.IntegerField(source='product.bx_id')
+    PRICE = serializers.DecimalField(
+        source='price', max_digits=32, decimal_places=2, allow_null=True)
+    QUANTITY = serializers.DecimalField(
+        source='quantity', max_digits=32, decimal_places=4, allow_null=True)
+    TAX_RATE = serializers.IntegerField(source='tax_rate', allow_null=True)
+    TAX_INCLUDED = BooleanField(source='tax_included', allow_null=True)
+
+    class Meta:
+        model = DealProductRows
+        fields = [
+            'ID', 'PRODUCT_ID', 'PRICE', 'QUANTITY', 'TAX_RATE', 'TAX_INCLUDED'
         ]
 
 
@@ -108,15 +132,15 @@ class SyncDeal(CrmApiMixin, BaseSync):
 
     def attach_status(self, integration: Integration, deal: Deal,
                       status_id: str, save: bool = True) -> List[str]:
-        # в производной модели может не быть такого поля
-        if not hasattr(deal, 'status'):
+        status_model = self.get_related_model('status')
+        if not status_model:
             return []
 
         if status_id:
             existing_status_id = getattr(deal.status, 'status_id', '')
             if existing_status_id != status_id:
+                # TODO удостоверяться что entity_id есть!
                 entity_id = deal.category.status_entity_id
-                status_model = self.get_related_model('status')
                 status_qs = status_model.objects \
                     .filter(integration=integration,
                             entity_id=entity_id, status_id=status_id) \
@@ -161,19 +185,29 @@ class SyncDeal(CrmApiMixin, BaseSync):
         if not contact_model or not deal_contact_model:
             return
 
-        # TODO оптмизировать производительность, лишние запросы
+        # TODO оптмизировать производительность, лишние запросы,
+        #  нет удаления устаревших связей
         api = get_api(integration=integration)
-        contacts_response = api.call(
+        response = api.call(
             'crm.deal.contact.items.get', params={'id': deal.bx_id})
-        for contact_raw in contacts_response['result']:
-            # TODO прогонять через сериализатор
-            contact_bx_id = contact_raw['CONTACT_ID']
-            contact = sync_from_local(
-                entity='crm.contact', integration=integration,
-                external_id=contact_bx_id)
-            if contact:
-                deal_contact_model.objects \
-                    .get_or_create(deal=deal, contact=contact)
+        for raw_data in response.get('result', []):
+            serializer = SyncDealContactSerializer(data=raw_data)
+            if serializer.is_valid():
+                valid_data = serializer.validated_data.copy()
+                contact_bx_id = valid_data.pop('contact', {}).get('bx_id')
+                contact, _ = get_or_sync(
+                    entity='crm.contact', integration=integration,
+                    external_id=contact_bx_id)
+                if contact:
+                    deal_contact_model.objects.update_or_create(
+                        deal=deal, contact=contact, defaults=valid_data)
+            else:
+                report('Validation error', level='warning', extra={
+                    'integration': integration,
+                    'deal': deal,
+                    'raw_data': raw_data,
+                    'errors': str(serializer.errors),
+                })
 
     def attach_products(self, integration: Integration, deal: Deal) -> None:
         product_field = 'products'
@@ -182,24 +216,28 @@ class SyncDeal(CrmApiMixin, BaseSync):
         if not product_model or not deal_product_row_model:
             return
 
-        # TODO оптимизировать производительность, лишние запросы
+        # TODO оптимизировать производительность, лишние запросы,
+        #  нет удаления устаревших связей
         api = get_api(integration=integration)
-        product_row_response = api.call(
+        response = api.call(
             'crm.deal.productrows.get', params={'id': deal.bx_id})
-        for product_row_raw in product_row_response['result']:
-            # TODO прогонять через сериализатор
-            product_bx_id = product_row_raw['PRODUCT_ID']
-            product = sync_from_local(
-                entity='crm.product', integration=integration,
-                external_id=product_bx_id)
-            if product:
-                bx_id = product_row_raw['ID']
-                product_row, _ = deal_product_row_model.objects \
-                    .get_or_create(bx_id=bx_id, integration=integration,
-                                   deal=deal, product=product)
-                serializer = SyncDealProductRowsSerializer(
-                    instance=product_row, data=product_row_raw)
-                if serializer.is_valid():
-                    serializer.save()
-                else:
-                    raise ValidationError(str(serializer.errors))
+        for raw_data in response.get('result', []):
+            serializer = SyncDealProductRowsSerializer(data=raw_data)
+            if serializer.is_valid():
+                valid_data = serializer.validated_data.copy()
+                product_bx_id = valid_data.pop('product', {}).get('bx_id')
+                product, _ = get_or_sync(
+                    entity='crm.product', integration=integration,
+                    external_id=product_bx_id)
+                if product:
+                    valid_data['product'] = product
+                bx_id = valid_data.pop('bx_id')
+                deal_product_row_model.objects.update_or_create(
+                    integration=integration, bx_id=bx_id, defaults=valid_data)
+            else:
+                report('Validation error', level='warning', extra={
+                    'integration': integration,
+                    'deal': deal,
+                    'raw_data': raw_data,
+                    'errors': str(serializer.errors),
+                })
