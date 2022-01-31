@@ -1,6 +1,6 @@
 from importlib import import_module
 from lxml import html
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlencode, urlparse
 
 from django.conf import settings
 from django.http import HttpResponseRedirect
@@ -111,23 +111,23 @@ class BitrixappSessionMiddleware:
         """ Option to rewrite urls to add sessionid param automatically """
         name = settings.SESSION_COOKIE_NAME
         session_key = request.session.session_key
-        url_pattern = self.cookieless.get('URL_PATTERN', '{}?{}={}')
+        session_param = {name: session_key}
 
         if session_key and \
            request.path not in self.cookieless.get('EXCLUDE_DIR'):
 
-            if type(response) is HttpResponseRedirect:         
+            if type(response) is HttpResponseRedirect:               
                 url_path = urlparse(response.url).path
-                return HttpResponseRedirect(
-                    url_pattern.format(url_path, name, session_key))
+                new_url = self.merge_url_query_params(url_path, session_param)
+                return HttpResponseRedirect(new_url)
 
             # Rewrites all the links in html doc using replacement function.
             def repl(href):
                 if  href.startswith(("http","/static/","#")) or \
                     href.endswith('.js'):
                     return href
-                modified_link = url_pattern.format(href, name, session_key)
-                return modified_link
+                new_url = self.merge_url_query_params(href, session_param)
+                return new_url
 
             response_decode = response.content.decode()
 
@@ -135,14 +135,14 @@ class BitrixappSessionMiddleware:
                 response_html = html.fromstring(response_decode)
                 response_html.rewrite_links(repl)
                 response.content = html.tostring(response_html)
-
+           
         response['Content-Length'] = len(response.content)
         return response
 
-    def prepare_url(self, url):
-        patt = None
-        if url.find('?') == -1:
-            patt = '%s?'
-        else:
-            patt = '%s&amp;'
-        return patt % (url,)
+    def merge_url_query_params(self, url, new_params):
+        url_components = urlparse(url)
+        query_params = parse_qs(url_components.query)
+        query_params.update(new_params)
+        updated_query = urlencode(query_params, doseq=True)
+        new_url = url_components._replace(query=updated_query).geturl()
+        return new_url
