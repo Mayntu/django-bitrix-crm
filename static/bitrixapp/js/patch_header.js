@@ -1,5 +1,5 @@
 // добавляем sessionid в header для всех запросов
-let xsessionid = '{{ request.session.session_key }}';
+let xsessionid = JSON.parse(document.getElementById('xsessionid').textContent);
 
 XMLHttpRequest.prototype.open = (function(open) {
     return function(method,url,async) {
