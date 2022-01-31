@@ -225,15 +225,16 @@ class SyncDeal(CrmApiMixin, BaseSync):
             serializer = SyncDealProductRowsSerializer(data=raw_data)
             if serializer.is_valid():
                 valid_data = serializer.validated_data.copy()
+                valid_data['deal'] = deal
                 product_bx_id = valid_data.pop('product', {}).get('bx_id')
                 product, _ = get_or_sync(
                     entity='crm.product', integration=integration,
                     external_id=product_bx_id)
                 if product:
                     valid_data['product'] = product
-                bx_id = valid_data.pop('bx_id')
-                deal_product_row_model.objects.update_or_create(
-                    integration=integration, bx_id=bx_id, defaults=valid_data)
+                    bx_id = valid_data.pop('bx_id')
+                    deal_product_row_model.objects.update_or_create(
+                        integration=integration, bx_id=bx_id, defaults=valid_data)
             else:
                 report('Validation error', level='warning', extra={
                     'integration': integration,
