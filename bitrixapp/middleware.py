@@ -79,7 +79,7 @@ class BitrixappSessionMiddleware(SessionMiddleware):
         - use standart cookie-based process_response function
         """
         if not self.cookies_usage and \
-            request.path not in self.cookieless.get('EXCLUDE_DIR', ["/admin"]):
+            request.path not in self.cookieless.get('EXCLUDE_DIR', ['/admin']):
 
             response = self.nocookies_response(request, response)
             try:
@@ -101,7 +101,7 @@ class BitrixappSessionMiddleware(SessionMiddleware):
         session_param = {name: session_key}
 
         if session_key and \
-           request.path not in self.cookieless.get('EXCLUDE_DIR'):
+            request.path not in self.cookieless.get('EXCLUDE_DIR', ['/admin']):
 
             if type(response) is HttpResponseRedirect:               
                 url_path = urlparse(response.url).path
@@ -110,20 +110,18 @@ class BitrixappSessionMiddleware(SessionMiddleware):
 
             # Rewrites all the links in html doc using replacement function.
             def repl(href):
-                if  href.startswith(("http","/static/","#")) or \
-                    href.endswith('.js'):
+                if  href.startswith(('/static/', '#')):
                     return href
                 new_url = self.merge_url_query_params(href, session_param)
                 return new_url
 
             response_decode = response.content.decode()
 
-            if "<html" in response_decode:
+            if 'html' in response['Content-Type']:
                 response_html = html.fromstring(response_decode)
                 response_html.rewrite_links(repl)
                 response.content = html.tostring(response_html)
-       
-        response['Content-Length'] = len(response.content)
+
         return response
 
     def merge_url_query_params(self, url, new_params):
