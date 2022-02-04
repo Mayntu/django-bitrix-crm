@@ -1,5 +1,6 @@
-from lxml import html
-import lxml.etree as et
+import html
+from lxml import etree as et
+from lxml import html as ht
 from urllib.parse import parse_qs, urlencode, urlparse
 
 from django.conf import settings
@@ -37,14 +38,14 @@ class BitrixappSessionMiddleware(SessionMiddleware):
 
         super().process_request(request)
 
-        if not request.COOKIES and request.session.session_key is None:
+        if self.name not in request.COOKIES:
             if request.path not in self.cookieless.get(
                 'EXCLUDE_DIR', ["/admin/"]):
 
                 self.cookies_usage = False
                 match = resolve(request.path)
                 setattr(match.func,'csrf_exempt', True)
-
+                
                 if request.POST:
                     self.session_key = request.POST.get(self.name, '')
                 if not self.session_key and request.GET:
@@ -102,6 +103,7 @@ class BitrixappSessionMiddleware(SessionMiddleware):
 
     def nocookies_response(self, request, response):
         """ Option to rewrite urls to add sessionid param automatically """
+        self.session_key = request.session.session_key
         session_param = {self.name: self.session_key}
  
         if type(response) is HttpResponseRedirect:               
@@ -117,21 +119,25 @@ class BitrixappSessionMiddleware(SessionMiddleware):
             return new_url
 
         if 'html' in response['Content-Type']:
-            response_html = html.fromstring(response.content.decode())            
+            response_content = response.content.decode('utf-8')
+            response_html = ht.fromstring(response_content)
             response_html.rewrite_links(repl)
-            response.content = html.tostring(response_html, encoding='utf-8')
+            response.content = ht.tostring(
+                response_html, encoding='utf-8')
 
         # Add input tag with sessionid into form.
-        tree = et.fromstring(response.content, parser=et.HTMLParser())
+        tree = et.fromstring(
+            response.content, parser=et.HTMLParser(encoding='utf-8'))
         form = tree.find('.//form')
 
-        # FutureWarning: The behavior of this method will change in future versions.
-        # Use specific 'len(elem)' or 'elem is not None' test instead.
         if form is not None:   
             input_tag = FORM_INPUT_TAG.format(self.name, self.session_key)
             form.append(et.XML(input_tag))
-            response.content = et.tostring(tree, encoding='utf-8', method='html')
-
+            response.content = et.tostring(
+                tree, encoding='utf-8', method='html')
+        
+        # Change &amp; to &
+        response.content = html.unescape(response.content.decode('utf-8'))
         return response
 
     def merge_url_query_params(self, url, new_params):
