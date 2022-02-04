@@ -1,10 +1,14 @@
 from lxml import html
+import lxml.etree as et
 from urllib.parse import parse_qs, urlencode, urlparse
 
 from django.conf import settings
 from django.http import HttpResponseRedirect
 from django.contrib.sessions.middleware import SessionMiddleware
 from django.urls import resolve
+
+
+FORM_INPUT_TAG = "<input type='hidden' name='{}' value='{}'/>"
 
 
 class BitrixappSessionMiddleware(SessionMiddleware):
@@ -20,8 +24,10 @@ class BitrixappSessionMiddleware(SessionMiddleware):
 
     def __init__(self, get_response = None):
         super().__init__(get_response)
-        self.cookieless = getattr(settings, 'COOKIELESS', '')
+        self.cookieless = getattr(settings, 'COOKIELESS', {})
         self.cookies_usage = True
+        self.name = settings.SESSION_COOKIE_NAME
+        self.session_key = ''
 
     def process_request(self, request):
         """
@@ -30,34 +36,34 @@ class BitrixappSessionMiddleware(SessionMiddleware):
         """
 
         super().process_request(request)
-        
-        if request.session.is_empty():
-            session_key = ''
-            self.cookies_usage = False
-            cookie_name = settings.SESSION_COOKIE_NAME
-            match = resolve(request.path)
-            setattr(match.func,'csrf_exempt', True)
 
-            if request.POST:
-                session_key = request.POST.get(cookie_name, '')
-            if not session_key and request.GET:
-                session_key = request.GET.get(cookie_name, '')
-            if not session_key:
-                session_key = request.META.get('HTTP_X_SESSIONID', '')
+        if not request.COOKIES and request.session.session_key is None:
+            if request.path not in self.cookieless.get(
+                'EXCLUDE_DIR', ["/admin/"]):
 
-            try:
-                request.session = self.SessionStore(session_key)
-            except Exception:
-                pass
+                self.cookies_usage = False
+                match = resolve(request.path)
+                setattr(match.func,'csrf_exempt', True)
 
-            try:
-                session_key = request.session.session_key
-            except Exception:
-                session_key = ''
+                if request.POST:
+                    self.session_key = request.POST.get(self.name, '')
+                if not self.session_key and request.GET:
+                    self.session_key = request.GET.get(self.name, '')
+                if not self.session_key:
+                    self.session_key = request.META.get('HTTP_X_SESSIONID', '')
+                try:
+                    request.session = self.SessionStore(self.session_key)
+                except Exception:
+                    pass
 
-            if not session_key:
-                request.session = self.SessionStore()
-                self.session_save(request.session)
+                try:
+                    self.session_key = request.session.session_key
+                except Exception:
+                    self.session_key = ''
+
+                if not self.session_key:
+                    request.session = self.SessionStore()
+                    self.session_save(request.session)
           
     def session_save(self, session):
         """
@@ -78,10 +84,9 @@ class BitrixappSessionMiddleware(SessionMiddleware):
         Else:
         - use standart cookie-based process_response function
         """
-        if not self.cookies_usage and \
-            request.path not in self.cookieless.get('EXCLUDE_DIR', ['/admin']):
-
+        if not self.cookies_usage:
             response = self.nocookies_response(request, response)
+            modified = False
             try:
                 # accessed = request.session.accessed
                 modified = request.session.modified
@@ -89,38 +94,43 @@ class BitrixappSessionMiddleware(SessionMiddleware):
                 pass
             if modified or settings.SESSION_SAVE_EVERY_REQUEST:
                 self.session_save(request.session)
-            if request.session.session_key:
-                response['X-SessionID'] = request.session.session_key
+            if self.session_key:
+                response['X-SessionID'] = self.session_key
             return response
+
         return super().process_response(request, response)
 
     def nocookies_response(self, request, response):
         """ Option to rewrite urls to add sessionid param automatically """
-        name = settings.SESSION_COOKIE_NAME
-        session_key = request.session.session_key
-        session_param = {name: session_key}
+        session_param = {self.name: self.session_key}
+ 
+        if type(response) is HttpResponseRedirect:               
+            url_path = urlparse(response.url).path
+            new_url = self.merge_url_query_params(url_path, session_param)
+            return HttpResponseRedirect(new_url)
 
-        if session_key and \
-            request.path not in self.cookieless.get('EXCLUDE_DIR', ['/admin']):
+        # Rewrites all the links in html doc using replacement function.
+        def repl(href):
+            if  href.startswith(('/static/', '#')):
+                return href
+            new_url = self.merge_url_query_params(href, session_param)
+            return new_url
 
-            if type(response) is HttpResponseRedirect:               
-                url_path = urlparse(response.url).path
-                new_url = self.merge_url_query_params(url_path, session_param)
-                return HttpResponseRedirect(new_url)
+        if 'html' in response['Content-Type']:
+            response_html = html.fromstring(response.content.decode())            
+            response_html.rewrite_links(repl)
+            response.content = html.tostring(response_html, encoding='utf-8')
 
-            # Rewrites all the links in html doc using replacement function.
-            def repl(href):
-                if  href.startswith(('/static/', '#')):
-                    return href
-                new_url = self.merge_url_query_params(href, session_param)
-                return new_url
+        # Add input tag with sessionid into form.
+        tree = et.fromstring(response.content, parser=et.HTMLParser())
+        form = tree.find('.//form')
 
-            response_decode = response.content.decode()
-
-            if 'html' in response['Content-Type']:
-                response_html = html.fromstring(response_decode)
-                response_html.rewrite_links(repl)
-                response.content = html.tostring(response_html)
+        # FutureWarning: The behavior of this method will change in future versions.
+        # Use specific 'len(elem)' or 'elem is not None' test instead.
+        if form is not None:   
+            input_tag = FORM_INPUT_TAG.format(self.name, self.session_key)
+            form.append(et.XML(input_tag))
+            response.content = et.tostring(tree, encoding='utf-8', method='html')
 
         return response
 
