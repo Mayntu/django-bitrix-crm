@@ -4,7 +4,7 @@ from lxml import html as ht
 from urllib.parse import parse_qs, urlencode, urlparse
 
 from django.conf import settings
-from django.http import HttpResponseRedirect
+from django.http import Http404, HttpResponseRedirect
 from django.contrib.sessions.middleware import SessionMiddleware
 from django.urls import resolve
 
@@ -35,7 +35,7 @@ class BitrixappSessionMiddleware(SessionMiddleware):
         Looking for a session key and save it in request.session.
         Otherwise - create a new session.
         """
-
+        self.cookies_usage = True
         super().process_request(request)
 
         if self.name not in request.COOKIES:
@@ -115,8 +115,12 @@ class BitrixappSessionMiddleware(SessionMiddleware):
         def repl(href):
             if  href.startswith(('/static/', '#')):
                 return href
-            new_url = self.merge_url_query_params(href, session_param)
-            return new_url
+            try:
+                resolve(href)
+            except Http404 as e:
+                return href
+            new_href = self.merge_url_query_params(href, session_param)
+            return new_href
 
         if 'html' in response['Content-Type']:
             response_content = response.content.decode('utf-8')
