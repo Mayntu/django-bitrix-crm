@@ -157,32 +157,33 @@ class BaseSync:
         """
         Возвращает список обновившихся полей
         """
+        update_fields = []
+
         related_model = self.get_related_model(field_name)
-        if not related_model:
-            return []
+        if related_model is None:
+            return update_fields
 
         related_object = getattr(instance, field_name, None)
         related_external_id = getattr(related_object, 'bx_id', None)
+        # удалён
         # TODO подумать насчёт 0 (теоретически может указывать на дефолт)
         if external_id in ['', None]:
             if related_object:
                 setattr(instance, field_name, None)
                 update_fields = [field_name]
-                if save:
-                    instance.save(update_fields=update_fields)
-                return update_fields
-        else:
-            if related_external_id != external_id:
-                related_object, _ = get_or_sync(
-                    entity=entity, integration=integration,
-                    external_id=external_id)
+        # изменён
+        elif external_id != related_external_id:
+            related_object, _ = get_or_sync(
+                entity=entity, integration=integration,
+                external_id=external_id)
+            if related_object is not None:
                 setattr(instance, field_name, related_object)
                 update_fields = [field_name]
-                if save:
-                    instance.save(update_fields=update_fields)
-                return update_fields
 
-        return []
+        if save and update_fields:
+            instance.save(update_fields=update_fields)
+
+        return update_fields
 
     def attach_related_many(self, integration: Integration,
                             instance: Model, field_name: str,
@@ -199,6 +200,36 @@ class BaseSync:
             if related_object is not None:
                 related_objects.append(related_object)
         getattr(instance, field_name).set(related_objects)
+
+    def attach_related_status(self, integration: Integration, instance: Model,
+                              field_name: str, entity: str, entity_id: str,
+                              status_id: str, save: bool = True) -> List[str]:
+        update_fields = []
+
+        status_model = self.get_related_model(field_name)
+        if status_model is None:
+            return update_fields
+
+        status = getattr(instance, field_name, None)
+        status__status_id = getattr(status, 'status_id', None)
+        # удалён
+        if status_id == '':
+            if status:
+                setattr(instance, field_name, None)
+                update_fields = [field_name]
+        # изменён
+        elif status_id != status__status_id:
+            status, _ = get_or_sync_status(
+                entity=entity, integration=integration,
+                entity_id=entity_id, status_id=status_id)
+            if status is not None:
+                setattr(instance, field_name, status)
+                update_fields = [field_name]
+
+        if save and update_fields:
+            instance.save(update_fields=update_fields)
+
+        return update_fields
 
     def get_fields_to_select(self) -> List[str]:
         if self.config.save_raw:
@@ -290,3 +321,34 @@ def get_or_sync(entity: str, integration: Integration, external_id: int,
         instance, created = syncronizer.from_external_id(
             integration=integration, external_id=external_id, **kwargs)
     return instance, created
+
+
+# TODO возможно стоит сделать универсальный get_or_sync
+def get_or_sync_status(entity: str, integration: Integration,
+                       entity_id: str, status_id: str,
+                       **kwargs) -> Tuple[Optional[Model], Optional[bool]]:
+    if entity_id == '' or status_id == '':
+        return None, None
+
+    syncronizer = get_syncronizer(entity)
+    status_model = syncronizer.model
+    filter_kwargs = {
+        'integration': integration,
+        'entity_id': entity_id,
+        'status_id': status_id,
+    }
+    status_qs = status_model.objects.filter(**filter_kwargs).order_by('id')
+    if len(status_qs) != 1:
+        # TODO дергать статусы только для текущего entity_id
+        syncronizer.from_integration(integration, **kwargs)
+        status_qs = status_model.objects.filter(**filter_kwargs).order_by('id')
+    if len(status_qs) != 1:
+        report('Cannot attach status', level='warning', extra={
+            'status_id': status_id,
+            'entity_id': entity_id,
+            'statuses': list(
+                status_qs.values_list('id', flat=True)),
+        })
+        return None, None
+
+    return status_qs.first(), False

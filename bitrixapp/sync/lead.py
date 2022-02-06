@@ -5,7 +5,7 @@ from oauth_client.models import Integration
 from rest_framework import serializers
 
 from .api_mixins import CrmApiMixin
-from .base import BaseSync
+from .base import BaseSync, get_or_sync_status
 from .fields import CharField, EmailMultiField, PhoneMultiField
 from ..models import Lead
 
@@ -13,7 +13,7 @@ from ..models import Lead
 class SyncLeadSerializer(serializers.ModelSerializer):
     ID = serializers.IntegerField(source='bx_id')
 
-    TITLE = serializers.CharField(source='title', allow_blank=True)
+    TITLE = CharField(source='title', allow_blank=True)
 
     NAME = CharField(source='name', allow_blank=True)
     SECOND_NAME = CharField(source='second_name', allow_blank=True)
@@ -25,11 +25,16 @@ class SyncLeadSerializer(serializers.ModelSerializer):
     ASSIGNED_BY_ID = serializers.IntegerField(
         source='assigned_by.bx_id', allow_null=True, required=False)
 
+    STATUS_SEMANTIC_ID = CharField(
+        source='status_semantic_id', allow_blank=True)
+    STATUS_ID = CharField(
+        source='status.status_id', allow_blank=True)
+
     class Meta:
         model = Lead
         fields = [
             'ID', 'TITLE', 'NAME', 'SECOND_NAME', 'LAST_NAME', 'PHONE',
-            'EMAIL', 'ASSIGNED_BY_ID'
+            'EMAIL', 'ASSIGNED_BY_ID', 'STATUS_SEMANTIC_ID', 'STATUS_ID',
         ]
 
 
@@ -43,6 +48,7 @@ class SyncLead(CrmApiMixin, BaseSync):
     def from_valid_data(self, integration: Integration, valid_data: dict,
                         **kwargs) -> Tuple[Model, bool]:
         assigned_by_external_id = valid_data.pop('assigned_by', {}).get('bx_id')
+        status_id = valid_data.pop('status', {}).get('status_id', '')
 
         lead, lead_created = super().from_valid_data(
             integration, valid_data, **kwargs)
@@ -50,6 +56,8 @@ class SyncLead(CrmApiMixin, BaseSync):
         update_fields = []
         update_fields += self.attach_assigned_by(
             integration, lead, assigned_by_external_id, save=False)
+        update_fields += self.attach_status(
+            integration, lead, status_id, save=False)
         if update_fields:
             lead.save(update_fields=update_fields)
 
@@ -61,3 +69,10 @@ class SyncLead(CrmApiMixin, BaseSync):
         return self.attach_related(
             integration=integration, instance=lead, field_name='assigned_by',
             entity='user', external_id=assigned_by_external_id, save=save)
+
+    def attach_status(self, integration: Integration, lead: Lead,
+                      status_id: str, save: bool = True) -> List[str]:
+        return self.attach_related_status(
+            integration=integration, instance=lead, field_name='status',
+            entity='crm.status', entity_id='STATUS', status_id=status_id,
+            save=save)

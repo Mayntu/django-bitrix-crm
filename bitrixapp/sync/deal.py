@@ -4,9 +4,9 @@ from django.db import models
 from oauth_client.models import Integration
 from rest_framework import serializers
 
-from . import sync_from_integration, get_or_sync
+from . import get_or_sync
 from .api_mixins import CrmApiMixin
-from .base import BaseSync
+from .base import BaseSync, get_or_sync_status
 from .fields import BooleanField, CharField, DateTimeField
 from ..bitrix24 import get_api
 from ..models import Deal, DealContact, DealProductRows
@@ -132,51 +132,20 @@ class SyncDeal(CrmApiMixin, BaseSync):
 
     def attach_status(self, integration: Integration, deal: Deal,
                       status_id: str, save: bool = True) -> List[str]:
-        status_model = self.get_related_model('status')
-        if not status_model:
+        if deal.category is None:
             return []
 
-        if status_id:
-            existing_status_id = getattr(deal.status, 'status_id', '')
-            if existing_status_id != status_id:
-                # TODO удостоверяться что entity_id есть!
-                entity_id = deal.category.status_entity_id
-                status_qs = status_model.objects \
-                    .filter(integration=integration,
-                            entity_id=entity_id, status_id=status_id) \
-                    .order_by('id')
-
-                if len(status_qs) != 1:
-                    # TODO дергать статусы только из текущей категории
-                    sync_from_integration('crm.status', integration)
-                    status_qs = status_model.objects \
-                        .filter(integration=integration,
-                                entity_id=entity_id, status_id=status_id) \
-                        .order_by('id')
-
-                if len(status_qs) != 1:
-                    report('Cannot attach status', level='warning', extra={
-                        'status_id': status_id,
-                        'entity_id': entity_id,
-                        'statuses': list(
-                            status_qs.values_list('id', flat=True)),
-                    })
-                    return []
-
-                deal.status = status_qs.first()
-                update_fields = ['status']
-                if save:
-                    deal.save(update_fields=update_fields)
-                return update_fields
+        if deal.category.status_entity_id:
+            entity_id = deal.category.status_entity_id
+        elif deal.category.bx_id == 0:
+            entity_id = 'DEAL_STAGE'
         else:
-            if deal.status:
-                deal.status = None
-                update_fields = ['status']
-                if save:
-                    deal.save(update_fields=update_fields)
-                return update_fields
+            entity_id = f'DEAL_STAGE_{deal.category.bx_id}'
 
-        return []
+        return self.attach_related_status(
+            integration=integration, instance=deal, field_name='status',
+            entity='crm.status', entity_id=entity_id, status_id=status_id,
+            save=save)
 
     def attach_contacts(self, integration: Integration, deal: Deal) -> None:
         contacts_field = 'contacts'
