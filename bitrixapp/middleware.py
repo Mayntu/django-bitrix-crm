@@ -9,6 +9,7 @@ from django.contrib.sessions.middleware import SessionMiddleware
 from django.urls import resolve
 
 
+DOCTYPE = '<!DOCTYPE html>'
 FORM_INPUT_TAG = "<input type='hidden' name='{}' value='{}'/>"
 
 
@@ -44,7 +45,6 @@ class BitrixappSessionMiddleware(SessionMiddleware):
 
         if cookie_not_found and path_not_excluded:
             self.cookies_usage = False
-            
             try:
                 match = resolve(request.path)
                 setattr(match.func,'csrf_exempt', True)
@@ -129,25 +129,32 @@ class BitrixappSessionMiddleware(SessionMiddleware):
 
         if 'html' in response['Content-Type']:
             response_content = response.content.decode('utf-8')
-            response_html = lxml.html.fromstring(response_content)
-            response_html.rewrite_links(repl)
-            response.content = lxml.html.tostring(
-                response_html, encoding='utf-8')
+            try:
+                response_html = lxml.html.fromstring(response_content)
+                response_html.rewrite_links(repl)
+                response.content = lxml.html.tostring(
+                    response_html, encoding='utf-8', doctype=DOCTYPE)
+            except Exception:
+                pass
 
-        # Add input tag with sessionid into form.
-        tree = lxml.etree.fromstring(
-            response.content, parser=lxml.etree.HTMLParser(encoding='utf-8'))
-        forms = tree.findall('.//form')
-        if forms:
-            for form in forms:
-                input_tag = FORM_INPUT_TAG.format(
-                    self.session_cookie, self.session_key)
-                form.append(lxml.etree.XML(input_tag))
-                response.content = lxml.etree.tostring(
-                    tree, encoding='utf-8', method='html')
+            # Add input tag with sessionid into form.
+            etree_parser = lxml.etree.HTMLParser(encoding='utf-8')
+            try:
+                tree = lxml.etree.fromstring(
+                    response.content, parser=etree_parser)
+                forms = tree.findall('.//form')
+                if forms:
+                    for form in forms:
+                        input_tag = FORM_INPUT_TAG.format(
+                            self.session_cookie, self.session_key)
+                        form.append(lxml.etree.XML(input_tag))
+                        response.content = lxml.etree.tostring(tree,
+                            encoding='utf-8', method='html', doctype=DOCTYPE)
+            except Exception:
+                pass
 
-        # Change &amp; to &
-        response.content = html.unescape(response.content.decode('utf-8'))
+            # Change &amp; to &
+            response.content = html.unescape(response.content.decode('utf-8'))
         return response
 
     def merge_url_query_params(self, url, new_params):
