@@ -106,6 +106,7 @@ class BitrixappSessionMiddleware(SessionMiddleware):
                 self.session_save(request.session)
             if self.session_key:
                 response['X-SessionID'] = self.session_key
+            response['Content-Length'] = len(response.content)
             return response
 
         return super().process_response(request, response)
