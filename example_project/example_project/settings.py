@@ -273,3 +273,5 @@ BITRIXAPP_CONFIG = BitrixappConfig(
                       sync_entity='crm_currency'),
     ],
 )
+
+CSRF_USE_SESSIONS = True

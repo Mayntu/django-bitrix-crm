@@ -1,0 +1,10 @@
+{% if not request.COOKIES %}
+  <script>
+    XMLHttpRequest.prototype.open = (function (open) {
+      return function (method, url, async) {
+        open.apply(this, arguments);
+        this.setRequestHeader('X-SessionID', "{{ request.session.session_key|safe }}");
+      };
+    })(XMLHttpRequest.prototype.open);
+  </script>
+{% endif %}
