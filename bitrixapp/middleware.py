@@ -1,14 +1,15 @@
 import html
 from typing import Optional
-from urllib.parse import urlsplit, urlunsplit
 
 import lxml.etree
 import lxml.html
 from django.conf import settings
 from django.contrib.sessions.middleware import SessionMiddleware
 from django.core.exceptions import ImproperlyConfigured
-from django.http import HttpResponseRedirect, HttpRequest, QueryDict
+from django.http import HttpResponseRedirect, HttpRequest
 from django.urls import resolve, Resolver404
+
+from bitrixapp.utils import update_query_params
 
 DOCTYPE = '<!DOCTYPE html>'
 FORM_INPUT_TAG = "<input type='hidden' name='{}' value='{}'/>"
@@ -62,7 +63,7 @@ class CookielessMiddleware(SessionMiddleware):
 
             if isinstance(response, HttpResponseRedirect):
                 location = response['Location']
-                response['Location'] = self.update_query_params(
+                response['Location'] = update_query_params(
                     location, **session_params)
                 return response
 
@@ -73,15 +74,6 @@ class CookielessMiddleware(SessionMiddleware):
                 response['Content-Length'] = len(response.content)
 
         return response
-
-    @classmethod
-    def update_query_params(cls, url_before, **kwargs):
-        scheme, netloc, path, query_before, fragment = urlsplit(url_before)
-        query_dict = QueryDict(query_before, mutable=True)
-        query_dict.update(**kwargs)
-        query_after = query_dict.urlencode()
-        url_after = urlunsplit((scheme, netloc, path, query_after, fragment))
-        return url_after
 
     @classmethod
     def patch_urls_and_forms(cls, content_decoded, session_params):
@@ -128,5 +120,5 @@ class CookielessMiddleware(SessionMiddleware):
         except Resolver404:
             return link
 
-        new_link = cls.update_query_params(link, **session_params)
+        new_link = update_query_params(link, **session_params)
         return new_link
