@@ -1,10 +1,9 @@
-import os.path
 from pathlib import Path
 
 from django.conf import settings
 from django.test import TestCase
 
-from bitrixapp.middleware import patch_urls_and_forms
+from bitrixapp.middleware import CookielessMiddleware
 
 
 class CookielessTests(TestCase):
@@ -21,6 +20,7 @@ class CookielessTests(TestCase):
         session_cookie = settings.SESSION_COOKIE_NAME
         session_params = {session_cookie: session_key}
 
-        return_value = patch_urls_and_forms(source, session_params)
+        return_value = CookielessMiddleware.patch_urls_and_forms(
+            source, session_params)
 
         self.assertEqual(return_value, target)
