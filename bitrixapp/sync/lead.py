@@ -5,7 +5,7 @@ from oauth_client.models import Integration
 from rest_framework import serializers
 
 from .api_mixins import CrmApiMixin
-from .base import BaseSync, get_or_sync_status
+from .base import BaseSync
 from .fields import CharField, EmailMultiField, PhoneMultiField
 from ..models import Lead
 

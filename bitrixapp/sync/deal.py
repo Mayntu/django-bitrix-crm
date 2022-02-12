@@ -132,15 +132,16 @@ class SyncDeal(CrmApiMixin, BaseSync):
 
     def attach_status(self, integration: Integration, deal: Deal,
                       status_id: str, save: bool = True) -> List[str]:
-        if deal.category is None:
+        deal_category = getattr(deal, 'category', None)
+        if not deal_category:
             return []
 
-        if deal.category.status_entity_id:
-            entity_id = deal.category.status_entity_id
-        elif deal.category.bx_id == 0:
+        if deal_category.status_entity_id:
+            entity_id = deal_category.status_entity_id
+        elif deal_category.bx_id == 0:
             entity_id = 'DEAL_STAGE'
         else:
-            entity_id = f'DEAL_STAGE_{deal.category.bx_id}'
+            entity_id = f'DEAL_STAGE_{deal_category.bx_id}'
 
         return self.attach_related_status(
             integration=integration, instance=deal, field_name='status',
@@ -154,7 +155,7 @@ class SyncDeal(CrmApiMixin, BaseSync):
         if not contact_model or not deal_contact_model:
             return
 
-        # TODO оптмизировать производительность, лишние запросы,
+        # TODO оптимизировать производительность, лишние запросы,
         #  нет удаления устаревших связей
         api = get_api(integration=integration)
         response = api.call(

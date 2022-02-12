@@ -58,15 +58,7 @@ class UserTokenMixin:
         if (self.user_token is not None) and self.user_token.is_expired:
             self.refresh_tokens()
         data = super().call(method, params)
-        if data.get('error') == 'NOT_INSTALLED':
-            self.integration.install_start = None
-            self.integration.install_finish = None
-            self.integration.save(update_fields=['install_start',
-                                                 'install_finish'])
-            report('Integration disabled', level='warning', extra={
-                'integration': self.integration,
-                'data': data,
-            })
+        self.handle_common_errors(data)
         return data
 
     def refresh_tokens(self, **kwargs) -> dict:
@@ -87,6 +79,7 @@ class UserTokenMixin:
 
     def refresh_and_unlock_user_token(self, **kwargs) -> dict:
         data = super().refresh_tokens(**kwargs)
+        self.handle_common_errors(data)
         if data.get('access_token') and data.get('refresh_token'):
             self.user_token.access_token = data['access_token']
             self.user_token.refresh_token = data['refresh_token']
@@ -118,6 +111,23 @@ class UserTokenMixin:
                 }
         else:
             raise Exception(f'Failed to wait for token {self.user_token.id}')
+
+    def handle_common_errors(self, data: dict) -> bool:
+        """
+        Возвращает True если найдена ошибка
+        """
+        if data.get('error') == 'NOT_INSTALLED':
+            self.integration.install_start = None
+            self.integration.install_finish = None
+            self.integration.save(update_fields=['install_start',
+                                                 'install_finish'])
+            report('Integration disabled', level='warning', extra={
+                'integration': self.integration,
+                'data': data,
+            })
+            return True
+
+        return False
 
 
 class ThrottleMixin:
