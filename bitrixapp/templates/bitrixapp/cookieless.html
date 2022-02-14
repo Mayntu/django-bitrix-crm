@@ -1,13 +1,15 @@
-{% if not request.COOKIES %}
-  <input type="hidden" name="cookielessmiddlewaretoken" value="{{ request.session.session_key }}">
-  {% csrf_token %}
+{% if request.COOKIES %}
   <script>
-    XMLHttpRequest.prototype.open = (function (open) {
-      return function (method, url, async) {
-        open.apply(this, arguments);
-        this.setRequestHeader('X-SessionID', document.querySelector('[name=cookielessmiddlewaretoken]').value);
-        this.setRequestHeader('X-CSRFToken', document.querySelector('[name=csrfmiddlewaretoken]').value);
-      };
-    })(XMLHttpRequest.prototype.open);
+    window.X_SessionID = '';  // session cookie not available due to HttpOnly flag
+  </script>
+{% else %}
+  <input type="hidden" name="sessionmiddlewaretoken" value="{{ request.session.session_key }}">
+  <script>
+    window.X_SessionID = document.querySelector('[name=sessionmiddlewaretoken]').value;
   </script>
 {% endif %}
+
+{% csrf_token %}
+<script>
+  window.X_CSRFToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+</script>
