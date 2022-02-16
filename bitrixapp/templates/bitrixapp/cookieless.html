@@ -11,9 +11,9 @@
   XMLHttpRequest.prototype.open = (function (open) {
     return function (method, url, async) {
       open.apply(this, arguments);
-      // only for relative (i.e. internal) links; see https://stackoverflow.com/a/19709846
+      // https://stackoverflow.com/a/19709846
       let linkRegExp = new RegExp('^(?:[a-z]+:)?//', 'i');
-      if (!linkRegExp.test(url)) {
+      if (url.indexOf(window.location.origin) === 0 || !linkRegExp.test(url)) {
         this.setRequestHeader('X-SessionID', window.X_SessionID);
         this.setRequestHeader('X-CSRFToken', window.X_CSRFToken);
       }
