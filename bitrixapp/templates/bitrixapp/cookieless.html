@@ -1,15 +1,23 @@
-{% if request.COOKIES %}
-  <script>
-    window.X_SessionID = '';  // session cookie not available due to HttpOnly flag
-  </script>
-{% else %}
-  <input type="hidden" name="sessionmiddlewaretoken" value="{{ request.session.session_key }}">
-  <script>
-    window.X_SessionID = document.querySelector('[name=sessionmiddlewaretoken]').value;
-  </script>
-{% endif %}
-
 {% csrf_token %}
+{% if request.COOKIES %}
 <script>
+  window.X_SessionID = '';  // session cookie not available due to HttpOnly flag
   window.X_CSRFToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
 </script>
+{% else %}
+<script>
+  window.X_SessionID = "{{ request.session.session_key }}";
+  window.X_CSRFToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+  XMLHttpRequest.prototype.open = (function (open) {
+    return function (method, url, async) {
+      open.apply(this, arguments);
+      // only for relative (i.e. internal) links; see https://stackoverflow.com/a/19709846
+      let linkRegExp = new RegExp('^(?:[a-z]+:)?//', 'i');
+      if (!linkRegExp.test(url)) {
+        this.setRequestHeader('X-SessionID', window.X_SessionID);
+        this.setRequestHeader('X-CSRFToken', window.X_CSRFToken);
+      }
+    };
+  })(XMLHttpRequest.prototype.open)
+</script>
+{% endif %}
