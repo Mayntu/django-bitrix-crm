@@ -1,12 +1,7 @@
 {% csrf_token %}
-{% if request.COOKIES %}
 <script>
-  window.X_SessionID = '';  // session cookie not available due to HttpOnly flag
-  window.X_CSRFToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
-</script>
-{% else %}
-<script>
-  window.X_SessionID = "{{ request.session.session_key }}";
+  {# session cookie not available due to HttpOnly flag #}
+  window.X_SessionID = "{% if not request.COOKIES %}{{ request.session.session_key }}{% endif %}";
   window.X_CSRFToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
   XMLHttpRequest.prototype.open = (function (open) {
     return function (method, url, async) {
@@ -20,4 +15,3 @@
     };
   })(XMLHttpRequest.prototype.open)
 </script>
-{% endif %}
