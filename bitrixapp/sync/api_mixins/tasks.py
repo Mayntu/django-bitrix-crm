@@ -35,7 +35,7 @@ class TasksApiMixin:
             'select': self.get_fields_to_select(),
         }
         response = api.call(self.api_method_get, params=params)
-        raw_data = response.get('result', {}).get('task')
+        raw_data = (response.get('result', {}) or {}).get('task')
         if not raw_data:
             return None, None
 
