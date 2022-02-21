@@ -10,9 +10,9 @@ class BaseBitrixModel(models.Model):
     integration = models.ForeignKey(
         'oauth_client.Integration', on_delete=models.CASCADE,
         related_name='+')
-    bx_id = models.IntegerField(blank=True, null=True)
+    bx_id = models.IntegerField(blank=True, null=True, db_index=True)
     raw_data = models.JSONField(
-        blank=True, default=dict, encoder=DjangoJSONEncoder)
+        blank=True, default=dict, encoder=DjangoJSONEncoder, db_index=True)
 
     class Meta:
         abstract = True
@@ -32,7 +32,8 @@ class BaseUserField(BaseBitrixModel):
 
 
 class BaseDepartment(BaseBitrixModel):
-    name = models.CharField(max_length=200, blank=True, null=True)
+    name = models.CharField(
+        max_length=200, blank=True, null=True, db_index=True)
     
     class Meta(BaseBitrixModel.Meta):
         abstract = True
@@ -183,11 +184,11 @@ class ContactUserField(BaseContactUserField):
 
 
 class BaseDeal(BaseBitrixModel):
-    title = models.CharField(max_length=1000, blank=True)
+    title = models.CharField(max_length=1000, blank=True, db_index=True)
     assigned_by_bx_id = models.IntegerField(blank=True, null=True)
-    begindate = models.DateTimeField(blank=True, null=True)
-    closedate = models.DateTimeField(blank=True, null=True)
-    closed = models.BooleanField(blank=True, null=True)
+    begindate = models.DateTimeField(blank=True, null=True, db_index=True)
+    closedate = models.DateTimeField(blank=True, null=True, db_index=True)
+    closed = models.BooleanField(blank=True, null=True, db_index=True)
 
     class Meta(BaseBitrixModel.Meta):
         abstract = True
@@ -278,24 +279,30 @@ class Status(BaseStatus):
 
 class BaseBitrixUser(BaseBitrixModel):
     active = models.BooleanField(
-        verbose_name='Активность', default=True)
+        verbose_name='Активность', default=True, db_index=True)
     email = models.CharField(
-        verbose_name='E-Mail', max_length=254, blank=True)
+        verbose_name='E-Mail', max_length=254,
+        blank=True, db_index=True)
     name = models.CharField(
-        verbose_name='Имя', max_length=255, blank=True)
+        verbose_name='Имя', max_length=255,
+        blank=True, db_index=True)
     last_name = models.CharField(
-        verbose_name='Фамилия', max_length=255, blank=True)
+        verbose_name='Фамилия', max_length=255,
+        blank=True, db_index=True)
     second_name = models.CharField(
-        verbose_name='Отчество', max_length=255, blank=True)
+        verbose_name='Отчество', max_length=255,
+        blank=True, db_index=True)
     personal_phone = models.CharField(
-        verbose_name='Личный телефон', max_length=255, blank=True)
+        verbose_name='Личный телефон', max_length=255,
+        blank=True, db_index=True)
     personal_mobile = models.CharField(
-        verbose_name='Личный мобильный', max_length=255, blank=True)
+        verbose_name='Личный мобильный', max_length=255,
+        blank=True, db_index=True)
     # TODO уточнить, возможно это должен быть null-абельный decimal
     time_zone_offset = models.SmallIntegerField(
         verbose_name='Часовой пояс (сдвиг)', default=0)
     work_position = models.CharField(
-        verbose_name='Должность', max_length=255, blank=True)
+        verbose_name='Должность', max_length=255, blank=True, db_index=True)
 
     class Meta(BaseBitrixModel.Meta):
         abstract = True
@@ -419,10 +426,10 @@ class DealProductRows(BaseDealProductRows):
 
 
 class BaseTask(BaseBitrixModel):
-    title = models.CharField(max_length=257, blank=True)
+    title = models.CharField(max_length=257, blank=True, db_index=True)
     description = models.TextField(blank=True, null=True)
-    close_datetime = models.DateTimeField(blank=True, null=True)
-    deadline = models.DateTimeField(blank=True, null=True)
+    close_datetime = models.DateTimeField(blank=True, null=True, db_index=True)
+    deadline = models.DateTimeField(blank=True, null=True, db_index=True)
 
     class Meta(BaseBitrixModel.Meta):
         abstract = True
