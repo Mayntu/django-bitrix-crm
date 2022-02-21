@@ -327,7 +327,11 @@ def get_or_sync(entity: str, integration: Integration, external_id: int,
 def get_or_sync_status(entity: str, integration: Integration,
                        entity_id: str, status_id: str,
                        **kwargs) -> Tuple[Optional[Model], Optional[bool]]:
-    if entity_id == '' or status_id == '':
+    if (entity_id == '') or (status_id == ''):
+        return None, None
+
+    # явно кривой статус, потому что : подразумевает наличие направления
+    if (entity_id in ['STATUS', 'DEAL_STAGE']) and (':' in status_id):
         return None, None
 
     syncronizer = get_syncronizer(entity)
@@ -337,11 +341,14 @@ def get_or_sync_status(entity: str, integration: Integration,
         'entity_id': entity_id,
         'status_id': status_id,
     }
+
     status_qs = status_model.objects.filter(**filter_kwargs).order_by('id')
+
     if len(status_qs) != 1:
         # TODO дергать статусы только для текущего entity_id
         syncronizer.from_integration(integration, **kwargs)
         status_qs = status_model.objects.filter(**filter_kwargs).order_by('id')
+
     if len(status_qs) != 1:
         report('Cannot attach status', level='warning', extra={
             'status_id': status_id,
