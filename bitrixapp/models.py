@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
+from django.contrib.postgres.indexes import GinIndex
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import models
 from django.db.models.enums import IntegerChoices
@@ -10,13 +11,14 @@ class BaseBitrixModel(models.Model):
     integration = models.ForeignKey(
         'oauth_client.Integration', on_delete=models.CASCADE,
         related_name='+')
-    bx_id = models.IntegerField(blank=True, null=True, db_index=True)
+    bx_id = models.IntegerField(blank=True, null=True)
     raw_data = models.JSONField(
-        blank=True, default=dict, encoder=DjangoJSONEncoder, db_index=True)
+        blank=True, default=dict, encoder=DjangoJSONEncoder)
 
     class Meta:
         abstract = True
         unique_together = ['integration', 'bx_id']
+        indexes = [GinIndex(fields=['raw_data'])]
 
 
 class BaseUserField(BaseBitrixModel):
