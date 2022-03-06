@@ -255,8 +255,10 @@ class WebhookView(LoggingMixin, APIView):
         # дополнительного рассинхрона, и одинаковые запросы с большей
         # вероятностью пришлись на одну и ту же секунду
         self.task_eta_now = timezone.now().replace(microsecond=0)
-        self.task_eta_prev = self.task_eta_now - timedelta(seconds=3)
-        self.task_eta_next = self.task_eta_now + timedelta(seconds=3)
+        self.task_eta_prev = self.task_eta_now - \
+                             timedelta(seconds=settings.WEBHOOK_LOCK_TIMEOUT / 2)
+        self.task_eta_next = self.task_eta_now + \
+                             timedelta(seconds=settings.WEBHOOK_LOCK_TIMEOUT / 2)
         super().setup(request, *args, **kwargs)
 
     @transaction.non_atomic_requests
