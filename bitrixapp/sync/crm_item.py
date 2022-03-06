@@ -1,0 +1,77 @@
+from typing import Tuple, List
+
+from django.db.models import Model
+from oauth_client.models import Integration
+from rest_framework import serializers
+
+from .api_mixins import CrmDynamicApiMixin
+from .base import BaseSync
+from ..models import CrmItem
+
+
+class SyncCrmItemSerializer(serializers.ModelSerializer):
+    id = serializers.IntegerField(source='bx_id')
+    categoryId = serializers.IntegerField(source='category.bx_id')
+    stageId = serializers.CharField(source='stage.status_id')
+    assignedById = serializers.IntegerField(source='assignedBy.bx_id')
+
+    class Meta:
+        model = CrmItem
+        fields = ['id', 'entityTypeId', 'title', 'categoryId', 'stageId',
+                  'assignedById']
+
+
+class SyncCrmItem(CrmDynamicApiMixin, BaseSync):
+    model = CrmItem
+    serializer = SyncCrmItemSerializer
+    api_method_list = 'crm.item.list'
+    api_method_get = 'crm.item.get'
+    result_key_list = 'items'
+    result_key_get = 'item'
+
+    def from_valid_data(self, integration: Integration, valid_data: dict,
+                        **kwargs) -> Tuple[Model, bool]:
+        assigned_by_external_id = valid_data.pop('assignedBy', {}).get('bx_id')
+        category_external_id = valid_data.pop('category', {}).get('bx_id')
+        stage_external_id = valid_data.pop('stage', {}).get('status_id')
+
+        crm_item, crm_item_created = super().from_valid_data(
+            integration, valid_data, **kwargs)
+
+        update_fields = []
+        update_fields += self.attach_assigned_by(
+            integration, crm_item, assigned_by_external_id, save=False)
+        update_fields += self.attach_category(
+            integration, crm_item, category_external_id, save=False)
+        update_fields += self.attach_stage(
+            integration, crm_item, stage_external_id, save=False)
+        if update_fields:
+            crm_item.save(update_fields=update_fields)
+
+        return crm_item, crm_item_created
+
+    def attach_assigned_by(self, integration: Integration, crm_item: CrmItem,
+                           assigned_by_external_id: int,
+                           save: bool = True) -> List[str]:
+        return self.attach_related(
+            integration=integration, instance=crm_item,
+            field_name='assignedBy', entity='user',
+            external_id=assigned_by_external_id, save=save)
+
+    def attach_category(self, integration: Integration, crm_item: CrmItem,
+                        category_external_id: int,
+                        save: bool = True) -> List[str]:
+        return self.attach_related(
+            integration=integration, instance=crm_item,
+            field_name='category', entity='crm_category',
+            entityTypeId=crm_item.entityTypeId,
+            external_id=category_external_id, save=save)
+
+    def attach_stage(self, integration: Integration, crm_item: CrmItem,
+                     stage_external_id: int,
+                     save: bool = True) -> List[str]:
+        entity_id = f'DYNAMIC_{crm_item.entityTypeId}_STAGE_{crm_item.category.bx_id}'
+        return self.attach_related_status(
+            integration=integration, instance=crm_item,
+            field_name='stage', entity='crm_status', entity_id=entity_id,
+            status_id=stage_external_id, save=save)

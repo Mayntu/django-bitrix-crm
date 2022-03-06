@@ -500,3 +500,80 @@ class BaseCurrency(BaseBitrixModel):
 
 class Currency(BaseCurrency):
     pass
+
+
+class BaseCrmCategory(BaseBitrixModel):
+    entityTypeId = models.PositiveSmallIntegerField(db_index=True)
+    name = models.CharField(max_length=255)
+    sort = models.PositiveSmallIntegerField()
+    isDefault = models.BooleanField(default=False)
+
+    class Meta(BaseBitrixModel.Meta):
+        abstract = True
+
+    def __str__(self):
+        return f'{self.entityTypeId} - {self.name}'
+
+
+class CrmCategory(BaseCrmCategory):
+    pass
+
+
+class BaseCrmType(BaseBitrixModel):
+    entityTypeId = models.PositiveSmallIntegerField(db_index=True)
+    title = models.CharField(max_length=255, blank=True)
+
+    class Meta(BaseBitrixModel.Meta):
+        abstract = True
+
+    def __str__(self):
+        return f'{self.entityTypeId} - {self.title}'
+
+
+class CrmType(BaseCrmType):
+    pass
+
+
+class BaseCrmItem(BaseBitrixModel):
+    entityTypeId = models.PositiveSmallIntegerField(db_index=True)
+    title = models.CharField(max_length=255, blank=True)
+
+    class Meta(BaseBitrixModel.Meta):
+        abstract = True
+
+    def __str__(self):
+        return f'{self.entityTypeId} - {self.title}'
+
+
+class CrmItem(BaseCrmItem):
+    category = models.ForeignKey(
+        'bitrixapp.CrmCategory', on_delete=models.SET_NULL,
+        related_name='crm_items', blank=True, null=True)
+    stage = models.ForeignKey(
+        'bitrixapp.Status', on_delete=models.SET_NULL,
+        related_name='crm_items', blank=True, null=True)
+    assignedBy = models.ForeignKey(
+        'bitrixapp.BitrixUser', on_delete=models.SET_NULL,
+        related_name='crm_items', blank=True, null=True)
+
+
+class BaseCrmItemField(BaseBitrixModel):
+    bx_id = models.CharField(max_length=128)  # f'{entityTypeId}_{name}'
+    entityTypeId = models.PositiveSmallIntegerField(db_index=True)
+    name = models.CharField(max_length=128)
+    type = models.CharField(max_length=64)
+    isMultiple = models.BooleanField(default=False)
+    title = models.CharField(max_length=255)
+    upperName = models.CharField(max_length=64)
+    settings = models.JSONField(
+        blank=True, default=dict, encoder=DjangoJSONEncoder)
+
+    class Meta(BaseBitrixModel.Meta):
+        abstract = True
+
+    def __str__(self):
+        return f'{self.bx_id} - {self.title}'
+
+
+class CrmItemField(BaseCrmItemField):
+    pass

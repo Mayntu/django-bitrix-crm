@@ -71,6 +71,10 @@ class SyncMapping(TypedDict, total=False):
     user: SyncConfig
     department: SyncConfig
     task: SyncConfig
+    crm_category: SyncConfig
+    crm_type: SyncConfig
+    crm_item: SyncConfig
+    crm_item_field: SyncConfig
 
 
 @dataclass

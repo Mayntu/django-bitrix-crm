@@ -153,7 +153,7 @@ class BaseSync:
 
     def attach_related(self, integration: Integration, instance: Model,
                        field_name: str, entity: str, external_id: int,
-                       save: bool = True) -> List[str]:
+                       save: bool = True, **kwargs) -> List[str]:
         """
         Возвращает список обновившихся полей
         """
@@ -175,7 +175,7 @@ class BaseSync:
         elif external_id != related_external_id:
             related_object, _ = get_or_sync(
                 entity=entity, integration=integration,
-                external_id=external_id)
+                external_id=external_id, **kwargs)
             if related_object is not None:
                 setattr(instance, field_name, related_object)
                 update_fields = [field_name]

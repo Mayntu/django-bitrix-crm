@@ -152,7 +152,8 @@ BITRIXAPP_CONFIG = BitrixappConfig(
         department=SyncConfig(
             synchronizer='bitrixapp.sync.department.SyncDepartment'),
         user=SyncConfig(
-            synchronizer='bitrixapp.sync.bitrix_user.SyncBitrixUser', order=-1),
+            synchronizer='bitrixapp.sync.bitrix_user.SyncBitrixUser',
+            order=-100),
         crm_requisite=SyncConfig(
             synchronizer='bitrixapp.sync.requisite.SyncRequisite'),
         crm_lead=SyncConfig(
@@ -183,6 +184,17 @@ BITRIXAPP_CONFIG = BitrixappConfig(
             synchronizer='bitrixapp.sync.status.SyncStatus'),
         task=SyncConfig(
             synchronizer='bitrixapp.sync.task.SyncTask'),
+        crm_category=SyncConfig(
+            synchronizer='bitrixapp.sync.crm_category.SyncCrmCategory',
+            order=-10),
+        crm_type=SyncConfig(
+            synchronizer='bitrixapp.sync.crm_type.SyncCrmType',
+            order=-20),
+        crm_item=SyncConfig(
+            synchronizer='bitrixapp.sync.crm_item.SyncCrmItem',
+            save_raw=True),
+        crm_item_field=SyncConfig(
+            synchronizer='bitrixapp.sync.crm_item_field.SyncCrmItemField'),
     ),
     fields=[],
     placements=[],
@@ -271,6 +283,20 @@ BITRIXAPP_CONFIG = BitrixappConfig(
                       sync_entity='crm_currency'),
         WebhookConfig(event='onCrmCurrencyDelete',
                       sync_entity='crm_currency'),
+
+        WebhookConfig(event='onCrmTypeAdd',
+                      sync_entity='crm_type'),
+        WebhookConfig(event='onCrmTypeUpdate',
+                      sync_entity='crm_type'),
+        WebhookConfig(event='onCrmTypeDelete',
+                      sync_entity='crm_type'),
+
+        WebhookConfig(event='onCrmDynamicItemAdd',
+                      sync_entity='crm_item'),
+        WebhookConfig(event='onCrmDynamicItemUpdate',
+                      sync_entity='crm_item'),
+        WebhookConfig(event='onCrmDynamicItemDelete',
+                      sync_entity='crm_item'),
     ],
 )
 
