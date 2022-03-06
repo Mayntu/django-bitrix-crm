@@ -51,6 +51,15 @@ class WebhookConfig:
     offline: bool = False
 
 
+@dataclass
+class SignalConfig:
+    name: str
+    # import path of Signal
+    signal: str
+    # signal label to show in integration settings
+    label: str
+
+
 class SyncMapping(TypedDict, total=False):
     """
     Keys here are the names of bitrix entities (dots replaced with
@@ -89,5 +98,6 @@ class BitrixappConfig:
     # TODO поддержка конфигураций карточек
     placements: List[PlacementConfig] = field(default_factory=list)
     webhooks: List[WebhookConfig] = field(default_factory=list)
+    signals: List[SignalConfig] = field(default_factory=list)
     setup_integration_retry_attempts: int = 1
     setup_integration_retry_countdown: int = 60

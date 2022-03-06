@@ -3,8 +3,8 @@ from django.contrib import admin
 from bitrixapp.models import Company, Contact, Deal, DealCategory, \
     DealContact, DealUserField, Department, Diff, Logging, \
     Requisite, Status, Task, WebhookLock, WebhookLockOffline, BitrixUser, \
-    Lead, LeadUserField, CrmCategory, CrmType, CrmItem, CrmItemField, \
-    TaskElapsedItem, CrmActivity
+    Lead, LeadUserField, ListenSignal, CrmCategory, CrmType, CrmItem, \
+    CrmItemField, TaskElapsedItem, CrmActivity
 
 
 @admin.register(BitrixUser)
@@ -182,3 +182,10 @@ class CrmActivityAdmin(admin.ModelAdmin):
     ]
     search_fields = ['integration__endpoint', 'bx_id', 'type_id']
     list_filter = ['type_id']
+
+
+@admin.register(ListenSignal)
+class ListenSignalAdmin(admin.ModelAdmin):
+    search_fields = [
+        'integration__endpoint', 'signal_name', 'bizproc_template_label',
+    ]

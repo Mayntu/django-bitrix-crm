@@ -13,7 +13,7 @@ https://docs.djangoproject.com/en/3.2/ref/settings/
 from pathlib import Path
 from django.utils.translation import gettext_lazy as _
 from bitrixapp.config import BitrixappConfig, SyncConfig, PlacementConfig, \
-    WebhookConfig, SyncMapping
+    SignalConfig, WebhookConfig, SyncMapping
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -146,6 +146,8 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 OAUTH_REGISTER_NEW = True
 
 CRISPY_TEMPLATE_PACK = 'bootstrap4'
+
+SIGNAL_EXAMPLE_NAME = 'example_signal'
 
 BITRIXAPP_CONFIG = BitrixappConfig(
     sync=SyncMapping(
@@ -314,6 +316,13 @@ BITRIXAPP_CONFIG = BitrixappConfig(
         WebhookConfig(event='onCrmActivityDelete',
                       sync_entity='crm_activity'),
     ],
+    signals=[
+        SignalConfig(
+            name=SIGNAL_EXAMPLE_NAME,
+            signal='example_app.signals.example_signal',
+            label=_('Signal example')
+        ),
+    ]
 )
 
 CSRF_USE_SESSIONS = True

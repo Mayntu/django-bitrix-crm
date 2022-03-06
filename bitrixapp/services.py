@@ -1,7 +1,8 @@
 from django.contrib.auth import get_user_model
 from oauth_client.models import Integration
 
-from .bitrix24 import Bitrix24, get_user_token
+from .bitrix24 import Bitrix24, get_api, get_user_token
+from .utils import report
 
 User = get_user_model()
 
@@ -46,3 +47,20 @@ def get_entity_id_from_webhook(webhook_data: dict) -> str:
         except (KeyError, TypeError):
             continue
     raise NotImplementedError()
+
+
+def get_bizproc_templates(integration) -> list:
+    api = get_api(integration)
+    response = api.call('bizproc.workflow.template.list',
+                        params={
+                            'select': ['ID', 'NAME'],
+                            'filter': {'MODULE_ID': 'crm'}})
+    if not response.get('result', None):
+        msg = 'Get bizproc list'
+        extra = {
+            'integration': integration,
+            'response': response
+        }
+        report(message=msg, level='warning', extra=extra)
+        return []
+    return response['result']

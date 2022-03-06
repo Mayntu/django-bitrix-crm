@@ -100,3 +100,30 @@ def start_sync_offline_webhooks():
             lock.save(update_fields=['datetime_lock'])
             transaction.on_commit(
                 lambda: get_integration_offline_webhook.delay(integration.id))
+
+
+@shared_task
+def start_bizproc_task(integration_id: int, template_bx_id: int,
+                       entity_type: str, entity_bx_id: int, **kwargs):
+    params = kwargs.get('params', {})
+    entity_types = {
+        'deal': 'CCrmDocumentDeal',
+        'lead': 'CCrmDocumentLead',
+        'contact': 'CCrmDocumentContact',
+        'company': 'CCrmDocumentCompany',
+    }
+    if entity_type not in entity_types:
+        return
+    integration = Integration.objects.get(id=integration_id)
+    api = get_api(integration)
+    params['TEMPLATE_ID'] = template_bx_id
+    params['DOCUMENT_ID'] = [
+        'crm', entity_types.get(entity_type), entity_bx_id]
+    response = api.call('bizproc.workflow.start', params=params)
+    if not response.get('result'):
+        msg = 'Failed to start bizproc'
+        extra = {
+            'params': params,
+            'response': response
+        }
+        report(message=msg, level='warning', extra=extra)

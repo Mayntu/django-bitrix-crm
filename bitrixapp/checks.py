@@ -77,4 +77,16 @@ def import_paths_check(app_configs, **kwargs):
                 'Webhook config must have handler or sync_entity specified'
             ))
 
+    for signal_config in settings.BITRIXAPP_CONFIG.signals:
+        try:
+            import_string(signal_config.signal)
+        except ImportError:
+            errors.append(
+                Error(
+                    'Signal is not importable',
+                    hint=signal_config,
+                    id='bitrixapp.E002'
+                )
+            )
+
     return errors

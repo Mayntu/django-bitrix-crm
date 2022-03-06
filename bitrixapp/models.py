@@ -41,7 +41,7 @@ class BaseUserField(BaseBitrixModel):
 class BaseDepartment(BaseBitrixModel):
     name = models.CharField(
         max_length=200, blank=True, null=True, db_index=True)
-    
+
     class Meta(BaseBitrixModel.Meta):
         abstract = True
 
@@ -751,3 +751,19 @@ class CrmActivity(BaseCrmActivity):
     owner_lead = models.ForeignKey(
         'bitrixapp.Lead', on_delete=models.SET_NULL,
         related_name='activities', blank=True, null=True)
+
+
+class ListenSignal(models.Model):
+    """
+    Connect bizproc to signals
+    """
+    integration = models.ForeignKey(
+        'oauth_client.Integration', on_delete=models.CASCADE,
+        related_name='+')
+    signal_name = models.CharField('Название события', max_length=257)
+    bizproc_template_label = models.CharField(
+        'Название бизнес-процесса', max_length=257)
+    bizproc_template_id = models.CharField(max_length=10)
+
+    def __str__(self):
+        return f'{self.integration} {self.signal_name}'

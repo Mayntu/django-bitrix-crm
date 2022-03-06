@@ -3,21 +3,26 @@ from logging import getLogger
 from typing import Any, Dict
 from urllib.parse import urlunsplit
 
+from django import forms
 from django.conf import settings
 from django.contrib.auth import get_user_model, login, logout
-from django.core.exceptions import ValidationError, ImproperlyConfigured
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.core.exceptions import ImproperlyConfigured, PermissionDenied, \
+    ValidationError
 from django.core.signing import Signer
-from django.db import transaction, IntegrityError
-from django.http import Http404, HttpResponse, HttpRequest
-from django.shortcuts import redirect, get_object_or_404
+from django.db import IntegrityError, transaction
+from django.http import Http404, HttpRequest, HttpResponse
+from django.shortcuts import get_object_or_404, redirect, render
 from django.template.response import TemplateResponse
 from django.urls.base import reverse_lazy
 from django.utils import timezone
 from django.utils.decorators import method_decorator
+from django.utils.functional import cached_property
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
+from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 from oauth_client import views as oauth_client_views
-from oauth_client.models import UserToken, Provider, Integration
+from oauth_client.models import Integration, Provider, UserToken
 from querystring_parser import parser
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -25,9 +30,10 @@ from rest_framework_tracking.mixins import LoggingMixin
 
 from bitrixapp.bitrix24 import Bitrix24
 from bitrixapp.forms import BitrixEntrypointGETForm, BitrixEntrypointPOSTForm
-from bitrixapp.models import WebhookLock
-from bitrixapp.services import get_entity_id_from_webhook
-from bitrixapp.sync import sync_from_external_id
+from bitrixapp.models import ListenSignal, WebhookLock
+from bitrixapp.services import get_bizproc_templates, \
+    get_entity_id_from_webhook, is_admin
+from bitrixapp.sync import get_syncronizer, sync_from_external_id
 from bitrixapp.tasks import process_webhook_task, setup_integration_task
 
 logger = getLogger('integrations')
@@ -112,9 +118,9 @@ class BaseEntrypointView(View):
         return api
 
     def get_user(self, integration: Integration, user_id: int) -> User:
-        bitrix_user, bitrix_user_created = sync_from_external_id(
+        self.bitrix_user, bitrix_user_created = sync_from_external_id(
             'user', integration=integration, external_id=user_id)
-        return bitrix_user.user
+        return self.bitrix_user.user
 
     def ensure_user_token(self, user: User) -> UserToken:
         # TODO оставил для совместимости, наверное стоит больше информаци
@@ -148,6 +154,8 @@ class BaseEntrypointView(View):
         if not request.user.is_authenticated:
             login(request, user,
                   backend='django.contrib.auth.backends.ModelBackend')
+        request.session['integration_id'] = self.integration.id
+        request.session['bitrix_user__bx_id'] = self.bitrix_user.bx_id
         return request
 
     def process(self):
@@ -257,9 +265,9 @@ class WebhookView(LoggingMixin, APIView):
         # вероятностью пришлись на одну и ту же секунду
         self.task_eta_now = timezone.now().replace(microsecond=0)
         self.task_eta_prev = self.task_eta_now - \
-                             timedelta(seconds=settings.WEBHOOK_LOCK_TIMEOUT / 2)
+            timedelta(seconds=settings.WEBHOOK_LOCK_TIMEOUT / 2)
         self.task_eta_next = self.task_eta_now + \
-                             timedelta(seconds=settings.WEBHOOK_LOCK_TIMEOUT / 2)
+            timedelta(seconds=settings.WEBHOOK_LOCK_TIMEOUT / 2)
         super().setup(request, *args, **kwargs)
 
     @transaction.non_atomic_requests
@@ -279,7 +287,8 @@ class WebhookView(LoggingMixin, APIView):
             return Response({'status': 'ok'})
 
         event = webhook_data['event'].upper()
-        entity_id = get_entity_id_from_webhook(webhook_data=webhook_data).strip()
+        entity_id = get_entity_id_from_webhook(
+            webhook_data=webhook_data).strip()
 
         parsed_data = {
             'integration_id': integration.id,
@@ -342,3 +351,101 @@ class ProviderDeleteView(oauth_client_views.ProviderDeleteView):
 
 class ProviderListView(oauth_client_views.ProviderListView):
     template_name = 'bitrixapp/provider_list.html'
+
+
+#TODO Распределить вьюхи по файлам
+class AuthMixin(LoginRequiredMixin, UserPassesTestMixin):
+
+    @cached_property
+    def user_is_admin(self):
+        if not hasattr(self, 'request'):
+            raise Exception('Must be used after setup()')
+
+        user_is_admin = is_admin(self.request.user, self.integration)
+        return user_is_admin
+
+    def setup(self, request, *args, **kwargs):
+        super().setup(request, *args, **kwargs)
+
+        if self.request.user.is_authenticated:
+            integration_id = self.request.session['integration_id']
+            self.integration = get_object_or_404(
+                Integration, id=integration_id)
+
+            bitrix_user_model = get_syncronizer('user').model
+            bitrix_user__bx_id = self.request.session['bitrix_user__bx_id']
+            self.bitrix_user = get_object_or_404(
+                bitrix_user_model, bx_id=bitrix_user__bx_id,
+                integration=self.integration, user=self.request.user)
+
+    def test_func(self):
+        return True
+
+
+class ListenSignalMixin(AuthMixin):
+    model = ListenSignal
+
+    def test_func(self):
+        return self.user_is_admin
+
+
+class ListenSignalFormMixin(ListenSignalMixin):
+    template_name = 'bitrixapp/listen_signal_form.html'
+    fields = ['signal_name', 'bizproc_template_id']
+    success_url = reverse_lazy('bitrixapp:listen-signal-list')
+
+    def get_form_class(self):
+        form_class = super().get_form_class()
+
+        signal_choices = [
+            (signal_config.name, signal_config.label)
+            for signal_config in settings.BITRIXAPP_CONFIG.signals]
+        form_class.base_fields['signal_name'] = forms.ChoiceField(
+            choices=signal_choices, label='Событие')
+
+        bizproc_choices = [
+            (raw_data['ID'], raw_data['NAME'])
+            for raw_data in get_bizproc_templates(self.integration)]
+        form_class.base_fields['bizproc_template_id'] = forms.ChoiceField(
+            choices=bizproc_choices, label='Бизнес-процесс')
+
+        return form_class
+
+    def form_valid(self, form) -> HttpResponse:
+        self.object = form.save(commit=False)
+        self.object.integration = self.integration
+        for bizproc_id, label \
+                in form.base_fields['bizproc_template_id'].choices:
+            if bizproc_id == self.object.bizproc_template_id:
+                self.object.bizproc_template_label = label
+        self.object.save()
+        return super().form_valid(form)
+
+
+class ListenSignalCreateView(ListenSignalFormMixin, CreateView):
+    pass
+
+
+class ListenSignalUpdateView(ListenSignalFormMixin, UpdateView):
+
+    def get_queryset(self):
+        return super().get_queryset().filter(integration=self.integration)
+
+
+class ListenSignalDeleteView(ListenSignalMixin, DeleteView):
+    template_name = 'bitrixapp/listen_signal_delete.html'
+    success_url = reverse_lazy('bitrixapp:listen-signal-list')
+
+    def get_object(self, queryset=None):
+        obj = super().get_object(queryset)
+        if obj.integration != self.integration:
+            raise PermissionDenied()
+
+
+class ListenSignalListView(ListenSignalMixin, ListView):
+    template_name = 'bitrixapp/listen_signal_list.html'
+
+    def get_queryset(self):
+        self.qs = super().get_queryset() \
+            .filter(integration=self.integration)
+        return self.qs
