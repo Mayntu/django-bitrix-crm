@@ -330,9 +330,14 @@ def get_or_sync_status(entity: str, integration: Integration,
     if (entity_id == '') or (status_id == ''):
         return None, None
 
-    # явно кривой статус, потому что : подразумевает наличие направления
-    if (entity_id in ['STATUS', 'DEAL_STAGE']) and (':' in status_id):
+    if (':' in status_id) and (entity_id in ['STATUS', 'DEAL_STAGE']):
         return None, None
+
+    if (':' in status_id) and entity_id.startswith('DEAL_STAGE'):
+        status_category = status_id.split(':')[0].strip('C')
+        entity_category = entity_id.split('DEAL_STAGE_')[-1]
+        if status_category != entity_category:
+            return None, None  # категория не совпадает
 
     syncronizer = get_syncronizer(entity)
     status_model = syncronizer.model
