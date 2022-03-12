@@ -1,5 +1,6 @@
 from copy import copy
 from datetime import timedelta
+from json import JSONDecodeError
 from logging import getLogger
 from time import sleep
 from typing import Optional, Union
@@ -14,6 +15,7 @@ from django.db.models import Q
 from django.urls import reverse
 from django.utils import timezone
 from oauth_client.models import UserToken, Integration
+from pybitrix24.requester import request as pybitrix24_request
 
 from bitrixapp.models import Logging
 from bitrixapp.utils import report
@@ -312,6 +314,16 @@ class UserFieldMixin:
 class Bitrix24(UserTokenMixin, ThrottleMixin, RetryMixin,
                PlacementMixin, ReadOnlyMixin, WebhookMixin, UserFieldMixin,
                LoggingMixin, pybitrix24.Bitrix24):
+    _call_url_template_second_try = '{url}{method}'
+
+    def _call(self, url, method, query, params):
+        try:
+            data = super()._call(url, method, query, params)
+        except JSONDecodeError:
+            url = self._call_url_template_second_try \
+                .format(url=url, method=method)
+            data = pybitrix24_request(url, query, params)
+        return data
 
     def call_method(self, method, params=None):
         return self.call(method, params)
