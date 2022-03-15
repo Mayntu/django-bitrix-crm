@@ -116,7 +116,7 @@ class WebhookLockAdmin(admin.ModelAdmin):
 @admin.register(Logging)
 class LoggingAdmin(admin.ModelAdmin):
     list_display = [
-        'integration', 'date', 'method', 'error', 'response', 'params'
+        'integration', 'datetime', 'method', 'error', 'response', 'params'
     ]
     list_filter = [
         'integration', 'method', 'error',
@@ -124,6 +124,7 @@ class LoggingAdmin(admin.ModelAdmin):
     search_fields = [
         'integration__endpoint', 'method', 'error', 'response', 'params'
     ]
+    readonly_fields = ['datetime']
 
 
 @admin.register(Task)

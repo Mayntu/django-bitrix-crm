@@ -366,11 +366,14 @@ class Diff(models.Model):
 class Logging(models.Model):
     integration = models.ForeignKey(
         'oauth_client.Integration', on_delete=models.CASCADE, related_name='+')
-    date = models.DateTimeField(auto_now=True)
-    method = models.CharField(max_length=50)
+    datetime = models.DateTimeField(auto_now_add=True, db_index=True)
+    method = models.CharField(max_length=50, db_index=True)
     params = models.JSONField(default=dict, null=True)
     response = models.JSONField(default=dict)
-    error = models.BooleanField()
+    error = models.BooleanField(db_index=True)
+
+    class Meta:
+        indexes = [GinIndex(fields=['params']), GinIndex(fields=['response'])]
 
 
 class Measure(BaseBitrixModel):
