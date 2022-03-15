@@ -1,4 +1,3 @@
-from operator import attrgetter
 from typing import Optional
 
 from django.conf import settings
@@ -17,11 +16,19 @@ class Installer:
     - блокировка интеграции
     - установка или обновление полей, встроек и вебхуков
     - разблокировка интеграции
-    - синхронизация всех сущностей. прописанных в ``BITRIXAPP_CONFIG.sync``
+    - синхронизация всех сущностей, прописанных в ``BITRIXAPP_CONFIG.sync`` и
+      параметре ``sync_on_install``. Не рекомендуется добавлять сущности,
+      могущие вызвать сильную нагрузку
 
     При неудачной блокировке задача установки перезапускается в соответствии с
     настройками из ``BITRIXAPP_CONFIG``
     """
+    sync_on_install = [
+        'crm_lead_userfield', 'crm_company_userfield', 'crm_contact_userfield',
+        'crm_currency', 'crm_deal_userfield', 'crm_dealcategory',
+        'crm_measure', 'crm_status', 'user', 'department', 'crm_category',
+        'crm_type', 'crm_item_field'
+    ]
 
     def install(self, integration: Integration, retry: Optional[int] = None
                 ) -> None:
@@ -58,4 +65,5 @@ class Installer:
         sync = settings.BITRIXAPP_CONFIG.sync
         entities = sorted(sync.keys(), key=lambda entity: sync[entity].order)
         for entity in entities:
-            sync_from_integration(entity=entity, integration=integration)
+            if entity in self.sync_on_install:
+                sync_from_integration(entity=entity, integration=integration)
