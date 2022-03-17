@@ -195,6 +195,9 @@ BITRIXAPP_CONFIG = BitrixappConfig(
             save_raw=True),
         crm_item_field=SyncConfig(
             synchronizer='bitrixapp.sync.crm_item_field.SyncCrmItemField'),
+        crm_activity=SyncConfig(
+            synchronizer='bitrixapp.sync.crm_activity.SyncCrmActivity',
+            save_raw=True),
     ),
     fields=[],
     placements=[],
@@ -297,6 +300,13 @@ BITRIXAPP_CONFIG = BitrixappConfig(
                       sync_entity='crm_item'),
         WebhookConfig(event='onCrmDynamicItemDelete',
                       sync_entity='crm_item'),
+
+        WebhookConfig(event='onCrmActivityAdd',
+                      sync_entity='crm_activity'),
+        WebhookConfig(event='onCrmActivityUpdate',
+                      sync_entity='crm_activity'),
+        WebhookConfig(event='onCrmActivityDelete',
+                      sync_entity='crm_activity'),
     ],
 )
 

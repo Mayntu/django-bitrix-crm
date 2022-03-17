@@ -5,6 +5,8 @@ from django.contrib.postgres.indexes import GinIndex
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import models
 from django.db.models.enums import IntegerChoices
+from .choices import ActivityDirection, ActivityNotifyType, ActivityPriority, \
+                     ActivityType, ActivityStatus, CrmContentType, OwnerType
 
 
 class BaseBitrixModel(models.Model):
@@ -580,3 +582,86 @@ class BaseCrmItemField(BaseBitrixModel):
 
 class CrmItemField(BaseCrmItemField):
     pass
+
+
+class BaseCrmActivity(BaseBitrixModel):
+    associated_entity_id = models.IntegerField(blank=True, null=True)
+    autocomplete_rule = models.IntegerField(blank=True, null=True)
+    # bindings =
+    completed = models.CharField(
+        max_length=4, verbose_name='Завершено', default='N')
+    created = models.DateTimeField(blank=True, null=True)
+    deadline = models.DateTimeField(blank=True, null=True) 
+    description = models.TextField(blank=True)
+    description_type = models.CharField(
+        max_length=20, choices=CrmContentType.choices, blank=True)
+    # Актуально для звонков и писем, для встреч не используется.
+    direction = models.CharField(
+        max_length=20, choices=ActivityDirection.choices, blank=True)
+    end_time = models.DateTimeField(blank=True, null=True)
+    # files =
+    last_updated = models.DateTimeField(blank=True, null=True)
+    location = models.CharField(max_length=100, blank=True)
+    notify_type = models.CharField(
+        max_length=10, choices=ActivityNotifyType.choices, blank=True)
+    notify_value = models.IntegerField(blank=True, null=True)
+    # originator_id =
+    # origin_id =
+    # origin_version =
+    owner_type_id = models.CharField(
+        max_length=20, choices=OwnerType.choices, blank=True)
+    priority = models.CharField(
+        max_length=10, choices=ActivityPriority.choices,
+        default=ActivityPriority.LOW)
+    # provider_data =
+    # provider_group_id =
+    provider_id = models.CharField(max_length=50, blank=True)
+    provider_type_id = models.CharField(max_length=50, blank=True)
+    # provider_params =
+    # result_currency_id =
+    # result_mark =
+    # result_source_id =
+    # result_status =
+    # result_stream =
+    # result_sum =
+    # result_value =
+    start_time = models.DateTimeField(blank=True, null=True)
+    status = models.CharField(
+        max_length=30, choices=ActivityStatus.choices, blank=True)
+    subject = models.CharField(max_length=200, blank=True)
+    type_id = models.CharField(
+        max_length=30, choices=ActivityType.choices, blank=True)
+
+    # Устарел, сохраняется для совместимости.
+    # webdav_elements =
+
+    class Meta(BaseBitrixModel.Meta):
+        abstract = True
+
+    def __str__(self):
+        return f'{self.integration} - {self.bx_id} - {self.subject}'
+
+
+class CrmActivity(BaseCrmActivity):
+    author = models.ForeignKey(
+        'bitrixapp.BitrixUser', on_delete=models.SET_NULL,
+        verbose_name='Создатель дела', related_name='activity_authors',
+        blank=True, null=True)
+    editor = models.ForeignKey(
+        'bitrixapp.BitrixUser', on_delete=models.SET_NULL,
+        verbose_name='Кто изменил', related_name='activity_editors',
+        blank=True, null=True)
+    responsible = models.ForeignKey(
+        'bitrixapp.BitrixUser', on_delete=models.SET_NULL,
+        verbose_name='Ответственный', related_name='activity_responsibles',
+        blank=True, null=True)
+    contact = models.ForeignKey(
+        'bitrixapp.Contact', on_delete=models.SET_NULL,
+        related_name='activity_contacts', blank=True, null=True)
+    company = models.ForeignKey(
+        'bitrixapp.Company', on_delete=models.SET_NULL,
+        related_name='activity_companies', blank=True, null=True)
+    # owner -> deal
+    deal = models.ForeignKey(
+        'bitrixapp.Deal', on_delete=models.CASCADE,
+        related_name='deal_activity', blank=True, null=True)
