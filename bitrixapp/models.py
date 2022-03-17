@@ -608,6 +608,7 @@ class BaseCrmActivity(BaseBitrixModel):
     # originator_id =
     # origin_id =
     # origin_version =
+    owner_id = models.IntegerField(blank=True, null=True)
     owner_type_id = models.CharField(
         max_length=20, choices=OwnerType.choices, blank=True)
     priority = models.CharField(
@@ -655,13 +656,25 @@ class CrmActivity(BaseCrmActivity):
         'bitrixapp.BitrixUser', on_delete=models.SET_NULL,
         verbose_name='Ответственный', related_name='activity_responsibles',
         blank=True, null=True)
-    contact = models.ForeignKey(
+    communication_contact = models.ForeignKey(
         'bitrixapp.Contact', on_delete=models.SET_NULL,
-        related_name='activity_contacts', blank=True, null=True)
-    company = models.ForeignKey(
+        related_name='+', blank=True, null=True)
+    communication_company = models.ForeignKey(
         'bitrixapp.Company', on_delete=models.SET_NULL,
-        related_name='activity_companies', blank=True, null=True)
+        related_name='+', blank=True, null=True)
     # owner -> deal
     deal = models.ForeignKey(
-        'bitrixapp.Deal', on_delete=models.CASCADE,
-        related_name='deal_activity', blank=True, null=True)
+        'bitrixapp.Deal', on_delete=models.SET_NULL,
+        related_name='+', blank=True, null=True)
+    # owner -> contact
+    contact = models.ForeignKey(
+        'bitrixapp.Contact', on_delete=models.SET_NULL,
+        related_name='+', blank=True, null=True)
+    # owner -> company
+    company = models.ForeignKey(
+        'bitrixapp.Company', on_delete=models.SET_NULL,
+        related_name='+', blank=True, null=True)
+    # owner -> lead
+    lead = models.ForeignKey(
+        'bitrixapp.Lead', on_delete=models.SET_NULL,
+        related_name='+', blank=True, null=True)
