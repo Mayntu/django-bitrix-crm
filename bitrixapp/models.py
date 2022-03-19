@@ -588,32 +588,30 @@ class BaseCrmActivity(BaseBitrixModel):
     associated_entity_id = models.IntegerField(blank=True, null=True)
     autocomplete_rule = models.IntegerField(blank=True, null=True)
     # bindings =
-    completed = models.CharField(
-        max_length=4, verbose_name='Завершено', default='N')
+    completed = models.BooleanField(blank=True, null=True)
     created = models.DateTimeField(blank=True, null=True)
     deadline = models.DateTimeField(blank=True, null=True) 
     description = models.TextField(blank=True)
-    description_type = models.CharField(
-        max_length=20, choices=CrmContentType.choices, blank=True)
+    description_type = models.PositiveSmallIntegerField(
+        choices=CrmContentType.choices, blank=True, null=True)
     # Актуально для звонков и писем, для встреч не используется.
-    direction = models.CharField(
-        max_length=20, choices=ActivityDirection.choices, blank=True)
+    direction = models.PositiveSmallIntegerField(
+        choices=ActivityDirection.choices, blank=True, null=True)
     end_time = models.DateTimeField(blank=True, null=True)
     # files =
     last_updated = models.DateTimeField(blank=True, null=True)
     location = models.CharField(max_length=100, blank=True)
-    notify_type = models.CharField(
-        max_length=10, choices=ActivityNotifyType.choices, blank=True)
+    notify_type = models.PositiveSmallIntegerField(
+        choices=ActivityNotifyType.choices, blank=True, null=True)
     notify_value = models.IntegerField(blank=True, null=True)
     # originator_id =
     # origin_id =
     # origin_version =
     owner_id = models.IntegerField(blank=True, null=True)
-    owner_type_id = models.CharField(
-        max_length=20, choices=OwnerType.choices, blank=True)
-    priority = models.CharField(
-        max_length=10, choices=ActivityPriority.choices,
-        default=ActivityPriority.LOW)
+    owner_type_id = models.PositiveSmallIntegerField(
+        choices=OwnerType.choices, blank=True, null=True)
+    priority = models.PositiveSmallIntegerField(
+        choices=ActivityPriority.choices, default=ActivityPriority.LOW)
     # provider_data =
     # provider_group_id =
     provider_id = models.CharField(max_length=50, blank=True)
@@ -627,11 +625,11 @@ class BaseCrmActivity(BaseBitrixModel):
     # result_sum =
     # result_value =
     start_time = models.DateTimeField(blank=True, null=True)
-    status = models.CharField(
-        max_length=30, choices=ActivityStatus.choices, blank=True)
+    status = models.PositiveSmallIntegerField(
+        choices=ActivityStatus.choices, blank=True, null=True)
     subject = models.CharField(max_length=200, blank=True)
-    type_id = models.CharField(
-        max_length=30, choices=ActivityType.choices, blank=True)
+    type_id = models.PositiveSmallIntegerField(
+        choices=ActivityType.choices,  blank=True, null=True)
 
     # Устарел, сохраняется для совместимости.
     # webdav_elements =
@@ -656,25 +654,21 @@ class CrmActivity(BaseCrmActivity):
         'bitrixapp.BitrixUser', on_delete=models.SET_NULL,
         verbose_name='Ответственный', related_name='activity_responsibles',
         blank=True, null=True)
-    communication_contact = models.ForeignKey(
-        'bitrixapp.Contact', on_delete=models.SET_NULL,
-        related_name='+', blank=True, null=True)
-    communication_company = models.ForeignKey(
-        'bitrixapp.Company', on_delete=models.SET_NULL,
-        related_name='+', blank=True, null=True)
-    # owner -> deal
-    deal = models.ForeignKey(
+    communication_contact = models.ManyToManyField(
+        'bitrixapp.Contact', blank=True)
+    communication_company = models.ManyToManyField(
+        'bitrixapp.Company', blank=True)
+    communication_lead = models.ManyToManyField(
+        'bitrixapp.Lead', blank=True)
+    owner_deal = models.ForeignKey(
         'bitrixapp.Deal', on_delete=models.SET_NULL,
         related_name='+', blank=True, null=True)
-    # owner -> contact
-    contact = models.ForeignKey(
+    owner_contact = models.ForeignKey(
         'bitrixapp.Contact', on_delete=models.SET_NULL,
         related_name='+', blank=True, null=True)
-    # owner -> company
-    company = models.ForeignKey(
+    owner_company = models.ForeignKey(
         'bitrixapp.Company', on_delete=models.SET_NULL,
         related_name='+', blank=True, null=True)
-    # owner -> lead
-    lead = models.ForeignKey(
+    owner_lead = models.ForeignKey(
         'bitrixapp.Lead', on_delete=models.SET_NULL,
         related_name='+', blank=True, null=True)

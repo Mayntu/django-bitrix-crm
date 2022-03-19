@@ -4,41 +4,61 @@ from django.db import models
 from oauth_client.models import Integration
 from rest_framework import serializers
 
-from . import get_or_sync
 from .api_mixins import CrmApiMixin
 from .base import BaseSync
-from ..bitrix24 import get_api
 from ..choices import OwnerType
-from .fields import CharField, DateTimeField
-from ..models import Company, Contact, CrmActivity
+from .fields import BooleanField, CharField, DateTimeField
+from ..models import Company, Contact, CrmActivity, Lead
 
 
 class SyncCrmActivitySerializer(serializers.ModelSerializer):
-    ID = serializers.IntegerField(source='bx_id', allow_null=True)
-    OWNER_ID = serializers.IntegerField(source='owner_id', allow_null=True)
-    OWNER_TYPE_ID = CharField(source='owner_type_id', allow_blank=True)
-    TYPE_ID = CharField(source='type_id', allow_blank=True)
-    SUBJECT = CharField(source='subject', allow_blank=True)
-    CREATED = DateTimeField(source='created', allow_null=True)
-    START_TIME = DateTimeField(source='start_time', allow_null=True)
-    DEADLINE = DateTimeField(source='deadline', allow_null=True)
-    END_TIME = DateTimeField(source='end_time', allow_null=True)
-    LAST_UPDATED = DateTimeField(source='last_updated', allow_null=True)
-    COMPLETED = CharField(source='completed', allow_blank=True)
-    PRIORITY = CharField(source='priority', allow_blank=True)
-    DESCRIPTION = CharField(source='description', allow_blank=True)
-    DESCRIPTION_TYPE = CharField(source='description_type', allow_blank=True)
-    DIRECTION = CharField(source='direction', allow_blank=True)
-    STATUS = CharField(source='status', allow_blank=True)
-    PROVIDER_ID = CharField(source='provider_id', allow_blank=True)
-    PROVIDER_TYPE_ID = CharField(source='provider_type_id', allow_blank=True)
-    NOTIFY_TYPE = CharField(source='notify_type', allow_blank=True)
-    NOTIFY_VALUE = CharField(source='notify_value', allow_blank=True)
-
+    ID = serializers.IntegerField(
+        source='bx_id', allow_null=True, required=False)
+    OWNER_ID = serializers.IntegerField(
+        source='owner_id', allow_null=True, required=False)
+    OWNER_TYPE_ID = serializers.IntegerField(
+        source='owner_type_id', allow_null=True, required=False)
+    # Обязательное
+    TYPE_ID = serializers.IntegerField(
+        source='type_id', allow_null=True)
+    # Обязательное
+    SUBJECT = CharField(
+        source='subject', allow_blank=True)
+    CREATED = DateTimeField(
+        source='created', allow_null=True, required=False)
+    START_TIME = DateTimeField(
+        source='start_time', allow_null=True, required=False)
+    DEADLINE = DateTimeField(
+        source='deadline', allow_null=True, required=False)
+    END_TIME = DateTimeField(
+        source='end_time', allow_null=True, required=False)
+    LAST_UPDATED = DateTimeField(
+        source='last_updated', allow_null=True, required=False)
+    COMPLETED = BooleanField(
+        source='completed', required=False)
+    PRIORITY = serializers.IntegerField(
+        source='priority', allow_null=True, required=False)
+    DESCRIPTION = serializers.IntegerField(
+        source='description', allow_null=True, required=False)
+    DESCRIPTION_TYPE = serializers.IntegerField(
+        source='description_type', allow_null=True, required=False)
+    DIRECTION = CharField(
+        source='direction', allow_blank=True, required=False)
+    STATUS = serializers.IntegerField(
+        source='status', allow_null=True, required=False)
+    PROVIDER_ID = CharField(
+        source='provider_id', allow_blank=True, required=False)
+    PROVIDER_TYPE_ID = CharField(
+        source='provider_type_id', allow_blank=True, required=False)
+    NOTIFY_TYPE = serializers.IntegerField(
+        source='notify_type', allow_null=True, required=False)
+    NOTIFY_VALUE = CharField(
+        source='notify_value', allow_blank=True, required=False)
     AUTHOR_ID = serializers.IntegerField(
-        source='author.bx_id', allow_null=True)
+        source='author.bx_id', allow_null=True, required=False)
     EDITOR_ID = serializers.IntegerField(
-        source='editor.bx_id', allow_null=True)
+        source='editor.bx_id', allow_null=True, required=False)
+    # Обязательное
     RESPONSIBLE_ID = serializers.IntegerField(
         source='responsible.bx_id', allow_null=True)
 
@@ -69,18 +89,28 @@ class SyncActivityContactSerializer(serializers.ModelSerializer):
         fields = ['ENTITY_ID']
 
 
+class SyncActivityLeadSerializer(serializers.ModelSerializer):
+    ENTITY_ID = serializers.IntegerField(source='bx_id')
+
+    class Meta:
+        model = Lead
+        fields = ['ENTITY_ID']
+
+
 class SyncCrmActivity(CrmApiMixin, BaseSync):
     model = CrmActivity
     serializer = SyncCrmActivitySerializer
     api_method_list = 'crm.activity.list'
     api_method_get = 'crm.activity.get'
+    multifields = ['COMMUNICATIONS']
 
     def from_valid_data(self, integration: Integration, valid_data: Dict,
-                        **kwargs) -> Tuple[models.Model, bool]:        
+                        **kwargs) -> Tuple[models.Model, bool]:
         author_external_id = valid_data.pop('author', {}).get('bx_id')
         editor_external_id = valid_data.pop('editor', {}).get('bx_id')
         responsible_external_id = valid_data.pop('responsible', {}).get('bx_id')
-        owner_id = valid_data.get('owner_id', '')
+        owner_id = valid_data.get('owner_id', 0)
+        communications = valid_data.get('raw_data', {}).get('COMMUNICATIONS')
 
         activity, activity_created = super().from_valid_data(
             integration, valid_data, **kwargs)
@@ -94,8 +124,8 @@ class SyncCrmActivity(CrmApiMixin, BaseSync):
             integration, activity, responsible_external_id, save=False)
         update_fields += self.attach_owner(
             integration, activity, owner_id, save=False)
-        update_fields += self.attach_communication(
-            integration, activity, save=False)
+        self.attach_communication(
+            integration, activity, communications, save=False)
 
         if update_fields:
             activity.save(update_fields=update_fields)
@@ -128,72 +158,59 @@ class SyncCrmActivity(CrmApiMixin, BaseSync):
         field_name = ''
         entity = ''
         if activity.owner_type_id == OwnerType.LEAD:
-            field_name = 'lead'
+            field_name = 'owner_lead'
             entity = 'crm.lead'
         elif activity.owner_type_id == OwnerType.DEAL:
-            field_name = 'deal'
+            field_name = 'owner_deal'
             entity = 'crm.deal'
         elif activity.owner_type_id == OwnerType.CONTACT:
-            field_name = 'contact'
+            field_name = 'owner_contact'
             entity = 'crm.contact'
         elif activity.owner_type_id == OwnerType.COMPANY:
-            field_name = 'company'
+            field_name = 'owner_company'
             entity = 'crm.company'
         return self.attach_related(
             integration=integration, instance=activity, field_name=field_name,
             entity=entity, external_id=owner_id, save=save)
 
     def attach_communication(self, integration: Integration,
-                             activity: CrmActivity,
-                             save: bool = True) -> List[str]:
-        update_fields = []
-
-        api = get_api(integration=integration)
-        response = api.call('crm.activity.list', params={
-            'filter': {'=ID': activity.bx_id}, 'select': ['COMMUNICATIONS']})
-
-        try:
-            communications = response \
-                .get('result', [])[0].get('COMMUNICATIONS', [])
-        except IndexError:
-            return update_fields
-
-        if not communications:
-            # если COMMUNICATIONS это пустой список - точка очистка полей
-            setattr(activity, 'communication_contact', None)
-            setattr(activity, 'communication_company', None)
+                             activity: CrmActivity, communications: List[dict],
+                             save: bool = True) -> None:
+        external_lead_ids = []
+        external_company_ids = []
+        external_contact_ids = []
 
         for raw_data in communications:
+            # сommunication lead -> entity_type_id = 1
+            if raw_data['ENTITY_TYPE_ID'] == '1':
+                serializer = SyncActivityLeadSerializer(data=raw_data)
+                if serializer.is_valid():
+                    entity_bx_id = serializer.validated_data.get('bx_id', '')
+                    external_lead_ids.append(entity_bx_id)
+
             # сommunication contact -> entity_type_id = 3
-            if raw_data['ENTITY_TYPE_ID'] == '3':
+            elif raw_data['ENTITY_TYPE_ID'] == '3':
                 serializer = SyncActivityContactSerializer(data=raw_data)
                 if serializer.is_valid():
-                    # очистка смежного поля (либо контакт, либо компания)
-                    setattr(activity, 'communication_company', None)
-                    self.set_instance_attr(
-                        integration=integration, serializer=serializer,
-                        instance=activity, entity='crm.contact',
-                        field_name='communication_contact')
+                    entity_bx_id = serializer.validated_data.get('bx_id', '')
+                    external_contact_ids.append(entity_bx_id)
 
             # сommunication company -> entity_type_id = 4
             elif raw_data['ENTITY_TYPE_ID'] == '4':
                 serializer = SyncActivityCompanySerializer(data=raw_data)
                 if serializer.is_valid():
-                    # очистка смежного поля (либо контакт, либо компания)
-                    setattr(activity, 'communication_contact', None)
-                    self.set_instance_attr(
-                        integration=integration, serializer=serializer,
-                        instance=activity, entity='crm.company',
-                        field_name='communication_company')
-        update_fields = [
-            'communication_contact', 'communication_company']
-        return update_fields
-
-    def set_instance_attr(self, integration, serializer,
-                          instance, entity, field_name):  
-        entity_bx_id = serializer.validated_data.get('bx_id', '')
-        instance_object, _ = get_or_sync(
-            entity=entity, integration=integration,
-            external_id=entity_bx_id)
-        if instance_object is not None:
-            setattr(instance, field_name, instance_object)
+                    entity_bx_id = serializer.validated_data.get('bx_id', '')
+                    external_company_ids.append(entity_bx_id)
+        
+        self.attach_related_many(
+            integration=integration, instance=activity,
+            field_name='communication_lead', entity='crm_lead',
+            external_ids=external_lead_ids)
+        self.attach_related_many(
+            integration=integration, instance=activity,
+            field_name='communication_contact', entity='crm_contact',
+            external_ids=external_contact_ids)
+        self.attach_related_many(
+            integration=integration, instance=activity,
+            field_name='communication_company', entity='crm_company',
+            external_ids=external_company_ids)
