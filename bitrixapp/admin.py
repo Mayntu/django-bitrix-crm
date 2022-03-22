@@ -162,7 +162,8 @@ class CrmItemFieldAdmin(admin.ModelAdmin):
 class CrmActivityAdmin(admin.ModelAdmin):
     raw_id_fields = [
         'integration', 'author', 'editor', 'responsible',
-        'communication_contact', 'communication_company', 'communication_lead',
-        'owner_deal', 'owner_contact', 'owner_company', 'owner_lead'
+        'communication_contacts', 'communication_companies',
+        'communication_leads', 'owner_deal', 'owner_contact',
+        'owner_company', 'owner_lead'
     ]
     search_fields = ['integration__endpoint', 'bx_id', 'type_id']

@@ -8,7 +8,12 @@ from .api_mixins import CrmApiMixin
 from .base import BaseSync
 from ..choices import OwnerType
 from .fields import BooleanField, CharField, DateTimeField
-from ..models import Company, Contact, CrmActivity, Lead
+from ..models import CrmActivity
+
+
+class SyncCrmActivityCommunicationSerializer(serializers.Serializer):
+    ENTITY_ID = serializers.IntegerField(source='entity_id')
+    ENTITY_TYPE_ID = serializers.IntegerField(source='entity_type_id')
 
 
 class SyncCrmActivitySerializer(serializers.ModelSerializer):
@@ -61,6 +66,9 @@ class SyncCrmActivitySerializer(serializers.ModelSerializer):
     # Обязательное
     RESPONSIBLE_ID = serializers.IntegerField(
         source='responsible.bx_id', allow_null=True)
+    COMMUNICATIONS = serializers.ListField(
+        child=SyncCrmActivityCommunicationSerializer(), source='communications',
+        allow_empty=True)
 
     class Meta:
         model = CrmActivity
@@ -69,32 +77,8 @@ class SyncCrmActivitySerializer(serializers.ModelSerializer):
             'START_TIME', 'DEADLINE', 'END_TIME', 'LAST_UPDATED', 'COMPLETED',
             'PRIORITY','DESCRIPTION', 'DESCRIPTION_TYPE', 'DIRECTION', 'STATUS',
             'PROVIDER_ID', 'PROVIDER_TYPE_ID', 'NOTIFY_TYPE', 'NOTIFY_VALUE',
-            'AUTHOR_ID', 'EDITOR_ID', 'RESPONSIBLE_ID'
+            'AUTHOR_ID', 'EDITOR_ID', 'RESPONSIBLE_ID', 'COMMUNICATIONS'
         ]
-
-
-class SyncActivityCompanySerializer(serializers.ModelSerializer):
-    ENTITY_ID = serializers.IntegerField(source='bx_id')
-
-    class Meta:
-        model = Company
-        fields = ['ENTITY_ID']
-
-
-class SyncActivityContactSerializer(serializers.ModelSerializer):
-    ENTITY_ID = serializers.IntegerField(source='bx_id')
-
-    class Meta:
-        model = Contact
-        fields = ['ENTITY_ID']
-
-
-class SyncActivityLeadSerializer(serializers.ModelSerializer):
-    ENTITY_ID = serializers.IntegerField(source='bx_id')
-
-    class Meta:
-        model = Lead
-        fields = ['ENTITY_ID']
 
 
 class SyncCrmActivity(CrmApiMixin, BaseSync):
@@ -102,15 +86,14 @@ class SyncCrmActivity(CrmApiMixin, BaseSync):
     serializer = SyncCrmActivitySerializer
     api_method_list = 'crm.activity.list'
     api_method_get = 'crm.activity.get'
-    multifields = ['COMMUNICATIONS']
 
     def from_valid_data(self, integration: Integration, valid_data: Dict,
                         **kwargs) -> Tuple[models.Model, bool]:
         author_external_id = valid_data.pop('author', {}).get('bx_id')
         editor_external_id = valid_data.pop('editor', {}).get('bx_id')
         responsible_external_id = valid_data.pop('responsible', {}).get('bx_id')
+        communications = valid_data.pop('communications', [])
         owner_id = valid_data.get('owner_id', 0)
-        communications = valid_data.get('raw_data', {}).get('COMMUNICATIONS')
 
         activity, activity_created = super().from_valid_data(
             integration, valid_data, **kwargs)
@@ -124,12 +107,12 @@ class SyncCrmActivity(CrmApiMixin, BaseSync):
             integration, activity, responsible_external_id, save=False)
         update_fields += self.attach_owner(
             integration, activity, owner_id, save=False)
-        self.attach_communication(
-            integration, activity, communications, save=False)
 
         if update_fields:
             activity.save(update_fields=update_fields)
 
+        self.attach_communications(
+            integration, activity, communications, save=False)
         return activity, activity_created
 
     def attach_author(self, integration: Integration, activity: CrmActivity,
@@ -173,44 +156,32 @@ class SyncCrmActivity(CrmApiMixin, BaseSync):
             integration=integration, instance=activity, field_name=field_name,
             entity=entity, external_id=owner_id, save=save)
 
-    def attach_communication(self, integration: Integration,
+    def attach_communications(self, integration: Integration,
                              activity: CrmActivity, communications: List[dict],
                              save: bool = True) -> None:
         external_lead_ids = []
         external_company_ids = []
         external_contact_ids = []
 
-        for raw_data in communications:
-            # сommunication lead -> entity_type_id = 1
-            if raw_data['ENTITY_TYPE_ID'] == '1':
-                serializer = SyncActivityLeadSerializer(data=raw_data)
-                if serializer.is_valid():
-                    entity_bx_id = serializer.validated_data.get('bx_id', '')
-                    external_lead_ids.append(entity_bx_id)
+        for communication in communications:
+            entity_type_id = communication.get('entity_type_id', 0)
+            entity_id = communication.get('entity_id', 0)
+            if entity_type_id == CrmActivity.CommunicationEntityType.LEAD:
+                external_lead_ids.append(entity_id)
+            elif entity_type_id == CrmActivity.CommunicationEntityType.CONTACT:
+                external_contact_ids.append(entity_id)
+            elif entity_type_id == CrmActivity.CommunicationEntityType.COMPANY:
+                external_company_ids.append(entity_id)
 
-            # сommunication contact -> entity_type_id = 3
-            elif raw_data['ENTITY_TYPE_ID'] == '3':
-                serializer = SyncActivityContactSerializer(data=raw_data)
-                if serializer.is_valid():
-                    entity_bx_id = serializer.validated_data.get('bx_id', '')
-                    external_contact_ids.append(entity_bx_id)
-
-            # сommunication company -> entity_type_id = 4
-            elif raw_data['ENTITY_TYPE_ID'] == '4':
-                serializer = SyncActivityCompanySerializer(data=raw_data)
-                if serializer.is_valid():
-                    entity_bx_id = serializer.validated_data.get('bx_id', '')
-                    external_company_ids.append(entity_bx_id)
-        
         self.attach_related_many(
             integration=integration, instance=activity,
-            field_name='communication_lead', entity='crm_lead',
+            field_name='communication_leads', entity='crm_lead',
             external_ids=external_lead_ids)
         self.attach_related_many(
             integration=integration, instance=activity,
-            field_name='communication_contact', entity='crm_contact',
+            field_name='communication_contacts', entity='crm_contact',
             external_ids=external_contact_ids)
         self.attach_related_many(
             integration=integration, instance=activity,
-            field_name='communication_company', entity='crm_company',
+            field_name='communication_companies', entity='crm_company',
             external_ids=external_company_ids)

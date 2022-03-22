@@ -588,7 +588,7 @@ class BaseCrmActivity(BaseBitrixModel):
     associated_entity_id = models.IntegerField(blank=True, null=True)
     autocomplete_rule = models.IntegerField(blank=True, null=True)
     # bindings =
-    completed = models.BooleanField(blank=True, null=True)
+    completed = models.BooleanField(blank=True, null=True, default=False)
     created = models.DateTimeField(blank=True, null=True)
     deadline = models.DateTimeField(blank=True, null=True) 
     description = models.TextField(blank=True)
@@ -642,6 +642,10 @@ class BaseCrmActivity(BaseBitrixModel):
 
 
 class CrmActivity(BaseCrmActivity):
+    class CommunicationEntityType(models.IntegerChoices):
+        LEAD = 1,
+        CONTACT = 3,
+        COMPANY = 4,
     author = models.ForeignKey(
         'bitrixapp.BitrixUser', on_delete=models.SET_NULL,
         verbose_name='Создатель дела', related_name='activity_authors',
@@ -654,11 +658,11 @@ class CrmActivity(BaseCrmActivity):
         'bitrixapp.BitrixUser', on_delete=models.SET_NULL,
         verbose_name='Ответственный', related_name='activity_responsibles',
         blank=True, null=True)
-    communication_contact = models.ManyToManyField(
+    communication_contacts = models.ManyToManyField(
         'bitrixapp.Contact', blank=True)
-    communication_company = models.ManyToManyField(
+    communication_companies = models.ManyToManyField(
         'bitrixapp.Company', blank=True)
-    communication_lead = models.ManyToManyField(
+    communication_leads = models.ManyToManyField(
         'bitrixapp.Lead', blank=True)
     owner_deal = models.ForeignKey(
         'bitrixapp.Deal', on_delete=models.SET_NULL,
