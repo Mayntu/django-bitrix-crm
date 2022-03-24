@@ -143,6 +143,7 @@ class SyncCrmActivity(CrmApiMixin, BaseSync):
         entity = ''
         owner_field_names = ['owner_lead', 'owner_deal',
                              'owner_contact', 'owner_company']
+        update_fields = []
 
         # Надо добавить другие возможные варианты овнера, например, crm_smart_invoice
         if activity.owner_type_id == OwnerType.LEAD:
@@ -157,19 +158,20 @@ class SyncCrmActivity(CrmApiMixin, BaseSync):
         elif activity.owner_type_id == OwnerType.COMPANY:
             field_name = owner_field_names[3]
             entity = 'crm.company'
-        
+
         if field_name:
-            clean_field_names = owner_field_names.copy()
-            clean_field_names.remove(field_name)
-            self.clean_dependent_fields(activity, clean_field_names)
-        
-        self.attach_related(
+            owner_field_names.remove(field_name)
+            clean_fields = self.clean_dependent_fields(activity, owner_field_names)
+            update_fields += clean_fields
+
+        update_fields += self.attach_related(
             integration=integration, instance=activity, field_name=field_name,
             entity=entity, external_id=activity.owner_id, save=save)
 
-        return owner_field_names
+        return update_fields
 
     def clean_dependent_fields(self, instance, field_names):
+        clean_fields = []
         for field_name in field_names:
             related_model = self.get_related_model(field_name)
             if related_model is None:
@@ -177,6 +179,8 @@ class SyncCrmActivity(CrmApiMixin, BaseSync):
             related_object = getattr(instance, field_name, None)
             if related_object is not None:
                 setattr(instance, field_name, None)
+                clean_fields.append(field_name)
+        return clean_fields
 
     def attach_responsible(self, integration: Integration,
                            activity: CrmActivity,
