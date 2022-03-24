@@ -1,3 +1,4 @@
+from asyncore import file_dispatcher
 from typing import Dict, Tuple, List, Optional
 
 from django.db import models
@@ -34,12 +35,12 @@ class SyncCrmActivitySerializer(serializers.ModelSerializer):
         source='created', allow_null=True, required=False)
     DEADLINE = DateTimeField(
         source='deadline', allow_null=True, required=False)  
-    DESCRIPTION = serializers.IntegerField(
-        source='description', allow_null=True, required=False)
+    DESCRIPTION = CharField(
+        source='description', allow_blank=True, required=False)
     DESCRIPTION_TYPE = serializers.IntegerField(
         source='description_type', allow_null=True, required=False)
-    DIRECTION = CharField(
-        source='direction', allow_blank=True, required=False)
+    DIRECTION = serializers.IntegerField(
+        source='direction', allow_null=True, required=False)
     EDITOR_ID = serializers.IntegerField(
         source='editor.bx_id', allow_null=True, required=False)
     END_TIME = DateTimeField(
@@ -50,8 +51,8 @@ class SyncCrmActivitySerializer(serializers.ModelSerializer):
         source='location', allow_blank=True, required=False)
     NOTIFY_TYPE = serializers.IntegerField(
         source='notify_type', allow_null=True, required=False)
-    NOTIFY_VALUE = CharField(
-        source='notify_value', allow_blank=True, required=False)
+    NOTIFY_VALUE = serializers.IntegerField(
+        source='notify_value', allow_null=True, required=False)
     OWNER_ID = serializers.IntegerField(
         source='owner_id', allow_null=True, required=False)
     OWNER_TYPE_ID = serializers.IntegerField(
@@ -140,21 +141,42 @@ class SyncCrmActivity(CrmApiMixin, BaseSync):
         """
         field_name = ''
         entity = ''
+        owner_field_names = ['owner_lead', 'owner_deal',
+                             'owner_contact', 'owner_company']
+
+        # Надо добавить другие возможные варианты овнера, например, crm_smart_invoice
         if activity.owner_type_id == OwnerType.LEAD:
-            field_name = 'owner_lead'
+            field_name = owner_field_names[0]
             entity = 'crm.lead'
         elif activity.owner_type_id == OwnerType.DEAL:
-            field_name = 'owner_deal'
+            field_name = owner_field_names[1]
             entity = 'crm.deal'
         elif activity.owner_type_id == OwnerType.CONTACT:
-            field_name = 'owner_contact'
+            field_name = owner_field_names[2]
             entity = 'crm.contact'
         elif activity.owner_type_id == OwnerType.COMPANY:
-            field_name = 'owner_company'
+            field_name = owner_field_names[3]
             entity = 'crm.company'
-        return self.attach_related(
+        
+        if field_name:
+            clean_field_names = owner_field_names.copy()
+            clean_field_names.remove(field_name)
+            self.clean_dependent_fields(activity, clean_field_names)
+        
+        self.attach_related(
             integration=integration, instance=activity, field_name=field_name,
             entity=entity, external_id=activity.owner_id, save=save)
+
+        return owner_field_names
+
+    def clean_dependent_fields(self, instance, field_names):
+        for field_name in field_names:
+            related_model = self.get_related_model(field_name)
+            if related_model is None:
+                return
+            related_object = getattr(instance, field_name, None)
+            if related_object is not None:
+                setattr(instance, field_name, None)
 
     def attach_responsible(self, integration: Integration,
                            activity: CrmActivity,
