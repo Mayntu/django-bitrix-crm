@@ -173,9 +173,6 @@ class SyncCrmActivity(CrmApiMixin, BaseSync):
     def clean_dependent_fields(self, instance, field_names):
         clean_fields = []
         for field_name in field_names:
-            related_model = self.get_related_model(field_name)
-            if related_model is None:
-                return
             related_object = getattr(instance, field_name, None)
             if related_object is not None:
                 setattr(instance, field_name, None)
