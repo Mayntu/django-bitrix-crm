@@ -19,66 +19,73 @@ class SyncCrmActivityCommunicationSerializer(serializers.Serializer):
 class SyncCrmActivitySerializer(serializers.ModelSerializer):
     ID = serializers.IntegerField(
         source='bx_id', allow_null=True, required=False)
-    OWNER_ID = serializers.IntegerField(
-        source='owner_id', allow_null=True, required=False)
-    OWNER_TYPE_ID = serializers.IntegerField(
-        source='owner_type_id', allow_null=True, required=False)
-    # Обязательное
-    TYPE_ID = serializers.IntegerField(
-        source='type_id', allow_null=True)
-    # Обязательное
-    SUBJECT = CharField(
-        source='subject', allow_blank=True)
-    CREATED = DateTimeField(
-        source='created', allow_null=True, required=False)
-    START_TIME = DateTimeField(
-        source='start_time', allow_null=True, required=False)
-    DEADLINE = DateTimeField(
-        source='deadline', allow_null=True, required=False)
-    END_TIME = DateTimeField(
-        source='end_time', allow_null=True, required=False)
-    LAST_UPDATED = DateTimeField(
-        source='last_updated', allow_null=True, required=False)
+    AUTHOR_ID = serializers.IntegerField(
+        source='author.bx_id', allow_null=True, required=False)
+    ASSOCIATED_ENTITY_ID = serializers.IntegerField(
+        source='associated_entity_id', allow_null=True, required=False)
+    AUTOCOMPLETE_RULE = serializers.IntegerField(
+        source='autocomplete_rule', allow_null=True, required=False)
+    COMMUNICATIONS = serializers.ListField(
+        child=SyncCrmActivityCommunicationSerializer(),
+        source='communications', allow_empty=True)
     COMPLETED = BooleanField(
         source='completed', required=False)
-    PRIORITY = serializers.IntegerField(
-        source='priority', allow_null=True, required=False)
+    CREATED = DateTimeField(
+        source='created', allow_null=True, required=False)
+    DEADLINE = DateTimeField(
+        source='deadline', allow_null=True, required=False)  
     DESCRIPTION = serializers.IntegerField(
         source='description', allow_null=True, required=False)
     DESCRIPTION_TYPE = serializers.IntegerField(
         source='description_type', allow_null=True, required=False)
     DIRECTION = CharField(
         source='direction', allow_blank=True, required=False)
-    STATUS = serializers.IntegerField(
-        source='status', allow_null=True, required=False)
-    PROVIDER_ID = CharField(
-        source='provider_id', allow_blank=True, required=False)
-    PROVIDER_TYPE_ID = CharField(
-        source='provider_type_id', allow_blank=True, required=False)
+    EDITOR_ID = serializers.IntegerField(
+        source='editor.bx_id', allow_null=True, required=False)
+    END_TIME = DateTimeField(
+        source='end_time', allow_null=True, required=False)
+    LAST_UPDATED = DateTimeField(
+        source='last_updated', allow_null=True, required=False)
+    LOCATION = CharField(
+        source='location', allow_blank=True, required=False)
     NOTIFY_TYPE = serializers.IntegerField(
         source='notify_type', allow_null=True, required=False)
     NOTIFY_VALUE = CharField(
         source='notify_value', allow_blank=True, required=False)
-    AUTHOR_ID = serializers.IntegerField(
-        source='author.bx_id', allow_null=True, required=False)
-    EDITOR_ID = serializers.IntegerField(
-        source='editor.bx_id', allow_null=True, required=False)
+    OWNER_ID = serializers.IntegerField(
+        source='owner_id', allow_null=True, required=False)
+    OWNER_TYPE_ID = serializers.IntegerField(
+        source='owner_type_id', allow_null=True, required=False)
+    PRIORITY = serializers.IntegerField(
+        source='priority', allow_null=True, required=False)
+    PROVIDER_ID = CharField(
+        source='provider_id', allow_blank=True, required=False)
+    PROVIDER_TYPE_ID = CharField(
+        source='provider_type_id', allow_blank=True, required=False)
     # Обязательное
     RESPONSIBLE_ID = serializers.IntegerField(
         source='responsible.bx_id', allow_null=True)
-    COMMUNICATIONS = serializers.ListField(
-        child=SyncCrmActivityCommunicationSerializer(), source='communications',
-        allow_empty=True)
+    START_TIME = DateTimeField(
+        source='start_time', allow_null=True, required=False)
+    STATUS = serializers.IntegerField(
+        source='status', allow_null=True, required=False)
+    # Обязательное
+    SUBJECT = CharField(
+        source='subject', allow_blank=True)
+    # Обязательное
+    TYPE_ID = serializers.IntegerField(
+        source='type_id', allow_null=True)
 
     class Meta:
         model = CrmActivity
         fields = [
-            'ID', 'OWNER_ID', 'OWNER_TYPE_ID', 'TYPE_ID', 'SUBJECT', 'CREATED',
-            'START_TIME', 'DEADLINE', 'END_TIME', 'LAST_UPDATED', 'COMPLETED',
-            'PRIORITY','DESCRIPTION', 'DESCRIPTION_TYPE', 'DIRECTION', 'STATUS',
-            'PROVIDER_ID', 'PROVIDER_TYPE_ID', 'NOTIFY_TYPE', 'NOTIFY_VALUE',
-            'AUTHOR_ID', 'EDITOR_ID', 'RESPONSIBLE_ID', 'COMMUNICATIONS'
-        ]
+            'ID', 'AUTHOR_ID', 'ASSOCIATED_ENTITY_ID', 'AUTOCOMPLETE_RULE',
+            'COMMUNICATIONS', 'COMPLETED', 'CREATED', 'DEADLINE', 'DESCRIPTION',
+            'DESCRIPTION_TYPE', 'DIRECTION', 'EDITOR_ID', 'END_TIME',
+            'LAST_UPDATED', 'LOCATION', 'NOTIFY_TYPE', 'NOTIFY_VALUE',
+            'OWNER_ID', 'OWNER_TYPE_ID', 'PRIORITY', 'PROVIDER_ID',
+            'PROVIDER_TYPE_ID', 'RESPONSIBLE_ID', 'START_TIME', 'STATUS',
+            'SUBJECT', 'TYPE_ID']
 
 
 class SyncCrmActivity(CrmApiMixin, BaseSync):
@@ -90,10 +97,9 @@ class SyncCrmActivity(CrmApiMixin, BaseSync):
     def from_valid_data(self, integration: Integration, valid_data: Dict,
                         **kwargs) -> Tuple[models.Model, bool]:
         author_external_id = valid_data.pop('author', {}).get('bx_id')
+        communications = valid_data.pop('communications', [])
         editor_external_id = valid_data.pop('editor', {}).get('bx_id')
         responsible_external_id = valid_data.pop('responsible', {}).get('bx_id')
-        communications = valid_data.pop('communications', [])
-        owner_id = valid_data.get('owner_id', 0)
 
         activity, activity_created = super().from_valid_data(
             integration, valid_data, **kwargs)
@@ -103,16 +109,16 @@ class SyncCrmActivity(CrmApiMixin, BaseSync):
             integration, activity, author_external_id, save=False)
         update_fields += self.attach_editor(
             integration, activity, editor_external_id, save=False)
+        update_fields += self.attach_owner(
+            integration, activity, save=False)
         update_fields += self.attach_responsible(
             integration, activity, responsible_external_id, save=False)
-        update_fields += self.attach_owner(
-            integration, activity, owner_id, save=False)
 
         if update_fields:
             activity.save(update_fields=update_fields)
 
-        self.attach_communications(
-            integration, activity, communications, save=False)
+        self.attach_communications(integration, activity, communications)
+
         return activity, activity_created
 
     def attach_author(self, integration: Integration, activity: CrmActivity,
@@ -127,17 +133,11 @@ class SyncCrmActivity(CrmApiMixin, BaseSync):
             integration=integration, instance=activity, field_name='editor',
             entity='user', external_id=editor_external_id, save=save)
 
-    def attach_responsible(self, integration: Integration,
-                           activity: CrmActivity,
-                           responsible_external_id: int,
-                           save: bool = True) -> List[str]:
-        return self.attach_related(
-            integration=integration, instance=activity,
-            field_name='responsible', entity='user',
-            external_id=responsible_external_id, save=save)
-
     def attach_owner(self, integration: Integration, activity: CrmActivity,
-                     owner_id: int, save: bool = True) -> List[str]:
+                     save: bool = True) -> List[str]:
+        """
+        Пара OWNER_ID и OWNER_TYPE_ID описана как неизменяемая.
+        """
         field_name = ''
         entity = ''
         if activity.owner_type_id == OwnerType.LEAD:
@@ -154,23 +154,32 @@ class SyncCrmActivity(CrmApiMixin, BaseSync):
             entity = 'crm.company'
         return self.attach_related(
             integration=integration, instance=activity, field_name=field_name,
-            entity=entity, external_id=owner_id, save=save)
+            entity=entity, external_id=activity.owner_id, save=save)
+
+    def attach_responsible(self, integration: Integration,
+                           activity: CrmActivity,
+                           responsible_external_id: int,
+                           save: bool = True) -> List[str]:
+        return self.attach_related(
+            integration=integration, instance=activity,
+            field_name='responsible', entity='user',
+            external_id=responsible_external_id, save=save)
 
     def attach_communications(self, integration: Integration,
-                             activity: CrmActivity, communications: List[dict],
-                             save: bool = True) -> None:
+                             activity: CrmActivity,
+                             communications: List[dict]) -> None:
         external_lead_ids = []
-        external_company_ids = []
         external_contact_ids = []
+        external_company_ids = []
 
         for communication in communications:
-            entity_type_id = communication.get('entity_type_id', 0)
-            entity_id = communication.get('entity_id', 0)
-            if entity_type_id == CrmActivity.CommunicationEntityType.LEAD:
+            entity_type_id = communication['entity_type_id']
+            entity_id = communication['entity_id']
+            if entity_type_id == OwnerType.LEAD:
                 external_lead_ids.append(entity_id)
-            elif entity_type_id == CrmActivity.CommunicationEntityType.CONTACT:
+            elif entity_type_id == OwnerType.CONTACT:
                 external_contact_ids.append(entity_id)
-            elif entity_type_id == CrmActivity.CommunicationEntityType.COMPANY:
+            elif entity_type_id == OwnerType.COMPANY:
                 external_company_ids.append(entity_id)
 
         self.attach_related_many(

@@ -52,3 +52,4 @@ class OwnerType(IntegerChoices):
     INVOICE = 5, 'Счет'
     OFFER = 7, 'Предложение'
     REQUISITES = 8, 'Реквизиты'
+    SMART_INVOICE = 31, 'Новый Счет'

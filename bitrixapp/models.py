@@ -630,7 +630,6 @@ class BaseCrmActivity(BaseBitrixModel):
     subject = models.CharField(max_length=200, blank=True)
     type_id = models.PositiveSmallIntegerField(
         choices=ActivityType.choices,  blank=True, null=True)
-
     # Устарел, сохраняется для совместимости.
     # webdav_elements =
 
@@ -642,37 +641,33 @@ class BaseCrmActivity(BaseBitrixModel):
 
 
 class CrmActivity(BaseCrmActivity):
-    class CommunicationEntityType(models.IntegerChoices):
-        LEAD = 1,
-        CONTACT = 3,
-        COMPANY = 4,
     author = models.ForeignKey(
         'bitrixapp.BitrixUser', on_delete=models.SET_NULL,
-        verbose_name='Создатель дела', related_name='activity_authors',
+        verbose_name='Создатель дела', related_name='activities_by_author',
         blank=True, null=True)
     editor = models.ForeignKey(
         'bitrixapp.BitrixUser', on_delete=models.SET_NULL,
-        verbose_name='Кто изменил', related_name='activity_editors',
+        verbose_name='Кто изменил', related_name='activities_by_editor',
         blank=True, null=True)
     responsible = models.ForeignKey(
         'bitrixapp.BitrixUser', on_delete=models.SET_NULL,
-        verbose_name='Ответственный', related_name='activity_responsibles',
+        verbose_name='Ответственный', related_name='activities_by_responsible',
         blank=True, null=True)
+    communication_companies = models.ManyToManyField(
+        'bitrixapp.Company', blank=True)    
     communication_contacts = models.ManyToManyField(
         'bitrixapp.Contact', blank=True)
-    communication_companies = models.ManyToManyField(
-        'bitrixapp.Company', blank=True)
     communication_leads = models.ManyToManyField(
         'bitrixapp.Lead', blank=True)
-    owner_deal = models.ForeignKey(
-        'bitrixapp.Deal', on_delete=models.SET_NULL,
-        related_name='+', blank=True, null=True)
-    owner_contact = models.ForeignKey(
-        'bitrixapp.Contact', on_delete=models.SET_NULL,
-        related_name='+', blank=True, null=True)
     owner_company = models.ForeignKey(
         'bitrixapp.Company', on_delete=models.SET_NULL,
-        related_name='+', blank=True, null=True)
+        related_name='activities', blank=True, null=True)
+    owner_contact = models.ForeignKey(
+        'bitrixapp.Contact', on_delete=models.SET_NULL,
+        related_name='activities', blank=True, null=True)
+    owner_deal = models.ForeignKey(
+        'bitrixapp.Deal', on_delete=models.SET_NULL,
+        related_name='activities', blank=True, null=True)
     owner_lead = models.ForeignKey(
         'bitrixapp.Lead', on_delete=models.SET_NULL,
-        related_name='+', blank=True, null=True)
+        related_name='activities', blank=True, null=True)

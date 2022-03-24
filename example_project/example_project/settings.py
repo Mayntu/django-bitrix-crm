@@ -196,8 +196,7 @@ BITRIXAPP_CONFIG = BitrixappConfig(
         crm_item_field=SyncConfig(
             synchronizer='bitrixapp.sync.crm_item_field.SyncCrmItemField'),
         crm_activity=SyncConfig(
-            synchronizer='bitrixapp.sync.crm_activity.SyncCrmActivity',
-            save_raw=True),
+            synchronizer='bitrixapp.sync.crm_activity.SyncCrmActivity'),
     ),
     fields=[],
     placements=[],
