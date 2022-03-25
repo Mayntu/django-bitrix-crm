@@ -71,6 +71,7 @@ class SyncMapping(TypedDict, total=False):
     user: SyncConfig
     department: SyncConfig
     task: SyncConfig
+    task_elapsed_item: SyncConfig
     crm_category: SyncConfig
     crm_type: SyncConfig
     crm_item: SyncConfig

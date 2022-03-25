@@ -1,4 +1,4 @@
-django
+django<4
 celery
 django-crispy-forms
 djangorestframework
@@ -6,6 +6,7 @@ drf-api-tracking
 pybitrix24
 querystring-parser
 requests
+urllib3<1.26.3  # снять когда requests будет больше 2.27.1
 lxml
 -e git+https://github.com/hovel/django-oauth-client.git@ng#egg=oauth-client
 
