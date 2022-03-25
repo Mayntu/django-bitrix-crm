@@ -433,9 +433,25 @@ class DealProductRows(BaseDealProductRows):
         related_name='productrows')
 
 
+class TaskPriorityChoices(IntegerChoices):
+    hight = 2, 'Высокий'
+    medium = 1, 'Средний'  # default
+    low = 0, 'Низкий'
+
+
+class TaskStatusChoices(IntegerChoices):
+    waiting = 2, 'Ждет выполнения'  # default
+    in_progress = 3, 'Выполняется'
+    awaiting = 4, 'Ожидает контроля'
+    completed = 5, 'Завершена'
+    postponed = 6, 'Отложена'
+
+
 class BaseTask(BaseBitrixModel):
     title = models.CharField(max_length=257, blank=True, db_index=True)
     description = models.TextField(blank=True, null=True)
+    priority = models.IntegerField(choices=TaskPriorityChoices.choices)
+    status = models.IntegerField(choices=TaskStatusChoices.choices)
     close_datetime = models.DateTimeField(blank=True, null=True, db_index=True)
     deadline = models.DateTimeField(blank=True, null=True, db_index=True)
 
@@ -444,23 +460,9 @@ class BaseTask(BaseBitrixModel):
 
 
 class Task(BaseTask):
-    class PriorityChoices(IntegerChoices):
-        hight = 2, 'Высокий'
-        medium = 1, 'Средний'
-        low = 0, 'Низкий'
-
-    class StatusChoices(IntegerChoices):
-        waiting = 2, 'Ждет выполнения'
-        in_progress = 3, 'Выполняется'
-        awaiting = 4, 'Ожидает контроля'
-        completed = 5, 'Завершена'
-        postponed = 6, 'Отложена'
-    
     parent = models.ForeignKey(
         'bitrixapp.Task', on_delete=models.SET_NULL,
         related_name='tasks', blank=True, null=True)
-    priority = models.IntegerField(choices=PriorityChoices.choices)
-    status = models.IntegerField(choices=StatusChoices.choices)
     created_by = models.ForeignKey(
         'bitrixapp.BitrixUser', on_delete=models.SET_NULL,
         related_name='created_tasks', blank=True, null=True)
