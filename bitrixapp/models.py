@@ -518,10 +518,10 @@ class BaseTaskElapsedItem(BaseBitrixModel):
 class TaskElapsedItem(BaseTaskElapsedItem):
     task = models.ForeignKey(
         'bitrixapp.Task', on_delete=models.CASCADE,
-        related_name='task_elapsed_items')
+        related_name='task_elapsed_items', blank=True, null=True)
     user = models.ForeignKey(
         'bitrixapp.BitrixUser', on_delete=models.CASCADE,
-        related_name='task_elapsed_items')
+        related_name='task_elapsed_items', blank=True, null=True)
 
     def __str__(self):
         return f'{self.task} ' \

@@ -18,16 +18,17 @@ def setup_integration_task(integration_id: int, retry: Optional[int] = None
 
 
 @shared_task
-def sync_from_integration_task(entity: str, integration_id: int) -> None:
+def sync_from_integration_task(entity: str, integration_id: int,
+                               **kwargs) -> None:
     integration = Integration.objects.get(id=integration_id)
-    sync_from_integration(entity=entity, integration=integration)
+    sync_from_integration(entity=entity, integration=integration, **kwargs)
 
 
 @shared_task
-def sync_from_all_integrations_task(entity: str) -> None:
+def sync_from_all_integrations_task(entity: str, **kwargs) -> None:
     for integration in Integration.objects.filter(is_installed=True):
         sync_from_integration_task.delay(
-            entity=entity, integration_id=integration.id)
+            entity=entity, integration_id=integration.id, **kwargs)
 
 
 @shared_task

@@ -1,14 +1,15 @@
+from datetime import timedelta
 from typing import Tuple, Optional, List
 
 from django.db.models import Model
+from django.utils import timezone
 from oauth_client.models import Integration
 from rest_framework import serializers
 
-from . import get_syncronizer
 from .base import BaseSync
 from .fields import CharField
 from ..bitrix24 import get_api
-from ..models import TaskElapsedItem, BaseTask, BaseTaskElapsedItem
+from ..models import TaskElapsedItem
 
 
 class SyncTaskElapsedItemSerializer(serializers.ModelSerializer):
@@ -72,19 +73,28 @@ class SyncTaskElapsedItem(BaseSync):
             save=save)
 
     def from_integration(self, integration: Integration, **kwargs) -> None:
-        task_model = get_syncronizer('task').model
-        # TODO есть смысл отбросить завершенные, иначе можно утонуть
-        task_qs = task_model.objects.filter(integration=integration)
-        for task in task_qs.iterator(chunk_size=50):
-            self.from_task(integration, task, **kwargs)
-
-    def from_task(self, integration: Integration, task: BaseTask,
-                  **kwargs) -> None:
         api = get_api(integration)
+        period = kwargs.pop('period')
+        if period == 'year':
+            threshold = timezone.now() - timedelta(days=366)
+            filter_ = {'>=CREATED_DATE': threshold.isoformat()}
+        elif period == 'month':
+            threshold = timezone.now() - timedelta(days=31)
+            filter_ = {'>=CREATED_DATE': threshold.isoformat()}
+        elif period == 'day':
+            threshold = timezone.now() - timedelta(days=1)
+            filter_ = {'>=CREATED_DATE': threshold.isoformat()}
+        elif period == 'hour':
+            threshold = timezone.now() - timedelta(hours=1)
+            filter_ = {'>=CREATED_DATE': threshold.isoformat()}
+        elif period == 'quarter':
+            threshold = timezone.now() - timedelta(minutes=15)
+            filter_ = {'>=CREATED_DATE': threshold.isoformat()}
+        else:
+            filter_ = {}
         params = {
-            'TASKID': task.bx_id,
             'ORDER': {'ID': 'asc'},
-            'FILTER': {},
+            'FILTER': filter_,
             'SELECT': ['*'],
             'PARAMS': {
                 'NAV_PARAMS': {
