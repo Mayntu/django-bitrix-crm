@@ -175,3 +175,4 @@ class CrmActivityAdmin(admin.ModelAdmin):
         'owner_contact', 'owner_company'
     ]
     search_fields = ['integration__endpoint', 'bx_id', 'type_id']
+    list_filter = ['type_id']

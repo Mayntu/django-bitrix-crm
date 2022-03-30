@@ -1,5 +1,4 @@
-from asyncore import file_dispatcher
-from typing import Dict, Tuple, List, Optional
+from typing import Dict, Tuple, List
 
 from django.db import models
 from oauth_client.models import Integration
@@ -136,9 +135,6 @@ class SyncCrmActivity(CrmApiMixin, BaseSync):
 
     def attach_owner(self, integration: Integration, activity: CrmActivity,
                      save: bool = True) -> List[str]:
-        """
-        Пара OWNER_ID и OWNER_TYPE_ID описана как неизменяемая.
-        """
         field_name = ''
         entity = ''
         owner_field_names = ['owner_lead', 'owner_deal',
@@ -161,12 +157,11 @@ class SyncCrmActivity(CrmApiMixin, BaseSync):
 
         if field_name:
             owner_field_names.remove(field_name)
-            clean_fields = self.clean_dependent_fields(activity, owner_field_names)
-            update_fields += clean_fields
+            update_fields += self.clean_dependent_fields(activity, owner_field_names)
 
-        update_fields += self.attach_related(
-            integration=integration, instance=activity, field_name=field_name,
-            entity=entity, external_id=activity.owner_id, save=save)
+            update_fields += self.attach_related(
+                integration=integration, instance=activity, field_name=field_name,
+                entity=entity, external_id=activity.owner_id, save=save)
 
         return update_fields
 
