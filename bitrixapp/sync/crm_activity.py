@@ -1,11 +1,13 @@
-from typing import Dict, Tuple, List
+from typing import Dict, Tuple, List, Optional
 
 from django.db import models
+from django.db.models import Model
 from oauth_client.models import Integration
 from rest_framework import serializers
 
 from .api_mixins import CrmApiMixin
 from .base import BaseSync
+from ..bitrix24 import get_api
 from ..choices import OwnerType
 from .fields import BooleanField, CharField, DateTimeField
 from ..models import CrmActivity
@@ -212,3 +214,21 @@ class SyncCrmActivity(CrmApiMixin, BaseSync):
             integration=integration, instance=activity,
             field_name='communication_companies', entity='crm_company',
             external_ids=external_company_ids)
+
+    def from_external_id(self, integration: Integration, external_id: int,
+                         **kwargs) -> Tuple[Optional[Model], Optional[bool]]:
+        """
+        По .get() не отдают COMMUNICATIONS
+        """
+        api = get_api(integration=integration)
+        filter_ = {'ID': external_id}
+        params = {
+            'filter': filter_,
+            'select': self.get_fields_to_select(),
+        }
+        response = api.call(self.api_method_list, params=params)
+        result = response.get('result', [])
+        for raw_data in result:
+            instance, created = self.from_raw_data(integration, raw_data, **kwargs)
+            return instance, created
+        return None, None
