@@ -74,7 +74,7 @@ class SyncTaskElapsedItem(BaseSync):
 
     def from_integration(self, integration: Integration, **kwargs) -> None:
         api = get_api(integration)
-        period = kwargs.pop('period')
+        period = kwargs.pop('period', None)
         if period == 'year':
             threshold = timezone.now() - timedelta(days=366)
             filter_ = {'>=CREATED_DATE': threshold.isoformat()}
