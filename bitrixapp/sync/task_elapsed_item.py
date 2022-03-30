@@ -1,8 +1,6 @@
-from datetime import timedelta
 from typing import Tuple, Optional, List
 
 from django.db.models import Model
-from django.utils import timezone
 from oauth_client.models import Integration
 from rest_framework import serializers
 
@@ -74,24 +72,8 @@ class SyncTaskElapsedItem(BaseSync):
 
     def from_integration(self, integration: Integration, **kwargs) -> None:
         api = get_api(integration)
-        period = kwargs.pop('period', None)
-        if period == 'year':
-            threshold = timezone.now() - timedelta(days=366)
-            filter_ = {'>=CREATED_DATE': threshold.isoformat()}
-        elif period == 'month':
-            threshold = timezone.now() - timedelta(days=31)
-            filter_ = {'>=CREATED_DATE': threshold.isoformat()}
-        elif period == 'day':
-            threshold = timezone.now() - timedelta(days=1)
-            filter_ = {'>=CREATED_DATE': threshold.isoformat()}
-        elif period == 'hour':
-            threshold = timezone.now() - timedelta(hours=1)
-            filter_ = {'>=CREATED_DATE': threshold.isoformat()}
-        elif period == 'quarter':
-            threshold = timezone.now() - timedelta(minutes=15)
-            filter_ = {'>=CREATED_DATE': threshold.isoformat()}
-        else:
-            filter_ = {}
+        filter_ = {}
+        filter_.update(kwargs.pop('extra_filter', {}))
         params = {
             'ORDER': {'ID': 'asc'},
             'FILTER': filter_,
