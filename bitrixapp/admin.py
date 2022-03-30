@@ -3,7 +3,7 @@ from django.contrib import admin
 from bitrixapp.models import Company, Contact, Deal, DealCategory, \
     DealContact, DealUserField, Department, Diff, Logging, \
     Requisite, Status, Task, WebhookLock, BitrixUser, Lead, LeadUserField, \
-    CrmCategory, CrmType, CrmItem, CrmItemField, TaskElapsedItem
+    CrmCategory, CrmType, CrmItem, CrmItemField, TaskElapsedItem, CrmActivity
 
 
 @admin.register(BitrixUser)
@@ -164,3 +164,14 @@ class CrmItemAdmin(admin.ModelAdmin):
 class CrmItemFieldAdmin(admin.ModelAdmin):
     raw_id_fields = ['integration']
     search_fields = ['integration__endpoint', 'entityTypeId']
+
+
+@admin.register(CrmActivity)
+class CrmActivityAdmin(admin.ModelAdmin):
+    raw_id_fields = [
+        'integration', 'author', 'editor', 'responsible',
+        'communication_leads', 'communication_contacts',
+        'communication_companies', 'owner_lead', 'owner_deal',
+        'owner_contact', 'owner_company'
+    ]
+    search_fields = ['integration__endpoint', 'bx_id', 'type_id']
