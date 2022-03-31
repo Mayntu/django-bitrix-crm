@@ -101,7 +101,7 @@ class StatusAdmin(admin.ModelAdmin):
     ]
     list_display = [
         'integration', 'bx_id', 'name', 'status_id', 'category_id',
-        'entity_id',
+        'entity_id', 'semantics',
     ]
 
 
