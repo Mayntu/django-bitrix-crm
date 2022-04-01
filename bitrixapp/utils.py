@@ -1,8 +1,12 @@
+import functools
 from typing import Optional, Dict
 from urllib.parse import urlsplit, urlunsplit
 
+from django.core.cache import cache
+from django.db.models import Model
 from django.http import HttpRequest, QueryDict
 from django.template.response import TemplateResponse
+from oauth_client.models import Integration
 
 
 def report(
@@ -47,3 +51,37 @@ def update_query_params(url_before: str, **kwargs) -> str:
     query_after = query_dict.urlencode()
     url_after = urlunsplit((scheme, netloc, path, query_after, fragment))
     return url_after
+
+
+def cache_function_result(func, qualname=None, timeout=86400):
+    """
+    Кэширует результаты фукнции, принимающей первым аргументом интеграцию,
+    используется как декаратор
+    """
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        # собираем ключ для кэша
+        integration = kwargs.get('integration', args[0] if args else None)
+        assert isinstance(integration, Integration)
+        key_items = [
+            f'integration_{integration.id}',
+            func.__qualname__ if qualname is None else qualname,
+        ]
+        for v in args:
+            if isinstance(v, Model):
+                if not isinstance(v, Integration):
+                    key_items.append(f'{v._meta.label}_{v.id}')
+            else:
+                key_items.append(f'{v}')
+        for k, v in kwargs.items():
+            if isinstance(v, Model):
+                if not isinstance(v, Integration):
+                    key_items.append(f'{k}_{v._meta.label}_{v.id}')
+            else:
+                key_items.append(f'{k}_{v}')
+        key = '|'.join(key_items)
+        print(key)
+
+        return cache.get_or_set(key, func(*args, **kwargs), timeout)
+
+    return wrapper
