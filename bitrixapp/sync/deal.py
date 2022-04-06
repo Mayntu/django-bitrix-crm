@@ -6,10 +6,12 @@ from rest_framework import serializers
 
 from . import get_or_sync
 from .api_mixins import CrmApiMixin
-from .base import BaseSync, get_or_sync_status
+from .base import BaseSync
 from .fields import BooleanField, CharField, DateTimeField
 from ..bitrix24 import get_api
-from ..models import Deal, DealContact, DealProductRows
+from ..choices import OwnerType
+from ..models import Deal, DealContact, DealProductRows, BaseCrmCategory, \
+    BaseDealCategory
 from ..utils import report
 
 
@@ -111,10 +113,22 @@ class SyncDeal(CrmApiMixin, BaseSync):
     def attach_category(self, integration: Integration, deal: Deal,
                         category_external_id: int,
                         save: bool = True) -> List[str]:
-        return self.attach_related(
-            integration=integration, instance=deal, field_name='category',
-            entity='crm.dealcategory', external_id=category_external_id,
-            save=save)
+        field_name = 'category'
+        related_model = self.get_related_model(field_name)
+        if related_model is None:
+            return []
+        elif issubclass(related_model, BaseCrmCategory):
+            return self.attach_related(
+                integration=integration, instance=deal, field_name=field_name,
+                entity='crm_category', external_id=category_external_id,
+                save=save, entityTypeId=OwnerType.DEAL)
+        elif issubclass(related_model, BaseDealCategory):
+            return self.attach_related(
+                integration=integration, instance=deal, field_name=field_name,
+                entity='crm.dealcategory', external_id=category_external_id,
+                save=save)
+        else:
+            raise NotImplementedError()
 
     def attach_company(self, integration: Integration, deal: Deal,
                        company_external_id: int,
