@@ -41,6 +41,8 @@ class SyncBitrixUserSerializer(serializers.ModelSerializer):
     UF_DEPARTMENT = serializers.ListField(
         child=serializers.IntegerField(), source='departments',
         required=False)
+    TIME_ZONE = CharField(
+        source='time_zone', allow_blank=True, required=False)
 
     class Meta:
         model = BitrixUser
@@ -56,6 +58,7 @@ class SyncBitrixUserSerializer(serializers.ModelSerializer):
             # 'TIME_ZONE_OFFSET',
             'WORK_POSITION',
             'UF_DEPARTMENT',
+            'TIME_ZONE',
         ]
 
 
