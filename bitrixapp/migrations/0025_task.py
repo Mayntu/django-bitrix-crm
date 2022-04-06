@@ -31,7 +31,7 @@ class Migration(migrations.Migration):
                 ('created_by', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='created_tasks', to='bitrixapp.bitrixuser')),
                 ('deals', models.ManyToManyField(blank=True, related_name='tasks', to='bitrixapp.Deal')),
                 ('integration', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='+', to='oauth_client.integration')),
-                ('parent', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='tasks', to='bitrixapp.task')),
+                ('parent', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='child_tasks', to='bitrixapp.task')),
                 ('responsible', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='responsible_tasks', to='bitrixapp.bitrixuser')),
             ],
             options={

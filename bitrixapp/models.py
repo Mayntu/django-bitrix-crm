@@ -454,10 +454,13 @@ class TaskStatusChoices(IntegerChoices):
 
 
 class BaseTask(BaseBitrixModel):
+    PriorityChoices = TaskPriorityChoices
+    StatusChoices = TaskStatusChoices
+
     title = models.CharField(max_length=257, blank=True, db_index=True)
     description = models.TextField(blank=True, null=True)
-    priority = models.IntegerField(choices=TaskPriorityChoices.choices)
-    status = models.IntegerField(choices=TaskStatusChoices.choices)
+    priority = models.IntegerField(choices=PriorityChoices.choices)
+    status = models.IntegerField(choices=StatusChoices.choices)
     close_datetime = models.DateTimeField(blank=True, null=True, db_index=True)
     deadline = models.DateTimeField(blank=True, null=True, db_index=True)
 
@@ -468,7 +471,7 @@ class BaseTask(BaseBitrixModel):
 class Task(BaseTask):
     parent = models.ForeignKey(
         'bitrixapp.Task', on_delete=models.SET_NULL,
-        related_name='tasks', blank=True, null=True)
+        related_name='child_tasks', blank=True, null=True)
     created_by = models.ForeignKey(
         'bitrixapp.BitrixUser', on_delete=models.SET_NULL,
         related_name='created_tasks', blank=True, null=True)
