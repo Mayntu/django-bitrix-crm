@@ -196,6 +196,11 @@ class BaseDeal(BaseBitrixModel):
     begindate = models.DateTimeField(blank=True, null=True, db_index=True)
     closedate = models.DateTimeField(blank=True, null=True, db_index=True)
     closed = models.BooleanField(blank=True, null=True, db_index=True)
+    comments = models.TextField(blank=True)
+    opportunity = models.DecimalField(
+        max_digits=32, decimal_places=2, blank=True, null=True)
+    stage_semantic_id = models.CharField(
+        max_length=20, blank=True, db_index=True)
 
     class Meta(BaseBitrixModel.Meta):
         abstract = True

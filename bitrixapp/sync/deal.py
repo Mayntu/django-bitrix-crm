@@ -23,6 +23,10 @@ class SyncDealSerializer(serializers.ModelSerializer):
     BEGINDATE = DateTimeField(source='begindate', allow_null=True)
     CLOSEDATE = DateTimeField(source='closedate', allow_null=True)
     CLOSED = BooleanField(source='closed', allow_null=True)
+    COMMENTS = CharField(source='comments', allow_blank=True)
+    OPPORTUNITY = serializers.DecimalField(
+        source='opportunity', max_digits=32, decimal_places=2, allow_null=True)
+    STAGE_SEMANTIC_ID = CharField(source='stage_semantic_id', allow_blank=True)
     CATEGORY_ID = serializers.IntegerField(
         source='category.bx_id', allow_null=True)
     COMPANY_ID = serializers.IntegerField(
