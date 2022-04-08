@@ -39,8 +39,8 @@ class SyncDealSerializer(serializers.ModelSerializer):
         model = Deal
         fields = [
             'ID', 'TITLE', 'ASSIGNED_BY_ID', 'BEGINDATE', 'CLOSEDATE',
-            'CLOSED', 'CATEGORY_ID', 'COMPANY_ID', 'STAGE_ID', 'CURRENCY_ID',
-            'ASSIGNED_BY_ID'
+            'CLOSED', 'COMMENTS', 'OPPORTUNITY', 'STAGE_SEMANTIC_ID',
+            'CATEGORY_ID', 'COMPANY_ID', 'STAGE_ID', 'CURRENCY_ID',
         ]
 
 
