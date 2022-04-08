@@ -150,16 +150,16 @@ class SyncDeal(CrmApiMixin, BaseSync):
 
     def attach_status(self, integration: Integration, deal: Deal,
                       status_id: str, save: bool = True) -> List[str]:
-        deal_category = getattr(deal, 'category', None)
-        if not deal_category:
+        category = getattr(deal, 'category', None)
+        if not category:
             return []
 
-        if deal_category.status_entity_id:
-            entity_id = deal_category.status_entity_id
-        elif deal_category.bx_id == 0:
+        if hasattr(category, 'status_entity_id'):
+            entity_id = category.status_entity_id
+        elif category.bx_id == 0:
             entity_id = 'DEAL_STAGE'
         else:
-            entity_id = f'DEAL_STAGE_{deal_category.bx_id}'
+            entity_id = f'DEAL_STAGE_{category.bx_id}'
 
         return self.attach_related_status(
             integration=integration, instance=deal, field_name='status',
