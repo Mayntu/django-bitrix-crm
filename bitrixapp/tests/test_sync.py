@@ -24,11 +24,14 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
     def setUp(self):
         super().setUp()
         self.admin = User.objects.create_user(username='admin')
-        self.integration = Integration.objects.create(admin=self.admin)
-        self.provider = Provider.objects.create()
+        self.integration = Integration.objects.create(
+            admin=self.admin, endpoint='endpoint')
+        self.provider = Provider.objects.create(
+            client_id='client_id', client_secret='client_secret')
         self.user_token = UserToken.objects.create(
             integration=self.integration, user=self.admin,
-            provider=self.provider)
+            provider=self.provider, access_token='access_token',
+            refresh_token='refresh_token')
 
     def test_boolean_field(self):
         class S(serializers.Serializer):

@@ -29,7 +29,9 @@ class ViewsTest(CeleryAlwaysEagerMixin, TransactionTestCase):
     def test_bitrix_views(self, call_mock, success_url_mock):
         success_url_mock.return_value = reverse('bitrixapp:provider-list')
 
-        provider = Provider.objects.create(name='bx24', preset='bx24')
+        provider = Provider.objects.create(
+            name='bx24', preset='bx24', client_id='client_id',
+            client_secret='client_secret')
         http_bitrix = Client()
 
         url = reverse('bitrixapp:bitrix_install',

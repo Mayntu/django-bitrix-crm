@@ -46,12 +46,18 @@ class UserTokenMixin:
 
     @classmethod
     def from_user_token(cls, user_token: UserToken):
-        instance = cls.from_credentials(
-            access_token=user_token.access_token,
-            refresh_token=user_token.refresh_token,
-            hostname=user_token.integration.endpoint,
-            client_id=user_token.client_id,
-            client_secret=user_token.client_secret)
+        credentials = {
+            'access_token': user_token.access_token,
+            'refresh_token': user_token.refresh_token,
+            'hostname': user_token.integration.endpoint,
+            'client_id': user_token.client_id,
+            'client_secret': user_token.client_secret,
+        }
+        for k, v in credentials.items():
+            if not v:
+                raise ValueError(f'{k} is empty. User token #{user_token.id}')
+
+        instance = cls.from_credentials(**credentials)
         instance.user_token = user_token
         instance.integration = user_token.integration
         return instance
