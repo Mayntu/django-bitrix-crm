@@ -116,6 +116,17 @@ class DateField(DateTimeField):
         return super().to_representation(value)
 
 
+class MoneyField(serializers.DecimalField):
+    """
+    Приходит в виде "111|RUB"
+    """
+    def to_internal_value(self, data):
+        divider = '|'
+        if isinstance(data, str) and divider in data:
+            data = data.split(divider)[0]
+        return super().to_internal_value(data)
+
+
 class PhoneField(CharField):
     """
     Для простых текстовых полей, содержащих телефон

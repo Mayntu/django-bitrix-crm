@@ -1,4 +1,5 @@
 import datetime
+from decimal import Decimal
 from unittest import mock
 
 import pytz
@@ -12,7 +13,7 @@ from rest_framework import serializers
 
 from bitrixapp.models import Department, Diff, Contact, Company, Requisite
 from bitrixapp.sync.base import get_syncronizer
-from bitrixapp.sync.fields import BooleanField
+from bitrixapp.sync.fields import BooleanField, MoneyField
 from bitrixapp.tests.mixins import CeleryAlwaysEagerMixin
 
 User = get_user_model()
@@ -40,6 +41,21 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
         test_data = [
             [{'field': '1'}, True],
             [{'field': ''}, False],
+        ]
+        for data, expected in test_data:
+            with self.subTest(data=data, expected=expected):
+                s = S(data=data)
+                self.assertTrue(s.is_valid())
+                self.assertEqual(s.validated_data['field'], expected)
+
+    def test_money_field(self):
+        class S(serializers.Serializer):
+            field = MoneyField(max_digits=32, decimal_places=2)
+
+        test_data = [
+            [{'field': '5000|RUB'}, Decimal(5000)],
+            [{'field': '5000'}, Decimal(5000)],
+            [{'field': 5000}, Decimal(5000)],
         ]
         for data, expected in test_data:
             with self.subTest(data=data, expected=expected):
