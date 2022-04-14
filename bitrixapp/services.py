@@ -20,3 +20,29 @@ def is_admin(user: User, integration: Integration) -> bool:
     api = Bitrix24.from_user_token(user_token=user_token)
     response = api.call('user.admin')
     return response['result']
+
+
+def get_entity_id_from_webhook(webhook_data: dict) -> str:
+    if 'data' in webhook_data:
+        data = webhook_data['data']
+    elif 'EVENT_DATA' in webhook_data:
+        data = webhook_data['EVENT_DATA']
+    else:
+        raise NotImplementedError()
+
+    # calendar
+    if 'id' in data:
+        return str(data['id'])
+    # user
+    if 'ID' in data:
+        return str(data['ID'])
+    # crm
+    if 'FIELDS' in data:
+        return str(data['FIELDS']['ID'])
+    # task
+    for key in ['FIELDS_BEFORE', 'FIELDS_AFTER']:
+        try:
+            return str(data[key]['ID'])
+        except (KeyError, TypeError):
+            continue
+    raise NotImplementedError()

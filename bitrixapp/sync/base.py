@@ -10,6 +10,7 @@ from rest_framework import serializers
 from bitrixapp.config import SyncConfig
 from bitrixapp.models import Diff
 from bitrixapp.utils import report
+from bitrixapp.services import get_entity_id_from_webhook
 
 
 # TODO начали появляться сущности со строковым bx_id, подумать над хинтами
@@ -36,6 +37,7 @@ class BaseSync:
     multifields: List = []
     #: при совпадении названия вебхука соответствующий объект будет удалён
     deletion_webhook: str = ''
+    chunk_size = 50
 
     def __init__(self, config: SyncConfig) -> None:
         super().__init__()
@@ -90,6 +92,13 @@ class BaseSync:
                          **kwargs) -> Tuple[Optional[Model], Optional[bool]]:
         """
         Запрашивает из битрикса объект по интеграции и внешнему id
+        """
+        raise NotImplementedError()
+
+    def from_external_ids(self, integration: Integration, external_id: int,
+                          **kwargs) -> Tuple[Optional[Model], Optional[bool]]:
+        """
+        Запрашивает из битрикса список объектов по интеграции и внешним id
         """
         raise NotImplementedError()
 
@@ -301,6 +310,16 @@ def sync_from_external_id(entity: str, integration: Integration,
     return instance, created
 
 
+def sync_from_external_ids(entity: str, integration: Integration,
+                           external_ids: list, **kwargs
+                           ) -> Tuple[Optional[Model], Optional[bool]]:
+    syncronizer = get_syncronizer(entity)
+    synced = syncronizer.from_external_ids(integration=integration,
+                                           external_ids=external_ids,
+                                           **kwargs)
+    return synced
+
+
 def sync_from_local(entity: str, integration: Integration, external_id: int
                     ) -> Optional[Model]:
     syncronizer = get_syncronizer(entity)
@@ -364,3 +383,21 @@ def get_or_sync_status(entity: str, integration: Integration,
         return None, None
 
     return status_qs.first(), False
+
+
+def sync_offline_webhooks(integration: Integration, data):
+    webhooks = {}
+    for webhook_data in data['events']:
+        entity_id = get_entity_id_from_webhook(webhook_data)
+        try:
+            webhooks[webhook_data['EVENT_NAME']].append(entity_id)
+        except KeyError:
+            webhooks[webhook_data['EVENT_NAME']] = [entity_id]
+    for webhook_config in settings.BITRIXAPP_CONFIG.webhooks:
+        external_ids = webhooks.get(webhook_config.event.upper())
+        if external_ids:
+            sync_from_external_ids(
+                entity=webhook_config.sync_entity,
+                integration=integration,
+                external_ids=external_ids
+            )

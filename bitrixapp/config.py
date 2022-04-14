@@ -47,6 +47,8 @@ class WebhookConfig:
     handler: str = ''
     # bitrix entity like crm.deal (if empty, handler will be used)
     sync_entity: str = ''
+    # webhook offline event type 
+    offline: bool = True
 
 
 class SyncMapping(TypedDict, total=False):

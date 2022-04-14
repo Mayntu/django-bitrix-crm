@@ -273,9 +273,15 @@ class WebhookMixin:
             'signed_integration_id': signer.sign(self.integration.id)})
         absolute_url = urljoin(self.integration.app_url, relative_url)
         for webhook in configured:
-            response = self.call('event.bind', params={
+            params = {
                 'event': webhook.event.upper(),
-                'handler': absolute_url})
+                'handler': absolute_url
+            }
+            if webhook.offline:
+                params['event_type'] = 'offline'
+            else:
+                params['handler'] = absolute_url
+            response = self.call('event.bind', params=params)
 
 
 class UserFieldMixin:

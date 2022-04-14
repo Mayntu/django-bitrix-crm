@@ -2,8 +2,9 @@ from django.contrib import admin
 
 from bitrixapp.models import Company, Contact, Deal, DealCategory, \
     DealContact, DealUserField, Department, Diff, Logging, \
-    Requisite, Status, Task, WebhookLock, BitrixUser, Lead, LeadUserField, \
-    CrmCategory, CrmType, CrmItem, CrmItemField, TaskElapsedItem, CrmActivity
+    Requisite, Status, Task, WebhookLock, WebhookLockOffline, BitrixUser, \
+    Lead, LeadUserField, CrmCategory, CrmType, CrmItem, CrmItemField, \
+    TaskElapsedItem, CrmActivity
 
 
 @admin.register(BitrixUser)
@@ -111,6 +112,11 @@ class WebhookLockAdmin(admin.ModelAdmin):
     list_display = ['integration', 'event', 'entity_id', 'task_id', 'task_eta']
     list_filter = ['integration', 'event']
     search_fields = ['integration__endpoint', 'event', 'entity_id']
+
+
+@admin.register(WebhookLockOffline)
+class WebhookLockOfflineAdmin(admin.ModelAdmin):
+    search_fields = ['integration__endpoint']
 
 
 @admin.register(Logging)

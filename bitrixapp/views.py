@@ -3,7 +3,6 @@ from logging import getLogger
 from typing import Any, Dict
 from urllib.parse import urlunsplit
 
-from bitrixapp.sync import sync_from_external_id
 from django.conf import settings
 from django.contrib.auth import get_user_model, login, logout
 from django.core.exceptions import ValidationError, ImproperlyConfigured
@@ -27,6 +26,8 @@ from rest_framework_tracking.mixins import LoggingMixin
 from bitrixapp.bitrix24 import Bitrix24
 from bitrixapp.forms import BitrixEntrypointGETForm, BitrixEntrypointPOSTForm
 from bitrixapp.models import WebhookLock
+from bitrixapp.services import get_entity_id_from_webhook
+from bitrixapp.sync import sync_from_external_id
 from bitrixapp.tasks import process_webhook_task, setup_integration_task
 
 logger = getLogger('integrations')
@@ -278,7 +279,7 @@ class WebhookView(LoggingMixin, APIView):
             return Response({'status': 'ok'})
 
         event = webhook_data['event'].upper()
-        entity_id = self.get_entity_id(webhook_data=webhook_data).strip()
+        entity_id = get_entity_id_from_webhook(webhook_data=webhook_data).strip()
 
         parsed_data = {
             'integration_id': integration.id,
@@ -310,24 +311,6 @@ class WebhookView(LoggingMixin, APIView):
             pass  # гонка, на это время запланировался конкурент
 
         return Response({'status': 'ok'})
-
-    def get_entity_id(self, webhook_data: dict) -> str:
-        # calendar
-        if 'id' in webhook_data['data']:
-            return str(webhook_data['data']['id'])
-        # user
-        if 'ID' in webhook_data['data']:
-            return str(webhook_data['data']['ID'])
-        # crm
-        if 'FIELDS' in webhook_data['data']:
-            return str(webhook_data['data']['FIELDS']['ID'])
-        # task
-        for key in ['FIELDS_BEFORE', 'FIELDS_AFTER']:
-            try:
-                return str(webhook_data['data'][key]['ID'])
-            except (KeyError, TypeError):
-                continue
-        raise NotImplementedError()
 
 
 class ProviderFormMixin:

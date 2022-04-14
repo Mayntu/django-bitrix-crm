@@ -367,6 +367,20 @@ class WebhookLock(models.Model):
         unique_together = ['integration', 'event', 'entity_id', 'task_eta']
 
 
+class WebhookLockOffline(models.Model):
+    """
+    Лок запроса оффлайн вебхуков по интеграции
+    https://dev.1c-bitrix.ru/learning/course/?COURSE_ID=99&LESSON_ID=4462&LESSON_PATH=8771.5380.2461.4462
+    """
+    integration = models.OneToOneField(
+        'oauth_client.Integration', on_delete=models.CASCADE, related_name='+')
+    datetime_lock = models.DateTimeField(
+        blank=True, null=True)
+    
+    def __str__(self):
+        return f'{self.integration}'
+
+
 class Diff(models.Model):
     content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
     object_id = models.PositiveIntegerField(db_index=True)
