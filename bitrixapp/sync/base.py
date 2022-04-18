@@ -1,4 +1,4 @@
-from typing import Tuple, Optional, Type, List
+from typing import Dict, Tuple, Optional, Type, List
 
 from django.conf import settings
 from django.core.exceptions import ValidationError, FieldDoesNotExist
@@ -37,7 +37,7 @@ class BaseSync:
     multifields: List = []
     #: при совпадении названия вебхука соответствующий объект будет удалён
     deletion_webhook: str = ''
-    chunk_size = 50
+    offline_support = False
 
     def __init__(self, config: SyncConfig) -> None:
         super().__init__()
@@ -82,9 +82,12 @@ class BaseSync:
 
         return instance, created
 
-    def from_integration(self, integration: Integration, **kwargs) -> None:
+    def from_integration(self, integration: Integration,
+                         extra_filter: Optional[Dict] = None,
+                         **kwargs) -> None:
         """
-        Запрашивает из битрикса все объекты по интеграции
+        Запрашивает из битрикса все объекты или список объектов
+        по интеграции и внешнем id
         """
         raise NotImplementedError()
 
@@ -92,13 +95,6 @@ class BaseSync:
                          **kwargs) -> Tuple[Optional[Model], Optional[bool]]:
         """
         Запрашивает из битрикса объект по интеграции и внешнему id
-        """
-        raise NotImplementedError()
-
-    def from_external_ids(self, integration: Integration, external_id: int,
-                          **kwargs) -> Tuple[Optional[Model], Optional[bool]]:
-        """
-        Запрашивает из битрикса список объектов по интеграции и внешним id
         """
         raise NotImplementedError()
 
@@ -288,9 +284,11 @@ def get_syncronizer(entity: str) -> BaseSync:
 
 
 def sync_from_integration(entity: str, integration: Integration,
+                          extra_filter: Optional[Dict] = None,
                           **kwargs) -> None:
     syncronizer = get_syncronizer(entity)
-    syncronizer.from_integration(integration=integration, **kwargs)
+    syncronizer.from_integration(integration=integration,
+                                 extra_filter=extra_filter, **kwargs)
 
 
 def sync_from_webhook(entity: str, integration: Integration, event: str,
@@ -308,16 +306,6 @@ def sync_from_external_id(entity: str, integration: Integration,
                                                      external_id=external_id,
                                                      **kwargs)
     return instance, created
-
-
-def sync_from_external_ids(entity: str, integration: Integration,
-                           external_ids: list, **kwargs
-                           ) -> Tuple[Optional[Model], Optional[bool]]:
-    syncronizer = get_syncronizer(entity)
-    synced = syncronizer.from_external_ids(integration=integration,
-                                           external_ids=external_ids,
-                                           **kwargs)
-    return synced
 
 
 def sync_from_local(entity: str, integration: Integration, external_id: int
@@ -389,15 +377,14 @@ def sync_offline_webhooks(integration: Integration, data):
     webhooks = {}
     for webhook_data in data['events']:
         entity_id = get_entity_id_from_webhook(webhook_data)
-        try:
-            webhooks[webhook_data['EVENT_NAME']].append(entity_id)
-        except KeyError:
-            webhooks[webhook_data['EVENT_NAME']] = [entity_id]
+        webhook_ids = webhooks.setdefault(webhook_data['EVENT_NAME'], [])
+        webhook_ids.append(entity_id)
     for webhook_config in settings.BITRIXAPP_CONFIG.webhooks:
         external_ids = webhooks.get(webhook_config.event.upper())
         if external_ids:
-            sync_from_external_ids(
+            extra_filter = {'ID': external_ids}
+            sync_from_integration(
                 entity=webhook_config.sync_entity,
                 integration=integration,
-                external_ids=external_ids
+                extra_filter=extra_filter
             )

@@ -58,6 +58,9 @@ def process_webhook_task(integration_id: int, event: str, entity_id: str
 
 @shared_task
 def get_integration_offline_webhook(integration_id: int):
+    # TODO При использовании event.offline.get события удаляются сразу после просмотра.
+    # Подумать над переходом на усложнённую схему
+    # https://dev.1c-bitrix.ru/learning/course/?COURSE_ID=99&LESSON_ID=4462&LESSON_PATH=8771.5380.2461.4462
     integration = Integration.objects.get(id=integration_id)
     api = get_api(integration)
     response = api.call('event.offline.get')
@@ -73,18 +76,21 @@ def get_integration_offline_webhook(integration_id: int):
 
 @shared_task
 def start_sync_offline_webhooks():
+    """
+    Запуск синхронизации по крону, раз в 2 сек.
+    """
     integrations = Integration.objects.filter(install_finish__isnull=False)
     for integration in integrations.iterator(chunk_size=50):
         lock, _ = WebhookLockOffline.objects \
             .get_or_create(integration=integration)
-        # if lock.datetime_lock:
-        #     if timezone.now() - lock.datetime_lock > timedelta(minutes=10):
-        #         extra = {
-        #             'lock': lock
-        #         }
-        #         report('Lock offline webhook more then 10 min',
-        #                extra={'lock': lock})
-        #     continue
+        if lock.datetime_lock:
+            if timezone.now() - lock.datetime_lock > timedelta(minutes=1):
+                # на случай если упадет синк и лок не вернется
+                report('Lock offline webhook more then 1 min',
+                       extra={'lock': lock})
+                lock.lock.datetime_lock = None
+                lock.save(update_fields=['datetime_lock'])
+            continue
         lock.datetime_lock = timezone.now()
         lock.save(update_fields=['datetime_lock'])
         transaction.on_commit(

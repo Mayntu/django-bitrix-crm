@@ -1,4 +1,4 @@
-from typing import Tuple, Optional
+from typing import Dict, Tuple, Optional
 
 from django.db.models import Model
 from oauth_client.models import Integration
@@ -7,13 +7,22 @@ from bitrixapp.bitrix24 import get_api
 
 
 class TasksApiMixin:
-    def from_integration(self, integration: Integration, **kwargs) -> None:
+    def from_integration(self, integration: Integration,
+                         extra_filter: Optional[Dict] = None,
+                         **kwargs) -> None:
+        """
+        Для синхронизации списка сущностей нужно передать в 
+        extra_filter['ID'] список айдишников не более 50 штук!
+        """
         api = get_api(integration=integration)
-        filter_ = {'>ID': 0}
-        filter_.update(kwargs.pop('extra_filter', {}))
+        sync_all_entities = False
+        if extra_filter:
+            if 'ID' not in extra_filter:
+                sync_all_entities = True
+                extra_filter['>ID'] = 0
         params = {
             'order': {'ID': 'ASC'},
-            'filter': filter_,
+            'filter': extra_filter,
             'select': self.get_fields_to_select(),
             'start': -1,
         }
