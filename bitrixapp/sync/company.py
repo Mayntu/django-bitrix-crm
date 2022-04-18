@@ -6,19 +6,26 @@ from rest_framework import serializers
 
 from .api_mixins import CrmApiMixin
 from .base import BaseSync
-from .fields import CharField
+from .fields import CharField, PhoneMultiField, EmailMultiField
 from ..models import Company
 
 
 class SyncCompanySerializer(serializers.ModelSerializer):
     ID = serializers.IntegerField(source='bx_id')
     TITLE = CharField(source='title', allow_blank=True)
+    COMMENTS = CharField(source='comments', allow_blank=True)
+
+    PHONE = PhoneMultiField(source='phone', required=False)
+    EMAIL = EmailMultiField(source='email', required=False)
+
     ASSIGNED_BY_ID = serializers.IntegerField(
         source='assigned_by.bx_id', allow_null=True, required=False)
 
     class Meta:
         model = Company
-        fields = ['ID', 'TITLE', 'ASSIGNED_BY_ID']
+        fields = [
+            'ID', 'TITLE', 'COMMENTS', 'PHONE', 'EMAIL', 'ASSIGNED_BY_ID'
+        ]
 
 
 class SyncCompany(CrmApiMixin, BaseSync):

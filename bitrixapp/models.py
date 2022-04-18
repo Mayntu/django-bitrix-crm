@@ -137,6 +137,10 @@ class LeadUserField(BaseLeadUserField):
 
 class BaseCompany(BaseBitrixModel):
     title = models.CharField(max_length=1000, blank=True)
+    comments = models.TextField(blank=True)
+
+    phone = models.CharField(max_length=255, blank=True)
+    email = models.EmailField(blank=True)
 
     class Meta(BaseBitrixModel.Meta):
         abstract = True
@@ -164,6 +168,7 @@ class BaseContact(BaseBitrixModel):
     name = models.CharField(max_length=255, blank=True)
     second_name = models.CharField(max_length=255, blank=True)
     last_name = models.CharField(max_length=255, blank=True)
+    comments = models.TextField(blank=True)
 
     phone = models.CharField(max_length=255, blank=True)
     email = models.EmailField(blank=True)

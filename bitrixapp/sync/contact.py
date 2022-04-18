@@ -16,6 +16,7 @@ class SyncContactSerializer(serializers.ModelSerializer):
     NAME = CharField(source='name', allow_blank=True)
     SECOND_NAME = CharField(source='second_name', allow_blank=True)
     LAST_NAME = CharField(source='last_name', allow_blank=True)
+    COMMENTS = CharField(source='comments', allow_blank=True)
 
     PHONE = PhoneMultiField(source='phone', required=False)
     EMAIL = EmailMultiField(source='email', required=False)
@@ -26,8 +27,8 @@ class SyncContactSerializer(serializers.ModelSerializer):
     class Meta:
         model = Contact
         fields = [
-            'ID', 'NAME', 'SECOND_NAME', 'LAST_NAME', 'PHONE', 'EMAIL',
-            'ASSIGNED_BY_ID'
+            'ID', 'NAME', 'SECOND_NAME', 'LAST_NAME', 'COMMENTS', 'PHONE',
+            'EMAIL', 'ASSIGNED_BY_ID'
         ]
 
 
