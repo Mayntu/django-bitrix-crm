@@ -1,3 +1,4 @@
+from django.db.models import F
 from datetime import timedelta
 from typing import Optional
 
@@ -79,7 +80,9 @@ def start_sync_offline_webhooks():
     """
     Запуск синхронизации по крону, раз в 2 сек.
     """
-    integrations = Integration.objects.filter(install_finish__isnull=False)
+    integrations = Integration.objects \
+        .annotate(is_installed=F('is_installed')) \
+        .filter(is_installed=True)
     for integration in integrations.iterator(chunk_size=50):
         lock, _ = WebhookLockOffline.objects \
             .get_or_create(integration=integration)
