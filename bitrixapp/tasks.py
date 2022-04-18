@@ -1,4 +1,3 @@
-from django.db.models import F
 from datetime import timedelta
 from typing import Optional
 

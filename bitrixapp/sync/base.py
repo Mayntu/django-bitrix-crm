@@ -1,4 +1,4 @@
-from typing import Dict, Tuple, Optional, Type, List
+from typing import Tuple, Optional, Type, List
 
 from django.conf import settings
 from django.core.exceptions import ValidationError, FieldDoesNotExist
@@ -84,7 +84,7 @@ class BaseSync:
     def from_integration(self, integration: Integration, **kwargs) -> None:
         """
         Запрашивает из битрикса все объекты или список объектов
-        по интеграции и внешнем id
+        по интеграции и внешним id
         """
         raise NotImplementedError()
 

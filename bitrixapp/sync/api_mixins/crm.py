@@ -7,8 +7,7 @@ from bitrixapp.bitrix24 import get_api
 
 
 class CrmApiMixin:
-    def from_integration(self, integration: Integration,
-                         **kwargs) -> None:
+    def from_integration(self, integration: Integration, **kwargs) -> None:
         api = get_api(integration=integration)
         filter_ = {'>ID': 0}
         filter_.update(kwargs.pop('extra_filter', {}))
