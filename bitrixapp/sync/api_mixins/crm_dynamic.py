@@ -1,20 +1,17 @@
-from typing import Dict, Tuple, Optional
+from typing import Tuple, Optional
 
 from django.db.models import Model
 from oauth_client.models import Integration
 
 from bitrixapp.bitrix24 import get_api
 from bitrixapp.sync import get_syncronizer
-from bitrixapp.utils import report
 
 
 class CrmDynamicApiMixin:
     result_key_list: str
     result_key_get: str
 
-    def from_integration(self, integration: Integration,
-                         extra_filter: Optional[Dict] = None,
-                         **kwargs) -> None:
+    def from_integration(self, integration: Integration, **kwargs) -> None:
         api = get_api(integration=integration)
         crm_type_syncronizer = get_syncronizer('crm_type')
         crm_type_model = crm_type_syncronizer.model

@@ -1,4 +1,4 @@
-from typing import Dict, Tuple, Optional
+from typing import Tuple, Optional
 
 from django.db.models import Model
 from oauth_client.models import Integration
@@ -7,9 +7,7 @@ from bitrixapp.bitrix24 import get_api
 
 
 class SonetGroupApiMixin:
-    def from_integration(self, integration: Integration,
-                         extra_filter: Optional[Dict] = None,
-                         **kwargs) -> None:
+    def from_integration(self, integration: Integration, **kwargs) -> None:
         api = get_api(integration=integration)
         params = {
             'ORDER': {

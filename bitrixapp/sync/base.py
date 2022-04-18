@@ -37,7 +37,6 @@ class BaseSync:
     multifields: List = []
     #: при совпадении названия вебхука соответствующий объект будет удалён
     deletion_webhook: str = ''
-    offline_support = False
 
     def __init__(self, config: SyncConfig) -> None:
         super().__init__()
@@ -82,9 +81,7 @@ class BaseSync:
 
         return instance, created
 
-    def from_integration(self, integration: Integration,
-                         extra_filter: Optional[Dict] = None,
-                         **kwargs) -> None:
+    def from_integration(self, integration: Integration, **kwargs) -> None:
         """
         Запрашивает из битрикса все объекты или список объектов
         по интеграции и внешнем id
@@ -284,11 +281,9 @@ def get_syncronizer(entity: str) -> BaseSync:
 
 
 def sync_from_integration(entity: str, integration: Integration,
-                          extra_filter: Optional[Dict] = None,
                           **kwargs) -> None:
     syncronizer = get_syncronizer(entity)
-    syncronizer.from_integration(integration=integration,
-                                 extra_filter=extra_filter, **kwargs)
+    syncronizer.from_integration(integration=integration, **kwargs)
 
 
 def sync_from_webhook(entity: str, integration: Integration, event: str,

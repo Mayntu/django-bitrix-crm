@@ -1,42 +1,29 @@
-from typing import Dict, Tuple, Optional
+from typing import Tuple, Optional
 
 from django.db.models import Model
 from oauth_client.models import Integration
 
 from bitrixapp.bitrix24 import get_api
-from bitrixapp.utils import report
 
 
 class CrmApiMixin:
-    offline_support = True
-
     def from_integration(self, integration: Integration,
-                         extra_filter: Optional[Dict] = None,
                          **kwargs) -> None:
-        """
-        Для синхронизации списка сущностей нужно передать в 
-        extra_filter['ID'] список айдишников не более 50 штук!
-        """
         api = get_api(integration=integration)
-        sync_all_entities = False
-        if isinstance(extra_filter, dict):
-            if 'ID' not in extra_filter:
-                sync_all_entities = True
-                extra_filter['>ID'] = 0
+        filter_ = {'>ID': 0}
+        filter_.update(kwargs.pop('extra_filter', {}))
         params = {
             'order': {'ID': 'ASC'},
-            'filter': extra_filter,
+            'filter': filter_,
             'select': self.get_fields_to_select(),
+            'start': -1,
         }
-        if sync_all_entities:
-            params['start'] = -1,
         while True:
             response = api.call(self.api_method_list, params=params)
             result = response.get('result', [])
             for raw_data in result:
                 self.from_raw_data(integration, raw_data, **kwargs)
-            
-            if result and sync_all_entities: 
+            if result:
                 params['filter']['>ID'] = result[-1]['ID']
             else:
                 break

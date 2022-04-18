@@ -1,16 +1,13 @@
-from typing import Dict, Tuple, Optional
+from typing import Tuple, Optional
 
 from django.db.models import Model
 from oauth_client.models import Integration
 
 from bitrixapp.bitrix24 import get_api
-from bitrixapp.utils import report
 
 
 class CrmSimpleApiMixin:
-    def from_integration(self, integration: Integration,
-                         extra_filter: Optional[Dict] = None,
-                         **kwargs) -> None:
+    def from_integration(self, integration: Integration, **kwargs) -> None:
         """Пагинация, выбор полей и фильтрация не поддерживается"""
         api = get_api(integration=integration)
         params = {
