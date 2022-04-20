@@ -81,17 +81,18 @@ def start_sync_offline_webhooks():
     """
     integrations = Integration.objects.filter(is_installed=True)
     for integration in integrations.iterator(chunk_size=50):
-        lock, _ = WebhookLockOffline.objects \
-            .get_or_create(integration=integration)
-        if lock.datetime_lock:
-            if timezone.now() - lock.datetime_lock > timedelta(minutes=1):
-                # на случай если упадет синк и лок не вернется
-                report('Lock offline webhook more then 1 min',
-                       extra={'lock': lock})
-                lock.lock.datetime_lock = None
-                lock.save(update_fields=['datetime_lock'])
-            continue
-        lock.datetime_lock = timezone.now()
-        lock.save(update_fields=['datetime_lock'])
-        transaction.on_commit(
-            lambda: get_integration_offline_webhook.delay(integration.id))
+        with transaction.atomic():
+            lock, _ = WebhookLockOffline.objects \
+                .get_or_create(integration=integration)
+            if lock.datetime_lock:
+                if timezone.now() - lock.datetime_lock > timedelta(minutes=1):
+                    # на случай если упадет синк и лок не вернется
+                    report('Lock offline webhook more then 1 min',
+                        extra={'lock': lock})
+                    lock.lock.datetime_lock = None
+                    lock.save(update_fields=['datetime_lock'])
+                continue
+            lock.datetime_lock = timezone.now()
+            lock.save(update_fields=['datetime_lock'])
+            transaction.on_commit(
+                lambda: get_integration_offline_webhook.delay(integration.id))
