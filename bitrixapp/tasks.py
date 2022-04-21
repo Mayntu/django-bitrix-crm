@@ -68,7 +68,11 @@ def get_integration_offline_webhook(integration_id: int):
     if result:
         sync_offline_webhooks(integration, result)
     elif response.get('error'):
-        report('Get offline webhook list', 'error', {'response': response})
+        extra = {
+            'integration': integration,
+            'response': response
+        }
+        report('Get offline webhook list', 'error', extra)
     WebhookLockOffline.objects \
         .filter(integration=integration) \
         .update(datetime_lock=None)
@@ -89,7 +93,7 @@ def start_sync_offline_webhooks():
                     # на случай если упадет синк и лок не вернется
                     report('Lock offline webhook more then 1 min',
                         extra={'lock': lock})
-                    lock.lock.datetime_lock = None
+                    lock.datetime_lock = None
                     lock.save(update_fields=['datetime_lock'])
                 continue
             lock.datetime_lock = timezone.now()
