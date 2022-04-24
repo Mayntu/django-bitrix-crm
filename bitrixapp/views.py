@@ -286,6 +286,9 @@ class WebhookView(LoggingMixin, APIView):
         if not integration.is_installed:
             return Response({'status': 'ok'})
 
+        # подрезаем хвосты
+        WebhookLock.objects.filter(task_eta__lt=self.task_eta_prev).delete()
+
         event = webhook_data['event'].upper()
         entity_id = get_entity_id_from_webhook(
             webhook_data=webhook_data).strip()
