@@ -36,10 +36,19 @@ from bitrixapp.services import get_bizproc_templates, \
 from bitrixapp.sync import get_syncronizer, sync_from_external_id
 from bitrixapp.tasks import process_webhook_task, setup_integration_task
 
+from rest_framework.throttling import SimpleRateThrottle
+from django.conf import settings
+
 logger = getLogger('integrations')
 
 User = get_user_model()
 
+class BitrixWebhookThrottle(SimpleRateThrottle):
+
+    rate = '10/m' #10 запросов в минуту
+
+    def get_cache_key(self, request, view):
+        return request.path
 
 class BaseEntrypointView(View):
     http_method_names = ['post', 'head']
@@ -256,6 +265,7 @@ class LoggedOAuth2CallbackView(LoggingMixin,
 class WebhookView(LoggingMixin, APIView):
     authentication_classes = []
     permission_classes = []
+    throttle_classes = [BitrixWebhookThrottle]
 
     def setup(self, request, *args, **kwargs):
         # нормально контролировать уникальность можно только для конкретной
@@ -268,7 +278,14 @@ class WebhookView(LoggingMixin, APIView):
             timedelta(seconds=settings.WEBHOOK_LOCK_TIMEOUT / 2)
         self.task_eta_next = self.task_eta_now + \
             timedelta(seconds=settings.WEBHOOK_LOCK_TIMEOUT / 2)
+
+        # Стандартный приоритет обработки
+        self.task_priority = getattr(settings, 'CELERY_TASK_DEFAULT_PRIORITY', 5)
         super().setup(request, *args, **kwargs)
+
+    def throttled(self, request, wait):
+        # Пропускаем но снижаем приоритет обработки на минимум
+        self.task_priority = 1
 
     @transaction.non_atomic_requests
     def dispatch(self, request, *args, **kwargs):
@@ -316,7 +333,7 @@ class WebhookView(LoggingMixin, APIView):
         try:
             lock = WebhookLock.objects.create(task_eta=task_eta, **parsed_data)
             async_result = process_webhook_task.apply_async(
-                kwargs=parsed_data, eta=lock.task_eta)
+                kwargs=parsed_data, eta=lock.task_eta, priority=self.task_priority)
             lock.task_id = async_result.id
             lock.save(update_fields=['task_id'])
         except IntegrityError:
