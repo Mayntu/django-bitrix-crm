@@ -43,12 +43,22 @@ logger = getLogger('integrations')
 
 User = get_user_model()
 
-class BitrixWebhookThrottle(SimpleRateThrottle):
 
-    rate = '10/m' #10 запросов в минуту
+class BitrixWebhookThrottle(SimpleRateThrottle):
+    scope = 'bitrix_webhook'
 
     def get_cache_key(self, request, view):
-        return request.path
+        return self.cache_format % {
+            'scope': self.scope,
+            'ident': request.path,
+        }
+
+    def get_rate(self):
+        try:
+            return self.THROTTLE_RATES[self.scope]
+        except KeyError:
+            return '20/m'  # 20 запросов в минуту
+
 
 class BaseEntrypointView(View):
     http_method_names = ['post', 'head']
@@ -281,6 +291,7 @@ class WebhookView(LoggingMixin, APIView):
 
         # Стандартный приоритет обработки
         self.task_priority = getattr(settings, 'CELERY_TASK_DEFAULT_PRIORITY', 5)
+
         super().setup(request, *args, **kwargs)
 
     def throttled(self, request, wait):
@@ -333,7 +344,8 @@ class WebhookView(LoggingMixin, APIView):
         try:
             lock = WebhookLock.objects.create(task_eta=task_eta, **parsed_data)
             async_result = process_webhook_task.apply_async(
-                kwargs=parsed_data, eta=lock.task_eta, priority=self.task_priority)
+                kwargs=parsed_data, eta=lock.task_eta,
+                priority=self.task_priority)
             lock.task_id = async_result.id
             lock.save(update_fields=['task_id'])
         except IntegrityError:
@@ -373,7 +385,7 @@ class ProviderListView(oauth_client_views.ProviderListView):
     template_name = 'bitrixapp/provider_list.html'
 
 
-#TODO Распределить вьюхи по файлам
+# TODO Распределить вьюхи по файлам
 class AuthMixin(LoginRequiredMixin, UserPassesTestMixin):
 
     @cached_property
