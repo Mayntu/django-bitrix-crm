@@ -346,8 +346,8 @@ class WebhookView(LoggingMixin, APIView):
             async_result = process_webhook_task.apply_async(
                 kwargs=parsed_data, eta=lock.task_eta,
                 priority=self.task_priority)
-            lock.task_id = async_result.id
-            lock.save(update_fields=['task_id'])
+            # lock.task_id = async_result.id
+            # lock.save(update_fields=['task_id'])
         except IntegrityError:
             pass  # гонка, на это время запланировался конкурент
 
