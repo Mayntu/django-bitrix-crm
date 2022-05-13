@@ -35,6 +35,7 @@ from bitrixapp.services import get_bizproc_templates, \
     get_entity_id_from_webhook, is_admin
 from bitrixapp.sync import get_syncronizer, sync_from_external_id
 from bitrixapp.tasks import process_webhook_task, setup_integration_task
+from django.core.cache import cache
 
 from rest_framework.throttling import SimpleRateThrottle
 from django.conf import settings
@@ -327,29 +328,27 @@ class WebhookView(LoggingMixin, APIView):
             'entity_id': entity_id,
         }
 
-        # задача уже запланирована на будущее - выходим
-        if WebhookLock.objects \
-                .filter(task_eta__gt=self.task_eta_now, **parsed_data) \
-                .exists():
-            return Response({'status': 'ok'})
+        countdown = 0
+        # Время по умолчанию которое пропускаем между хуками по одной сущности
+        lock_timeout = getattr(settings, 'BITRIX_WEBHOOK_SKIP_TIME', 10)
+        lock_key = repr(parsed_data)
 
-        # если ещё действует предыдущий лок - откладываем задачу
-        if WebhookLock.objects \
-                .filter(task_eta__gt=self.task_eta_prev, **parsed_data) \
-                .exists():
-            task_eta = self.task_eta_next
-        else:
-            task_eta = self.task_eta_now
-
-        try:
-            lock = WebhookLock.objects.create(task_eta=task_eta, **parsed_data)
-            async_result = process_webhook_task.apply_async(
-                kwargs=parsed_data, eta=lock.task_eta,
-                priority=self.task_priority)
-            # lock.task_id = async_result.id
-            # lock.save(update_fields=['task_id'])
-        except IntegrityError:
-            pass  # гонка, на это время запланировался конкурент
+        # Запускался ли процесс по сделке в течении 10 секунд?
+        lock = cache.lock(f'{lock_key}_launched', timeout=10)
+        
+        if not lock.acquire(blocking=False):
+            # Процесс запускался!
+            # Проверяем, есть ли отложенный хук на обработку
+            lock_l = cache.lock(f'{lock_key}_delayed', timeout=10)
+            if not lock_l.acquire(blocking=False):
+                # Есть, выходим
+                logger.debug(f'Skipping webhook {lock_key}')
+                return Response({'status': 'ok'})
+            # Нету, откладываем свой на 10 секунд
+            countdown = 10
+        async_result = process_webhook_task.apply_async(
+                kwargs=parsed_data, countdown=countdown,
+                priority=self.task_priority)     
 
         return Response({'status': 'ok'})
 
