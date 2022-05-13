@@ -279,17 +279,6 @@ class WebhookView(LoggingMixin, APIView):
     throttle_classes = [BitrixWebhookThrottle]
 
     def setup(self, request, *args, **kwargs):
-        # нормально контролировать уникальность можно только для конкретной
-        # секунды, а не для промежутков, поэтому время запоминаем как можно
-        # раньше, чтобы в случае гонки последующая обработка не создавала
-        # дополнительного рассинхрона, и одинаковые запросы с большей
-        # вероятностью пришлись на одну и ту же секунду
-        self.task_eta_now = timezone.now().replace(microsecond=0)
-        self.task_eta_prev = self.task_eta_now - \
-            timedelta(seconds=settings.WEBHOOK_LOCK_TIMEOUT / 2)
-        self.task_eta_next = self.task_eta_now + \
-            timedelta(seconds=settings.WEBHOOK_LOCK_TIMEOUT / 2)
-
         # Стандартный приоритет обработки
         self.task_priority = getattr(settings, 'CELERY_TASK_DEFAULT_PRIORITY', 5)
 
@@ -334,12 +323,12 @@ class WebhookView(LoggingMixin, APIView):
         lock_key = repr(parsed_data)
 
         # Запускался ли процесс по сделке в течении 10 секунд?
-        lock = cache.lock(f'{lock_key}_launched', timeout=10)
+        lock = cache.lock(f'{lock_key}_launched', timeout=lock_timeout)
         
         if not lock.acquire(blocking=False):
             # Процесс запускался!
             # Проверяем, есть ли отложенный хук на обработку
-            lock_l = cache.lock(f'{lock_key}_delayed', timeout=10)
+            lock_l = cache.lock(f'{lock_key}_delayed', timeout=lock_timeout)
             if not lock_l.acquire(blocking=False):
                 # Есть, выходим
                 logger.debug(f'Skipping webhook {lock_key}')
