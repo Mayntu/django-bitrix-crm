@@ -315,7 +315,7 @@ class WebhookView(LoggingMixin, APIView):
             return Response({'status': 'ok'})
 
         # подрезаем хвосты
-        WebhookLock.objects.filter(task_eta__lt=self.task_eta_prev).delete()
+        # WebhookLock.objects.filter(task_eta__lt=self.task_eta_prev).delete()
 
         event = webhook_data['event'].upper()
         entity_id = get_entity_id_from_webhook(
