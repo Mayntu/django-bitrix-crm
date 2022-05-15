@@ -311,33 +311,34 @@ class WebhookView(LoggingMixin, APIView):
         entity_id = get_entity_id_from_webhook(
             webhook_data=webhook_data).strip()
 
-        parsed_data = {
+        task_kwargs = {
             'integration_id': integration.id,
             'event': event,
             'entity_id': entity_id,
         }
+        task_countdown = 0
 
-        countdown = 0
         # Время по умолчанию которое пропускаем между хуками по одной сущности
-        lock_timeout = getattr(settings, 'BITRIX_WEBHOOK_SKIP_TIME', 10)
-        lock_key = repr(parsed_data)
+        lock_timeout = getattr(settings, 'WEBHOOK_LOCK_TIMEOUT', 10)
+        lock_key = repr(task_kwargs)
 
-        # Запускался ли процесс по сделке в течении 10 секунд?
-        lock = cache.lock(f'{lock_key}_launched', timeout=lock_timeout)
-        
-        if not lock.acquire(blocking=False):
+        # Запускался ли процесс по сделке в течение lock_timeout секунд?
+        lock_launch = cache.lock(f'{lock_key}_launched', timeout=lock_timeout)
+        if not lock_launch.acquire(blocking=False):
             # Процесс запускался!
             # Проверяем, есть ли отложенный хук на обработку
-            lock_l = cache.lock(f'{lock_key}_delayed', timeout=lock_timeout)
-            if not lock_l.acquire(blocking=False):
+            lock_delay = cache.lock(f'{lock_key}_delayed', timeout=lock_timeout)
+            if not lock_delay.acquire(blocking=False):
                 # Есть, выходим
                 logger.debug(f'Skipping webhook {lock_key}')
                 return Response({'status': 'ok'})
-            # Нету, откладываем свой на 10 секунд
-            countdown = 10
+
+            # Нету, откладываем свой на lock_timeout секунд
+            task_countdown = lock_timeout
+
         async_result = process_webhook_task.apply_async(
-                kwargs=parsed_data, countdown=countdown,
-                priority=self.task_priority)     
+            kwargs=task_kwargs, countdown=task_countdown,
+            priority=self.task_priority)
 
         return Response({'status': 'ok'})
 

@@ -1,6 +1,7 @@
 django<4
 celery
 django-crispy-forms
+django-redis
 djangorestframework
 drf-api-tracking
 pybitrix24
