@@ -166,6 +166,27 @@ class SyncDeal(CrmApiMixin, BaseSync):
             entity='crm.status', entity_id=entity_id, status_id=status_id,
             save=save)
 
+    def attach_stage(self, integration: Integration, deal: Deal,
+                     stage_id: str, save: bool = True) -> List[str]:
+        """
+        То же самое что и attach_status только поле другое, для новых проектов
+        """
+        category = getattr(deal, 'category', None)
+        if not category:
+            return []
+
+        if hasattr(category, 'status_entity_id'):
+            entity_id = category.status_entity_id
+        elif category.bx_id == 0:
+            entity_id = 'DEAL_STAGE'
+        else:
+            entity_id = f'DEAL_STAGE_{category.bx_id}'
+
+        return self.attach_related_status(
+            integration=integration, instance=deal, field_name='stage',
+            entity='crm.status', entity_id=entity_id, status_id=stage_id,
+            save=save)
+
     def attach_contacts(self, integration: Integration, deal: Deal) -> None:
         contacts_field = 'contacts'
         contact_model = self.get_related_model(contacts_field)
