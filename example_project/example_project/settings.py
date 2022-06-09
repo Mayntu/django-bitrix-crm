@@ -191,6 +191,10 @@ BITRIXAPP_CONFIG = BitrixappConfig(
         crm_category=SyncConfig(
             synchronizer='bitrixapp.sync.crm_category.SyncCrmCategory',
             order=-10),
+        crm_quote=SyncConfig(
+            synchronizer='bitrixapp.sync.crm_quote.SyncCrmQuote'),
+        crm_quote_userfield=SyncConfig(
+            synchronizer='bitrixapp.sync.crm_quote_userfield.SyncCrmQuoteUserField'),
         crm_type=SyncConfig(
             synchronizer='bitrixapp.sync.crm_type.SyncCrmType',
             order=-20),
@@ -294,6 +298,22 @@ BITRIXAPP_CONFIG = BitrixappConfig(
                       sync_entity='crm_currency'),
         WebhookConfig(event='onCrmCurrencyDelete',
                       sync_entity='crm_currency'),
+
+        WebhookConfig(event='onCrmQuoteAdd',
+                      sync_entity='crm_quote'),
+        WebhookConfig(event='onCrmQuoteDelete',
+                      sync_entity='crm_quote'),
+        WebhookConfig(event='onCrmQuoteUpdate',
+                      sync_entity='crm_quote'),
+
+        WebhookConfig(event='onCrmQuoteUserFieldAdd',
+                      sync_entity='crm_quote_userfield'),
+        WebhookConfig(event='onCrmQuoteUserFieldDelete',
+                      sync_entity='crm_quote_userfield'),
+        WebhookConfig(event='onCrmQuoteUserFieldSetEnumValues',
+                      sync_entity='crm_quote_userfield'),
+        WebhookConfig(event='onCrmQuoteUserFieldUpdate',
+                      sync_entity='crm_quote_userfield'),
 
         WebhookConfig(event='onCrmTypeAdd',
                       sync_entity='crm_type'),

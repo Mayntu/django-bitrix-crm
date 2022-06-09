@@ -4,7 +4,7 @@ from bitrixapp.models import Company, Contact, Deal, DealCategory, \
     DealContact, DealUserField, Department, Diff, Logging, \
     Requisite, Status, Task, WebhookLock, WebhookLockOffline, BitrixUser, \
     Lead, LeadUserField, ListenSignal, CrmCategory, CrmType, CrmItem, \
-    CrmItemField, TaskElapsedItem, CrmActivity
+    CrmItemField, TaskElapsedItem, CrmActivity, CrmQuote, CrmQuoteUserField
 
 
 @admin.register(BitrixUser)
@@ -152,6 +152,21 @@ class TaskElapsedItemAdmin(admin.ModelAdmin):
 class CrmCategoryAdmin(admin.ModelAdmin):
     raw_id_fields = ['integration']
     search_fields = ['integration__endpoint', 'entityTypeId']
+
+
+@admin.register(CrmQuote)
+class CrmQuoteAdmin(admin.ModelAdmin):
+    raw_id_fields = ['integration', 'assigned_by', 'company', 'contact',
+                     'created_by', 'currency', 'deal', 'lead', 'modify_by',
+                     'mycompany', 'status']
+    search_fields = ['integration__endpoint', 'bx_id', 'title']
+
+
+@admin.register(CrmQuoteUserField)
+class CrmQuoteUserFieldAdmin(admin.ModelAdmin):
+    raw_id_fields = ['integration']
+    search_fields = ['integration__endpoint', 'field_name']
+    list_display = ['integration', 'bx_id', 'field_name', 'user_type_id']
 
 
 @admin.register(CrmType)
