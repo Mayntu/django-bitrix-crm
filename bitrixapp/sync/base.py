@@ -3,6 +3,7 @@ from typing import Tuple, Optional, Type, List
 from django.conf import settings
 from django.core.exceptions import ValidationError, FieldDoesNotExist
 from django.db.models import Model
+from django.utils import timezone
 from django.utils.module_loading import import_string
 from oauth_client.models import Integration
 from rest_framework import serializers
@@ -44,6 +45,13 @@ class BaseSync:
 
     def from_valid_data(self, integration: Integration, valid_data: dict,
                         **kwargs) -> Tuple[Model, bool]:
+        # TODO убрать когда sync_datetime переедет в BaseBitrixModel
+        try:
+            self.model._meta.get_field('sync_datetime')
+            valid_data.setdefault('sync_datetime', timezone.now())
+        except FieldDoesNotExist:
+            pass
+
         bx_id = valid_data.pop('bx_id')
         instance, created = self.model.objects.update_or_create(
             integration=integration, bx_id=bx_id, defaults=valid_data)

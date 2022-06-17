@@ -1,8 +1,3 @@
-from typing import Tuple
-
-from django.db.models import Model
-from django.utils import timezone
-from oauth_client.models import Integration
 from rest_framework import serializers
 
 from .api_mixins import CrmSimpleApiMixin
@@ -16,10 +11,17 @@ class SyncCrmQuoteUserFieldSerializer(serializers.ModelSerializer):
     FIELD_NAME = CharField(source='field_name')
     USER_TYPE_ID = CharField(source='user_type_id')
     LIST = serializers.JSONField(source='list', required=False)
+    EDIT_FORM_LABEL = serializers.JSONField(
+        source='edit_form_label', required=False)
+    LIST_COLUMN_LABEL = serializers.JSONField(
+        source='list_column_label', required=False)
+    LIST_FILTER_LABEL = serializers.JSONField(
+        source='list_filter_label', required=False)
 
     class Meta:
         model = CrmQuoteUserField
-        fields = ['ID', 'FIELD_NAME', 'USER_TYPE_ID', 'LIST']
+        fields = ['ID', 'FIELD_NAME', 'USER_TYPE_ID', 'LIST',
+                  'EDIT_FORM_LABEL', 'LIST_COLUMN_LABEL', 'LIST_FILTER_LABEL']
 
 
 class SyncCrmQuoteUserField(CrmSimpleApiMixin, BaseSync):
@@ -27,8 +29,3 @@ class SyncCrmQuoteUserField(CrmSimpleApiMixin, BaseSync):
     serializer = SyncCrmQuoteUserFieldSerializer
     api_method_list = 'crm.quote.userfield.list'
     api_method_get = 'crm.quote.userfield.get'
-
-    def from_valid_data(self, integration: Integration, valid_data: dict,
-                        **kwargs) -> Tuple[Model, bool]:
-        valid_data.setdefault('sync_datetime', timezone.now())
-        return super().from_valid_data(integration, valid_data, **kwargs)

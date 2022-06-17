@@ -11,10 +11,17 @@ class SyncDealUserFieldSerializer(serializers.ModelSerializer):
     FIELD_NAME = CharField(source='field_name')
     USER_TYPE_ID = CharField(source='user_type_id')
     LIST = serializers.JSONField(source='list', required=False)
+    EDIT_FORM_LABEL = serializers.JSONField(
+        source='edit_form_label', required=False)
+    LIST_COLUMN_LABEL = serializers.JSONField(
+        source='list_column_label', required=False)
+    LIST_FILTER_LABEL = serializers.JSONField(
+        source='list_filter_label', required=False)
 
     class Meta:
         model = DealUserField
-        fields = ['ID', 'FIELD_NAME', 'USER_TYPE_ID', 'LIST']
+        fields = ['ID', 'FIELD_NAME', 'USER_TYPE_ID', 'LIST',
+                  'EDIT_FORM_LABEL', 'LIST_COLUMN_LABEL', 'LIST_FILTER_LABEL']
 
 
 class SyncDealUserField(CrmSimpleApiMixin, BaseSync):

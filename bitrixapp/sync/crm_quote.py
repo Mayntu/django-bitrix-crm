@@ -137,8 +137,6 @@ class SyncCrmQuote(CrmApiMixin, BaseSync):
 
     def from_valid_data(self, integration: Integration, valid_data: Dict,
                         **kwargs) -> Tuple[models.Model, bool]:
-        valid_data.setdefault('sync_datetime', timezone.now())
-
         quote, quote_created = super().from_valid_data(
             integration, valid_data, **kwargs)
 
