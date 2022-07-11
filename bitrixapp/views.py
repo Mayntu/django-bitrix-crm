@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta
 from logging import getLogger
 from typing import Any, Dict
-from urllib.parse import urlunsplit
+from urllib.parse import urljoin
 
 from django import forms
 from django.conf import settings
@@ -30,7 +30,7 @@ from rest_framework_tracking.mixins import LoggingMixin
 
 from bitrixapp.bitrix24 import Bitrix24
 from bitrixapp.forms import BitrixEntrypointGETForm, BitrixEntrypointPOSTForm
-from bitrixapp.models import ListenSignal, WebhookLock
+from bitrixapp.models import BitrixUser, ListenSignal, Tariff, WebhookLock
 from bitrixapp.services import get_bizproc_templates, \
     get_entity_id_from_webhook, is_admin
 from bitrixapp.sync import get_syncronizer, sync_from_external_id
@@ -477,3 +477,24 @@ class ListenSignalListView(ListenSignalMixin, ListView):
         self.qs = super().get_queryset() \
             .filter(integration=self.integration)
         return self.qs
+
+
+class SubscriptionView(LoginRequiredMixin, ListView):
+    template_name = 'bitrixapp/subscription.html'
+    model = Tariff
+    ordering = 'id'
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        user = self.request.user
+        bitrix_user = BitrixUser.objects.get(user=user)
+        current_tariff = bitrix_user.integration.settings.tariff
+        ctx['current_tariff'] = current_tariff
+
+        endpoint = bitrix_user.integration.endpoint
+        kassa_method = 'api/v1/subscription/create/'
+        kassa_params = f'?endpoint={endpoint}&username={user.username}'
+        ctx['kassa_url'] = urljoin(
+            settings.KASSA_BASE_URL, kassa_method + kassa_params)
+
+        return ctx

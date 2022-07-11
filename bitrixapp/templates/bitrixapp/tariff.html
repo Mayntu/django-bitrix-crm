@@ -1,0 +1,37 @@
+{% load i18n %}
+
+<div class="card my-3">
+  <div class="card-body">
+    <div class="row flex-center">
+      {% for tariff in object_list %}
+        <div class="col-12 col-lg-3 col-md-auto">
+          <div class="border rounded-3 overflow-hidden mb-3 mb-md-0">
+            <div class="d-flex flex-between-center p-4">
+              <div>
+                <h2 class="fw-light fs-3 text-primary">{{tariff.name}}</h2>
+              </div>
+            </div>
+            
+            <div class="p-4 bg-light">
+              <ul class="list-unstyled">
+              {{ tariff.description|safe }}
+              <li class="py-2"><i class="fa fa-credit-card text-primary" data-fa-transform="shrink-2" aria-hidden="true"></i>
+                Стоимость: {{tariff.amount}} руб. на {{tariff.validity}} мес.</li>
+              </ul>
+            </div>
+            {% if current_tariff.name != tariff.name %}
+            <a class="btn btn-primary input-block-level form-control"
+              href="{{kassa_url}}&tariff={{tariff.name}}&validity={{tariff.validity}}&amount={{tariff.amount}}"
+              target="_blank">Оплатить
+            </a>
+            {% endif %}
+          </div>
+
+        </div>
+      {% endfor %}
+    </div>
+    <p></p>
+    <p><b>{% trans 'Текущий тариф' %}: {% if current_tariff %} {{ current_tariff.name }} {% else %} Нет подписки {% endif %}</b></p>
+    <p><b>{% trans 'Для изменения тарифа свяжитесь с нами по телефону +79163193828' %}</b></p>
+  </div>
+</div>

@@ -928,3 +928,36 @@ class ListenSignal(models.Model):
 
     def __str__(self):
         return f'{self.integration} {self.signal_name}'
+
+
+class Tariff(models.Model):
+    name = models.CharField(
+        verbose_name='Название тарифа', max_length=255)
+    description = models.TextField(
+        verbose_name='Описание тарифа', blank=True)
+    validity = models.PositiveSmallIntegerField(
+        verbose_name='Срок действия тарифа в месяцах', default=1)
+    amount = models.DecimalField(
+        verbose_name='Стоимость тарифа в рублях', max_digits=32, decimal_places=2,
+        blank=True, null=True)
+
+    def __str__(self):
+        return f'{self.name}'
+
+
+class IntegrationSettings(models.Model):
+    tariff =  models.ForeignKey(
+        'bitrixapp.Tariff', on_delete=models.SET_NULL, related_name='+',
+        verbose_name='Тариф', blank=True, null=True)
+    subscription_activity = models.BooleanField(
+        'Активность подписки на тариф', default=False)
+    subscription_start = models.DateTimeField(
+        verbose_name='Дата начала подписки на тариф',
+        blank=True, null=True, default=None)
+    subscription_end = models.DateTimeField(
+        verbose_name='Дата окончания действия тарифа',
+        blank=True, null=True, default=None)
+
+    class Meta:
+        verbose_name = 'Настройки интеграции'
+        verbose_name_plural = 'Настройки интеграций'
