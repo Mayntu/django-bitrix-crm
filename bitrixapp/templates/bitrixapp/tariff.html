@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n query_params_tags %}
 
 <div class="card my-3">
   <div class="card-body">
@@ -21,7 +21,7 @@
             </div>
             {% if current_tariff.name != tariff.name %}
             <a class="btn btn-primary input-block-level form-control"
-              href="{{kassa_url}}&tariff={{tariff.name}}&validity={{tariff.validity}}&amount={{tariff.amount}}"
+              href="{% update_query_params url=kassa_url tariff_uuid=tariff.uuid tariff=tariff.name validity=tariff.validity amount=tariff.amount %}"
               target="_blank">Оплатить
             </a>
             {% endif %}

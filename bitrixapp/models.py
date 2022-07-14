@@ -1,4 +1,5 @@
 import datetime
+from uuid import uuid4
 
 from django.conf import settings
 from django.contrib.contenttypes.fields import GenericForeignKey
@@ -933,13 +934,19 @@ class ListenSignal(models.Model):
 class Tariff(models.Model):
     name = models.CharField(
         verbose_name='Название тарифа', max_length=255)
+    uuid = models.UUIDField(
+        verbose_name='UUID тарифа', editable=False, default=uuid4)
     description = models.TextField(
         verbose_name='Описание тарифа', blank=True)
     validity = models.PositiveSmallIntegerField(
         verbose_name='Срок действия тарифа в месяцах', default=1)
     amount = models.DecimalField(
-        verbose_name='Стоимость тарифа в рублях', max_digits=32, decimal_places=2,
-        blank=True, null=True)
+        verbose_name='Стоимость тарифа в рублях', max_digits=32,
+        decimal_places=2, blank=True, null=True)
+
+    class Meta:
+        verbose_name = 'Тариф'
+        verbose_name_plural = 'Тарифы'
 
     def __str__(self):
         return f'{self.name}'
@@ -959,5 +966,6 @@ class IntegrationSettings(models.Model):
         blank=True, null=True, default=None)
 
     class Meta:
+        abstract = True
         verbose_name = 'Настройки интеграции'
         verbose_name_plural = 'Настройки интеграций'
