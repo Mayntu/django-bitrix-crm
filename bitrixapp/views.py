@@ -40,6 +40,8 @@ from django.core.cache import cache
 from rest_framework.throttling import SimpleRateThrottle
 from django.conf import settings
 
+from bitrixapp.utils import report
+
 logger = getLogger('integrations')
 
 User = get_user_model()
@@ -71,7 +73,12 @@ class BaseEntrypointView(View):
 
     def post(self, request, *args, **kwargs):
         self.provider = self.get_provider()
-        self.request_data = self.get_request_data()
+        try:
+            self.request_data = self.get_request_data()
+        except ValidationError as e:
+            report(message='Ошибка авторизации Битрикс24', level='warning',
+                   extra={'e': e, 'GET': request.GET, 'POST': request.POST})
+            return render(request, template_name='bitrixapp/500-auth-error.html')
         self.get_data = self.post_data = self.request_data  # compatibility
         # TODO отрефакторить всё, что ниже, должна быть удобная синхронизация
         #  информации по пользователю и прозрачное сохранение токена
