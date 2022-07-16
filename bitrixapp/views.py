@@ -11,7 +11,7 @@ from django.core.exceptions import ImproperlyConfigured, PermissionDenied, \
     ValidationError
 from django.core.signing import Signer
 from django.db import IntegrityError, transaction
-from django.http import Http404, HttpRequest, HttpResponse
+from django.http import Http404, HttpRequest, HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.response import TemplateResponse
 from django.urls.base import reverse_lazy
@@ -34,13 +34,18 @@ from bitrixapp.models import BitrixUser, ListenSignal, Tariff, WebhookLock
 from bitrixapp.services import get_bizproc_templates, \
     get_entity_id_from_webhook, is_admin
 from bitrixapp.sync import get_syncronizer, sync_from_external_id
-from bitrixapp.tasks import process_webhook_task, setup_integration_task
+from bitrixapp.tasks import kassa_webhook_online_payment_task, \
+                            process_webhook_task, setup_integration_task
+from bitrixapp.utils import report
 from django.core.cache import cache
 
 from rest_framework.throttling import SimpleRateThrottle
 from django.conf import settings
 
+<<<<<<< HEAD
 from bitrixapp.utils import report
+=======
+>>>>>>> webhook subscription confirmed handler
 
 logger = getLogger('integrations')
 
@@ -498,3 +503,27 @@ class SubscriptionView(LoginRequiredMixin, ListView):
             settings.KASSA_BASE_URL, kassa_method + kassa_params)
 
         return ctx
+
+
+class WebhookSubscriptionSuccess(APIView):
+    """
+    Обработка хука от Финансов+(bitrix_kassa)
+    об успешном выполнении платежа.
+    """
+    http_method_names = ['post']
+
+    def post(self, request, *args, **kwargs):
+        endpoint = request.POST.get('endpoint', False)
+        tariff_uuid = request.POST.get('tariff_uuid', False)
+        tariff_start = request.POST.get('tariff_start', False)
+
+        if not endpoint or not tariff_uuid or not tariff_start:
+            data = {'request_data': request.POST}
+            report('Error: request data is missed', level='error', data=data)
+            return HttpResponseBadRequest()
+
+        transaction.on_commit(
+            lambda: kassa_webhook_online_payment_task(
+                endpoint, tariff_uuid, tariff_start))
+
+        return Response({'status': 'ok'})

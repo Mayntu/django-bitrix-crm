@@ -1,15 +1,16 @@
 from datetime import timedelta
+from dateutil.relativedelta import relativedelta
 from typing import Optional
 
 from celery import shared_task
 from django.conf import settings
 from django.db import transaction
-from django.utils import timezone
+from django.utils import dateparse, timezone
 from django.utils.module_loading import import_string
 from oauth_client.models import Integration
 
 from bitrixapp.bitrix24 import get_api
-from bitrixapp.models import WebhookLockOffline
+from bitrixapp.models import IntegrationSettings, Tariff, WebhookLockOffline
 from bitrixapp.sync import sync_from_integration, sync_from_webhook, \
     sync_offline_webhooks
 from bitrixapp.utils import report
@@ -127,3 +128,45 @@ def start_bizproc_task(integration_id: int, template_bx_id: int,
             'response': response
         }
         report(message=msg, level='warning', extra=extra)
+
+
+@shared_task
+def kassa_webhook_online_payment_task(endpoint: str, tariff_uuid: str,
+                                      tariff_start: str):
+    try:
+        integration = Integration.objects.get(endpoint=endpoint)
+    except Integration.DoesNotExist:
+        data = {'endpoint': endpoint}
+        message='Error webhook: Integration does not exist'
+        report(message=message, level='error', data=data)
+        return
+    try:
+        tariff = Tariff.objects.get(uuid=tariff_uuid)
+    except Tariff.DoesNotExist:
+        data = {'tariff_uuid': tariff_uuid}
+        message='Error webhook: Tariff does not exist'
+        report(message=message, level='error', data=data)
+        return
+    except Tariff.MultipleObjectsReturned:
+        data = {'tariff_uuid': tariff_uuid}
+        message='Error webhook: Multiple Tariff objects returned'
+        report(message=message, level='error', data=data)
+        return
+
+    integration_settings = IntegrationSettings.objects \
+        .filter(integration=integration)\
+        .first()
+
+    integration_settings.tariff = tariff
+    integration_settings.subscription_activity = True
+
+    subscription_start_datetime = dateparse.parse_datetime(tariff_start)
+    integration_settings.subscription_start = subscription_start_datetime
+    integration_settings.subscription_end =  \
+        subscription_start_datetime + relativedelta(months=tariff.validity)
+
+    update_fields = [
+        'tariff', 'subscription_activity',
+        'subscription_start', 'subscription_end']
+
+    integration_settings.save(update_fields=update_fields)
