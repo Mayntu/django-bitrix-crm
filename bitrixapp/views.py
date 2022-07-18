@@ -487,16 +487,15 @@ class SubscriptionMixin(AuthMixin, ListView):
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        current_tariff = self.bitrix_user.integration.settings.tariff
-        ctx['current_tariff'] = current_tariff
 
-        endpoint = self.bitrix_user.integration.endpoint
-        username = self.bitrix_user.username
-        email = self.bitrix_user.email
+        ctx['current_tariff'] = self.bitrix_user.integration.settings.tariff
+        ctx['payer'] = self.bitrix_user.integration.endpoint
+        ctx['username'] = self.bitrix_user.user.username
+        ctx['email'] = self.bitrix_user.email
+        ctx['receiver'] = settings.KASSA_MAIN_ENDPOINT
+
         kassa_method = 'api/v1/subscription/create/'
-        kassa_params = f'?endpoint={endpoint}&username={username}&email={email}'
-        ctx['kassa_url'] = urljoin(
-            settings.KASSA_MAIN_ENDPOINT, kassa_method + kassa_params)
+        ctx['kassa_url'] = urljoin(ctx['receiver'], kassa_method)
 
         return ctx
 
