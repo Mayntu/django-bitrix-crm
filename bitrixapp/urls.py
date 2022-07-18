@@ -78,7 +78,7 @@ urlpatterns = [
     path('listen-signal/list/',
          ListenSignalListView.as_view(), name='listen-signal-list'),
 
-    path('subscription/success/',
+    path('webhook/subscription/success/',
          WebhookSubscriptionSuccess.as_view(),
          name='webhook-subscription-success'),
 ]

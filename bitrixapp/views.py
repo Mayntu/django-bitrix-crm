@@ -42,10 +42,6 @@ from django.core.cache import cache
 from rest_framework.throttling import SimpleRateThrottle
 from django.conf import settings
 
-<<<<<<< HEAD
-from bitrixapp.utils import report
-=======
->>>>>>> webhook subscription confirmed handler
 
 logger = getLogger('integrations')
 
@@ -484,25 +480,28 @@ class ListenSignalListView(ListenSignalMixin, ListView):
         return self.qs
 
 
-class SubscriptionView(LoginRequiredMixin, ListView):
+class SubscriptionMixin(AuthMixin, ListView):
     template_name = 'bitrixapp/subscription.html'
     model = Tariff
     ordering = 'id'
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        user = self.request.user
-        bitrix_user = BitrixUser.objects.get(user=user)
-        current_tariff = bitrix_user.integration.settings.tariff
+        current_tariff = self.bitrix_user.integration.settings.tariff
         ctx['current_tariff'] = current_tariff
 
-        endpoint = bitrix_user.integration.endpoint
+        endpoint = self.bitrix_user.integration.endpoint
+        username = self.bitrix_user.username
+        email = self.bitrix_user.email
         kassa_method = 'api/v1/subscription/create/'
-        kassa_params = f'?endpoint={endpoint}&username={user.username}'
+        kassa_params = f'?endpoint={endpoint}&username={username}&email={email}'
         ctx['kassa_url'] = urljoin(
-            settings.KASSA_BASE_URL, kassa_method + kassa_params)
+            settings.KASSA_MAIN_ENDPOINT, kassa_method + kassa_params)
 
         return ctx
+
+    def test_func(self):
+        return self.user_is_admin
 
 
 class WebhookSubscriptionSuccess(APIView):
@@ -523,7 +522,7 @@ class WebhookSubscriptionSuccess(APIView):
             return HttpResponseBadRequest()
 
         transaction.on_commit(
-            lambda: kassa_webhook_online_payment_task(
+            lambda: kassa_webhook_online_payment_task.delay(
                 endpoint, tariff_uuid, tariff_start))
 
         return Response({'status': 'ok'})
