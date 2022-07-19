@@ -130,6 +130,7 @@ class BaseEntrypointView(View):
         integration, _ = Integration.objects.update_or_create(
             endpoint=endpoint, defaults={
                 'app_url': app_url, 'read_only': self.provider.read_only})
+        self.request.session['integration_id'] = integration.id
         integration_settings = IntegrationSettings.objects.get_or_create(
             integration=integration)
         return integration
@@ -184,7 +185,6 @@ class BaseEntrypointView(View):
         if not request.user.is_authenticated:
             login(request, user,
                   backend='django.contrib.auth.backends.ModelBackend')
-        request.session['integration_id'] = self.integration.id
         request.session['bitrix_user__bx_id'] = self.bitrix_user.bx_id
         return request
 
@@ -483,8 +483,6 @@ class ListenSignalListView(ListenSignalMixin, ListView):
 
 
 class SubscriptionMixin(AuthMixin, ListView):
-    template_name = 'bitrixapp/subscription.html'
-    model = Tariff
     ordering = 'id'
 
     def get_context_data(self, **kwargs):
@@ -505,6 +503,11 @@ class SubscriptionMixin(AuthMixin, ListView):
 
     def test_func(self):
         return self.user_is_admin
+
+
+class SubscriptionView(SubscriptionMixin):
+    template_name = 'bitrixapp/subscription.html'
+    model = Tariff
 
 
 class WebhookSubscriptionSuccess(APIView):
