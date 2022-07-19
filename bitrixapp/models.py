@@ -8,7 +8,9 @@ from django.contrib.postgres.indexes import GinIndex
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import models
 from django.db.models.enums import IntegerChoices
-from django.utils.timezone import localtime
+from django.utils.timezone import localtime, now
+from django.utils.functional import cached_property
+
 from .choices import ActivityDirection, ActivityNotifyType, ActivityPriority, \
                      ActivityType, ActivityStatus, CrmContentType, OwnerType
 
@@ -931,11 +933,11 @@ class ListenSignal(models.Model):
         return f'{self.integration} {self.signal_name}'
 
 
-class Tariff(models.Model):
+class TariffBase(models.Model):
     name = models.CharField(
         verbose_name='Название тарифа', max_length=255)
     uuid = models.UUIDField(
-        verbose_name='UUID тарифа', editable=False, default=uuid4)
+        verbose_name='UUID тарифа', editable=False, default=uuid4, unique=True)
     description = models.TextField(
         verbose_name='Описание тарифа', blank=True)
     validity = models.PositiveSmallIntegerField(
@@ -945,6 +947,7 @@ class Tariff(models.Model):
         decimal_places=2, blank=True, null=True)
 
     class Meta:
+        abstract = True
         verbose_name = 'Тариф'
         verbose_name_plural = 'Тарифы'
 
@@ -952,20 +955,39 @@ class Tariff(models.Model):
         return f'{self.name}'
 
 
-class IntegrationSettings(models.Model):
-    tariff =  models.ForeignKey(
-        'bitrixapp.Tariff', on_delete=models.SET_NULL, related_name='+',
-        verbose_name='Тариф', blank=True, null=True)
-    subscription_activity = models.BooleanField(
-        'Активность подписки на тариф', default=False)
+class Tariff(TariffBase):
+    pass
+
+
+class IntegrationSettingsBase(models.Model):
+    subscription_renewal = models.BooleanField(
+        'Продление подписки', default=False)
+    integration = models.OneToOneField(
+        'oauth_client.Integration', on_delete=models.CASCADE,
+        related_name='+')
     subscription_start = models.DateTimeField(
         verbose_name='Дата начала подписки на тариф',
-        blank=True, null=True, default=None)
+        blank=True, null=True)
     subscription_end = models.DateTimeField(
         verbose_name='Дата окончания действия тарифа',
-        blank=True, null=True, default=None)
+        blank=True, null=True)
 
     class Meta:
         abstract = True
         verbose_name = 'Настройки интеграции'
         verbose_name_plural = 'Настройки интеграций'
+
+    def __str__(self) -> str:
+        return str(self.integration)
+    
+    @cached_property
+    def subscription_active(self):
+        if self.subscription_end:
+            return now() > self.subscription_end
+        return False
+
+
+class IntegrationSettings(IntegrationSettingsBase):
+    tariff =  models.ForeignKey(
+        'bitrixapp.Tariff', on_delete=models.SET_NULL,
+        related_name='+', verbose_name='Тариф', blank=True, null=True)

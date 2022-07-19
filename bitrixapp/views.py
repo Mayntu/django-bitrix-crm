@@ -1,16 +1,17 @@
 from datetime import datetime, timedelta
 from logging import getLogger
 from typing import Any, Dict
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlunsplit
 
 from django import forms
 from django.conf import settings
 from django.contrib.auth import get_user_model, login, logout
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.core.cache import cache
 from django.core.exceptions import ImproperlyConfigured, PermissionDenied, \
     ValidationError
 from django.core.signing import Signer
-from django.db import IntegrityError, transaction
+from django.db import transaction
 from django.http import Http404, HttpRequest, HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.response import TemplateResponse
@@ -30,14 +31,13 @@ from rest_framework_tracking.mixins import LoggingMixin
 
 from bitrixapp.bitrix24 import Bitrix24
 from bitrixapp.forms import BitrixEntrypointGETForm, BitrixEntrypointPOSTForm
-from bitrixapp.models import BitrixUser, ListenSignal, Tariff, WebhookLock
+from bitrixapp.models import IntegrationSettings, ListenSignal, Tariff
 from bitrixapp.services import get_bizproc_templates, \
-    get_entity_id_from_webhook, is_admin
+    get_entity_id_from_webhook, get_integration_settings, is_admin
 from bitrixapp.sync import get_syncronizer, sync_from_external_id
 from bitrixapp.tasks import kassa_webhook_online_payment_task, \
                             process_webhook_task, setup_integration_task
 from bitrixapp.utils import report
-from django.core.cache import cache
 
 from rest_framework.throttling import SimpleRateThrottle
 from django.conf import settings
@@ -130,6 +130,8 @@ class BaseEntrypointView(View):
         integration, _ = Integration.objects.update_or_create(
             endpoint=endpoint, defaults={
                 'app_url': app_url, 'read_only': self.provider.read_only})
+        integration_settings = IntegrationSettings.objects.get_or_create(
+            integration=integration)
         return integration
 
     def get_api(self) -> Bitrix24:
@@ -488,10 +490,12 @@ class SubscriptionMixin(AuthMixin, ListView):
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
 
-        ctx['current_tariff'] = self.bitrix_user.integration.settings.tariff
-        ctx['payer'] = self.bitrix_user.integration.endpoint
+        integration_settings = get_integration_settings(self.integration)
+        ctx['current_tariff'] = integration_settings.tariff
+        ctx['payer'] = self.integration.endpoint
         ctx['username'] = self.bitrix_user.user.username
         ctx['email'] = self.bitrix_user.email
+        # FIXME тут точно ендпоинт кассы?
         ctx['receiver'] = settings.KASSA_MAIN_ENDPOINT
 
         kassa_method = 'api/v1/subscription/create/'
@@ -516,9 +520,10 @@ class WebhookSubscriptionSuccess(APIView):
         tariff_start = request.POST.get('tariff_start', False)
 
         if not endpoint or not tariff_uuid or not tariff_start:
+            msg = 'request data is missed'
             data = {'request_data': request.POST}
-            report('Error: request data is missed', level='error', data=data)
-            return HttpResponseBadRequest()
+            report(f'Error: {msg}', level='error', data=data)
+            return HttpResponseBadRequest({'error': msg})
 
         transaction.on_commit(
             lambda: kassa_webhook_online_payment_task.delay(

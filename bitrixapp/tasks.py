@@ -1,6 +1,7 @@
 from datetime import timedelta
 from dateutil.relativedelta import relativedelta
 from typing import Optional
+from bitrixapp.services import get_integration_settings
 
 from celery import shared_task
 from django.conf import settings
@@ -133,32 +134,11 @@ def start_bizproc_task(integration_id: int, template_bx_id: int,
 @shared_task
 def kassa_webhook_online_payment_task(endpoint: str, tariff_uuid: str,
                                       tariff_start: str):
-    try:
-        integration = Integration.objects.get(endpoint=endpoint)
-    except Integration.DoesNotExist:
-        data = {'endpoint': endpoint}
-        message='Error webhook: Integration does not exist'
-        report(message=message, level='error', data=data)
-        return
-    try:
-        tariff = Tariff.objects.get(uuid=tariff_uuid)
-    except Tariff.DoesNotExist:
-        data = {'tariff_uuid': tariff_uuid}
-        message='Error webhook: Tariff does not exist'
-        report(message=message, level='error', data=data)
-        return
-    except Tariff.MultipleObjectsReturned:
-        data = {'tariff_uuid': tariff_uuid}
-        message='Error webhook: Multiple Tariff objects returned'
-        report(message=message, level='error', data=data)
-        return
-
-    integration_settings = IntegrationSettings.objects \
-        .filter(integration=integration)\
-        .first()
+    integration = Integration.objects.get(endpoint=endpoint)
+    tariff = Tariff.objects.get(uuid=tariff_uuid)
+    integration_settings = get_integration_settings(integration)
 
     integration_settings.tariff = tariff
-    integration_settings.subscription_activity = True
 
     subscription_start_datetime = dateparse.parse_datetime(tariff_start)
     integration_settings.subscription_start = subscription_start_datetime
@@ -170,3 +150,19 @@ def kassa_webhook_online_payment_task(endpoint: str, tariff_uuid: str,
         'subscription_start', 'subscription_end']
 
     integration_settings.save(update_fields=update_fields)
+
+
+@shared_task
+def renew_integrations_subscription():
+    integration_settings_qs = IntegrationSettings.objects \
+        .filter(subscription_renewal=True, subscription_active=False)
+
+    for i_settings in IntegrationSettings.objects.all().iterator(chunk_size=50):
+        if not hasattr(i_settings, 'tariff'):
+            continue
+        if not i_settings.tariff:
+            i_settings.subscription_renewal = None
+            i_settings.save(update_fields=['subscription_renewal'])
+            continue
+        # TODO тут запрос в кассу на оплату
+        

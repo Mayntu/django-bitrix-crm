@@ -1,4 +1,7 @@
+from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.shortcuts import get_object_or_404
+from django.utils.module_loading import import_string
 from oauth_client.models import Integration
 
 from .bitrix24 import Bitrix24, get_api, get_user_token
@@ -64,3 +67,11 @@ def get_bizproc_templates(integration) -> list:
         report(message=msg, level='warning', extra=extra)
         return []
     return response['result']
+
+
+def get_integration_settings(integration: Integration):
+    settings_model = import_string(
+        settings.BITRIXAPP_CONFIG.settings)
+    return settings_model.objects \
+        .filter(integration=integration) \
+        .first()
