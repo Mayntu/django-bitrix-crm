@@ -44,16 +44,12 @@ def placement404(request: HttpRequest, placement: str,
     return TemplateResponse(request, template, {'error_message': msg})
 
 
-def update_query_params(url_before: str, is_sign: bool = False, **kwargs) -> str:
+def update_query_params(url_before: str, **kwargs) -> str:
     scheme, netloc, path, query_before, fragment = urlsplit(url_before)
     query_dict = QueryDict(query_before, mutable=True)
     # на query_dict.update() не менять, иначе будет ?page=1&page=2
     for k, v in kwargs.items():
-        if is_sign:
-            signer = Signer(key=settings.KASSA_SIGNER_KEY)
-            query_dict[k] =  signer.sign(v)
-        else:
-            query_dict[k] = v
+        query_dict[k] = v
     query_after = query_dict.urlencode()
     url_after = urlunsplit((scheme, netloc, path, query_after, fragment))
     return url_after

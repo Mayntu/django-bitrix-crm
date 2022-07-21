@@ -146,8 +146,7 @@ def kassa_webhook_online_payment_task(endpoint: str, tariff_uuid: str,
         subscription_start_datetime + relativedelta(months=tariff.validity)
 
     update_fields = [
-        'tariff', 'subscription_activity',
-        'subscription_start', 'subscription_end']
+        'tariff', 'subscription_start', 'subscription_end']
 
     integration_settings.save(update_fields=update_fields)
 

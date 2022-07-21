@@ -1,12 +1,48 @@
-{% load static %}
+{% extends "base.html" %}
+
+{% load static i18n %}
 
 {% block content %}
   <div class="card my-3">
     <div class="card-header d-flex flex-between-center">
-      <h3 class="mb-0">Тарифы на подписки</h3>
+      <h3 class="mb-0">Тарифы</h3>
     </div>
     <div class="card-body bg-light">
-      {% include 'bitrixapp/tariff.html' %}
+      <div class="row flex-center">
+        {% for tariff in object_list %}
+          <div class="col-12 col-lg-3 col-md-auto">
+            <div class="border rounded-3 overflow-hidden mb-3 mb-md-0">
+              <div class="d-flex flex-between-center p-4">
+                <div>
+                  <h2 class="fw-light fs-3 text-primary">{{ tariff.name }}</h2>
+                </div>
+              </div>
+              <div class="p-4 bg-light">
+                <ul class="list-unstyled">
+                {{ tariff.description|safe }}
+                <li class="py-2"><i class="fa fa-credit-card text-primary" data-fa-transform="shrink-2" aria-hidden="true"></i>
+                  {{ tariff.amount|floatformat }} руб. на {{ tariff.validity }} мес.</li>
+                </ul>
+              </div>
+              {% if current_tariff.uuid == tariff.uuid and integration_settings.subscription_active %}
+                <button class="btn btn-primary form-control" disabled="disabled">
+                  Активен
+                </button>
+              {% else %}
+                <a class="btn btn-primary form-control"
+                  href="{% url 'bitrixapp:subscription_add' tariff_uuid=tariff.uuid %}"
+                  target="_blank">Оплатить
+                </a>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+      {% if current_tariff %}
+        <p><b>{% trans 'Текущий тариф' %}: {{ current_tariff.name }}</b></p>
+        <p><b>{% trans 'Дата продления подписки' %}: {{ integration_settings.subscription_end|date:'j.m.Y'  }}</b></p>
+      {% endif %}
+      {% comment %} <p><b>{% trans 'Для изменения тарифа свяжитесь с нами по телефону +79163193828' %}</b></p> {% endcomment %}
     </div>
   </div>
 {% endblock %}

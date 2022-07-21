@@ -983,7 +983,7 @@ class IntegrationSettingsBase(models.Model):
     @cached_property
     def subscription_active(self):
         if self.subscription_end:
-            return now() > self.subscription_end
+            return now() < self.subscription_end
         return False
 
 

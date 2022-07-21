@@ -349,7 +349,5 @@ CSRF_USE_SESSIONS = True
 
 WEBHOOK_LOCK_TIMEOUT = 6
 
-# specify your key for signing query params going to kassa api
-KASSA_SIGNER_KEY = 'kassa_signer_key'
-# specify kassa endpoint for receiving payments
-KASSA_MAIN_ENDPOINT = 'archeon.bitrix24.ru'
+PORTAL_BASE_URL = 'https://example.com/'
+KASSA_BASE_URL = 'https://kassa.archeon.io/'

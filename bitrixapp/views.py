@@ -1,47 +1,49 @@
 from datetime import datetime, timedelta
+from json.decoder import JSONDecodeError
 from logging import getLogger
 from typing import Any, Dict
 from urllib.parse import urljoin, urlunsplit
 
+import requests
 from django import forms
 from django.conf import settings
 from django.contrib.auth import get_user_model, login, logout
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.core.cache import cache
-from django.core.exceptions import ImproperlyConfigured, PermissionDenied, \
-    ValidationError
+from django.core.exceptions import (ImproperlyConfigured, PermissionDenied,
+                                    ValidationError)
 from django.core.signing import Signer
 from django.db import transaction
-from django.http import Http404, HttpRequest, HttpResponse, HttpResponseBadRequest
+from django.http import (Http404, HttpRequest, HttpResponse,
+                         HttpResponseBadRequest, HttpResponseRedirect)
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.response import TemplateResponse
-from django.urls.base import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.utils.functional import cached_property
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
-from django.views.generic import CreateView, DeleteView, ListView, UpdateView
+from django.views.generic import (CreateView, DeleteView, ListView,
+                                  TemplateView, UpdateView)
 from oauth_client import views as oauth_client_views
 from oauth_client.models import Integration, Provider, UserToken
 from querystring_parser import parser
 from rest_framework.response import Response
+from rest_framework.throttling import SimpleRateThrottle
 from rest_framework.views import APIView
 from rest_framework_tracking.mixins import LoggingMixin
 
 from bitrixapp.bitrix24 import Bitrix24
 from bitrixapp.forms import BitrixEntrypointGETForm, BitrixEntrypointPOSTForm
 from bitrixapp.models import IntegrationSettings, ListenSignal, Tariff
-from bitrixapp.services import get_bizproc_templates, \
-    get_entity_id_from_webhook, get_integration_settings, is_admin
+from bitrixapp.services import (get_bizproc_templates,
+                                get_entity_id_from_webhook,
+                                get_integration_settings, is_admin)
 from bitrixapp.sync import get_syncronizer, sync_from_external_id
-from bitrixapp.tasks import kassa_webhook_online_payment_task, \
-                            process_webhook_task, setup_integration_task
+from bitrixapp.tasks import (kassa_webhook_online_payment_task,
+                             process_webhook_task, setup_integration_task)
 from bitrixapp.utils import report
-
-from rest_framework.throttling import SimpleRateThrottle
-from django.conf import settings
-
 
 logger = getLogger('integrations')
 
@@ -290,7 +292,8 @@ class WebhookView(LoggingMixin, APIView):
 
     def setup(self, request, *args, **kwargs):
         # Стандартный приоритет обработки
-        self.task_priority = getattr(settings, 'CELERY_TASK_DEFAULT_PRIORITY', 5)
+        self.task_priority = getattr(
+            settings, 'CELERY_TASK_DEFAULT_PRIORITY', 5)
 
         super().setup(request, *args, **kwargs)
 
@@ -337,7 +340,8 @@ class WebhookView(LoggingMixin, APIView):
         if not lock_launch.acquire(blocking=False):
             # Процесс запускался!
             # Проверяем, есть ли отложенный хук на обработку
-            lock_delay = cache.lock(f'{lock_key}_delayed', timeout=lock_timeout)
+            lock_delay = cache.lock(
+                f'{lock_key}_delayed', timeout=lock_timeout)
             if not lock_delay.acquire(blocking=False):
                 # Есть, выходим
                 logger.debug(f'Skipping webhook {lock_key}')
@@ -482,32 +486,83 @@ class ListenSignalListView(ListenSignalMixin, ListView):
         return self.qs
 
 
-class SubscriptionMixin(AuthMixin, ListView):
+class SubscriptionMixin(AuthMixin):
+    def test_func(self):
+        return self.user_is_admin
+
+    def get_success_url(self) -> str:
+        data = {
+            'payer': self.bitrix_user.integration.endpoint,
+            'app_url_payer': self.bitrix_user.integration.app_url,
+            'receiver':  settings.PORTAL_BASE_URL
+        }
+        kassa_method = 'api/v1/subscription/create/'
+        kassa_url = urljoin(settings.KASSA_BASE_URL, kassa_method)
+        # TODO Авторизация по JWT токену
+        response = requests.post(kassa_url, data=data).json()
+        if response.get('url'):
+            return response['url']
+        elif response.get('error'):
+            pass
+        return kassa_url
+
+
+class SubscriptionListView(SubscriptionMixin, ListView):
+    template_name = 'bitrixapp/subscription.html'
+    model = Tariff
     ordering = 'id'
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-
         integration_settings = get_integration_settings(self.integration)
+        ctx['integration_settings'] = integration_settings
         ctx['current_tariff'] = integration_settings.tariff
-        ctx['payer'] = self.integration.endpoint
-        ctx['username'] = self.bitrix_user.user.username
-        ctx['email'] = self.bitrix_user.email
-        # FIXME тут точно ендпоинт кассы?
-        ctx['receiver'] = settings.KASSA_MAIN_ENDPOINT
-
-        kassa_method = 'api/v1/subscription/create/'
-        ctx['kassa_url'] = urljoin(ctx['receiver'], kassa_method)
-
+        ctx['tariffs'] = Tariff.objects.all()
         return ctx
 
-    def test_func(self):
-        return self.user_is_admin
 
+class SubscriptionAddView(SubscriptionMixin, TemplateView):
+    """
+    Получаем ссылку на оплату из кассы и перенаправляем юзера
+    или показываем ошибку.
+    """
+    template_name = 'bitrixapp/subscription-error.html'
+    kassa_method = 'api/v1/subscription/create/'
+    error_msg = 'Ошибка оплаты. Обратитесь к менеджеру.'
 
-class SubscriptionView(SubscriptionMixin):
-    template_name = 'bitrixapp/subscription.html'
-    model = Tariff
+    def get(self, request: HttpRequest, *args, **kwargs):
+        data = self.get_payment_data()
+        kassa_url = urljoin(settings.KASSA_BASE_URL, self.kassa_method)
+        # TODO Авторизация по JWT токену
+        try:
+            self.kassa_response = requests.post(kassa_url, data=data).json()
+        except JSONDecodeError:
+            self.kassa_response = {}
+        else:
+            if self.kassa_response.get('url'):
+                payment_url = self.kassa_response['url']
+                return redirect(payment_url)
+        return super().get(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx['error'] = self.kassa_response.get('error', self.error_msg)
+        return ctx
+
+    def get_payment_data(self):
+        chosen_tariff = get_object_or_404(
+            Tariff, uuid=self.kwargs['tariff_uuid'])
+        return {
+            'receiver':  settings.PORTAL_BASE_URL,
+            'payer': self.bitrix_user.integration.endpoint,
+            'app_url_payer': self.bitrix_user.integration.app_url,
+            'full_name': self.bitrix_user.full_name,
+            'email': self.bitrix_user.email,
+            'tariff_name': chosen_tariff.name,
+            'tariff_uuid': chosen_tariff.uuid,
+            'tariff_validity': chosen_tariff.validity,
+            'tariff_amount': chosen_tariff.amount
+        }
 
 
 class WebhookSubscriptionSuccess(APIView):

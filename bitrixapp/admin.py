@@ -4,7 +4,8 @@ from bitrixapp.models import Company, Contact, Deal, DealCategory, \
     DealContact, DealUserField, Department, Diff, Logging, \
     Requisite, Status, Task, WebhookLock, WebhookLockOffline, BitrixUser, \
     Lead, LeadUserField, ListenSignal, CrmCategory, CrmType, CrmItem, \
-    CrmItemField, TaskElapsedItem, CrmActivity, CrmQuote, CrmQuoteUserField
+    CrmItemField, TaskElapsedItem, CrmActivity, CrmQuote, CrmQuoteUserField, \
+    Tariff, IntegrationSettings
 
 
 @admin.register(BitrixUser)
@@ -204,3 +205,13 @@ class ListenSignalAdmin(admin.ModelAdmin):
     search_fields = [
         'integration__endpoint', 'signal_name', 'bizproc_template_label',
     ]
+
+
+@admin.register(Tariff)
+class ListenSignalAdmin(admin.ModelAdmin):
+    search_fields = ['name']
+
+
+@admin.register(IntegrationSettings)
+class ListenSignalAdmin(admin.ModelAdmin):
+    search_fields = []
