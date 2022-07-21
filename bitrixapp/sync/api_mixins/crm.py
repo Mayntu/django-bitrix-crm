@@ -29,6 +29,9 @@ class CrmApiMixin:
 
     def from_external_id(self, integration: Integration, external_id: int,
                          **kwargs) -> Tuple[Optional[Model], Optional[bool]]:
+        if external_id in [0, '0']:
+            return None, None
+
         api = get_api(integration=integration)
         params = {
             'ID': external_id,
