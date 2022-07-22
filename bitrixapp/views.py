@@ -538,6 +538,8 @@ class SubscriptionAddView(SubscriptionMixin, TemplateView):
             self.kassa_response = requests.post(kassa_url, data=data).json()
         except JSONDecodeError:
             self.kassa_response = {}
+            extra = {'data': data}
+            report('Ошибка получения данных по платежу из кассы', extra=extra)
         else:
             if self.kassa_response.get('url'):
                 payment_url = self.kassa_response['url']
@@ -554,8 +556,8 @@ class SubscriptionAddView(SubscriptionMixin, TemplateView):
             Tariff, uuid=self.kwargs['tariff_uuid'])
         return {
             'receiver':  settings.PORTAL_BASE_URL,
-            'payer': self.bitrix_user.integration.endpoint,
-            'app_url_payer': self.bitrix_user.integration.app_url,
+            'payer': self.integration.endpoint,
+            'app_url_payer': self.integration.app_url,
             'full_name': self.bitrix_user.full_name,
             'email': self.bitrix_user.email,
             'tariff_name': chosen_tariff.name,
