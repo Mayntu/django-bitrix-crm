@@ -175,8 +175,8 @@ class BaseSync:
 
         related_object = getattr(instance, field_name, None)
         related_external_id = getattr(related_object, 'bx_id', None)
-        # удалён
-        # TODO подумать насчёт 0 (теоретически может указывать на дефолт)
+        # удалён (0 и '0' обрабатываем в "изменён", т.к. он может указывать
+        # на дефолтное значение, например на дефолтную воронку в сделках)
         if external_id in ['', None]:
             if related_object:
                 setattr(instance, field_name, None)
@@ -186,9 +186,8 @@ class BaseSync:
             related_object, _ = get_or_sync(
                 entity=entity, integration=integration,
                 external_id=external_id, **kwargs)
-            if related_object is not None:
-                setattr(instance, field_name, related_object)
-                update_fields = [field_name]
+            setattr(instance, field_name, related_object)
+            update_fields = [field_name]
 
         if save and update_fields:
             instance.save(update_fields=update_fields)
