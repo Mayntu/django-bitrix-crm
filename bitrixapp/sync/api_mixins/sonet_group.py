@@ -4,6 +4,7 @@ from django.db.models import Model
 from oauth_client.models import Integration
 
 from bitrixapp.bitrix24 import get_api
+from bitrixapp.utils import report
 
 
 class SonetGroupApiMixin:
@@ -21,7 +22,15 @@ class SonetGroupApiMixin:
             for raw_data in result:
                 self.from_raw_data(integration, raw_data, **kwargs)
             if 'next' in response:
-                params['start'] = response['next']
+                if params['start'] != response['next']:
+                    params['start'] = response['next']
+                else:
+                    report('Infinity loop', level='error', extra={
+                        'integration': integration,
+                        'params': params,
+                        'result': result,
+                    })
+                    break
             else:
                 break
 

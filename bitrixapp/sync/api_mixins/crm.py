@@ -4,6 +4,7 @@ from django.db.models import Model
 from oauth_client.models import Integration
 
 from bitrixapp.bitrix24 import get_api
+from bitrixapp.utils import report
 
 
 class CrmApiMixin:
@@ -23,7 +24,15 @@ class CrmApiMixin:
             for raw_data in result:
                 self.from_raw_data(integration, raw_data, **kwargs)
             if result:
-                params['filter']['>ID'] = result[-1]['ID']
+                if params['filter']['>ID'] != result[-1]['ID']:
+                    params['filter']['>ID'] = result[-1]['ID']
+                else:
+                    report('Infinity loop', level='error', extra={
+                        'integration': integration,
+                        'params': params,
+                        'result': result,
+                    })
+                    break
             else:
                 break
 
