@@ -67,11 +67,3 @@ def get_bizproc_templates(integration) -> list:
         report(message=msg, level='warning', extra=extra)
         return []
     return response['result']
-
-
-def get_integration_settings(integration: Integration):
-    settings_model = import_string(
-        settings.BITRIXAPP_CONFIG.settings)
-    return settings_model.objects \
-        .filter(integration=integration) \
-        .first()

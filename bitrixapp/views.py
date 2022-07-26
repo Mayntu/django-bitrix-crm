@@ -36,10 +36,9 @@ from rest_framework_tracking.mixins import LoggingMixin
 
 from bitrixapp.bitrix24 import Bitrix24
 from bitrixapp.forms import BitrixEntrypointGETForm, BitrixEntrypointPOSTForm
-from bitrixapp.models import IntegrationSettings, ListenSignal, Tariff
+from bitrixapp.models import IntegrationSubscription, ListenSignal, Tariff
 from bitrixapp.services import (get_bizproc_templates,
-                                get_entity_id_from_webhook,
-                                get_integration_settings, is_admin)
+                                get_entity_id_from_webhook, is_admin)
 from bitrixapp.sync import get_syncronizer, sync_from_external_id
 from bitrixapp.tasks import (kassa_webhook_online_payment_task,
                              process_webhook_task, setup_integration_task)
@@ -133,7 +132,7 @@ class BaseEntrypointView(View):
             endpoint=endpoint, defaults={
                 'app_url': app_url, 'read_only': self.provider.read_only})
         self.request.session['integration_id'] = integration.id
-        integration_settings = IntegrationSettings.objects.get_or_create(
+        subscription = IntegrationSettings.objects.get_or_create(
             integration=integration)
         return integration
 
@@ -487,38 +486,49 @@ class ListenSignalListView(ListenSignalMixin, ListView):
 
 
 class SubscriptionMixin(AuthMixin):
+
     def test_func(self):
         return self.user_is_admin
-
-    def get_success_url(self) -> str:
-        data = {
-            'payer': self.bitrix_user.integration.endpoint,
-            'app_url_payer': self.bitrix_user.integration.app_url,
-            'receiver':  settings.PORTAL_BASE_URL
-        }
-        kassa_method = 'api/v1/subscription/create/'
-        kassa_url = urljoin(settings.KASSA_BASE_URL, kassa_method)
-        # TODO Авторизация по JWT токену
-        response = requests.post(kassa_url, data=data).json()
-        if response.get('url'):
-            return response['url']
-        elif response.get('error'):
-            pass
-        return kassa_url
 
 
 class SubscriptionListView(SubscriptionMixin, ListView):
     template_name = 'bitrixapp/subscription.html'
     model = Tariff
     ordering = 'id'
+    kassa_method = 'api/v1/subscription/status/'
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        integration_settings = get_integration_settings(self.integration)
-        ctx['integration_settings'] = integration_settings
-        ctx['current_tariff'] = integration_settings.tariff
-        ctx['tariffs'] = Tariff.objects.all()
+        subscription = self.integration.subscription
+        tariff = subscription.tariff
+        ctx['subscription'] = subscription
+        ctx['current_tariff'] = tariff
+        if subscription.renewal:
+            # Пытаемся получить данные по последнему платежу из кассы
+            data = self.get_payment_data(tariff)
+            kassa_url = urljoin(settings.KASSA_BASE_URL, self.kassa_method)
+            headers = {'Auth': f'Token { settings.KASSA_AUTH_TOKEN }'}
+            try:
+                kassa_response = requests.post(
+                    kassa_url, data=data, headers=headers).json()
+                ctx['last_payment_date_create'] = kassa_response['date_create']
+                ctx['last_payment_status'] = kassa_response['status']
+            except:
+                extra = {
+                    'data': data,
+                    'headers': headers
+                }
+                msg = 'Ошибка получения статуса последнего платежа из кассы'
+                report(msg, extra=extra)
         return ctx
+
+    def get_payment_data(self, tariff):
+        return {
+            'receiver': settings.PORTAL_BASE_URL,
+            'payer': self.integration.endpoint,
+            'uuid': tariff.uuid,
+            'name': tariff.name
+        }
 
 
 class SubscriptionAddView(SubscriptionMixin, TemplateView):
@@ -533,12 +543,16 @@ class SubscriptionAddView(SubscriptionMixin, TemplateView):
     def get(self, request: HttpRequest, *args, **kwargs):
         data = self.get_payment_data()
         kassa_url = urljoin(settings.KASSA_BASE_URL, self.kassa_method)
-        # TODO Авторизация по JWT токену
+        headers = {'Auth': f'Token { settings.KASSA_AUTH_TOKEN }'}
         try:
-            self.kassa_response = requests.post(kassa_url, data=data).json()
+            self.kassa_response = requests.post(
+                kassa_url, data=data, headers=headers).json()
         except JSONDecodeError:
             self.kassa_response = {}
-            extra = {'data': data}
+            extra = {
+                'data': data,
+                'headers': headers
+            }
             report('Ошибка получения данных по платежу из кассы', extra=extra)
         else:
             if self.kassa_response.get('url'):

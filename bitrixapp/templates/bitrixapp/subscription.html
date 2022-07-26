@@ -24,7 +24,7 @@
                   {{ tariff.amount|floatformat }} руб. на {{ tariff.validity }} мес.</li>
                 </ul>
               </div>
-              {% if current_tariff.uuid == tariff.uuid and integration_settings.subscription_active %}
+              {% if current_tariff.uuid == tariff.uuid and subscription.subscription_active %}
                 <button class="btn btn-primary form-control" disabled="disabled">
                   Активен
                 </button>
@@ -40,7 +40,10 @@
       </div>
       {% if current_tariff %}
         <p><b>{% trans 'Текущий тариф' %}: {{ current_tariff.name }}</b></p>
-        <p><b>{% trans 'Дата продления подписки' %}: {{ integration_settings.subscription_end|date:'j.m.Y'  }}</b></p>
+        <p><b>{% trans 'Дата продления подписки' %}: {{ subscription.subscription_end|date:'j.m.Y'  }}</b></p>
+      {% endif %}
+      {% if last_payment_date_create %}
+        <p><b>{% trans 'Статус последнего платежа' %}: {{ last_payment_date_create }} {{ last_payment_status }}</b></p>
       {% endif %}
       {% comment %} <p><b>{% trans 'Для изменения тарифа свяжитесь с нами по телефону +79163193828' %}</b></p> {% endcomment %}
     </div>

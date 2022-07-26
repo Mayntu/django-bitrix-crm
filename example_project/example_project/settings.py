@@ -351,3 +351,4 @@ WEBHOOK_LOCK_TIMEOUT = 6
 
 PORTAL_BASE_URL = 'https://example.com/'
 KASSA_BASE_URL = 'https://kassa.archeon.io/'
+KASSA_AUTH_TOKEN = 'test'

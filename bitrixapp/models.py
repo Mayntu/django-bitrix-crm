@@ -933,7 +933,7 @@ class ListenSignal(models.Model):
         return f'{self.integration} {self.signal_name}'
 
 
-class TariffBase(models.Model):
+class Tariff(models.Model):
     name = models.CharField(
         verbose_name='Название тарифа', max_length=255)
     uuid = models.UUIDField(
@@ -946,25 +946,20 @@ class TariffBase(models.Model):
         verbose_name='Стоимость тарифа в рублях', max_digits=32,
         decimal_places=2, blank=True, null=True)
 
-    class Meta:
-        abstract = True
-        verbose_name = 'Тариф'
-        verbose_name_plural = 'Тарифы'
-
     def __str__(self):
         return f'{self.name}'
 
 
-class Tariff(TariffBase):
-    pass
-
-
-class IntegrationSettingsBase(models.Model):
-    subscription_renewal = models.BooleanField(
-        'Продление подписки', default=False)
+class IntegrationSubscription(models.Model):
+    tariff =  models.ForeignKey(
+        'bitrixapp.Tariff', on_delete=models.SET_NULL,
+        related_name='subscriptions', verbose_name='Тариф',
+        blank=True, null=True)
     integration = models.OneToOneField(
         'oauth_client.Integration', on_delete=models.CASCADE,
-        related_name='+')
+        related_name='subscription')
+    renewal = models.BooleanField(
+        'Продление подписки', default=False)
     subscription_start = models.DateTimeField(
         verbose_name='Дата начала подписки на тариф',
         blank=True, null=True)
@@ -972,22 +967,11 @@ class IntegrationSettingsBase(models.Model):
         verbose_name='Дата окончания действия тарифа',
         blank=True, null=True)
 
-    class Meta:
-        abstract = True
-        verbose_name = 'Настройки интеграции'
-        verbose_name_plural = 'Настройки интеграций'
-
     def __str__(self) -> str:
         return str(self.integration)
-    
+
     @cached_property
     def subscription_active(self):
         if self.subscription_end:
             return now() < self.subscription_end
         return False
-
-
-class IntegrationSettings(IntegrationSettingsBase):
-    tariff =  models.ForeignKey(
-        'bitrixapp.Tariff', on_delete=models.SET_NULL,
-        related_name='+', verbose_name='Тариф', blank=True, null=True)

@@ -13,8 +13,7 @@ from django.utils.module_loading import import_string
 from oauth_client.models import Integration
 
 from bitrixapp.bitrix24 import get_api
-from bitrixapp.models import IntegrationSettings, Tariff, WebhookLockOffline
-from bitrixapp.services import get_integration_settings
+from bitrixapp.models import IntegrationSubscription, Tariff, WebhookLockOffline
 from bitrixapp.sync import (sync_from_integration, sync_from_webhook,
                             sync_offline_webhooks)
 from bitrixapp.utils import report
@@ -139,26 +138,26 @@ def kassa_webhook_online_payment_task(endpoint: str, tariff_uuid: str,
                                       tariff_start: str):
     integration = Integration.objects.get(endpoint=endpoint)
     tariff = Tariff.objects.get(uuid=tariff_uuid)
-    integration_settings = get_integration_settings(integration)
+    subscription = integration.subscription
 
-    integration_settings.tariff = tariff
-
+    subscription.tariff = tariff
+    subscription.renewal = True
     subscription_start_datetime = dateparse.parse_datetime(tariff_start)
-    integration_settings.subscription_start = subscription_start_datetime
-    integration_settings.subscription_end =  \
+    subscription.subscription_start = subscription_start_datetime
+    subscription.subscription_end =  \
         subscription_start_datetime + relativedelta(months=tariff.validity)
 
     update_fields = [
-        'tariff', 'subscription_start', 'subscription_end']
+        'tariff', 'renewal', 'subscription_start', 'subscription_end']
 
-    integration_settings.save(update_fields=update_fields)
+    subscription.save(update_fields=update_fields)
 
 
 @shared_task
 def renew_integration_subscription_task(integration_id: int):
     integration = Integration.objects.get(id=integration_id)
-    i_settings = get_integration_settings(integration)
-    tariff = i_settings.tariff
+    subscription = integration.subscription
+    tariff = subscription.tariff
     data = {
         'receiver': settings.PORTAL_BASE_URL,
         'payer': integration.endpoint,
@@ -167,14 +166,17 @@ def renew_integration_subscription_task(integration_id: int):
     }
     kassa_method = 'api/v1/subscription/renew/'
     kassa_url = urljoin(settings.KASSA_BASE_URL, kassa_method)
+    headers = {'Auth': f'Token { settings.KASSA_AUTH_TOKEN }'}
     try:
-        response = requests.post(kassa_url, data=data).json()
+        response = requests.post(kassa_url, data=data, headers=headers).json()
     except JSONDecodeError:
-        extra = {'data': data}
+        extra = {
+            'data': data,
+            'headers': headers
+        }
         report('Error: renew integration subscription kassa error',
                level='error', extra=extra)
     # если оплата прошла, придёт хук от кассы
-    # TODO проверять неуспешную оплату и показывать юзеру
 
 
 @shared_task
@@ -182,17 +184,13 @@ def renew_all_integrations_subscription_task():
     """
     Ежедневный запуск, продление подписок
     """
-    integration_settings_model = import_string(
-        settings.BITRIXAPP_CONFIG.settings)
-    integration_settings_qs = integration_settings_model.objects \
-        .filter(subscription_renewal=True, subscription_active=False)
+    subscriptions = IntegrationSubscription.objects \
+        .filter(renewal=True, subscription_active=False)
 
-    for i_settings in integration_settings_qs:
-        if not hasattr(i_settings, 'tariff'):
-            continue
-        if not i_settings.tariff:
-            i_settings.subscription_renewal = None
-            i_settings.save(update_fields=['subscription_renewal'])
+    for subscription in subscriptions:
+        if not subscription.tariff:
+            subscription.renewal = False
+            subscription.save(update_fields=['subscription_renewal'])
             continue
         renew_integration_subscription_task.delay(
-            integration_settings_id=i_settings.id)
+            integration_id=subscription.integration.id)

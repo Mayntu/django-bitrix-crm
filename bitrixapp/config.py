@@ -95,8 +95,6 @@ class SyncMapping(TypedDict, total=False):
 @dataclass
 class BitrixappConfig:
     installer: str = 'bitrixapp.installer.Installer'
-    settings: str = 'bitrixapp.models.IntegrationSettings'
-    tariff: str = 'bitrixapp.models.Tariff'
     sync: SyncMapping = field(default_factory=SyncMapping)
     fields: List[FieldConfig] = field(default_factory=list)
     # TODO поддержка конфигураций карточек
