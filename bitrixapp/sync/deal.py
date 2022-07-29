@@ -1,4 +1,4 @@
-from typing import Dict, Tuple, List
+from typing import Dict, Tuple, List, TYPE_CHECKING
 
 from django.db import models
 from oauth_client.models import Integration
@@ -85,8 +85,14 @@ class SyncDeal(CrmApiMixin, BaseSync):
         currency_external_id = valid_data.pop('currency', {}).get('bx_id')
         status_id = valid_data.pop('status', {}).get('status_id', '')
 
+        # поле есть в базовой модели
+        valid_data['assigned_by_bx_id'] = assigned_by_external_id
+
         deal, deal_created = super().from_valid_data(
             integration, valid_data, **kwargs)
+
+        if TYPE_CHECKING:
+            assert isinstance(deal, self.model)
 
         update_fields = []
         update_fields += self.attach_assigned_by(
