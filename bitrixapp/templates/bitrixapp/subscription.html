@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% load static i18n %}
+
+{% block content %}
+  <div class="card my-3">
+    <div class="card-header d-flex flex-between-center">
+      <h3 class="mb-0">Тарифы</h3>
+    </div>
+    <div class="card-body bg-light">
+      <div class="row flex-center">
+        {% for tariff in object_list %}
+          <div class="col-12 col-lg-3 col-md-auto">
+            <div class="border rounded-3 overflow-hidden mb-3 mb-md-0">
+              <div class="d-flex flex-between-center p-4">
+                <div>
+                  <h2 class="fw-light fs-3 text-primary">{{ tariff.name }}</h2>
+                </div>
+              </div>
+              <div class="p-4 bg-light">
+                <p>{{ tariff.description|safe }}</p>
+                <ul class="list-unstyled">
+                  <li class="py-2">
+                    <i class="fa fa-credit-card text-primary" data-fa-transform="shrink-2" aria-hidden="true"></i>
+                    {{ tariff.amount|floatformat }} руб. на {{ tariff.validity }} мес.
+                  </li>
+                </ul>
+              </div>
+              {% if current_tariff.uuid == tariff.uuid and subscription.subscription_active %}
+                <button class="btn btn-primary form-control" disabled="disabled">
+                  Активен
+                </button>
+              {% else %}
+                <form action="{% url 'bitrixapp:subscription-add' %}">
+                  {% csrf_token %}
+                  {# TODO лочить от повторного нажатия #}
+                  <button class="btn btn-primary form-control" type="submit" name="tariff" value="{{ tariff.id }}">Оплатить</button>
+                </form>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+      {% if current_tariff %}
+        <p><b>{% trans 'Текущий тариф' %}: {{ current_tariff.name }}</b></p>
+        <p><b>{% trans 'Дата продления подписки' %}: {{ subscription.subscription_end|date:'j.m.Y' }}</b></p>
+      {% endif %}
+      {% if last_payment_date_create %}
+        <p><b>{% trans 'Статус последнего платежа' %}: {{ last_payment_date_create }} {{ last_payment_status }}</b></p>
+      {% endif %}
+      {% comment %} <p><b>{% trans 'Для изменения тарифа свяжитесь с нами по телефону +79163193828' %}</b></p> {% endcomment %}
+    </div>
+  </div>
+{% endblock %}

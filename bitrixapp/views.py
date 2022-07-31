@@ -7,39 +7,41 @@ from django import forms
 from django.conf import settings
 from django.contrib.auth import get_user_model, login, logout
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
-from django.core.exceptions import ImproperlyConfigured, PermissionDenied, \
-    ValidationError
+from django.core.cache import cache
+from django.core.exceptions import (ImproperlyConfigured, PermissionDenied,
+                                    ValidationError)
 from django.core.signing import Signer
-from django.db import IntegrityError, transaction
-from django.http import Http404, HttpRequest, HttpResponse
+from django.db import transaction
+from django.http import (Http404, HttpRequest, HttpResponse,
+                         HttpResponseBadRequest)
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.response import TemplateResponse
-from django.urls.base import reverse_lazy
+from django.urls import reverse_lazy
 from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.utils.functional import cached_property
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
-from django.views.generic import CreateView, DeleteView, ListView, UpdateView
+from django.views.generic import (CreateView, DeleteView, ListView,
+                                  UpdateView, FormView)
 from oauth_client import views as oauth_client_views
 from oauth_client.models import Integration, Provider, UserToken
 from querystring_parser import parser
 from rest_framework.response import Response
+from rest_framework.throttling import SimpleRateThrottle
 from rest_framework.views import APIView
 from rest_framework_tracking.mixins import LoggingMixin
 
 from bitrixapp.bitrix24 import Bitrix24
-from bitrixapp.forms import BitrixEntrypointGETForm, BitrixEntrypointPOSTForm
-from bitrixapp.models import ListenSignal, WebhookLock
-from bitrixapp.services import get_bizproc_templates, \
-    get_entity_id_from_webhook, is_admin
+from bitrixapp.forms import BitrixEntrypointGETForm, BitrixEntrypointPOSTForm, \
+    TariffSelectForm
+from bitrixapp.models import IntegrationSubscription, ListenSignal, Tariff
+from bitrixapp.services import (get_bizproc_templates,
+                                get_entity_id_from_webhook, is_admin,
+                                kassa_api_request)
 from bitrixapp.sync import get_syncronizer, sync_from_external_id
-from bitrixapp.tasks import process_webhook_task, setup_integration_task
-from django.core.cache import cache
-
-from rest_framework.throttling import SimpleRateThrottle
-from django.conf import settings
-
+from bitrixapp.tasks import (kassa_webhook_online_payment_task,
+                             process_webhook_task, setup_integration_task)
 from bitrixapp.utils import report
 
 logger = getLogger('integrations')
@@ -129,6 +131,9 @@ class BaseEntrypointView(View):
         integration, _ = Integration.objects.update_or_create(
             endpoint=endpoint, defaults={
                 'app_url': app_url, 'read_only': self.provider.read_only})
+        self.request.session['integration_id'] = integration.id
+        subscription, _ = IntegrationSubscription.objects.get_or_create(
+            integration=integration)
         return integration
 
     def get_api(self) -> Bitrix24:
@@ -181,7 +186,6 @@ class BaseEntrypointView(View):
         if not request.user.is_authenticated:
             login(request, user,
                   backend='django.contrib.auth.backends.ModelBackend')
-        request.session['integration_id'] = self.integration.id
         request.session['bitrix_user__bx_id'] = self.bitrix_user.bx_id
         return request
 
@@ -287,7 +291,8 @@ class WebhookView(LoggingMixin, APIView):
 
     def setup(self, request, *args, **kwargs):
         # Стандартный приоритет обработки
-        self.task_priority = getattr(settings, 'CELERY_TASK_DEFAULT_PRIORITY', 5)
+        self.task_priority = getattr(
+            settings, 'CELERY_TASK_DEFAULT_PRIORITY', 5)
 
         super().setup(request, *args, **kwargs)
 
@@ -334,7 +339,8 @@ class WebhookView(LoggingMixin, APIView):
         if not lock_launch.acquire(blocking=False):
             # Процесс запускался!
             # Проверяем, есть ли отложенный хук на обработку
-            lock_delay = cache.lock(f'{lock_key}_delayed', timeout=lock_timeout)
+            lock_delay = cache.lock(
+                f'{lock_key}_delayed', timeout=lock_timeout)
             if not lock_delay.acquire(blocking=False):
                 # Есть, выходим
                 logger.debug(f'Skipping webhook {lock_key}')
@@ -477,3 +483,104 @@ class ListenSignalListView(ListenSignalMixin, ListView):
         self.qs = super().get_queryset() \
             .filter(integration=self.integration)
         return self.qs
+
+
+class SubscriptionMixin(AuthMixin):
+
+    def test_func(self):
+        return self.user_is_admin
+
+
+class SubscriptionView(SubscriptionMixin, ListView):
+    template_name = 'bitrixapp/subscription.html'
+    model = Tariff
+    ordering = 'id'
+    kassa_method = 'api/v1/subscription/status/'
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        subscription = self.integration.subscription
+        ctx['subscription'] = subscription
+        ctx['current_tariff'] = subscription.tariff
+        ctx['last_payment_date_create'], ctx['last_payment_status'] = \
+            self.get_last_payment_status(subscription)
+
+    def get_last_payment_status(self, subscription):
+        """
+        Пытаемся получить данные по последнему платежу из кассы
+        """
+        if subscription.auto_renewal:  # FIXME почему только для автопродления?
+            data = {
+                'receiver': settings.PORTAL_BASE_URL,
+                'payer': self.integration.endpoint,
+                'uuid': subscription.tariff.uuid,
+                'name': subscription.tariff.name
+            }
+            response = kassa_api_request(self.kassa_method, data)
+            return response.get('date_create'), response.get('status')
+        return None, None
+
+
+class SubscriptionAddView(SubscriptionMixin, FormView):
+    """
+    Получаем ссылку на оплату из кассы и перенаправляем юзера
+    или показываем ошибку.
+    """
+    template_name = 'bitrixapp/subscription-error.html'
+    form_class = TariffSelectForm
+    kassa_method = 'api/v1/subscription/create/'
+    error_msg = 'Ошибка оплаты. Обратитесь к менеджеру.'
+
+    def form_valid(self, form):
+        tariff = form.cleaned_data['tariff']
+        data = {
+            'receiver': settings.PORTAL_BASE_URL,
+            'payer': self.integration.endpoint,
+            'app_url_payer': self.integration.app_url,
+            'full_name': self.bitrix_user.full_name,
+            'phone': (self.bitrix_user.personal_phone or
+                      self.bitrix_user.personal_mobile),
+            'email': self.bitrix_user.email,
+            'tariff_name': tariff.name,
+            'tariff_uuid': tariff.uuid,
+            'tariff_validity': tariff.validity,
+            'tariff_amount': tariff.amount
+        }
+        self.kassa_response = kassa_api_request(self.kassa_method, data)
+        if self.kassa_response.get('url'):
+            return redirect(self.kassa_response['url'])
+
+        # invalid - не опечатка, если редиректа не было, то показываем
+        # страницу с ошибкой
+        return super().form_invalid(form)
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx['error'] = self.kassa_response.get('error', self.error_msg)
+        return ctx
+
+
+class WebhookSubscriptionSuccess(APIView):
+    """
+    Обработка хука от Финансов+(bitrix_kassa)
+    об успешном выполнении платежа.
+    """
+    http_method_names = ['post']
+    # TODO авторизация
+
+    def post(self, request, *args, **kwargs):
+        endpoint = request.POST.get('endpoint', False)
+        tariff_uuid = request.POST.get('tariff_uuid', False)
+        tariff_start = request.POST.get('tariff_start', False)  # FIXME а если оплата будет раньше чем предыдущий тариф кончился? или наоборот позже, тогда продление не сработает следующее
+
+        if not endpoint or not tariff_uuid or not tariff_start:
+            msg = 'request data is missed'
+            data = {'request_data': request.POST}
+            report(f'Error: {msg}', level='error', data=data)
+            return HttpResponseBadRequest({'error': msg})
+
+        transaction.on_commit(
+            lambda: kassa_webhook_online_payment_task.delay(
+                endpoint, tariff_uuid, tariff_start))
+
+        return Response({'status': 'ok'})

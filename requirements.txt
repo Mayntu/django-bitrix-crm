@@ -1,5 +1,6 @@
 django<4
 celery
+python-dateutil
 django-crispy-forms
 django-redis
 djangorestframework

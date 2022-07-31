@@ -1,3 +1,7 @@
+from urllib.parse import urljoin
+
+import requests
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from oauth_client.models import Integration
 
@@ -64,3 +68,21 @@ def get_bizproc_templates(integration) -> list:
         report(message=msg, level='warning', extra=extra)
         return []
     return response['result']
+
+
+def kassa_api_request(path, data) -> dict:
+    url = urljoin(settings.KASSA_BASE_URL, path)
+    headers = {'Auth': f'Token {settings.KASSA_AUTH_TOKEN}'}
+
+    try:
+        response = requests.post(url, data=data, headers=headers)
+        return response.json()
+    except Exception as e:  # FIXME конкретные
+        extra = {
+            'url': url,
+            'data': data,
+            'headers': headers,
+            'exception': e,
+        }
+        report('Ошибка запроса в кассу', extra=extra)
+        return {}

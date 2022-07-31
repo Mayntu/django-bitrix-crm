@@ -1,12 +1,14 @@
 from django.urls import path
 from django.views.generic import RedirectView
 
-from .views import LoggedOAuth2CallbackView, Oauth2SimplifiedView, \
-    ProviderListView, ProviderCreateView, \
-    ProviderDeleteView, ProviderUpdateView, BitrixEntrypointView, \
-    WebhookView, BitrixInstallView, ListenSignalCreateView, \
-    ListenSignalUpdateView, ListenSignalDeleteView, ListenSignalListView
-
+from .views import (BitrixEntrypointView, BitrixInstallView,
+                    ListenSignalCreateView, ListenSignalDeleteView,
+                    ListenSignalListView, ListenSignalUpdateView,
+                    LoggedOAuth2CallbackView, Oauth2SimplifiedView,
+                    ProviderCreateView, ProviderDeleteView, ProviderListView,
+                    ProviderUpdateView, SubscriptionAddView,
+                    SubscriptionView, WebhookSubscriptionSuccess,
+                    WebhookView)
 
 app_name = 'bitrixapp'
 urlpatterns = [
@@ -76,4 +78,14 @@ urlpatterns = [
          ListenSignalDeleteView.as_view(), name='listen-signal-delete'),
     path('listen-signal/list/',
          ListenSignalListView.as_view(), name='listen-signal-list'),
+
+    path('subscription/',
+         SubscriptionView.as_view(),
+         name='subscription'),
+    path('subscription-add/<uuid:tariff_uuid>/',
+         SubscriptionAddView.as_view(),
+         name='subscription-add'),
+    path('webhook/subscription/success/',
+         WebhookSubscriptionSuccess.as_view(),
+         name='webhook-subscription-success'),
 ]

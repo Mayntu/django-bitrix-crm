@@ -1,17 +1,21 @@
 from datetime import timedelta
+from json.decoder import JSONDecodeError
 from typing import Optional
+from urllib.parse import urljoin
 
+import requests
 from celery import shared_task
+from dateutil.relativedelta import relativedelta
 from django.conf import settings
 from django.db import transaction
-from django.utils import timezone
+from django.utils import dateparse, timezone
 from django.utils.module_loading import import_string
 from oauth_client.models import Integration
 
 from bitrixapp.bitrix24 import get_api
-from bitrixapp.models import WebhookLockOffline
-from bitrixapp.sync import sync_from_integration, sync_from_webhook, \
-    sync_offline_webhooks
+from bitrixapp.models import IntegrationSubscription, Tariff, WebhookLockOffline
+from bitrixapp.sync import (sync_from_integration, sync_from_webhook,
+                            sync_offline_webhooks)
 from bitrixapp.utils import report
 
 
@@ -92,7 +96,7 @@ def start_sync_offline_webhooks():
                 if timezone.now() - lock.datetime_lock > timedelta(minutes=1):
                     # на случай если упадет синк и лок не вернется
                     report('Lock offline webhook more then 1 min',
-                        extra={'lock': lock})
+                           extra={'lock': lock})
                     lock.datetime_lock = None
                     lock.save(update_fields=['datetime_lock'])
                 continue
@@ -127,3 +131,67 @@ def start_bizproc_task(integration_id: int, template_bx_id: int,
             'response': response
         }
         report(message=msg, level='warning', extra=extra)
+
+
+@shared_task
+def kassa_webhook_online_payment_task(endpoint: str, tariff_uuid: str,
+                                      tariff_start: str):
+    integration = Integration.objects.get(endpoint=endpoint)
+    subscription = integration.subscription
+    tariff = Tariff.objects.get(uuid=tariff_uuid)
+    tariff_start = dateparse.parse_datetime(tariff_start)
+    tariff_end = tariff_start + relativedelta(months=tariff.validity)
+
+    subscription.tariff = tariff
+    subscription.auto_renewal = True
+    subscription.subscription_start = tariff_start
+    subscription.subscription_end = tariff_end
+
+    update_fields = [
+        'tariff', 'auto_renewal', 'subscription_start', 'subscription_end'
+    ]
+    subscription.save(update_fields=update_fields)
+
+
+@shared_task
+def renew_integration_subscription_task(integration_id: int):
+    integration = Integration.objects.get(id=integration_id)
+    subscription = integration.subscription
+    tariff = subscription.tariff
+    data = {
+        'receiver': settings.PORTAL_BASE_URL,
+        'payer': integration.endpoint,
+        'uuid': tariff.uuid,
+        'name': tariff.name
+    }
+    kassa_method = 'api/v1/subscription/renew/'
+    kassa_url = urljoin(settings.KASSA_BASE_URL, kassa_method)
+    headers = {'Auth': f'Token { settings.KASSA_AUTH_TOKEN }'}
+    try:
+        response = requests.post(kassa_url, data=data, headers=headers).json()
+    except JSONDecodeError:
+        extra = {
+            'data': data,
+            'headers': headers
+        }
+        report('Error: renew integration subscription kassa error',
+               level='error', extra=extra)
+    # если оплата прошла, придёт хук от кассы
+
+
+@shared_task
+def renew_all_integrations_subscription_task():
+    """
+    Ежедневный запуск, продление подписок
+    """
+    IntegrationSubscription.objects \
+        .filter(tariff__isnull=True) \
+        .update(auto_renewal=False)
+
+    subscriptions = IntegrationSubscription.objects \
+        .filter(auto_renewal=True) \
+        .exclude(subscription_end__gte=timezone.now())
+
+    for subscription in subscriptions:
+        renew_integration_subscription_task.delay(
+            integration_id=subscription.integration.id)
