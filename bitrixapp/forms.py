@@ -1,5 +1,7 @@
 from django import forms
 
+from bitrixapp.models import Tariff
+
 
 class BitrixEntrypointGETForm(forms.Form):
     DOMAIN = forms.CharField()
@@ -16,3 +18,7 @@ class BitrixEntrypointPOSTForm(forms.Form):
     status = forms.CharField()
     PLACEMENT = forms.CharField()
     PLACEMENT_OPTIONS = forms.JSONField(required=False)
+
+
+class TariffSelectForm(forms.Form):
+    tariff = forms.ModelChoiceField(queryset=Tariff.objects.all())

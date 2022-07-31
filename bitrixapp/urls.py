@@ -7,7 +7,7 @@ from .views import (BitrixEntrypointView, BitrixInstallView,
                     LoggedOAuth2CallbackView, Oauth2SimplifiedView,
                     ProviderCreateView, ProviderDeleteView, ProviderListView,
                     ProviderUpdateView, SubscriptionAddView,
-                    SubscriptionListView, WebhookSubscriptionSuccess,
+                    SubscriptionView, WebhookSubscriptionSuccess,
                     WebhookView)
 
 app_name = 'bitrixapp'
@@ -80,11 +80,11 @@ urlpatterns = [
          ListenSignalListView.as_view(), name='listen-signal-list'),
 
     path('subscription/',
-         SubscriptionListView.as_view(),
+         SubscriptionView.as_view(),
          name='subscription'),
     path('subscription-add/<uuid:tariff_uuid>/',
          SubscriptionAddView.as_view(),
-         name='subscription_add'),
+         name='subscription-add'),
     path('webhook/subscription/success/',
          WebhookSubscriptionSuccess.as_view(),
          name='webhook-subscription-success'),

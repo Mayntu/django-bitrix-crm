@@ -18,10 +18,12 @@
                 </div>
               </div>
               <div class="p-4 bg-light">
+                <p>{{ tariff.description|safe }}</p>
                 <ul class="list-unstyled">
-                {{ tariff.description|safe }}
-                <li class="py-2"><i class="fa fa-credit-card text-primary" data-fa-transform="shrink-2" aria-hidden="true"></i>
-                  {{ tariff.amount|floatformat }} руб. на {{ tariff.validity }} мес.</li>
+                  <li class="py-2">
+                    <i class="fa fa-credit-card text-primary" data-fa-transform="shrink-2" aria-hidden="true"></i>
+                    {{ tariff.amount|floatformat }} руб. на {{ tariff.validity }} мес.
+                  </li>
                 </ul>
               </div>
               {% if current_tariff.uuid == tariff.uuid and subscription.subscription_active %}
@@ -29,10 +31,11 @@
                   Активен
                 </button>
               {% else %}
-                <a class="btn btn-primary form-control"
-                  href="{% url 'bitrixapp:subscription_add' tariff_uuid=tariff.uuid %}"
-                  target="_blank">Оплатить
-                </a>
+                <form action="{% url 'bitrixapp:subscription-add' %}">
+                  {% csrf_token %}
+                  {# TODO лочить от повторного нажатия #}
+                  <button class="btn btn-primary form-control" type="submit" name="tariff" value="{{ tariff.id }}">Оплатить</button>
+                </form>
               {% endif %}
             </div>
           </div>
@@ -40,7 +43,7 @@
       </div>
       {% if current_tariff %}
         <p><b>{% trans 'Текущий тариф' %}: {{ current_tariff.name }}</b></p>
-        <p><b>{% trans 'Дата продления подписки' %}: {{ subscription.subscription_end|date:'j.m.Y'  }}</b></p>
+        <p><b>{% trans 'Дата продления подписки' %}: {{ subscription.subscription_end|date:'j.m.Y' }}</b></p>
       {% endif %}
       {% if last_payment_date_create %}
         <p><b>{% trans 'Статус последнего платежа' %}: {{ last_payment_date_create }} {{ last_payment_status }}</b></p>

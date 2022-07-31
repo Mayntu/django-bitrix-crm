@@ -5,7 +5,7 @@ from bitrixapp.models import Company, Contact, Deal, DealCategory, \
     Requisite, Status, Task, WebhookLock, WebhookLockOffline, BitrixUser, \
     Lead, LeadUserField, ListenSignal, CrmCategory, CrmType, CrmItem, \
     CrmItemField, TaskElapsedItem, CrmActivity, CrmQuote, CrmQuoteUserField, \
-    Tariff, IntegrationSettings
+    Tariff, IntegrationSubscription
 
 
 @admin.register(BitrixUser)
@@ -208,10 +208,11 @@ class ListenSignalAdmin(admin.ModelAdmin):
 
 
 @admin.register(Tariff)
-class ListenSignalAdmin(admin.ModelAdmin):
+class TariffAdmin(admin.ModelAdmin):
     search_fields = ['name']
 
 
-@admin.register(IntegrationSettings)
-class ListenSignalAdmin(admin.ModelAdmin):
-    search_fields = []
+@admin.register(IntegrationSubscription)
+class IntegrationSubscriptionAdmin(admin.ModelAdmin):
+    autocomplete_fields = ['integration', 'tariff']
+    search_fields = ['integration__endpoint', 'tariff__name']

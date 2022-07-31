@@ -137,19 +137,19 @@ def start_bizproc_task(integration_id: int, template_bx_id: int,
 def kassa_webhook_online_payment_task(endpoint: str, tariff_uuid: str,
                                       tariff_start: str):
     integration = Integration.objects.get(endpoint=endpoint)
-    tariff = Tariff.objects.get(uuid=tariff_uuid)
     subscription = integration.subscription
+    tariff = Tariff.objects.get(uuid=tariff_uuid)
+    tariff_start = dateparse.parse_datetime(tariff_start)
+    tariff_end = tariff_start + relativedelta(months=tariff.validity)
 
     subscription.tariff = tariff
-    subscription.renewal = True
-    subscription_start_datetime = dateparse.parse_datetime(tariff_start)
-    subscription.subscription_start = subscription_start_datetime
-    subscription.subscription_end =  \
-        subscription_start_datetime + relativedelta(months=tariff.validity)
+    subscription.auto_renewal = True
+    subscription.subscription_start = tariff_start
+    subscription.subscription_end = tariff_end
 
     update_fields = [
-        'tariff', 'renewal', 'subscription_start', 'subscription_end']
-
+        'tariff', 'auto_renewal', 'subscription_start', 'subscription_end'
+    ]
     subscription.save(update_fields=update_fields)
 
 
@@ -184,13 +184,14 @@ def renew_all_integrations_subscription_task():
     """
     Ежедневный запуск, продление подписок
     """
+    IntegrationSubscription.objects \
+        .filter(tariff__isnull=True) \
+        .update(auto_renewal=False)
+
     subscriptions = IntegrationSubscription.objects \
-        .filter(renewal=True, subscription_active=False)
+        .filter(auto_renewal=True) \
+        .exclude(subscription_end__gte=timezone.now())
 
     for subscription in subscriptions:
-        if not subscription.tariff:
-            subscription.renewal = False
-            subscription.save(update_fields=['subscription_renewal'])
-            continue
         renew_integration_subscription_task.delay(
             integration_id=subscription.integration.id)

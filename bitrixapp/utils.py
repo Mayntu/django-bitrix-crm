@@ -2,9 +2,7 @@ import functools
 from typing import Optional, Dict
 from urllib.parse import urlsplit, urlunsplit
 
-from django.conf import settings
 from django.core.cache import cache
-from django.core.signing import Signer
 from django.db.models import Model
 from django.http import HttpRequest, QueryDict
 from django.template.response import TemplateResponse

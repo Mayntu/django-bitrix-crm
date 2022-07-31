@@ -9,7 +9,6 @@ from django.core.serializers.json import DjangoJSONEncoder
 from django.db import models
 from django.db.models.enums import IntegerChoices
 from django.utils.timezone import localtime, now
-from django.utils.functional import cached_property
 
 from .choices import ActivityDirection, ActivityNotifyType, ActivityPriority, \
                      ActivityType, ActivityStatus, CrmContentType, OwnerType
@@ -944,22 +943,26 @@ class Tariff(models.Model):
         verbose_name='Срок действия тарифа в месяцах', default=1)
     amount = models.DecimalField(
         verbose_name='Стоимость тарифа в рублях', max_digits=32,
-        decimal_places=2, blank=True, null=True)
+        decimal_places=2)
+
+    class Meta:
+        verbose_name = 'Тариф'
+        verbose_name_plural = 'Тарифы'
 
     def __str__(self):
         return f'{self.name}'
 
 
 class IntegrationSubscription(models.Model):
+    integration = models.OneToOneField(
+        'oauth_client.Integration', on_delete=models.CASCADE,
+        related_name='subscription', verbose_name='Интеграция')
     tariff =  models.ForeignKey(
         'bitrixapp.Tariff', on_delete=models.SET_NULL,
         related_name='subscriptions', verbose_name='Тариф',
         blank=True, null=True)
-    integration = models.OneToOneField(
-        'oauth_client.Integration', on_delete=models.CASCADE,
-        related_name='subscription')
-    renewal = models.BooleanField(
-        'Продление подписки', default=False)
+    auto_renewal = models.BooleanField(
+        verbose_name='Автоматическо продление подписки', default=False)
     subscription_start = models.DateTimeField(
         verbose_name='Дата начала подписки на тариф',
         blank=True, null=True)
@@ -967,11 +970,13 @@ class IntegrationSubscription(models.Model):
         verbose_name='Дата окончания действия тарифа',
         blank=True, null=True)
 
-    def __str__(self) -> str:
-        return str(self.integration)
+    class Meta:
+        verbose_name = 'Подписка интеграции'
+        verbose_name_plural = 'Подписки интеграций'
 
-    @cached_property
+    def __str__(self) -> str:
+        return f'{self.integration} - {self.tariff}'
+
+    @property
     def subscription_active(self):
-        if self.subscription_end:
-            return now() < self.subscription_end
-        return False
+        return self.subscription_end and (self.subscription_end >= now())

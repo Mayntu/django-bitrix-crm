@@ -1,10 +1,8 @@
 from datetime import datetime, timedelta
-from json.decoder import JSONDecodeError
 from logging import getLogger
 from typing import Any, Dict
-from urllib.parse import urljoin, urlunsplit
+from urllib.parse import urlunsplit
 
-import requests
 from django import forms
 from django.conf import settings
 from django.contrib.auth import get_user_model, login, logout
@@ -15,17 +13,17 @@ from django.core.exceptions import (ImproperlyConfigured, PermissionDenied,
 from django.core.signing import Signer
 from django.db import transaction
 from django.http import (Http404, HttpRequest, HttpResponse,
-                         HttpResponseBadRequest, HttpResponseRedirect)
+                         HttpResponseBadRequest)
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.response import TemplateResponse
-from django.urls import reverse, reverse_lazy
+from django.urls import reverse_lazy
 from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.utils.functional import cached_property
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
 from django.views.generic import (CreateView, DeleteView, ListView,
-                                  TemplateView, UpdateView)
+                                  UpdateView, FormView)
 from oauth_client import views as oauth_client_views
 from oauth_client.models import Integration, Provider, UserToken
 from querystring_parser import parser
@@ -35,10 +33,12 @@ from rest_framework.views import APIView
 from rest_framework_tracking.mixins import LoggingMixin
 
 from bitrixapp.bitrix24 import Bitrix24
-from bitrixapp.forms import BitrixEntrypointGETForm, BitrixEntrypointPOSTForm
+from bitrixapp.forms import BitrixEntrypointGETForm, BitrixEntrypointPOSTForm, \
+    TariffSelectForm
 from bitrixapp.models import IntegrationSubscription, ListenSignal, Tariff
 from bitrixapp.services import (get_bizproc_templates,
-                                get_entity_id_from_webhook, is_admin)
+                                get_entity_id_from_webhook, is_admin,
+                                kassa_api_request)
 from bitrixapp.sync import get_syncronizer, sync_from_external_id
 from bitrixapp.tasks import (kassa_webhook_online_payment_task,
                              process_webhook_task, setup_integration_task)
@@ -132,7 +132,7 @@ class BaseEntrypointView(View):
             endpoint=endpoint, defaults={
                 'app_url': app_url, 'read_only': self.provider.read_only})
         self.request.session['integration_id'] = integration.id
-        subscription = IntegrationSettings.objects.get_or_create(
+        subscription, _ = IntegrationSubscription.objects.get_or_create(
             integration=integration)
         return integration
 
@@ -491,7 +491,7 @@ class SubscriptionMixin(AuthMixin):
         return self.user_is_admin
 
 
-class SubscriptionListView(SubscriptionMixin, ListView):
+class SubscriptionView(SubscriptionMixin, ListView):
     template_name = 'bitrixapp/subscription.html'
     model = Tariff
     ordering = 'id'
@@ -500,85 +500,64 @@ class SubscriptionListView(SubscriptionMixin, ListView):
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         subscription = self.integration.subscription
-        tariff = subscription.tariff
         ctx['subscription'] = subscription
-        ctx['current_tariff'] = tariff
-        if subscription.renewal:
-            # Пытаемся получить данные по последнему платежу из кассы
-            data = self.get_payment_data(tariff)
-            kassa_url = urljoin(settings.KASSA_BASE_URL, self.kassa_method)
-            headers = {'Auth': f'Token { settings.KASSA_AUTH_TOKEN }'}
-            try:
-                kassa_response = requests.post(
-                    kassa_url, data=data, headers=headers).json()
-                ctx['last_payment_date_create'] = kassa_response['date_create']
-                ctx['last_payment_status'] = kassa_response['status']
-            except:
-                extra = {
-                    'data': data,
-                    'headers': headers
-                }
-                msg = 'Ошибка получения статуса последнего платежа из кассы'
-                report(msg, extra=extra)
-        return ctx
+        ctx['current_tariff'] = subscription.tariff
+        ctx['last_payment_date_create'], ctx['last_payment_status'] = \
+            self.get_last_payment_status(subscription)
 
-    def get_payment_data(self, tariff):
-        return {
-            'receiver': settings.PORTAL_BASE_URL,
-            'payer': self.integration.endpoint,
-            'uuid': tariff.uuid,
-            'name': tariff.name
-        }
+    def get_last_payment_status(self, subscription):
+        """
+        Пытаемся получить данные по последнему платежу из кассы
+        """
+        if subscription.auto_renewal:  # FIXME почему только для автопродления?
+            data = {
+                'receiver': settings.PORTAL_BASE_URL,
+                'payer': self.integration.endpoint,
+                'uuid': subscription.tariff.uuid,
+                'name': subscription.tariff.name
+            }
+            response = kassa_api_request(self.kassa_method, data)
+            return response.get('date_create'), response.get('status')
+        return None, None
 
 
-class SubscriptionAddView(SubscriptionMixin, TemplateView):
+class SubscriptionAddView(SubscriptionMixin, FormView):
     """
     Получаем ссылку на оплату из кассы и перенаправляем юзера
     или показываем ошибку.
     """
     template_name = 'bitrixapp/subscription-error.html'
+    form_class = TariffSelectForm
     kassa_method = 'api/v1/subscription/create/'
     error_msg = 'Ошибка оплаты. Обратитесь к менеджеру.'
 
-    def get(self, request: HttpRequest, *args, **kwargs):
-        data = self.get_payment_data()
-        kassa_url = urljoin(settings.KASSA_BASE_URL, self.kassa_method)
-        headers = {'Auth': f'Token { settings.KASSA_AUTH_TOKEN }'}
-        try:
-            self.kassa_response = requests.post(
-                kassa_url, data=data, headers=headers).json()
-        except JSONDecodeError:
-            self.kassa_response = {}
-            extra = {
-                'data': data,
-                'headers': headers
-            }
-            report('Ошибка получения данных по платежу из кассы', extra=extra)
-        else:
-            if self.kassa_response.get('url'):
-                payment_url = self.kassa_response['url']
-                return redirect(payment_url)
-        return super().get(request, *args, **kwargs)
+    def form_valid(self, form):
+        tariff = form.cleaned_data['tariff']
+        data = {
+            'receiver': settings.PORTAL_BASE_URL,
+            'payer': self.integration.endpoint,
+            'app_url_payer': self.integration.app_url,
+            'full_name': self.bitrix_user.full_name,
+            'phone': (self.bitrix_user.personal_phone or
+                      self.bitrix_user.personal_mobile),
+            'email': self.bitrix_user.email,
+            'tariff_name': tariff.name,
+            'tariff_uuid': tariff.uuid,
+            'tariff_validity': tariff.validity,
+            'tariff_amount': tariff.amount
+        }
+        self.kassa_response = kassa_api_request(self.kassa_method, data)
+        if self.kassa_response.get('url'):
+            return redirect(self.kassa_response['url'])
+
+        # invalid - не опечатка, если редиректа не было, то показываем
+        # страницу с ошибкой
+        return super().form_invalid(form)
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         ctx['error'] = self.kassa_response.get('error', self.error_msg)
         return ctx
-
-    def get_payment_data(self):
-        chosen_tariff = get_object_or_404(
-            Tariff, uuid=self.kwargs['tariff_uuid'])
-        return {
-            'receiver':  settings.PORTAL_BASE_URL,
-            'payer': self.integration.endpoint,
-            'app_url_payer': self.integration.app_url,
-            'full_name': self.bitrix_user.full_name,
-            'email': self.bitrix_user.email,
-            'tariff_name': chosen_tariff.name,
-            'tariff_uuid': chosen_tariff.uuid,
-            'tariff_validity': chosen_tariff.validity,
-            'tariff_amount': chosen_tariff.amount
-        }
 
 
 class WebhookSubscriptionSuccess(APIView):
@@ -587,11 +566,12 @@ class WebhookSubscriptionSuccess(APIView):
     об успешном выполнении платежа.
     """
     http_method_names = ['post']
+    # TODO авторизация
 
     def post(self, request, *args, **kwargs):
         endpoint = request.POST.get('endpoint', False)
         tariff_uuid = request.POST.get('tariff_uuid', False)
-        tariff_start = request.POST.get('tariff_start', False)
+        tariff_start = request.POST.get('tariff_start', False)  # FIXME а если оплата будет раньше чем предыдущий тариф кончился? или наоборот позже, тогда продление не сработает следующее
 
         if not endpoint or not tariff_uuid or not tariff_start:
             msg = 'request data is missed'

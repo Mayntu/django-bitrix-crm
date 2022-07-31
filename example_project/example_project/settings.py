@@ -349,6 +349,9 @@ CSRF_USE_SESSIONS = True
 
 WEBHOOK_LOCK_TIMEOUT = 6
 
-PORTAL_BASE_URL = 'https://example.com/'
+# endpoint портала с установленной кассой, к сделкам которого будут
+# привязываться платежи по подпискам
+PORTAL_BASE_URL = 'example.bitrix24.ru'
+
 KASSA_BASE_URL = 'https://kassa.archeon.io/'
 KASSA_AUTH_TOKEN = 'test'
