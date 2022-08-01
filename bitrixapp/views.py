@@ -32,13 +32,13 @@ from rest_framework.throttling import SimpleRateThrottle
 from rest_framework.views import APIView
 from rest_framework_tracking.mixins import LoggingMixin
 
+import bitrixapp.services
 from bitrixapp.bitrix24 import Bitrix24
 from bitrixapp.forms import BitrixEntrypointGETForm, BitrixEntrypointPOSTForm, \
     TariffSelectForm
 from bitrixapp.models import IntegrationSubscription, ListenSignal, Tariff
 from bitrixapp.services import (get_bizproc_templates,
-                                get_entity_id_from_webhook, is_admin,
-                                kassa_api_request)
+                                get_entity_id_from_webhook, is_admin)
 from bitrixapp.sync import get_syncronizer, sync_from_external_id
 from bitrixapp.tasks import (kassa_webhook_online_payment_task,
                              process_webhook_task, setup_integration_task)
@@ -517,7 +517,8 @@ class SubscriptionView(SubscriptionMixin, ListView):
                 'uuid': subscription.tariff.uuid,
                 'name': subscription.tariff.name
             }
-            response = kassa_api_request(self.kassa_method, data)
+            response = bitrixapp.services.kassa_api_request(
+                self.kassa_method, data)
             return response.get('date_create'), response.get('status')
         return None, None
 
@@ -547,7 +548,8 @@ class SubscriptionAddView(SubscriptionMixin, FormView):
             'tariff_validity': tariff.validity,
             'tariff_amount': tariff.amount
         }
-        self.kassa_response = kassa_api_request(self.kassa_method, data)
+        self.kassa_response = bitrixapp.services.kassa_api_request(
+            self.kassa_method, data)
         if self.kassa_response.get('url'):
             return redirect(self.kassa_response['url'])
 
@@ -577,7 +579,7 @@ class WebhookSubscriptionSuccess(APIView):
         if not endpoint or not tariff_uuid or not tariff_start:
             msg = 'request data is missed'
             data = {'request_data': request.POST}
-            report(f'Error: {msg}', level='error', data=data)
+            report(f'Error: {msg}', level='error', extra=data)
             return HttpResponseBadRequest({'error': msg})
 
         transaction.on_commit(
