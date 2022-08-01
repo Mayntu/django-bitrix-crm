@@ -504,6 +504,7 @@ class SubscriptionView(SubscriptionMixin, ListView):
         ctx['current_tariff'] = subscription.tariff
         ctx['last_payment_date_create'], ctx['last_payment_status'] = \
             self.get_last_payment_status(subscription)
+        return ctx
 
     def get_last_payment_status(self, subscription):
         """
