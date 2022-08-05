@@ -8,6 +8,7 @@ from celery import shared_task
 from dateutil.relativedelta import relativedelta
 from django.conf import settings
 from django.db import transaction
+from django.db.models import Q
 from django.utils import dateparse, timezone
 from django.utils.module_loading import import_string
 from oauth_client.models import Integration
@@ -135,13 +136,21 @@ def start_bizproc_task(integration_id: int, template_bx_id: int,
 
 @shared_task
 def kassa_webhook_online_payment_task(endpoint: str, tariff_uuid: str):
+    """
+    При продлении подписки в течение действия тарифа,
+    увеличиваем subscription_end дату на кол-во месяцев validity
+    Если подписка просрочена, то subscription_start дата - это текущая дата,
+    а дата окочания рассчитывается как:
+    текущая дата увеличенная на кол-во месяцев validity
+    """
     integration = Integration.objects.get(endpoint=endpoint)
     subscription = integration.subscription
     tariff = Tariff.objects.get(uuid=tariff_uuid)
     tariff_validity = relativedelta(months=tariff.validity)
+
     # первая оплата или продление после окончания подписки
     if not subscription.subscription_start or \
-        subscription.subscription_end < timezone.now():
+        subscription.subscription_end.date() < timezone.now().date():
         subscription.subscription_start = timezone.now()
         subscription.subscription_end = \
             subscription.subscription_start + tariff_validity
@@ -187,14 +196,20 @@ def renew_integration_subscription_task(integration_id: int):
 def renew_all_integrations_subscription_task():
     """
     Ежедневный запуск, продление подписок
+    В выборку попадут подписки с днем окончания
+    равным текущей дате и подписки, просроченные на 1 день
     """
     IntegrationSubscription.objects \
         .filter(tariff__isnull=True) \
         .update(auto_renewal=False)
 
+    today = timezone.now().date()
+    day_before = today - relativedelta(days=1)
     subscriptions = IntegrationSubscription.objects \
-        .filter(auto_renewal=True) \
-        .exclude(subscription_end__gte=timezone.now())
+        .filter(
+            Q(subscription_end__date__gte=day_before) &
+            Q(subscription_end__date__lte=today),
+            auto_renewal=True)
 
     for subscription in subscriptions:
         renew_integration_subscription_task.delay(
