@@ -134,18 +134,22 @@ def start_bizproc_task(integration_id: int, template_bx_id: int,
 
 
 @shared_task
-def kassa_webhook_online_payment_task(endpoint: str, tariff_uuid: str,
-                                      tariff_start: str):
+def kassa_webhook_online_payment_task(endpoint: str, tariff_uuid: str):
     integration = Integration.objects.get(endpoint=endpoint)
     subscription = integration.subscription
     tariff = Tariff.objects.get(uuid=tariff_uuid)
-    tariff_start = dateparse.parse_datetime(tariff_start)
-    tariff_end = tariff_start + relativedelta(months=tariff.validity)
-
+    tariff_validity = relativedelta(months=tariff.validity)
+    # первая оплата или продление после окончания подписки
+    if not subscription.subscription_start or \
+        subscription.subscription_end < timezone.now():
+        subscription.subscription_start = timezone.now()
+        subscription.subscription_end = \
+            subscription.subscription_start + tariff_validity
+    # продление подписки в течение срока действия тарифа
+    else:
+        subscription.subscription_end += tariff_validity
     subscription.tariff = tariff
     subscription.auto_renewal = True
-    subscription.subscription_start = tariff_start
-    subscription.subscription_end = tariff_end
 
     update_fields = [
         'tariff', 'auto_renewal', 'subscription_start', 'subscription_end'

@@ -550,7 +550,7 @@ class SubscriptionAddView(SubscriptionMixin, FormView):
         }
         self.kassa_response = bitrixapp.services.kassa_api_request(
             self.kassa_method, data)
-        if self.kassa_response.get('url'):
+        if hasattr(self, 'kassa_response') and self.kassa_response.get('url'):
             return redirect(self.kassa_response['url'])
 
         # invalid - не опечатка, если редиректа не было, то показываем
@@ -574,16 +574,14 @@ class WebhookSubscriptionSuccess(APIView):
     def post(self, request, *args, **kwargs):
         endpoint = request.POST.get('endpoint', False)
         tariff_uuid = request.POST.get('tariff_uuid', False)
-        tariff_start = request.POST.get('tariff_start', False)  # FIXME а если оплата будет раньше чем предыдущий тариф кончился? или наоборот позже, тогда продление не сработает следующее
 
-        if not endpoint or not tariff_uuid or not tariff_start:
+        if not endpoint or not tariff_uuid:
             msg = 'request data is missed'
             data = {'request_data': request.POST}
             report(f'Error: {msg}', level='error', extra=data)
             return HttpResponseBadRequest({'error': msg})
 
         transaction.on_commit(
-            lambda: kassa_webhook_online_payment_task.delay(
-                endpoint, tariff_uuid, tariff_start))
+            lambda: kassa_webhook_online_payment_task(endpoint, tariff_uuid))
 
         return Response({'status': 'ok'})
