@@ -82,6 +82,6 @@ def cache_function_result(func, qualname=None, timeout=86400):
         key = '|'.join(key_items)
         print(key)
 
-        return cache.get_or_set(key, func(*args, **kwargs), timeout)
+        return cache.get_or_set(key, lambda: func(*args, **kwargs), timeout)
 
     return wrapper
