@@ -7,14 +7,17 @@ import requests
 from celery import shared_task
 from dateutil.relativedelta import relativedelta
 from django.conf import settings
+from django.contrib.sessions.models import Session
 from django.db import transaction
 from django.db.models import Q
 from django.utils import dateparse, timezone
 from django.utils.module_loading import import_string
 from oauth_client.models import Integration
+from rest_framework_tracking.models import APIRequestLog
 
 from bitrixapp.bitrix24 import get_api
-from bitrixapp.models import IntegrationSubscription, Tariff, WebhookLockOffline
+from bitrixapp.models import IntegrationSubscription, Tariff, \
+    WebhookLockOffline, Logging
 from bitrixapp.sync import (sync_from_integration, sync_from_webhook,
                             sync_offline_webhooks)
 from bitrixapp.utils import report
@@ -214,3 +217,15 @@ def renew_all_integrations_subscription_task():
     for subscription in subscriptions:
         renew_integration_subscription_task.delay(
             integration_id=subscription.integration.id)
+
+
+@shared_task
+def clean_logs(threshold=7):
+    """
+    Стирает логи и сессии старше threshold дней
+    """
+    threshold_datetime = timezone.now() - timedelta(days=threshold)
+
+    Logging.objects.filter(datetime__lt=threshold_datetime).delete()
+    APIRequestLog.objects.filter(requested_at__lt=threshold_datetime).delete()
+    Session.objects.filter(expire_date__lt=threshold_datetime).delete()
