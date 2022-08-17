@@ -550,7 +550,7 @@ class SubscriptionAddView(SubscriptionMixin, FormView):
         }
         self.kassa_response = bitrixapp.services.kassa_api_request(
             self.kassa_method, data)
-        if hasattr(self, 'kassa_response') and self.kassa_response.get('url'):
+        if 'url' in self.kassa_response:
             return redirect(self.kassa_response['url'])
 
         # invalid - не опечатка, если редиректа не было, то показываем
@@ -559,7 +559,8 @@ class SubscriptionAddView(SubscriptionMixin, FormView):
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        ctx['error'] = self.kassa_response.get('error', self.error_msg)
+        if hasattr(self, 'kassa_response'):
+            ctx['error'] = self.kassa_response.get('error', self.error_msg)
         return ctx
 
 
