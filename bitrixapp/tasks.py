@@ -8,6 +8,7 @@ from celery import shared_task
 from dateutil.relativedelta import relativedelta
 from django.conf import settings
 from django.contrib.sessions.models import Session
+from django.core.signing import dumps
 from django.db import transaction
 from django.db.models import Q
 from django.utils import dateparse, timezone
@@ -138,47 +139,21 @@ def start_bizproc_task(integration_id: int, template_bx_id: int,
 
 
 @shared_task
-def kassa_webhook_online_payment_task(endpoint: str, tariff_uuid: str):
-    """
-    При продлении подписки в течение действия тарифа,
-    увеличиваем subscription_end дату на кол-во месяцев validity
-    Если подписка просрочена, то subscription_start дата - это текущая дата,
-    а дата окочания рассчитывается как:
-    текущая дата увеличенная на кол-во месяцев validity
-    """
-    integration = Integration.objects.get(endpoint=endpoint)
-    subscription = integration.subscription
-    tariff = Tariff.objects.get(uuid=tariff_uuid)
-    tariff_validity = relativedelta(months=tariff.validity)
-
-    # первая оплата или продление после окончания подписки
-    if not subscription.subscription_start or \
-        subscription.subscription_end.date() < timezone.now().date():
-        subscription.subscription_start = timezone.now()
-        subscription.subscription_end = \
-            subscription.subscription_start + tariff_validity
-    # продление подписки в течение срока действия тарифа
-    else:
-        subscription.subscription_end += tariff_validity
-    subscription.tariff = tariff
-    subscription.auto_renewal = True
-
-    update_fields = [
-        'tariff', 'auto_renewal', 'subscription_start', 'subscription_end'
-    ]
-    subscription.save(update_fields=update_fields)
-
-
-@shared_task
 def renew_integration_subscription_task(integration_id: int):
     integration = Integration.objects.get(id=integration_id)
     subscription = integration.subscription
     tariff = subscription.tariff
+    # токен для WebhookSubscriptionSuccess
+    success_webhook_token = dumps({
+        'integration_endpoint': str(integration.endpoint),
+        'tariff_uuid': str(tariff.uuid),
+    })
     data = {
         'receiver': settings.PORTAL_BASE_URL,
         'payer': integration.endpoint,
         'uuid': tariff.uuid,
-        'name': tariff.name
+        'name': tariff.name,
+        'success_webhook_token': success_webhook_token,
     }
     kassa_method = 'api/v1/subscription/renew/'
     kassa_url = urljoin(settings.KASSA_BASE_URL, kassa_method)

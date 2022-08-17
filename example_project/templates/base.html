@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+{% load static cookieless_tags %}
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+  <title>{% block title %}{% endblock %}</title>
+
+  {% block external_css %}
+  {% endblock %}
+
+  {% block setup_css %}
+  {% endblock %}
+
+  {% block extra_css %}
+  {% endblock %}
+
+  {% block inline_css %}
+  {% endblock %}
+
+  {% block bx24_js %}
+  {% endblock %}
+</head>
+<body>
+
+{% if messages %}
+  <div>
+    {% for message in messages %}
+      <div class="{% if message.tags %}{{ message.tags }}{% endif %}">
+        {{ message }}
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<div class="container-fluid" data-layout="container">
+  <div class="content">
+    {% block content_wrapper %}
+      {% block content %}
+      {% endblock %}
+    {% endblock %}
+  </div>
+</div>
+
+{% block external_js %}
+{% endblock %}
+
+{% block setup_js %}
+  {% cookieless %}
+{% endblock %}
+
+{% block extra_js %}
+{% endblock %}
+
+{% block inline_js %}
+{% endblock %}
+
+</body>
+</html>

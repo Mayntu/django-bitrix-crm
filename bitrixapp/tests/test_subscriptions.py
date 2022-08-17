@@ -1,0 +1,144 @@
+from datetime import timedelta
+from unittest import mock
+
+from dateutil.relativedelta import relativedelta
+from django.contrib.auth import get_user_model
+from django.core.signing import dumps
+from django.test.testcases import TestCase
+from django.urls import reverse
+from django.utils import timezone
+from django.utils.timezone import localtime
+from django.views import View
+from oauth_client.models import Integration
+
+from bitrixapp.models import IntegrationSubscription, BitrixUser, Tariff
+from bitrixapp.views import SubscriptionView, SubscriptionAddView
+
+User = get_user_model()
+
+
+class TestSubscriptionsBitrixapp(TestCase):
+
+    def setUp(self) -> None:
+        super().setUp()
+
+        # интеграция для портала, на котором стоит приложение
+        # (необязательно сама касса)
+        self.integration = Integration.objects.create(endpoint='test')
+        # пустая подписка создаётся автоматически при установке
+        self.subscription = IntegrationSubscription.objects.create(
+            integration=self.integration)
+
+        self.bitrix_user = BitrixUser.objects.create(
+            integration=self.integration)
+
+        self.tariff1 = Tariff.objects.create(name='tariff1', amount=100)
+        self.tariff2 = Tariff.objects.create(name='tariff2', amount=200)
+
+        self.admin = User.objects.create_superuser(username='admin')
+        self.client.force_login(self.admin)
+
+    @mock.patch('bitrixapp.services.kassa_api_request')
+    def test_subscription_list(self, mock_kassa_api_request):
+        mock_kassa_api_request.side_effect = [{}]
+
+        # получение интеграции сделано через сессию, с тестами проблема
+        SubscriptionView.setup = View.setup
+        SubscriptionView.integration = self.integration
+        SubscriptionView.bitrix_user = self.bitrix_user
+
+        url = reverse('bitrixapp:subscription')
+
+        # подписка неактивна
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        self.assertQuerysetEqual(response.context['object_list'],
+                                 [self.tariff1, self.tariff2])
+        mock_kassa_api_request.assert_not_called()
+
+        # подписка активна
+        self.subscription.tariff = self.tariff1
+        yesterday = timezone.now() - timedelta(days=1)
+        tomorrow = timezone.now() - timedelta(days=1)
+        self.subscription.subscription_start = yesterday
+        self.subscription.subscription_end = tomorrow
+        self.subscription.save()
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        self.assertQuerysetEqual(response.context['object_list'],
+                                 [self.tariff1, self.tariff2])
+        mock_kassa_api_request.assert_not_called()
+
+        # подписка активна + автопродление
+        self.subscription.auto_renewal = True
+        self.subscription.save()
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        self.assertQuerysetEqual(response.context['object_list'],
+                                 [self.tariff1, self.tariff2])
+        mock_kassa_api_request.assert_called()
+
+    @mock.patch('bitrixapp.services.kassa_api_request')
+    def test_subscription_add(self, mock_kassa_api_request):
+        mock_kassa_api_request.side_effect = [
+            {'error': 'error'},
+            {'url': 'http://test'},
+        ]
+
+        # получение интеграции сделано через сессию, с тестами проблема
+        SubscriptionAddView.setup = View.setup
+        SubscriptionAddView.integration = self.integration
+        SubscriptionAddView.bitrix_user = self.bitrix_user
+
+        url = reverse('bitrixapp:subscription-add',
+                      kwargs={'tariff_uuid': str(self.tariff1.uuid)})
+
+        # вьюха обрабатывает только post
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['error'],
+                         SubscriptionAddView.error_msg)
+
+        # плохой ответ кассы
+        response = self.client.post(
+            url, data={'tariff': self.tariff1.id}, follow=False)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['error'], 'error')
+
+        # хороший ответ кассы
+        response = self.client.post(
+            url, data={'tariff': self.tariff1.id}, follow=False)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, 'http://test')
+
+    def test_webhook_subscription_success(self):
+        url = reverse('bitrixapp:webhook-subscription-success')
+
+        isub = self.integration.subscription
+        isub.refresh_from_db()
+        self.assertEqual(isub.tariff, None)
+        self.assertEqual(isub.auto_renewal, False)
+        self.assertEqual(isub.subscription_start, None)
+        self.assertEqual(isub.subscription_end, None)
+
+        data = {
+            'token': dumps({
+                'integration_endpoint': str(self.integration.endpoint),
+                'tariff_uuid': str(self.tariff1.uuid),
+            }),
+        }
+        response = self.client.post(url, data=data)
+        self.assertEqual(response.status_code, 200)
+
+        now = timezone.now()
+        isub.refresh_from_db()
+        self.assertEqual(isub.tariff, self.tariff1)
+        self.assertEqual(isub.auto_renewal, True)
+        self.assertEqual(
+            localtime(isub.subscription_start).date(),
+            localtime(now).date()
+        )
+        self.assertEqual(
+            localtime(isub.subscription_end).date(),
+            localtime(now + relativedelta(months=self.tariff1.validity)).date()
+        )
