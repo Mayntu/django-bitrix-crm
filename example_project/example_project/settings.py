@@ -9,7 +9,7 @@ https://docs.djangoproject.com/en/3.2/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/3.2/ref/settings/
 """
-
+import os
 from pathlib import Path
 from django.utils.translation import gettext_lazy as _
 from bitrixapp.config import BitrixappConfig, SyncConfig, PlacementConfig, \
@@ -352,7 +352,10 @@ WEBHOOK_LOCK_TIMEOUT = 6
 
 # endpoint портала с установленной кассой, к сделкам которого будут
 # привязываться платежи по подпискам
-PORTAL_BASE_URL = 'example.bitrix24.ru'
+SUBSCRIPTION_RECEIVER_ENDPOINT = \
+    os.environ.get('SUBSCRIPTION_RECEIVER_ENDPOINT', 'example.bitrix24.ru')
+
+APPLICATION_NAME = os.environ.get('APPLICATION_NAME', 'Приложение для Битрикс24')
 
 KASSA_BASE_URL = 'https://kassa.archeon.io/'
 KASSA_AUTH_TOKEN = 'test'

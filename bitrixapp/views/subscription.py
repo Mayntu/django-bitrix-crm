@@ -44,10 +44,10 @@ class SubscriptionView(SubscriptionMixin, ListView):
         """
         if subscription.auto_renewal:  # FIXME почему только для автопродления?
             data = {
-                'receiver': settings.PORTAL_BASE_URL,
-                'payer': self.integration.endpoint,
-                'uuid': subscription.tariff.uuid,
-                'name': subscription.tariff.name
+                'receiver_endpoint': settings.SUBSCRIPTION_RECEIVER_ENDPOINT,
+                'payer_endpoint': self.integration.endpoint,
+                'tariff_uuid': subscription.tariff.uuid,
+                'tariff_name': subscription.tariff.name
             }
             response = bitrixapp.services.kassa_api_request(
                 self.kassa_method, data)
@@ -73,17 +73,18 @@ class SubscriptionAddView(SubscriptionMixin, FormView):
             'tariff_uuid': str(tariff.uuid),
         })
         data = {
-            'receiver': settings.PORTAL_BASE_URL,
-            'payer': self.integration.endpoint,
-            'app_url_payer': self.integration.app_url,
-            'full_name': self.bitrix_user.full_name,
-            'phone': (self.bitrix_user.personal_phone or
-                      self.bitrix_user.personal_mobile),
-            'email': self.bitrix_user.email,
+            'receiver_endpoint': settings.SUBSCRIPTION_RECEIVER_ENDPOINT,
+            'application_name': settings.APPLICATION_NAME,
+            'payer_endpoint': self.integration.endpoint,
+            'payer_name': self.bitrix_user.full_name,
+            'payer_phone': self.bitrix_user.personal_phone or
+                           self.bitrix_user.personal_mobile,
+            'payer_email': self.bitrix_user.email,
             'tariff_name': tariff.name,
             'tariff_uuid': tariff.uuid,
             'tariff_validity': tariff.validity,
             'tariff_amount': tariff.amount,
+            'success_webhook_base_url': self.integration.app_url,
             'success_webhook_token': success_webhook_token,
         }
         self.kassa_response = bitrixapp.services.kassa_api_request(

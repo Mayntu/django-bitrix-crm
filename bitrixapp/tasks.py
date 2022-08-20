@@ -149,10 +149,10 @@ def renew_integration_subscription_task(integration_id: int):
         'tariff_uuid': str(tariff.uuid),
     })
     data = {
-        'receiver': settings.PORTAL_BASE_URL,
-        'payer': integration.endpoint,
-        'uuid': tariff.uuid,
-        'name': tariff.name,
+        'receiver_endpoint': settings.SUBSCRIPTION_RECEIVER_ENDPOINT,
+        'payer_endpoint': integration.endpoint,
+        'tariff_uuid': tariff.uuid,
+        'tariff_name': tariff.name,
         'success_webhook_token': success_webhook_token,
     }
     kassa_method = 'api/v1/subscription/renew/'
