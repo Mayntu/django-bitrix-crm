@@ -12,7 +12,7 @@ from django.views import View
 from oauth_client.models import Integration
 
 from bitrixapp.models import IntegrationSubscription, BitrixUser, Tariff
-from bitrixapp.views import SubscriptionView, SubscriptionAddView
+from bitrixapp.views.subscription import SubscriptionView, SubscriptionAddView
 
 User = get_user_model()
 

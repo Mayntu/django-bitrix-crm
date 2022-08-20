@@ -1,49 +1,34 @@
-from datetime import datetime, timedelta
+from datetime import timedelta, datetime
 from logging import getLogger
-from typing import Any, Dict
 from urllib.parse import urlunsplit
 
-from dateutil.relativedelta import relativedelta
-from django import forms
 from django.conf import settings
-from django.contrib.auth import get_user_model, login, logout
-from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.contrib.auth import logout, login, get_user_model
 from django.core.cache import cache
-from django.core.exceptions import (ImproperlyConfigured, PermissionDenied,
-                                    ValidationError)
-from django.core.signing import Signer, dumps, loads, BadSignature, \
-    SignatureExpired
+from django.core.exceptions import ValidationError, ImproperlyConfigured
+from django.core.signing import Signer
 from django.db import transaction
-from django.http import (Http404, HttpRequest, HttpResponse,
-                         HttpResponseBadRequest)
-from django.shortcuts import get_object_or_404, redirect, render
+from django.http import Http404, HttpRequest, HttpResponse
+from django.shortcuts import render, get_object_or_404, redirect
 from django.template.response import TemplateResponse
-from django.urls import reverse_lazy
 from django.utils import timezone
 from django.utils.decorators import method_decorator
-from django.utils.functional import cached_property
-from django.utils.timezone import localtime
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
-from django.views.generic import (CreateView, DeleteView, ListView,
-                                  UpdateView, FormView)
 from oauth_client import views as oauth_client_views
-from oauth_client.models import Integration, Provider, UserToken
+from oauth_client.models import Provider, Integration, UserToken
 from querystring_parser import parser
 from rest_framework.response import Response
 from rest_framework.throttling import SimpleRateThrottle
 from rest_framework.views import APIView
 from rest_framework_tracking.mixins import LoggingMixin
 
-import bitrixapp.services
 from bitrixapp.bitrix24 import Bitrix24
-from bitrixapp.forms import BitrixEntrypointGETForm, BitrixEntrypointPOSTForm, \
-    TariffSelectForm
-from bitrixapp.models import IntegrationSubscription, ListenSignal, Tariff
-from bitrixapp.services import (get_bizproc_templates,
-                                get_entity_id_from_webhook, is_admin)
-from bitrixapp.sync import get_syncronizer, sync_from_external_id
-from bitrixapp.tasks import process_webhook_task, setup_integration_task
+from bitrixapp.forms import BitrixEntrypointGETForm, BitrixEntrypointPOSTForm
+from bitrixapp.models import IntegrationSubscription
+from bitrixapp.services import get_entity_id_from_webhook
+from bitrixapp.sync import sync_from_external_id
+from bitrixapp.tasks import setup_integration_task, process_webhook_task
 from bitrixapp.utils import report
 
 logger = getLogger('integrations')
@@ -356,276 +341,3 @@ class WebhookView(LoggingMixin, APIView):
             priority=self.task_priority)
 
         return Response({'status': 'ok'})
-
-
-class ProviderFormMixin:
-    template_name = 'bitrixapp/provider_form.html'
-
-    def get_success_url(self) -> str:
-        return reverse_lazy('bitrixapp:provider-update',
-                            kwargs={'pk': self.object.id})
-
-
-class ProviderCreateView(ProviderFormMixin,
-                         oauth_client_views.ProviderCreateView):
-
-    def get_initial(self) -> Dict[str, Any]:
-        initial = super().get_initial()
-        initial['token_url'] = 'https://oauth.bitrix.info/oauth/token/'
-        return initial
-
-
-class ProviderUpdateView(ProviderFormMixin,
-                         oauth_client_views.ProviderUpdateView):
-    pass
-
-
-class ProviderDeleteView(oauth_client_views.ProviderDeleteView):
-    template_name = 'bitrixapp/provider_confirm_delete.html'
-    success_url = reverse_lazy('bitrixapp:provider-list')
-
-
-class ProviderListView(oauth_client_views.ProviderListView):
-    template_name = 'bitrixapp/provider_list.html'
-
-
-# TODO Распределить вьюхи по файлам
-class AuthMixin(LoginRequiredMixin, UserPassesTestMixin):
-
-    @cached_property
-    def user_is_admin(self):
-        if not hasattr(self, 'request'):
-            raise Exception('Must be used after setup()')
-
-        user_is_admin = is_admin(self.request.user, self.integration)
-        return user_is_admin
-
-    def setup(self, request, *args, **kwargs):
-        super().setup(request, *args, **kwargs)
-
-        if self.request.user.is_authenticated:
-            integration_id = self.request.session['integration_id']
-            self.integration = get_object_or_404(
-                Integration, id=integration_id)
-
-            bitrix_user_model = get_syncronizer('user').model
-            bitrix_user__bx_id = self.request.session['bitrix_user__bx_id']
-            self.bitrix_user = get_object_or_404(
-                bitrix_user_model, bx_id=bitrix_user__bx_id,
-                integration=self.integration, user=self.request.user)
-
-    def test_func(self):
-        return True
-
-
-class ListenSignalMixin(AuthMixin):
-    model = ListenSignal
-
-    def test_func(self):
-        return self.user_is_admin
-
-
-class ListenSignalFormMixin(ListenSignalMixin):
-    template_name = 'bitrixapp/listen_signal_form.html'
-    fields = ['signal_name', 'bizproc_template_id']
-    success_url = reverse_lazy('bitrixapp:listen-signal-list')
-
-    def get_form_class(self):
-        form_class = super().get_form_class()
-
-        signal_choices = [
-            (signal_config.name, signal_config.label)
-            for signal_config in settings.BITRIXAPP_CONFIG.signals]
-        form_class.base_fields['signal_name'] = forms.ChoiceField(
-            choices=signal_choices, label='Событие')
-
-        bizproc_choices = [
-            (raw_data['ID'], raw_data['NAME'])
-            for raw_data in get_bizproc_templates(self.integration)]
-        form_class.base_fields['bizproc_template_id'] = forms.ChoiceField(
-            choices=bizproc_choices, label='Бизнес-процесс')
-
-        return form_class
-
-    def form_valid(self, form) -> HttpResponse:
-        self.object = form.save(commit=False)
-        self.object.integration = self.integration
-        for bizproc_id, label \
-                in form.base_fields['bizproc_template_id'].choices:
-            if bizproc_id == self.object.bizproc_template_id:
-                self.object.bizproc_template_label = label
-        self.object.save()
-        return super().form_valid(form)
-
-
-class ListenSignalCreateView(ListenSignalFormMixin, CreateView):
-    pass
-
-
-class ListenSignalUpdateView(ListenSignalFormMixin, UpdateView):
-
-    def get_queryset(self):
-        return super().get_queryset().filter(integration=self.integration)
-
-
-class ListenSignalDeleteView(ListenSignalMixin, DeleteView):
-    template_name = 'bitrixapp/listen_signal_delete.html'
-    success_url = reverse_lazy('bitrixapp:listen-signal-list')
-
-    def get_object(self, queryset=None):
-        obj = super().get_object(queryset)
-        if obj.integration != self.integration:
-            raise PermissionDenied()
-
-
-class ListenSignalListView(ListenSignalMixin, ListView):
-    template_name = 'bitrixapp/listen_signal_list.html'
-
-    def get_queryset(self):
-        self.qs = super().get_queryset() \
-            .filter(integration=self.integration)
-        return self.qs
-
-
-class SubscriptionMixin(AuthMixin):
-
-    def test_func(self):
-        return self.user_is_admin
-
-
-class SubscriptionView(SubscriptionMixin, ListView):
-    template_name = 'bitrixapp/subscription.html'
-    model = Tariff
-    ordering = 'id'
-    kassa_method = 'api/v1/subscription/status/'
-
-    def get_context_data(self, **kwargs):
-        ctx = super().get_context_data(**kwargs)
-        subscription = self.integration.subscription
-        ctx['subscription'] = subscription
-        ctx['current_tariff'] = subscription.tariff
-        ctx['last_payment_date_create'], ctx['last_payment_status'] = \
-            self.get_last_payment_status(subscription)
-        return ctx
-
-    def get_last_payment_status(self, subscription):
-        """
-        Пытаемся получить данные по последнему платежу из кассы
-        """
-        if subscription.auto_renewal:  # FIXME почему только для автопродления?
-            data = {
-                'receiver': settings.PORTAL_BASE_URL,
-                'payer': self.integration.endpoint,
-                'uuid': subscription.tariff.uuid,
-                'name': subscription.tariff.name
-            }
-            response = bitrixapp.services.kassa_api_request(
-                self.kassa_method, data)
-            return response.get('date_create'), response.get('status')
-        return None, None
-
-
-class SubscriptionAddView(SubscriptionMixin, FormView):
-    """
-    Получаем ссылку на оплату из кассы и перенаправляем юзера
-    или показываем ошибку.
-    """
-    template_name = 'bitrixapp/subscription-error.html'
-    form_class = TariffSelectForm
-    kassa_method = 'api/v1/subscription/create/'
-    error_msg = 'Ошибка оплаты. Обратитесь к менеджеру.'
-
-    def form_valid(self, form):
-        tariff = form.cleaned_data['tariff']
-        # токен для WebhookSubscriptionSuccess
-        success_webhook_token = dumps({
-            'integration_endpoint': str(self.integration.endpoint),
-            'tariff_uuid': str(tariff.uuid),
-        })
-        data = {
-            'receiver': settings.PORTAL_BASE_URL,
-            'payer': self.integration.endpoint,
-            'app_url_payer': self.integration.app_url,
-            'full_name': self.bitrix_user.full_name,
-            'phone': (self.bitrix_user.personal_phone or
-                      self.bitrix_user.personal_mobile),
-            'email': self.bitrix_user.email,
-            'tariff_name': tariff.name,
-            'tariff_uuid': tariff.uuid,
-            'tariff_validity': tariff.validity,
-            'tariff_amount': tariff.amount,
-            'success_webhook_token': success_webhook_token,
-        }
-        self.kassa_response = bitrixapp.services.kassa_api_request(
-            self.kassa_method, data)
-        if 'url' in self.kassa_response:
-            return redirect(self.kassa_response['url'])
-
-        # invalid - не опечатка, если редиректа не было, то показываем
-        # страницу с ошибкой
-        return super().form_invalid(form)
-
-    def get_context_data(self, **kwargs):
-        ctx = super().get_context_data(**kwargs)
-        if hasattr(self, 'kassa_response') and 'error' in self.kassa_response:
-            ctx['error'] = self.kassa_response['error']
-        else:
-            ctx['error'] = self.error_msg
-        return ctx
-
-
-class WebhookSubscriptionSuccess(APIView):
-    """
-    Обработка хука от Финансов+(bitrix_kassa)
-    об успешном выполнении платежа.
-
-    При продлении подписки в течение действия тарифа,
-    увеличиваем subscription_end дату на кол-во месяцев validity
-    Если подписка просрочена, то subscription_start дата - это текущая дата,
-    а дата окочания рассчитывается как:
-    текущая дата увеличенная на кол-во месяцев validity
-    """
-    http_method_names = ['post']
-
-    def post(self, request, *args, **kwargs):
-        token = request.POST.get('token', '')
-        try:
-            # перехват токена маловероятен, но на всякий случай дополнительно
-            # ставлю таймаут в сутки от создания ссылки на платёж
-            # TODO по идее надо бы ещё уникальность контролировать (на случай
-            #  если касса повторит вебхук, хотя она не должна этого делать)
-            data = loads(token, max_age=86400)
-        except SignatureExpired:
-            report('Подозрительная активность: пришел просроченный платёж',
-                   level='warning', extra=loads(token))
-            return Response({'status': 'ok'})
-        except BadSignature:
-            return Response({'status': 'ok'})
-
-        with transaction.atomic():
-
-            integration = Integration.objects \
-                .get(endpoint=data['integration_endpoint'])
-            isub = IntegrationSubscription.objects \
-                .select_for_update() \
-                .get(integration=integration)
-
-            tariff = Tariff.objects.get(uuid=data['tariff_uuid'])
-            validity = relativedelta(months=tariff.validity)
-
-            now = timezone.now()
-
-            sub_is_new = \
-                not isub.subscription_start and not isub.subscription_end
-            sub_is_expired = \
-                localtime(isub.subscription_end).date() < localtime(now).date()
-            if sub_is_new or sub_is_expired:
-                isub.subscription_start = now
-                isub.subscription_end = now
-
-            isub.subscription_end += validity
-            isub.tariff = tariff
-            isub.auto_renewal = True
-            isub.save()
-
-            return Response({'status': 'ok'})
