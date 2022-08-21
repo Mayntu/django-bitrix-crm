@@ -34,15 +34,24 @@ class CookielessMiddleware(SessionMiddleware):
         if not settings.CSRF_USE_SESSIONS:
             raise ImproperlyConfigured('CSRF_USE_SESSIONS must be True')
 
+        # для api вьюх от кукилеса больше вреда чем пользы, возможна ошибка
+        # You cannot access body after reading from request's data stream
+        self.force_default = False
+        if hasattr(request, '_force_auth_user') or \
+                request.META.get('headers', {}).get('Authorization') or \
+                request.META.get('headers', {}).get('HTTP_AUTHORIZATION'):
+            self.force_default = True
+
         session_key = self.get_session_key(request)
         request.session = self.SessionStore(session_key)
 
     def get_session_key(self, request: HttpRequest) -> Optional[str]:
         cookie = settings.SESSION_COOKIE_NAME
-        session_key = request.COOKIES.get(cookie) or \
-                      request.META.get('HTTP_X_SESSIONID') or \
-                      request.POST.get(cookie) or \
-                      request.GET.get(cookie)
+        session_key = request.COOKIES.get(settings.SESSION_COOKIE_NAME)
+        if not session_key and not self.force_default:
+            session_key = request.META.get('HTTP_X_SESSIONID') or \
+                          request.GET.get(cookie) or \
+                          request.POST.get(cookie)
         return session_key
 
     def process_response(self, request, response):
@@ -54,7 +63,7 @@ class CookielessMiddleware(SessionMiddleware):
         """
         response = super().process_response(request, response)
 
-        if not request.COOKIES:
+        if not request.COOKIES and not self.force_default:
             response['X-SessionID'] = request.session.session_key
 
             session_params = {
