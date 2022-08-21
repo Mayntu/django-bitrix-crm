@@ -40,7 +40,16 @@ class TestSubscriptionsBitrixapp(TestCase):
 
     @mock.patch('bitrixapp.services.kassa_api_request')
     def test_subscription_list(self, mock_kassa_api_request):
-        mock_kassa_api_request.side_effect = [{}]
+        mock_kassa_api_request.side_effect = [
+            {
+                'date_create': None,
+                'status': None
+            },
+            {
+                'date_create': timezone.now().isoformat(),
+                'status': 'Оплата произведена'
+            },
+        ]
 
         # получение интеграции сделано через сессию, с тестами проблема
         SubscriptionView.setup = View.setup
@@ -69,7 +78,7 @@ class TestSubscriptionsBitrixapp(TestCase):
                                  [self.tariff1, self.tariff2])
         mock_kassa_api_request.assert_not_called()
 
-        # подписка активна + автопродление
+        # подписка активна + автопродление + платежи не найдены
         self.subscription.auto_renewal = True
         self.subscription.save()
         response = self.client.get(url)
@@ -77,6 +86,17 @@ class TestSubscriptionsBitrixapp(TestCase):
         self.assertQuerysetEqual(response.context['object_list'],
                                  [self.tariff1, self.tariff2])
         mock_kassa_api_request.assert_called()
+        mock_kassa_api_request.reset_mock()
+
+        # подписка активна + автопродление + платежи найдены
+        self.subscription.auto_renewal = True
+        self.subscription.save()
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        self.assertQuerysetEqual(response.context['object_list'],
+                                 [self.tariff1, self.tariff2])
+        mock_kassa_api_request.assert_called()
+        mock_kassa_api_request.reset_mock()
 
     @mock.patch('bitrixapp.services.kassa_api_request')
     def test_subscription_add(self, mock_kassa_api_request):

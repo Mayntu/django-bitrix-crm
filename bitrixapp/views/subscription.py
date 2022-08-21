@@ -46,8 +46,7 @@ class SubscriptionView(SubscriptionMixin, ListView):
             data = {
                 'receiver_endpoint': settings.SUBSCRIPTION_RECEIVER_ENDPOINT,
                 'payer_endpoint': self.integration.endpoint,
-                'tariff_uuid': subscription.tariff.uuid,
-                'tariff_name': subscription.tariff.name
+                'tariff_uuid': subscription.tariff.uuid
             }
             response = bitrixapp.services.kassa_api_request(
                 self.kassa_method, data)
