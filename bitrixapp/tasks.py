@@ -1,24 +1,21 @@
 from datetime import timedelta
-from json.decoder import JSONDecodeError
 from typing import Optional
-from urllib.parse import urljoin
 
-import requests
 from celery import shared_task
 from dateutil.relativedelta import relativedelta
 from django.conf import settings
 from django.contrib.sessions.models import Session
-from django.core.signing import dumps
 from django.db import transaction
 from django.db.models import Q
-from django.utils import dateparse, timezone
+from django.utils import timezone
 from django.utils.module_loading import import_string
 from oauth_client.models import Integration
 from rest_framework_tracking.models import APIRequestLog
 
+import bitrixapp.services
 from bitrixapp.bitrix24 import get_api
-from bitrixapp.models import IntegrationSubscription, Tariff, \
-    WebhookLockOffline, Logging
+from bitrixapp.models import IntegrationSubscription, WebhookLockOffline, \
+    Logging
 from bitrixapp.sync import (sync_from_integration, sync_from_webhook,
                             sync_offline_webhooks)
 from bitrixapp.utils import report
@@ -143,30 +140,13 @@ def renew_integration_subscription_task(integration_id: int):
     integration = Integration.objects.get(id=integration_id)
     subscription = integration.subscription
     tariff = subscription.tariff
-    # токен для WebhookSubscriptionSuccess
-    success_webhook_token = dumps({
-        'integration_endpoint': str(integration.endpoint),
-        'tariff_uuid': str(tariff.uuid),
-    })
+    kassa_method = 'api/v1/subscription/renew/'
     data = {
         'receiver_endpoint': settings.SUBSCRIPTION_RECEIVER_ENDPOINT,
         'payer_endpoint': integration.endpoint,
         'tariff_uuid': tariff.uuid,
-        'tariff_name': tariff.name,
-        'success_webhook_token': success_webhook_token,
     }
-    kassa_method = 'api/v1/subscription/renew/'
-    kassa_url = urljoin(settings.KASSA_BASE_URL, kassa_method)
-    headers = {'Auth': f'Token { settings.KASSA_AUTH_TOKEN }'}
-    try:
-        response = requests.post(kassa_url, data=data, headers=headers).json()
-    except JSONDecodeError:
-        extra = {
-            'data': data,
-            'headers': headers
-        }
-        report('Error: renew integration subscription kassa error',
-               level='error', extra=extra)
+    response = bitrixapp.services.kassa_api_request(kassa_method, data)
     # если оплата прошла, придёт хук от кассы
 
 

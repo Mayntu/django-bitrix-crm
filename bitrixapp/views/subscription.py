@@ -1,6 +1,6 @@
 from dateutil.relativedelta import relativedelta
 from django.conf import settings
-from django.core.signing import dumps, loads, SignatureExpired, BadSignature
+from django.core.signing import dumps, loads, BadSignature
 from django.db import transaction
 from django.shortcuts import redirect
 from django.utils import timezone
@@ -13,7 +13,6 @@ from rest_framework.views import APIView
 import bitrixapp.services
 from bitrixapp.forms import TariffSelectForm
 from bitrixapp.models import Tariff, IntegrationSubscription
-from bitrixapp.utils import report
 from bitrixapp.views.mixins import AuthMixin
 
 
@@ -120,15 +119,9 @@ class WebhookSubscriptionSuccess(APIView):
     def post(self, request, *args, **kwargs):
         token = request.POST.get('token', '')
         try:
-            # перехват токена маловероятен, но на всякий случай дополнительно
-            # ставлю таймаут в сутки от создания ссылки на платёж
             # TODO по идее надо бы ещё уникальность контролировать (на случай
             #  если касса повторит вебхук, хотя она не должна этого делать)
-            data = loads(token, max_age=86400)
-        except SignatureExpired:
-            report('Подозрительная активность: пришел просроченный платёж',
-                   level='warning', extra=loads(token))
-            return Response({'status': 'ok'})
+            data = loads(token)
         except BadSignature:
             return Response({'status': 'ok'})
 
