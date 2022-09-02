@@ -157,10 +157,6 @@ def renew_all_integrations_subscription_task():
     В выборку попадут подписки с днем окончания
     равным текущей дате и подписки, просроченные на 1 день
     """
-    IntegrationSubscription.objects \
-        .filter(tariff__isnull=True) \
-        .update(auto_renewal=False)
-
     today = timezone.now().date()
     day_before = today - relativedelta(days=1)
     subscriptions = IntegrationSubscription.objects \

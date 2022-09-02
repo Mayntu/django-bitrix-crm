@@ -944,6 +944,8 @@ class Tariff(models.Model):
     amount = models.DecimalField(
         verbose_name='Стоимость тарифа в рублях', max_digits=32,
         decimal_places=2)
+    scopes = models.JSONField(
+        verbose_name='Возможности', blank=True, default=dict)
 
     class Meta:
         verbose_name = 'Тариф'
@@ -958,9 +960,8 @@ class IntegrationSubscription(models.Model):
         'oauth_client.Integration', on_delete=models.CASCADE,
         related_name='subscription', verbose_name='Интеграция')
     tariff =  models.ForeignKey(
-        'bitrixapp.Tariff', on_delete=models.SET_NULL,
-        related_name='subscriptions', verbose_name='Тариф',
-        blank=True, null=True)
+        'bitrixapp.Tariff', on_delete=models.PROTECT,
+        related_name='subscriptions', verbose_name='Тариф')
     auto_renewal = models.BooleanField(
         verbose_name='Автоматическо продление подписки', default=False)
     subscription_start = models.DateTimeField(

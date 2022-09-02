@@ -1,7 +1,9 @@
 from datetime import timedelta, datetime
+from decimal import Decimal
 from logging import getLogger
 from urllib.parse import urlunsplit
 
+from dateutil.relativedelta import relativedelta
 from django.conf import settings
 from django.contrib.auth import logout, login, get_user_model
 from django.core.cache import cache
@@ -25,7 +27,7 @@ from rest_framework_tracking.mixins import LoggingMixin
 
 from bitrixapp.bitrix24 import Bitrix24
 from bitrixapp.forms import BitrixEntrypointGETForm, BitrixEntrypointPOSTForm
-from bitrixapp.models import IntegrationSubscription
+from bitrixapp.models import IntegrationSubscription, Tariff
 from bitrixapp.services import get_entity_id_from_webhook
 from bitrixapp.sync import sync_from_external_id
 from bitrixapp.tasks import setup_integration_task, process_webhook_task
@@ -119,8 +121,16 @@ class BaseEntrypointView(View):
             endpoint=endpoint, defaults={
                 'app_url': app_url, 'read_only': self.provider.read_only})
         self.request.session['integration_id'] = integration.id
+        tariff, _ = Tariff.objects.get_or_create(
+            amount=Decimal(0), scopes={},
+            defaults={'name': 'Базовый', 'validity': 1200})
+        now = timezone.now()
         subscription, _ = IntegrationSubscription.objects.get_or_create(
-            integration=integration)
+            integration=integration, defaults={
+                'tariff': tariff,
+                'subscription_start': now,
+                'subscription_end': now + relativedelta(months=tariff.validity)
+            })
         return integration
 
     def get_api(self) -> Bitrix24:

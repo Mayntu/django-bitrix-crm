@@ -25,9 +25,11 @@ class TestSubscriptionsBitrixapp(TestCase):
         # интеграция для портала, на котором стоит приложение
         # (необязательно сама касса)
         self.integration = Integration.objects.create(endpoint='test')
+        # базовый тариф создаётся автоматически в миграциях и при установке
+        self.tariff = Tariff.objects.get(name='Базовый')
         # пустая подписка создаётся автоматически при установке
         self.subscription = IntegrationSubscription.objects.create(
-            integration=self.integration)
+            integration=self.integration, tariff=self.tariff)
 
         self.bitrix_user = BitrixUser.objects.create(
             integration=self.integration)
@@ -62,7 +64,7 @@ class TestSubscriptionsBitrixapp(TestCase):
         response = self.client.get(url)
         self.assertEqual(response.status_code, 200)
         self.assertQuerysetEqual(response.context['object_list'],
-                                 [self.tariff1, self.tariff2])
+                                 [self.tariff, self.tariff1, self.tariff2])
         mock_kassa_api_request.assert_not_called()
 
         # подписка активна
@@ -75,7 +77,7 @@ class TestSubscriptionsBitrixapp(TestCase):
         response = self.client.get(url)
         self.assertEqual(response.status_code, 200)
         self.assertQuerysetEqual(response.context['object_list'],
-                                 [self.tariff1, self.tariff2])
+                                 [self.tariff, self.tariff1, self.tariff2])
         mock_kassa_api_request.assert_not_called()
 
         # подписка активна + автопродление + платежи не найдены
@@ -84,7 +86,7 @@ class TestSubscriptionsBitrixapp(TestCase):
         response = self.client.get(url)
         self.assertEqual(response.status_code, 200)
         self.assertQuerysetEqual(response.context['object_list'],
-                                 [self.tariff1, self.tariff2])
+                                 [self.tariff, self.tariff1, self.tariff2])
         mock_kassa_api_request.assert_called()
         mock_kassa_api_request.reset_mock()
 
@@ -94,7 +96,7 @@ class TestSubscriptionsBitrixapp(TestCase):
         response = self.client.get(url)
         self.assertEqual(response.status_code, 200)
         self.assertQuerysetEqual(response.context['object_list'],
-                                 [self.tariff1, self.tariff2])
+                                 [self.tariff, self.tariff1, self.tariff2])
         mock_kassa_api_request.assert_called()
         mock_kassa_api_request.reset_mock()
 
@@ -136,7 +138,7 @@ class TestSubscriptionsBitrixapp(TestCase):
 
         isub = self.integration.subscription
         isub.refresh_from_db()
-        self.assertEqual(isub.tariff, None)
+        self.assertEqual(isub.tariff, self.tariff)
         self.assertEqual(isub.auto_renewal, False)
         self.assertEqual(isub.subscription_start, None)
         self.assertEqual(isub.subscription_end, None)
