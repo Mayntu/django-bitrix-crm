@@ -32,7 +32,7 @@ class Migration(migrations.Migration):
             name='IntegrationSubscription',
             fields=[
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('auto_renewal', models.BooleanField(default=False, verbose_name='Автоматическо продление подписки')),
+                ('auto_renewal', models.BooleanField(default=False, verbose_name='Автоматическое продление подписки')),
                 ('subscription_start', models.DateTimeField(blank=True, null=True, verbose_name='Дата начала подписки на тариф')),
                 ('subscription_end', models.DateTimeField(blank=True, null=True, verbose_name='Дата окончания действия тарифа')),
                 ('integration', models.OneToOneField(on_delete=django.db.models.deletion.CASCADE, related_name='subscription', to='oauth_client.integration', verbose_name='Интеграция')),

@@ -955,6 +955,8 @@ class Tariff(models.Model):
         return f'{self.name}'
 
 
+# TODO возможно стоит убрать blank=True, null=True из subscription_start и
+#  subscription_end т.к. тариф теперь обязателен
 class IntegrationSubscription(models.Model):
     integration = models.OneToOneField(
         'oauth_client.Integration', on_delete=models.CASCADE,
@@ -963,7 +965,7 @@ class IntegrationSubscription(models.Model):
         'bitrixapp.Tariff', on_delete=models.PROTECT,
         related_name='subscriptions', verbose_name='Тариф')
     auto_renewal = models.BooleanField(
-        verbose_name='Автоматическо продление подписки', default=False)
+        verbose_name='Автоматическое продление подписки', default=False)
     subscription_start = models.DateTimeField(
         verbose_name='Дата начала подписки на тариф',
         blank=True, null=True)

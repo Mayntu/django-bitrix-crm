@@ -1,0 +1,79 @@
+from typing import Optional
+
+from django.conf import settings
+from django.http import HttpRequest
+from django.utils.module_loading import import_string
+
+from bitrixapp.sync import get_syncronizer
+
+
+# Integration =================================================================
+
+
+def get_integration_from_request(request: HttpRequest) -> Optional['Integration']:
+    if hasattr(request, '_integration'):
+        return request._integration
+
+    func = import_string(settings.GET_INTEGRATION_FROM_REQUEST)
+    integration = func(request)
+    return integration
+
+
+def _get_integration_from_session(request: HttpRequest) -> Optional['Integration']:
+    """
+    Вариант по умолчанию для большей части приложений на сентябрь 2022
+    """
+    from oauth_client.models import Integration
+    try:
+        integration_id = request.session['integration_id']
+        return Integration.objects.get(id=integration_id)
+    except (KeyError, Integration.DoesNotExist):
+        return None
+
+
+def _get_integration_from_user(request: HttpRequest) -> Optional['Integration']:
+    """
+    Вариант для приложений, в которых bitrix_user привязан к user через o2o
+    (более простой и предпочтительный)
+    """
+    try:
+        return request.user.bitrix_user.integration
+    except AttributeError:
+        return None
+
+
+# BitrixUser ==================================================================
+
+
+def get_bitrix_user_form_request(request: HttpRequest) -> Optional['BitrixUser']:
+    if hasattr(request, '_bitrix_user'):
+        return request._bitrix_user
+
+    func = import_string(settings.GET_BITRIX_USER_FROM_REQUEST)
+    bitrix_user = func(request)
+    return bitrix_user
+
+
+def _get_bitrix_user_from_session(request: HttpRequest) -> Optional['BitrixUser']:
+    """
+    Вариант по умолчанию для большей части приложений на сентябрь 2022
+    """
+    # TODO подумать над необходимостью проверки соответствия Integration и User
+    BitrixUser = get_syncronizer('user').model
+    try:
+        bitrix_user_id = request.session['bitrix_user_id']
+        return BitrixUser.objects.get(id=bitrix_user_id)
+    except (KeyError, BitrixUser.DoesNotExist):
+        return None
+
+
+def _get_bitrix_user_from_user(request: HttpRequest) -> Optional['BitrixUser']:
+    """
+    Вариант для приложений, в которых bitrix_user привязан к user через o2o
+    (более простой и предпочтительный)
+    """
+    # TODO подумать над необходимостью проверки соответствия Integration
+    try:
+        return request.user.bitrix_user
+    except AttributeError:
+        return None

@@ -13,20 +13,17 @@ from rest_framework.views import APIView
 import bitrixapp.services
 from bitrixapp.forms import TariffSelectForm
 from bitrixapp.models import Tariff, IntegrationSubscription
-from bitrixapp.views.mixins import AuthMixin
+from bitrixapp.views import AuthMixinBase
 
 
-class SubscriptionMixin(AuthMixin):
-
-    def test_func(self):
-        return self.user_is_admin
-
-
-class SubscriptionView(SubscriptionMixin, ListView):
+class SubscriptionView(AuthMixinBase, ListView):
     template_name = 'bitrixapp/subscription.html'
     model = Tariff
     ordering = 'id'
     kassa_method = 'api/v1/subscription/status/'
+
+    def test_func(self):
+        return self.bitrix_user is not None
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
@@ -53,7 +50,7 @@ class SubscriptionView(SubscriptionMixin, ListView):
         return None, None
 
 
-class SubscriptionAddView(SubscriptionMixin, FormView):
+class SubscriptionAddView(AuthMixinBase, FormView):
     """
     Получаем ссылку на оплату из кассы и перенаправляем юзера
     или показываем ошибку.
@@ -62,6 +59,9 @@ class SubscriptionAddView(SubscriptionMixin, FormView):
     form_class = TariffSelectForm
     kassa_method = 'api/v1/subscription/create/'
     error_msg = 'Ошибка оплаты. Обратитесь к менеджеру.'
+
+    def test_func(self):
+        return self.user_is_admin
 
     def form_valid(self, form):
         tariff = form.cleaned_data['tariff']

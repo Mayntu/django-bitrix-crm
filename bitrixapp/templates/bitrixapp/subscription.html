@@ -3,6 +3,21 @@
 {% load static i18n %}
 
 {% block content %}
+  {% if check_result %}
+    <div class="alert alert-danger">
+      {% if check_result == SubscriptionCheckResult.EXPIRED %}
+        <p>К сожалению, срок вашей подписки истёк. Пожалуйста, оформите новую подписку на любой из представленных тарифов.</p>
+      {% elif check_result == SubscriptionCheckResult.LIMITED %}
+        {# TODO указывать что конкретно исчерпано #}
+        <p>К сожалению, лимит данной функциональности на вашем тарифе исчерпан. Пожалуйста, оформите подписку на тариф с большим лимитом.</p>
+      {% elif check_result == SubscriptionCheckResult.UNAVAILABLE %}
+        <p>К сожалению, ваш текущий тариф не поддерживает необходимую функциональность. Пожалуйста, оформите подписку на любой из представленных тарифов.</p>
+      {% endif %}
+      {% if not view.is_admin %}
+        <p>Внимание, оплата доступна только администратору портала.</p>
+      {% endif %}
+    </div>
+  {% endif %}
   <div class="card my-3">
     <div class="card-header d-flex flex-between-center">
       <h3 class="mb-0">Тарифы</h3>

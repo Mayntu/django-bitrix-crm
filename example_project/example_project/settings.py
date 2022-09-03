@@ -92,6 +92,9 @@ DATABASES = {
         'HOST': 'db',
         'PORT': '5432',
         'ATOMIC_REQUESTS': True,
+        'TEST': {
+            'MIGRATE': False,
+        }
     }
 }
 
@@ -346,6 +349,9 @@ BITRIXAPP_CONFIG = BitrixappConfig(
     ]
 )
 
+GET_INTEGRATION_FROM_REQUEST: str = 'bitrixapp.auth_utils._get_integration_from_session'
+GET_BITRIX_USER_FROM_REQUEST: str = 'bitrixapp.auth_utils._get_bitrix_user_from_session'
+
 CSRF_USE_SESSIONS = True
 
 WEBHOOK_LOCK_TIMEOUT = 6
@@ -359,3 +365,8 @@ APPLICATION_NAME = os.environ.get('APPLICATION_NAME', 'Приложение дл
 
 KASSA_BASE_URL = 'https://kassa.archeon.io/'
 KASSA_AUTH_TOKEN = 'test'
+
+try:
+    from .settings_local import *
+except ImportError as e:
+    pass

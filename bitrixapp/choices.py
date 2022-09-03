@@ -1,6 +1,13 @@
 from django.db.models import IntegerChoices
 
 
+class SubscriptionCheckResult(IntegerChoices):
+    ALLOWED = 100
+    EXPIRED = 200
+    LIMITED = 300
+    UNAVAILABLE = 400
+
+
 class ActivityDirection(IntegerChoices):
     INCOMING = 1, 'Входящее'
     OUTGOING = 2, 'Исходящее'

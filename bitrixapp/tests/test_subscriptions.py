@@ -1,18 +1,24 @@
 from datetime import timedelta
+from decimal import Decimal
 from unittest import mock
 
 from dateutil.relativedelta import relativedelta
 from django.contrib.auth import get_user_model
 from django.core.signing import dumps
+from django.http import HttpResponse
+from django.template.response import TemplateResponse
 from django.test.testcases import TestCase
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.timezone import localtime
 from django.views import View
+from django.test import RequestFactory
 from oauth_client.models import Integration
 
 from bitrixapp.models import IntegrationSubscription, BitrixUser, Tariff
+from bitrixapp.views.mixins import AuthMixinBase
 from bitrixapp.views.subscription import SubscriptionView, SubscriptionAddView
+from choices import SubscriptionCheckResult
 
 User = get_user_model()
 
@@ -26,7 +32,8 @@ class TestSubscriptionsBitrixapp(TestCase):
         # (необязательно сама касса)
         self.integration = Integration.objects.create(endpoint='test')
         # базовый тариф создаётся автоматически в миграциях и при установке
-        self.tariff = Tariff.objects.get(name='Базовый')
+        self.tariff, _ = Tariff.objects.get_or_create(
+            name='Базовый', defaults={'amount': Decimal(0)})
         # пустая подписка создаётся автоматически при установке
         self.subscription = IntegrationSubscription.objects.create(
             integration=self.integration, tariff=self.tariff)
@@ -53,8 +60,7 @@ class TestSubscriptionsBitrixapp(TestCase):
             },
         ]
 
-        # получение интеграции сделано через сессию, с тестами проблема
-        SubscriptionView.setup = View.setup
+        # TODO сделать получение через настройки
         SubscriptionView.integration = self.integration
         SubscriptionView.bitrix_user = self.bitrix_user
 
@@ -107,8 +113,7 @@ class TestSubscriptionsBitrixapp(TestCase):
             {'url': 'http://test'},
         ]
 
-        # получение интеграции сделано через сессию, с тестами проблема
-        SubscriptionAddView.setup = View.setup
+        # TODO сделать получение через настройки
         SubscriptionAddView.integration = self.integration
         SubscriptionAddView.bitrix_user = self.bitrix_user
 
@@ -164,3 +169,47 @@ class TestSubscriptionsBitrixapp(TestCase):
             localtime(isub.subscription_end).date(),
             localtime(now + relativedelta(months=self.tariff1.validity)).date()
         )
+
+    def test_integration_subscription_mixin(self):
+
+        class ExampleView1(AuthMixinBase, View):
+
+            def get(self, request, *args, **kwargs):
+                return HttpResponse('ok1')
+
+        class ExampleView2(AuthMixinBase, View):
+            scope = 'func'
+
+            def get(self, request, *args, **kwargs):
+                return HttpResponse('ok2')
+
+        factory = RequestFactory()
+
+        request = factory.get('/test')
+        request.user = self.admin
+
+        response = ExampleView1.as_view()(request)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.content, b'ok1')
+
+        response = ExampleView2.as_view()(request)
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(isinstance(response, TemplateResponse))
+        self.assertEqual(response.context_data['check_result'],
+                         SubscriptionCheckResult.EXPIRED)
+
+        self.subscription.subscription_end = timezone.now() + timedelta(days=1)
+        self.subscription.save()
+
+        response = ExampleView2.as_view()(request)
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(isinstance(response, TemplateResponse))
+        self.assertEqual(response.context_data['check_result'],
+                         SubscriptionCheckResult.UNAVAILABLE)
+
+        self.tariff.scopes['func'] = True
+        self.tariff.save()
+
+        response = ExampleView2.as_view()(request)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.content, b'ok2')
