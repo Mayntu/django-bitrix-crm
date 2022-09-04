@@ -183,6 +183,7 @@ class BaseEntrypointView(View):
         if not request.user.is_authenticated:
             login(request, user,
                   backend='django.contrib.auth.backends.ModelBackend')
+        request.session['bitrix_user_id'] = self.bitrix_user.id
         request.session['bitrix_user__bx_id'] = self.bitrix_user.bx_id
         return request
 
