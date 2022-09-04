@@ -7,17 +7,18 @@ from django.contrib.auth import get_user_model
 from django.core.signing import dumps
 from django.http import HttpResponse
 from django.template.response import TemplateResponse
+from django.test import RequestFactory
 from django.test.testcases import TestCase
+from django.test.utils import override_settings
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.timezone import localtime
 from django.views import View
-from django.test import RequestFactory
 from oauth_client.models import Integration
 
 from bitrixapp.models import IntegrationSubscription, BitrixUser, Tariff
 from bitrixapp.views.mixins import AuthMixinBase
-from bitrixapp.views.subscription import SubscriptionView, SubscriptionAddView
+from bitrixapp.views.subscription import SubscriptionAddView
 from choices import SubscriptionCheckResult
 
 User = get_user_model()
@@ -60,51 +61,54 @@ class TestSubscriptionsBitrixapp(TestCase):
             },
         ]
 
-        # TODO сделать получение через настройки
-        SubscriptionView.integration = self.integration
-        SubscriptionView.bitrix_user = self.bitrix_user
+        with override_settings(
+            GET_INTEGRATION_FROM_REQUEST='bitrixapp.auth_utils._get_integration_from_settings',
+            GET_BITRIX_USER_FROM_REQUEST='bitrixapp.auth_utils._get_bitrix_user_from_settings',
+            INTEGRATION_ID=self.integration.id,
+            BITRIX_USER_ID=self.bitrix_user.id,
+        ):
 
-        url = reverse('bitrixapp:subscription')
+            url = reverse('bitrixapp:subscription')
 
-        # подписка неактивна
-        response = self.client.get(url)
-        self.assertEqual(response.status_code, 200)
-        self.assertQuerysetEqual(response.context['object_list'],
-                                 [self.tariff, self.tariff1, self.tariff2])
-        mock_kassa_api_request.assert_not_called()
+            # подписка неактивна
+            response = self.client.get(url)
+            self.assertEqual(response.status_code, 200)
+            self.assertQuerysetEqual(response.context['object_list'],
+                                     [self.tariff, self.tariff1, self.tariff2])
+            mock_kassa_api_request.assert_not_called()
 
-        # подписка активна
-        self.subscription.tariff = self.tariff1
-        yesterday = timezone.now() - timedelta(days=1)
-        tomorrow = timezone.now() - timedelta(days=1)
-        self.subscription.subscription_start = yesterday
-        self.subscription.subscription_end = tomorrow
-        self.subscription.save()
-        response = self.client.get(url)
-        self.assertEqual(response.status_code, 200)
-        self.assertQuerysetEqual(response.context['object_list'],
-                                 [self.tariff, self.tariff1, self.tariff2])
-        mock_kassa_api_request.assert_not_called()
+            # подписка активна
+            self.subscription.tariff = self.tariff1
+            yesterday = timezone.now() - timedelta(days=1)
+            tomorrow = timezone.now() - timedelta(days=1)
+            self.subscription.subscription_start = yesterday
+            self.subscription.subscription_end = tomorrow
+            self.subscription.save()
+            response = self.client.get(url)
+            self.assertEqual(response.status_code, 200)
+            self.assertQuerysetEqual(response.context['object_list'],
+                                     [self.tariff, self.tariff1, self.tariff2])
+            mock_kassa_api_request.assert_not_called()
 
-        # подписка активна + автопродление + платежи не найдены
-        self.subscription.auto_renewal = True
-        self.subscription.save()
-        response = self.client.get(url)
-        self.assertEqual(response.status_code, 200)
-        self.assertQuerysetEqual(response.context['object_list'],
-                                 [self.tariff, self.tariff1, self.tariff2])
-        mock_kassa_api_request.assert_called()
-        mock_kassa_api_request.reset_mock()
+            # подписка активна + автопродление + платежи не найдены
+            self.subscription.auto_renewal = True
+            self.subscription.save()
+            response = self.client.get(url)
+            self.assertEqual(response.status_code, 200)
+            self.assertQuerysetEqual(response.context['object_list'],
+                                     [self.tariff, self.tariff1, self.tariff2])
+            mock_kassa_api_request.assert_called()
+            mock_kassa_api_request.reset_mock()
 
-        # подписка активна + автопродление + платежи найдены
-        self.subscription.auto_renewal = True
-        self.subscription.save()
-        response = self.client.get(url)
-        self.assertEqual(response.status_code, 200)
-        self.assertQuerysetEqual(response.context['object_list'],
-                                 [self.tariff, self.tariff1, self.tariff2])
-        mock_kassa_api_request.assert_called()
-        mock_kassa_api_request.reset_mock()
+            # подписка активна + автопродление + платежи найдены
+            self.subscription.auto_renewal = True
+            self.subscription.save()
+            response = self.client.get(url)
+            self.assertEqual(response.status_code, 200)
+            self.assertQuerysetEqual(response.context['object_list'],
+                                     [self.tariff, self.tariff1, self.tariff2])
+            mock_kassa_api_request.assert_called()
+            mock_kassa_api_request.reset_mock()
 
     @mock.patch('bitrixapp.services.kassa_api_request')
     def test_subscription_add(self, mock_kassa_api_request):
@@ -113,30 +117,33 @@ class TestSubscriptionsBitrixapp(TestCase):
             {'url': 'http://test'},
         ]
 
-        # TODO сделать получение через настройки
-        SubscriptionAddView.integration = self.integration
-        SubscriptionAddView.bitrix_user = self.bitrix_user
+        with override_settings(
+            GET_INTEGRATION_FROM_REQUEST='bitrixapp.auth_utils._get_integration_from_settings',
+            GET_BITRIX_USER_FROM_REQUEST='bitrixapp.auth_utils._get_bitrix_user_from_settings',
+            INTEGRATION_ID=self.integration.id,
+            BITRIX_USER_ID=self.bitrix_user.id,
+        ):
 
-        url = reverse('bitrixapp:subscription-add',
-                      kwargs={'tariff_uuid': str(self.tariff1.uuid)})
+            url = reverse('bitrixapp:subscription-add',
+                          kwargs={'tariff_uuid': str(self.tariff1.uuid)})
 
-        # вьюха обрабатывает только post
-        response = self.client.get(url)
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.context['error'],
-                         SubscriptionAddView.error_msg)
+            # вьюха обрабатывает только post
+            response = self.client.get(url)
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.context['error'],
+                             SubscriptionAddView.error_msg)
 
-        # плохой ответ кассы
-        response = self.client.post(
-            url, data={'tariff': self.tariff1.id}, follow=False)
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.context['error'], 'error')
+            # плохой ответ кассы
+            response = self.client.post(
+                url, data={'tariff': self.tariff1.id}, follow=False)
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.context['error'], 'error')
 
-        # хороший ответ кассы
-        response = self.client.post(
-            url, data={'tariff': self.tariff1.id}, follow=False)
-        self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.url, 'http://test')
+            # хороший ответ кассы
+            response = self.client.post(
+                url, data={'tariff': self.tariff1.id}, follow=False)
+            self.assertEqual(response.status_code, 302)
+            self.assertEqual(response.url, 'http://test')
 
     def test_webhook_subscription_success(self):
         url = reverse('bitrixapp:webhook-subscription-success')

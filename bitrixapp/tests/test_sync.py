@@ -2,15 +2,13 @@ import datetime
 from decimal import Decimal
 from unittest import mock
 
-import pytz
-from django.utils.timezone import get_current_timezone
-
-from bitrixapp.config import BitrixappConfig, SyncMapping, SyncConfig
 from django.contrib.auth import get_user_model
 from django.test import TransactionTestCase, override_settings
+from django.utils.timezone import get_current_timezone
 from oauth_client.models import Integration, Provider, UserToken
 from rest_framework import serializers
 
+from bitrixapp.config import BitrixappConfig, SyncMapping, SyncConfig
 from bitrixapp.models import Department, Diff, Contact, Company, Requisite
 from bitrixapp.sync.base import get_syncronizer
 from bitrixapp.sync.fields import BooleanField, MoneyField

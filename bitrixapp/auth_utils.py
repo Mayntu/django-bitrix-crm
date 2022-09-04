@@ -42,6 +42,14 @@ def _get_integration_from_user(request: HttpRequest) -> Optional['Integration']:
         return None
 
 
+def _get_integration_from_settings(request: HttpRequest) -> Optional['Integration']:
+    """
+    Для тестирования
+    """
+    from oauth_client.models import Integration
+    return Integration.objects.get(id=settings.INTEGRATION_ID)
+
+
 # BitrixUser ==================================================================
 
 
@@ -77,3 +85,11 @@ def _get_bitrix_user_from_user(request: HttpRequest) -> Optional['BitrixUser']:
         return request.user.bitrix_user
     except AttributeError:
         return None
+
+
+def _get_bitrix_user_from_settings(request: HttpRequest) -> Optional['Bitrix_user']:
+    """
+    Для тестирования
+    """
+    BitrixUser = get_syncronizer('user').model
+    return BitrixUser.objects.get(id=settings.BITRIX_USER_ID)
