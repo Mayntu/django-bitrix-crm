@@ -21,7 +21,7 @@ class IntegrationSubscriptionMixin(AccessMixin):
     вынесен в отдельный класс для обеспечения "послойной" проверки доступа:
     логин -> доступ по правам -> доступ по тарифу.
     """
-    scope: Optional[str] = None  # разрешает доступ на любом тарифе
+    tariff_scope: Optional[str] = None  # разрешает доступ на любом тарифе
 
     def dispatch(self, request, *args, **kwargs):
         check_result = self.check_subscription()
@@ -34,7 +34,7 @@ class IntegrationSubscriptionMixin(AccessMixin):
         Проверяет наличие указанной возможности в текущем тарифе, а также
         активность подписки
         """
-        if self.scope is None:
+        if self.tariff_scope is None:
             return SubscriptionCheckResult.ALLOWED
 
         subscription = self.integration.subscription
@@ -42,7 +42,7 @@ class IntegrationSubscriptionMixin(AccessMixin):
             return SubscriptionCheckResult.EXPIRED
 
         tariff = subscription.tariff
-        if self.scope not in tariff.scopes:
+        if self.tariff_scope not in tariff.scopes:
             return SubscriptionCheckResult.UNAVAILABLE
 
         # если тариф поддерживает функционал (не было выхода с UNAVAILABLE),
@@ -60,8 +60,8 @@ class IntegrationSubscriptionMixin(AccessMixin):
         функциональность. Проверка с подсчётом количества требует
         переопределения этого метода.
         """
-        if self.scope:
-            return Tariff.objects.filter(scopes__has_key=self.scope)
+        if self.tariff_scope:
+            return Tariff.objects.filter(scopes__has_key=self.tariff_scope)
         return Tariff.objects.all()
 
     def handle_subscription_error(self, check_result):

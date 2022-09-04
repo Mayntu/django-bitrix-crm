@@ -185,7 +185,7 @@ class TestSubscriptionsBitrixapp(TestCase):
                 return HttpResponse('ok1')
 
         class ExampleView2(AuthMixinBase, View):
-            scope = 'func'
+            tariff_scope = 'func'
 
             def get(self, request, *args, **kwargs):
                 return HttpResponse('ok2')
