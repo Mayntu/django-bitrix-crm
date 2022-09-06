@@ -7,10 +7,10 @@ from django.views.generic import CreateView, UpdateView, DeleteView, ListView
 
 from bitrixapp.models import ListenSignal
 from bitrixapp.services import get_bizproc_templates
-from bitrixapp.views.mixins import AuthMixin
+from bitrixapp.views.mixins import AuthMixinBase
 
 
-class ListenSignalMixin(AuthMixin):
+class ListenSignalMixin(AuthMixinBase):
     model = ListenSignal
 
     def test_func(self):
