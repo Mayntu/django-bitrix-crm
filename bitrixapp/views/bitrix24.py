@@ -122,8 +122,8 @@ class BaseEntrypointView(View):
                 'app_url': app_url, 'read_only': self.provider.read_only})
         self.request.session['integration_id'] = integration.id
         tariff, _ = Tariff.objects.get_or_create(
-            amount=Decimal(0), scopes={},
-            defaults={'name': 'Базовый', 'validity': 1200})
+            is_default=True, defaults={'name': 'Базовый', 'validity': 1200,
+                                       'amount': Decimal(0), 'scopes': {}})
         now = timezone.now()
         subscription, _ = IntegrationSubscription.objects.get_or_create(
             integration=integration, defaults={

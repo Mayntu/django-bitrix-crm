@@ -34,7 +34,8 @@ class TestSubscriptionsBitrixapp(TestCase):
         self.integration = Integration.objects.create(endpoint='test')
         # базовый тариф создаётся автоматически в миграциях и при установке
         self.tariff, _ = Tariff.objects.get_or_create(
-            name='Базовый', defaults={'amount': Decimal(0)})
+            is_default=True, defaults={'name': 'Базовый', 'validity': 1200,
+                                       'amount': Decimal(0), 'scopes': {}})
         # пустая подписка создаётся автоматически при установке
         self.subscription = IntegrationSubscription.objects.create(
             integration=self.integration, tariff=self.tariff)

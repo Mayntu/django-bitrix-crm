@@ -935,6 +935,10 @@ class ListenSignal(models.Model):
 class Tariff(models.Model):
     name = models.CharField(
         verbose_name='Название тарифа', max_length=255)
+    is_default = models.BooleanField(
+        verbose_name='По умолчанию для новых интеграций',
+        blank=True, null=True, default=None, unique=True,
+        choices=((True, 'Да'), (None, 'Нет')))
     uuid = models.UUIDField(
         verbose_name='UUID тарифа', editable=False, default=uuid4, unique=True)
     description = models.TextField(
