@@ -1,10 +1,15 @@
 from urllib.parse import urljoin
 
 import requests
+from dateutil.relativedelta import relativedelta
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.db import transaction
+from django.utils import timezone
+from django.utils.timezone import localtime
 from oauth_client.models import Integration
 
+from .models import IntegrationSubscription
 from .bitrix24 import Bitrix24, get_api, get_user_token
 from .utils import report
 
@@ -86,3 +91,23 @@ def kassa_api_request(path, data) -> dict:
         }
         report('Ошибка запроса в кассу', extra=extra)
         return {}
+
+
+@transaction.atomic
+def apply_tariff(integration, tariff):
+    isub = IntegrationSubscription.objects \
+        .select_for_update() \
+        .get(integration=integration)
+
+    now = timezone.now()
+    sub_is_new = not isub.subscription_start and not isub.subscription_end
+    sub_is_expired = localtime(isub.subscription_end).date() < localtime(now).date()
+    sub_tariff_is_different = isub.tariff != tariff
+    if sub_is_new or sub_is_expired or sub_tariff_is_different:
+        isub.subscription_start = now
+        isub.subscription_end = now
+
+    isub.subscription_end += relativedelta(months=tariff.validity)
+    isub.tariff = tariff
+    isub.auto_renewal = bool(tariff.amount)
+    isub.save()

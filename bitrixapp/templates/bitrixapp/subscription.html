@@ -37,7 +37,11 @@
                 <ul class="list-unstyled">
                   <li class="py-2">
                     <i class="fa fa-credit-card text-primary" data-fa-transform="shrink-2" aria-hidden="true"></i>
-                    {{ tariff.amount|floatformat }} руб. на {{ tariff.validity }} мес.
+                    {% if tariff.amount %}
+                      {{ tariff.amount|floatformat }} руб. на {{ tariff.validity }} мес.
+                    {% else %}
+                      Бесплатно
+                    {% endif %}
                   </li>
                 </ul>
               </div>
@@ -48,7 +52,13 @@
               {% else %}
                 <form method="post" action="{% url 'bitrixapp:subscription-add' tariff_uuid=tariff.uuid %}">
                   {% csrf_token %}
-                  <button class="btn btn-primary form-control" type="submit" name="tariff" value="{{ tariff.id }}">Оплатить</button>
+                  <button class="btn btn-primary form-control" type="submit" name="tariff" value="{{ tariff.id }}">
+                    {% if tariff.amount %}
+                      Оплатить
+                    {% else %}
+                      Активировать
+                    {% endif %}
+                  </button>
                 </form>
                 <script>
                   document.querySelector('form').addEventListener('submit', function (evt) {

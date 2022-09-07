@@ -1,10 +1,6 @@
-from dateutil.relativedelta import relativedelta
 from django.conf import settings
 from django.core.signing import dumps, loads, BadSignature
-from django.db import transaction
 from django.shortcuts import redirect
-from django.utils import timezone
-from django.utils.timezone import localtime
 from django.views.generic import ListView, FormView
 from oauth_client.models import Integration
 from rest_framework.response import Response
@@ -12,8 +8,9 @@ from rest_framework.views import APIView
 
 import bitrixapp.services
 from bitrixapp.forms import TariffSelectForm
-from bitrixapp.models import Tariff, IntegrationSubscription
+from bitrixapp.models import Tariff
 from bitrixapp.views import AuthMixinBase
+from bitrixapp.services import apply_tariff
 
 
 class SubscriptionView(AuthMixinBase, ListView):
@@ -38,11 +35,12 @@ class SubscriptionView(AuthMixinBase, ListView):
         """
         Пытаемся получить данные по последнему платежу из кассы
         """
-        if subscription.auto_renewal:  # FIXME почему только для автопродления?
+        tariff = subscription.tariff
+        if tariff.amount and subscription.auto_renewal:  # FIXME почему только для автопродления?
             data = {
                 'receiver_endpoint': settings.SUBSCRIPTION_RECEIVER_ENDPOINT,
                 'payer_endpoint': self.integration.endpoint,
-                'tariff_uuid': subscription.tariff.uuid
+                'tariff_uuid': tariff.uuid
             }
             response = bitrixapp.services.kassa_api_request(
                 self.kassa_method, data)
@@ -65,6 +63,11 @@ class SubscriptionAddView(AuthMixinBase, FormView):
 
     def form_valid(self, form):
         tariff = form.cleaned_data['tariff']
+        if not tariff.amount:
+            apply_tariff(self.integration, tariff)
+            # TODO убедиться, что index есть во всех проектах
+            return redirect(self.request.META.get('HTTP_REFERER', 'index'))
+
         # токен для WebhookSubscriptionSuccess
         success_webhook_token = dumps({
             'integration_endpoint': str(self.integration.endpoint),
@@ -125,30 +128,10 @@ class WebhookSubscriptionSuccess(APIView):
         except BadSignature:
             return Response({'status': 'ok'})
 
-        with transaction.atomic():
+        integration = Integration.objects \
+            .get(endpoint=data['integration_endpoint'])
+        tariff = Tariff.objects.get(uuid=data['tariff_uuid'])
 
-            integration = Integration.objects \
-                .get(endpoint=data['integration_endpoint'])
-            isub = IntegrationSubscription.objects \
-                .select_for_update() \
-                .get(integration=integration)
+        apply_tariff(integration, tariff)
 
-            tariff = Tariff.objects.get(uuid=data['tariff_uuid'])
-            validity = relativedelta(months=tariff.validity)
-
-            now = timezone.now()
-
-            sub_is_new = \
-                not isub.subscription_start and not isub.subscription_end
-            sub_is_expired = \
-                localtime(isub.subscription_end).date() < localtime(now).date()
-            if sub_is_new or sub_is_expired:
-                isub.subscription_start = now
-                isub.subscription_end = now
-
-            isub.subscription_end += validity
-            isub.tariff = tariff
-            isub.auto_renewal = True
-            isub.save()
-
-            return Response({'status': 'ok'})
+        return Response({'status': 'ok'})
