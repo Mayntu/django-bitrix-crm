@@ -16,7 +16,7 @@ from bitrixapp.services import apply_tariff
 class SubscriptionView(AuthMixinBase, ListView):
     template_name = 'bitrixapp/subscription.html'
     model = Tariff
-    ordering = 'id'
+    ordering = ['amount', 'id']
     kassa_method = 'api/v1/subscription/status/'
 
     def test_func(self):

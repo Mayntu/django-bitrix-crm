@@ -68,7 +68,7 @@ class IntegrationSubscriptionMixin(AccessMixin):
         return TemplateResponse(
             self.request, 'bitrixapp/subscription.html',
             {'view': self,
-             'object_list': self.get_allowed_tariffs(),
+             'object_list': self.get_allowed_tariffs().order_by('amount', 'id'),
              'current_tariff': self.integration.subscription.tariff,
              'check_result': check_result,
              'SubscriptionCheckResult': SubscriptionCheckResult})
