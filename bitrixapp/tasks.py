@@ -154,24 +154,23 @@ def renew_integration_subscription_task(integration_id: int):
 @shared_task
 def renew_all_integrations_subscription_task():
     """
-    Ежедневный запуск, продление подписок
-    В выборку попадут подписки с днем окончания
-    равным текущей дате и подписки, просроченные на 1 день
+    Ежедневный запуск, продление подписок и сброс тарифов для триала.
+    Выбираются все подписки с датой окончания в день запуска и ранее.
     """
     installed_integrations = Integration.objects.filter(is_installed=True)
     today = localtime(timezone.now()).date()
     subscriptions = IntegrationSubscription.objects \
-        .filter(integration__in=installed_integrations,
-                subscription_end__date__lte=today,
-                auto_renewal=True)
+        .filter(Q(auto_renewal=True) | Q(is_trial=True),
+                integration__in=installed_integrations,
+                subscription_end__date__lte=today)
 
     for subscription in subscriptions:
-        default_tariff = Tariff.objects.get_or_create(
-            is_default=True, defaults={'name': 'Базовый', 'validity': 1200,
-                                       'amount': Decimal(0), 'scopes': {}})
+        basic_tariff = Tariff.objects.get_or_create(
+            is_basic=True, defaults={'name': 'Базовый', 'validity': 1200,
+                                     'amount': Decimal(0), 'scopes': {}})
         if subscription.is_trial:
             bitrixapp.services.apply_tariff(
-                integration=subscription.integration, tariff=default_tariff)
+                integration=subscription.integration, tariff=basic_tariff)
         else:
             renew_integration_subscription_task.delay(
                 integration_id=subscription.integration.id)

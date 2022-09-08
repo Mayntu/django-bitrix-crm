@@ -33,12 +33,12 @@ class TestSubscriptionsBitrixapp(TestCase):
         # (необязательно сама касса)
         self.integration = Integration.objects.create(endpoint='test')
         # базовый тариф создаётся автоматически в миграциях и при установке
-        self.tariff, _ = Tariff.objects.get_or_create(
-            is_default=True, defaults={'name': 'Базовый', 'validity': 1200,
-                                       'amount': Decimal(0), 'scopes': {}})
+        self.basic_tariff, _ = Tariff.objects.get_or_create(
+            is_basic=True, defaults={'name': 'Базовый', 'validity': 1200,
+                                     'amount': Decimal(0), 'scopes': {}})
         # пустая подписка создаётся автоматически при установке
         self.subscription = IntegrationSubscription.objects.create(
-            integration=self.integration, tariff=self.tariff)
+            integration=self.integration, tariff=self.basic_tariff)
 
         self.bitrix_user = BitrixUser.objects.create(
             integration=self.integration)
@@ -68,18 +68,21 @@ class TestSubscriptionsBitrixapp(TestCase):
             INTEGRATION_ID=self.integration.id,
             BITRIX_USER_ID=self.bitrix_user.id,
         ):
+            self.basic_tariff.amount = 1
+            self.basic_tariff.save()
 
             url = reverse('bitrixapp:subscription')
 
             # подписка неактивна
             response = self.client.get(url)
             self.assertEqual(response.status_code, 200)
-            self.assertQuerysetEqual(response.context['object_list'],
-                                     [self.tariff, self.tariff1, self.tariff2])
+            self.assertQuerysetEqual(
+                response.context['object_list'],
+                [self.basic_tariff, self.tariff1, self.tariff2])
             mock_kassa_api_request.assert_not_called()
 
             # подписка активна
-            self.subscription.tariff = self.tariff1
+            self.subscription.basic_tariff = self.tariff1
             yesterday = timezone.now() - timedelta(days=1)
             tomorrow = timezone.now() - timedelta(days=1)
             self.subscription.subscription_start = yesterday
@@ -87,8 +90,9 @@ class TestSubscriptionsBitrixapp(TestCase):
             self.subscription.save()
             response = self.client.get(url)
             self.assertEqual(response.status_code, 200)
-            self.assertQuerysetEqual(response.context['object_list'],
-                                     [self.tariff, self.tariff1, self.tariff2])
+            self.assertQuerysetEqual(
+                response.context['object_list'],
+                [self.basic_tariff, self.tariff1, self.tariff2])
             mock_kassa_api_request.assert_not_called()
 
             # подписка активна + автопродление + платежи не найдены
@@ -96,8 +100,9 @@ class TestSubscriptionsBitrixapp(TestCase):
             self.subscription.save()
             response = self.client.get(url)
             self.assertEqual(response.status_code, 200)
-            self.assertQuerysetEqual(response.context['object_list'],
-                                     [self.tariff, self.tariff1, self.tariff2])
+            self.assertQuerysetEqual(
+                response.context['object_list'],
+                [self.basic_tariff, self.tariff1, self.tariff2])
             mock_kassa_api_request.assert_called()
             mock_kassa_api_request.reset_mock()
 
@@ -106,8 +111,9 @@ class TestSubscriptionsBitrixapp(TestCase):
             self.subscription.save()
             response = self.client.get(url)
             self.assertEqual(response.status_code, 200)
-            self.assertQuerysetEqual(response.context['object_list'],
-                                     [self.tariff, self.tariff1, self.tariff2])
+            self.assertQuerysetEqual(
+                response.context['object_list'],
+                [self.basic_tariff, self.tariff1, self.tariff2])
             mock_kassa_api_request.assert_called()
             mock_kassa_api_request.reset_mock()
 
@@ -151,7 +157,7 @@ class TestSubscriptionsBitrixapp(TestCase):
 
         isub = self.integration.subscription
         isub.refresh_from_db()
-        self.assertEqual(isub.tariff, self.tariff)
+        self.assertEqual(isub.tariff, self.basic_tariff)
         self.assertEqual(isub.auto_renewal, False)
         self.assertEqual(isub.subscription_start, None)
         self.assertEqual(isub.subscription_end, None)
@@ -215,8 +221,8 @@ class TestSubscriptionsBitrixapp(TestCase):
         self.assertEqual(response.context_data['check_result'],
                          SubscriptionCheckResult.UNAVAILABLE)
 
-        self.tariff.scopes['func'] = True
-        self.tariff.save()
+        self.basic_tariff.scopes['func'] = True
+        self.basic_tariff.save()
 
         response = ExampleView2.as_view()(request)
         self.assertEqual(response.status_code, 200)

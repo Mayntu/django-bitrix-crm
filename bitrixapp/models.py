@@ -935,8 +935,12 @@ class ListenSignal(models.Model):
 class Tariff(models.Model):
     name = models.CharField(
         verbose_name='Название тарифа', max_length=255)
-    is_default = models.BooleanField(
-        verbose_name='По умолчанию для новых интеграций',
+    is_basic = models.BooleanField(
+        verbose_name='Минимальный базовый тариф',
+        blank=True, null=True, default=None, unique=True,
+        choices=((True, 'Да'), (None, 'Нет')))
+    is_trial = models.BooleanField(
+        verbose_name='Триальный тариф',
         blank=True, null=True, default=None, unique=True,
         choices=((True, 'Да'), (None, 'Нет')))
     uuid = models.UUIDField(
@@ -988,4 +992,5 @@ class IntegrationSubscription(models.Model):
 
     @property
     def subscription_active(self):
-        return self.subscription_end and (self.subscription_end >= now())
+        end = self.subscription_end
+        return end and (localtime(end).date() >= localtime(now()).date())

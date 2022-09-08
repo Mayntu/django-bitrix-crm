@@ -210,7 +210,7 @@ class ListenSignalAdmin(admin.ModelAdmin):
 @admin.register(Tariff)
 class TariffAdmin(admin.ModelAdmin):
     search_fields = ['name']
-    list_display = ['__str__', 'is_default']
+    list_display = ['__str__', 'is_basic', 'is_trial', 'validity', 'amount']
 
 
 @admin.register(IntegrationSubscription)

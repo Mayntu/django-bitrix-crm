@@ -125,9 +125,11 @@ class BaseEntrypointView(View):
         return integration
 
     def ensure_subscription(self):
-        tariff, _ = Tariff.objects.get_or_create(
-            is_default=True, defaults={'name': 'Базовый', 'validity': 1200,
-                                       'amount': Decimal(0), 'scopes': {}})
+        tariff = Tariff.objects.filter(is_trial=True).first()
+        if tariff is None:
+            tariff, _ = Tariff.objects.get_or_create(
+                is_basic=True, defaults={'name': 'Базовый', 'validity': 1200,
+                                         'amount': Decimal(0), 'scopes': {}})
         now = timezone.now()
         subscription, _ = IntegrationSubscription.objects.get_or_create(
             integration=self.integration, defaults={
