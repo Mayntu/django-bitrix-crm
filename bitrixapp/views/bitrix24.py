@@ -133,6 +133,7 @@ class BaseEntrypointView(View):
         subscription, _ = IntegrationSubscription.objects.get_or_create(
             integration=self.integration, defaults={
                 'tariff': tariff,
+                'is_trial': tariff.is_trial,
                 'subscription_start': now,
                 'subscription_end': now + relativedelta(months=tariff.validity)
             })
