@@ -141,6 +141,7 @@ def renew_integration_subscription_task(integration_id: int):
     integration = Integration.objects.get(id=integration_id)
     subscription = integration.subscription
     tariff = subscription.tariff
+    # TODO подумать что делать в случае обновления цен
     kassa_method = 'api/v1/subscription/renew/'
     data = {
         'receiver_endpoint': settings.SUBSCRIPTION_RECEIVER_ENDPOINT,

@@ -132,6 +132,6 @@ class WebhookSubscriptionSuccess(APIView):
             .get(endpoint=data['integration_endpoint'])
         tariff = Tariff.objects.get(uuid=data['tariff_uuid'])
 
-        apply_tariff(integration, tariff)
+        apply_tariff(integration, tariff, auto_renewal=True)
 
         return Response({'status': 'ok'})
