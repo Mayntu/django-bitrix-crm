@@ -121,7 +121,6 @@ class BaseEntrypointView(View):
         integration, _ = Integration.objects.update_or_create(
             endpoint=endpoint, defaults={
                 'app_url': app_url, 'read_only': self.provider.read_only})
-        self.request.session['integration_id'] = integration.id
         return integration
 
     def ensure_subscription(self):
@@ -188,6 +187,7 @@ class BaseEntrypointView(View):
         if not request.user.is_authenticated:
             login(request, user,
                   backend='django.contrib.auth.backends.ModelBackend')
+        request.session['integration_id'] = self.integration.id
         request.session['bitrix_user_id'] = self.bitrix_user.id
         request.session['bitrix_user__bx_id'] = self.bitrix_user.bx_id
         return request
