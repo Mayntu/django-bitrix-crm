@@ -74,6 +74,7 @@ class BaseEntrypointView(View):
         # TODO отрефакторить всё, что ниже, должна быть удобная синхронизация
         #  информации по пользователю и прозрачное сохранение токена
         self.integration = self.get_integration()
+        self.ensure_subscription()
         self.api = self.get_api()
         user_id = self.api.call('user.current')['result']['ID']
         user = self.get_user(self.integration, user_id)
@@ -121,17 +122,19 @@ class BaseEntrypointView(View):
             endpoint=endpoint, defaults={
                 'app_url': app_url, 'read_only': self.provider.read_only})
         self.request.session['integration_id'] = integration.id
+        return integration
+
+    def ensure_subscription(self):
         tariff, _ = Tariff.objects.get_or_create(
             is_default=True, defaults={'name': 'Базовый', 'validity': 1200,
                                        'amount': Decimal(0), 'scopes': {}})
         now = timezone.now()
         subscription, _ = IntegrationSubscription.objects.get_or_create(
-            integration=integration, defaults={
+            integration=self.integration, defaults={
                 'tariff': tariff,
                 'subscription_start': now,
                 'subscription_end': now + relativedelta(months=tariff.validity)
             })
-        return integration
 
     def get_api(self) -> Bitrix24:
         access_token = self.request_data['AUTH_ID']

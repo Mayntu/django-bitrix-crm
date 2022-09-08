@@ -1,21 +1,22 @@
 from datetime import timedelta
+from decimal import Decimal
 from typing import Optional
 
 from celery import shared_task
-from dateutil.relativedelta import relativedelta
 from django.conf import settings
 from django.contrib.sessions.models import Session
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 from django.utils.module_loading import import_string
+from django.utils.timezone import localtime
 from oauth_client.models import Integration
 from rest_framework_tracking.models import APIRequestLog
 
 import bitrixapp.services
 from bitrixapp.bitrix24 import get_api
 from bitrixapp.models import IntegrationSubscription, WebhookLockOffline, \
-    Logging
+    Logging, Tariff
 from bitrixapp.sync import (sync_from_integration, sync_from_webhook,
                             sync_offline_webhooks)
 from bitrixapp.utils import report
@@ -157,17 +158,23 @@ def renew_all_integrations_subscription_task():
     В выборку попадут подписки с днем окончания
     равным текущей дате и подписки, просроченные на 1 день
     """
-    today = timezone.now().date()
-    day_before = today - relativedelta(days=1)
+    installed_integrations = Integration.objects.filter(is_installed=True)
+    today = localtime(timezone.now()).date()
     subscriptions = IntegrationSubscription.objects \
-        .filter(
-            Q(subscription_end__date__gte=day_before) &
-            Q(subscription_end__date__lte=today),
-            auto_renewal=True)
+        .filter(integration__in=installed_integrations,
+                subscription_end__date__lte=today,
+                auto_renewal=True)
 
     for subscription in subscriptions:
-        renew_integration_subscription_task.delay(
-            integration_id=subscription.integration.id)
+        default_tariff = Tariff.objects.get_or_create(
+            is_default=True, defaults={'name': 'Базовый', 'validity': 1200,
+                                       'amount': Decimal(0), 'scopes': {}})
+        if subscription.is_trial:
+            bitrixapp.services.apply_tariff(
+                integration=subscription.integration, tariff=default_tariff)
+        else:
+            renew_integration_subscription_task.delay(
+                integration_id=subscription.integration.id)
 
 
 @shared_task

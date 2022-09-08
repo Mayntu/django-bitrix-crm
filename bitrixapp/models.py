@@ -970,6 +970,8 @@ class IntegrationSubscription(models.Model):
         related_name='subscriptions', verbose_name='Тариф')
     auto_renewal = models.BooleanField(
         verbose_name='Автоматическое продление подписки', default=False)
+    is_trial = models.BooleanField(
+        verbose_name='Пробный период', default=False)
     subscription_start = models.DateTimeField(
         verbose_name='Дата начала подписки на тариф',
         blank=True, null=True)

@@ -216,4 +216,6 @@ class TariffAdmin(admin.ModelAdmin):
 @admin.register(IntegrationSubscription)
 class IntegrationSubscriptionAdmin(admin.ModelAdmin):
     autocomplete_fields = ['integration', 'tariff']
+    list_display = ['__str__', 'auto_renewal', 'is_trial',
+                    'subscription_start', 'subscription_end']
     search_fields = ['integration__endpoint', 'tariff__name']
