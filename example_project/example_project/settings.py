@@ -363,8 +363,8 @@ SUBSCRIPTION_RECEIVER_ENDPOINT = \
 
 APPLICATION_NAME = os.environ.get('APPLICATION_NAME', 'Приложение для Битрикс24')
 
-KASSA_BASE_URL = 'https://kassa.archeon.io/'
-KASSA_AUTH_TOKEN = 'test'
+KASSA_BASE_URL = os.environ.get('KASSA_BASE_URL', 'https://kassa.archeon.io/')
+KASSA_AUTH_TOKEN = os.environ.get('KASSA_AUTH_TOKEN', 'test')
 
 try:
     from .settings_local import *

@@ -1,3 +1,4 @@
+import functools
 from typing import Optional
 
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin, \
@@ -84,19 +85,17 @@ class AuthMixinBase(LoginRequiredMixin, UserPassesTestMixin,
     действующей подписке.
     """
 
-    @property
+    @functools.cached_property
     def integration(self) -> Optional[Integration]:
         return get_integration_from_request(self.request)
 
-    @property
+    @functools.cached_property
     def bitrix_user(self) -> Optional['BitrixUser']:
         return get_bitrix_user_form_request(self.request)
 
-    @property
+    @functools.cached_property
     def user_is_admin(self) -> bool:
-        if not hasattr(self, '_user_is_admin'):
-            self._user_is_admin = is_admin(self.request.user, self.integration)
-        return self._user_is_admin
+        return is_admin(self.request.user, self.integration)
 
     def test_func(self) -> bool:
         return self.user_is_admin
