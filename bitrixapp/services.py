@@ -77,7 +77,7 @@ def get_bizproc_templates(integration) -> list:
 
 def kassa_api_request(path, data) -> dict:
     url = urljoin(settings.KASSA_BASE_URL, path)
-    headers = {'Auth': f'Token {settings.KASSA_AUTH_TOKEN}'}
+    headers = {'Authorization': f'Token {settings.KASSA_AUTH_TOKEN}'}
 
     try:
         response = requests.post(url, data=data, headers=headers)
