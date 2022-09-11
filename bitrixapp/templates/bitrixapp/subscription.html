@@ -50,14 +50,18 @@
                   Активен
                 </button>
               {% elif tariff.amount %}
-                <button class="btn btn-primary payer-form-collapse" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-{{ tariff.id }}" aria-expanded="false" aria-controls="collapse-{{ tariff.id }}">
+                <button class="btn btn-primary payer-form-collapse w-100" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-{{ tariff.id }}" aria-expanded="false" aria-controls="collapse-{{ tariff.id }}">
                   Оплатить
                 </button>
                 <div class="collapse" id="collapse-{{ tariff.id }}">
-                  <p><b>Пожалуйста, проверьте платёжные данные</b> (необходимы для формирования чека)</p>
+                  <p class="px-4">
+                    <b>Пожалуйста, проверьте платёжные данные</b> (необходимы для формирования чека)
+                  </p>
                   <form method="post" action="{% url 'bitrixapp:subscription-add' tariff_uuid=tariff.uuid %}">
                     {% csrf_token %}
-                    {{ payer_form|crispy }}
+                    <div class="px-4">
+                      {{ payer_form|crispy }}
+                    </div>
                     <button class="btn btn-success w-100" type="submit">
                       Оплатить
                     </button>
@@ -77,7 +81,7 @@
       </div>
       <style>
         .payer-form-collapse[aria-expanded=true] {
-            visibility: hidden;
+            display: none;
         }
       </style>
       <script>
