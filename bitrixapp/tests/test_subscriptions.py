@@ -140,15 +140,29 @@ class TestSubscriptionsBitrixapp(TestCase):
             self.assertEqual(response.context['error'],
                              SubscriptionAddView.error_msg)
 
-            # плохой ответ кассы
+            # платёжная форма не заполнена
             response = self.client.post(
                 url, data={'tariff': self.tariff1.id}, follow=False)
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.context['error'],
+                             'Ошибка оплаты. Обратитесь к менеджеру.')
+
+            # плохой ответ кассы
+            data = {'tariff': self.tariff1.id,
+                    'payer_name': 'payer_name',
+                    'payer_phone': 'payer_phone',
+                    'payer_email': 'payer@ema.il',}
+            response = self.client.post(
+                url, data=data, follow=False)
             self.assertEqual(response.status_code, 200)
             self.assertEqual(response.context['error'], 'error')
 
             # хороший ответ кассы
-            response = self.client.post(
-                url, data={'tariff': self.tariff1.id}, follow=False)
+            data = {'tariff': self.tariff1.id,
+                    'payer_name': 'payer_name',
+                    'payer_phone': 'payer_phone',
+                    'payer_email': 'payer@ema.il',}
+            response = self.client.post(url, data=data, follow=False)
             self.assertEqual(response.status_code, 302)
             self.assertEqual(response.url, 'http://test')
 

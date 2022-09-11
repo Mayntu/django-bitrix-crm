@@ -1,13 +1,13 @@
 from django.conf import settings
 from django.core.signing import dumps, loads, BadSignature
-from django.shortcuts import redirect
+from django.shortcuts import redirect, get_object_or_404
 from django.views.generic import ListView, FormView
 from oauth_client.models import Integration
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 import bitrixapp.services
-from bitrixapp.forms import TariffSelectForm
+from bitrixapp.forms import TariffPayerForm
 from bitrixapp.models import Tariff
 from bitrixapp.views import AuthMixinBase
 from bitrixapp.services import apply_tariff
@@ -24,11 +24,21 @@ class SubscriptionView(AuthMixinBase, ListView):
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
+
         subscription = self.integration.subscription
         ctx['subscription'] = subscription
         ctx['current_tariff'] = subscription.tariff
         ctx['last_payment_date_create'], ctx['last_payment_status'] = \
             self.get_last_payment_status(subscription)
+
+        bu = self.bitrix_user
+        initial = {
+            'payer_name': bu.full_name,
+            'payer_phone': bu.personal_phone or bu.personal_mobile,
+            'payer_email': bu.email,
+        }
+        ctx['payer_form'] = TariffPayerForm(initial=initial)
+
         return ctx
 
     def get_last_payment_status(self, subscription):
@@ -54,37 +64,41 @@ class SubscriptionAddView(AuthMixinBase, FormView):
     или показываем ошибку.
     """
     template_name = 'bitrixapp/subscription-error.html'
-    form_class = TariffSelectForm
+    form_class = TariffPayerForm
     kassa_method = 'api/v1/subscription/create/'
     error_msg = 'Ошибка оплаты. Обратитесь к менеджеру.'
+
+    def dispatch(self, request, *args, **kwargs):
+        self.tariff = get_object_or_404(Tariff, uuid=self.kwargs['tariff_uuid'])
+        return super().dispatch(request, *args, **kwargs)
 
     def test_func(self):
         return self.user_is_admin
 
-    def form_valid(self, form):
-        tariff = form.cleaned_data['tariff']
-        if not tariff.amount:
-            apply_tariff(self.integration, tariff)
+    def post(self, request, *args, **kwargs):
+        if not self.tariff.amount:
+            apply_tariff(self.integration, self.tariff)
             # TODO убедиться, что index есть во всех проектах
             return redirect(self.request.META.get('HTTP_REFERER', 'index'))
+        return super().post(request, *args, **kwargs)
 
+    def form_valid(self, form):
         # токен для WebhookSubscriptionSuccess
         success_webhook_token = dumps({
             'integration_endpoint': str(self.integration.endpoint),
-            'tariff_uuid': str(tariff.uuid),
+            'tariff_uuid': str(self.tariff.uuid),
         })
         data = {
             'receiver_endpoint': settings.SUBSCRIPTION_RECEIVER_ENDPOINT,
             'application_name': settings.APPLICATION_NAME,
             'payer_endpoint': self.integration.endpoint,
-            'payer_name': self.bitrix_user.full_name,
-            'payer_phone': self.bitrix_user.personal_phone or
-                           self.bitrix_user.personal_mobile,
-            'payer_email': self.bitrix_user.email,
-            'tariff_name': tariff.name,
-            'tariff_uuid': tariff.uuid,
-            'tariff_validity': tariff.validity,
-            'tariff_amount': tariff.amount,
+            'payer_name': form.cleaned_data['payer_name'],
+            'payer_phone': form.cleaned_data['payer_phone'],
+            'payer_email': form.cleaned_data['payer_email'],
+            'tariff_name': self.tariff.name,
+            'tariff_uuid': self.tariff.uuid,
+            'tariff_validity': self.tariff.validity,
+            'tariff_amount': self.tariff.amount,
             'success_webhook_base_url': self.integration.app_url,
             'success_webhook_token': success_webhook_token,
         }

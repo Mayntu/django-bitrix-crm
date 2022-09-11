@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% load static i18n %}
+{% load static i18n crispy_forms_tags %}
 
 {% block content %}
   {% if check_result %}
@@ -49,27 +49,42 @@
                 <button class="btn btn-primary form-control" disabled="disabled">
                   Активен
                 </button>
+              {% elif tariff.amount %}
+                <button class="btn btn-primary payer-form-collapse" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-{{ tariff.id }}" aria-expanded="false" aria-controls="collapse-{{ tariff.id }}">
+                  Оплатить
+                </button>
+                <div class="collapse" id="collapse-{{ tariff.id }}">
+                  <p><b>Пожалуйста, проверьте платёжные данные</b> (необходимы для формирования чека)</p>
+                  <form method="post" action="{% url 'bitrixapp:subscription-add' tariff_uuid=tariff.uuid %}">
+                    {% csrf_token %}
+                    {{ payer_form|crispy }}
+                    <button class="btn btn-success w-100" type="submit">
+                      Оплатить
+                    </button>
+                  </form>
+                </div>
               {% else %}
                 <form method="post" action="{% url 'bitrixapp:subscription-add' tariff_uuid=tariff.uuid %}">
                   {% csrf_token %}
-                  <button class="btn btn-primary form-control" type="submit" name="tariff" value="{{ tariff.id }}">
-                    {% if tariff.amount %}
-                      Оплатить
-                    {% else %}
-                      Активировать
-                    {% endif %}
+                  <button class="btn btn-primary w-100" type="submit">
+                    Активировать
                   </button>
                 </form>
-                <script>
-                  document.querySelector('form').addEventListener('submit', function (evt) {
-                    document.querySelector('form [type="submit"]').disabled;
-                  })
-                </script>
               {% endif %}
             </div>
           </div>
         {% endfor %}
       </div>
+      <style>
+        .payer-form-collapse[aria-expanded=true] {
+            visibility: hidden;
+        }
+      </style>
+      <script>
+        document.querySelector('form').addEventListener('submit', function (evt) {
+          document.querySelector('form [type="submit"]').disabled;
+        })
+      </script>
       {% if current_tariff %}
         <p><b>{% trans 'Текущий тариф' %}: {{ current_tariff.name }}</b></p>
         <p><b>{% trans 'Дата продления подписки' %}: {{ subscription.subscription_end.date }}</b></p>

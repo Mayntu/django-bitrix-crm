@@ -20,5 +20,7 @@ class BitrixEntrypointPOSTForm(forms.Form):
     PLACEMENT_OPTIONS = forms.JSONField(required=False)
 
 
-class TariffSelectForm(forms.Form):
-    tariff = forms.ModelChoiceField(queryset=Tariff.objects.all())
+class TariffPayerForm(forms.Form):
+    payer_name = forms.CharField(label='ФИО')
+    payer_phone = forms.CharField(label='Телефон')
+    payer_email = forms.EmailField(label='Email')
