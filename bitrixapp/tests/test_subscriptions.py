@@ -16,10 +16,10 @@ from django.utils.timezone import localtime
 from django.views import View
 from oauth_client.models import Integration
 
+from bitrixapp.choices import SubscriptionCheckResult
 from bitrixapp.models import IntegrationSubscription, BitrixUser, Tariff
 from bitrixapp.views.mixins import AuthMixinBase
 from bitrixapp.views.subscription import SubscriptionAddView
-from choices import SubscriptionCheckResult
 
 User = get_user_model()
 

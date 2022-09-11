@@ -360,6 +360,10 @@ WEBHOOK_LOCK_TIMEOUT = 6
 # привязываться платежи по подпискам
 SUBSCRIPTION_RECEIVER_ENDPOINT = \
     os.environ.get('SUBSCRIPTION_RECEIVER_ENDPOINT', 'example.bitrix24.ru')
+# id воронки на портале с установленной кассой, в которую будут попадать
+# сделки по подпискам
+SUBSCRIPTION_RECEIVER_DEAL_CATEGORY = \
+    os.environ.get('SUBSCRIPTION_RECEIVER_DEAL_CATEGORY', '0')
 
 APPLICATION_NAME = os.environ.get('APPLICATION_NAME', 'Приложение для Битрикс24')
 

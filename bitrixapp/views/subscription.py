@@ -69,7 +69,8 @@ class SubscriptionAddView(AuthMixinBase, FormView):
     error_msg = 'Ошибка оплаты. Обратитесь к менеджеру.'
 
     def dispatch(self, request, *args, **kwargs):
-        self.tariff = get_object_or_404(Tariff, uuid=self.kwargs['tariff_uuid'])
+        self.tariff = get_object_or_404(
+            Tariff, uuid=self.kwargs['tariff_uuid'])
         return super().dispatch(request, *args, **kwargs)
 
     def test_func(self):
@@ -90,6 +91,7 @@ class SubscriptionAddView(AuthMixinBase, FormView):
         })
         data = {
             'receiver_endpoint': settings.SUBSCRIPTION_RECEIVER_ENDPOINT,
+            'receiver_deal_category': settings.SUBSCRIPTION_RECEIVER_DEAL_CATEGORY,
             'application_name': settings.APPLICATION_NAME,
             'payer_endpoint': self.integration.endpoint,
             'payer_name': form.cleaned_data['payer_name'],
