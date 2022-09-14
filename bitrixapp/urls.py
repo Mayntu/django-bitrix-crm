@@ -8,7 +8,7 @@ from .views import (BitrixEntrypointView, BitrixInstallView,
                     ProviderCreateView, ProviderDeleteView, ProviderListView,
                     ProviderUpdateView, SubscriptionAddView,
                     SubscriptionView, WebhookSubscriptionSuccess,
-                    WebhookView)
+                    WebhookView, SubscriptionDisableView)
 
 app_name = 'bitrixapp'
 urlpatterns = [
@@ -85,6 +85,9 @@ urlpatterns = [
     path('subscription-add/<uuid:tariff_uuid>/',
          SubscriptionAddView.as_view(),
          name='subscription-add'),
+    path('subscription/disable/',
+         SubscriptionDisableView.as_view(),
+         name='subscription-disable'),
     path('webhook/subscription/success/',
          WebhookSubscriptionSuccess.as_view(),
          name='webhook-subscription-success'),

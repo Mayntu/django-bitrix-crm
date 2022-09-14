@@ -23,65 +23,77 @@
       <h3 class="mb-0">{% if check_result %}Подходящие тарифы{% else %}Тарифы{% endif %}</h3>
     </div>
     <div class="card-body bg-light">
-      <div class="row flex-center">
+      <div class="row g-4 mb-3">
         {% for tariff in object_list %}
-          <div class="col-12 col-lg-3 col-md-auto">
-            <div class="border rounded-3 overflow-hidden mb-3 mb-md-0">
-              <div class="d-flex flex-between-center p-4">
-                <div>
-                  <h2 class="fw-light fs-3 text-primary">{{ tariff.name }}</h2>
-                </div>
+          <div class="col-12 col-lg-6 col-xl-4 col-xxl-3">
+            <div class="d-flex flex-column h-100 border rounded-3 px-4">
+              <div class="py-4">
+                <h2 class="fw-light fs-3 text-primary">{{ tariff.name }}</h2>
               </div>
-              <div class="p-4 bg-light">
+              <div class="flex-grow-1">
                 <p>{{ tariff.description|safe }}</p>
+              </div>
+              <div class="py-4">
                 <ul class="list-unstyled">
                   <li class="py-2">
                     <i class="fa fa-credit-card text-primary" data-fa-transform="shrink-2" aria-hidden="true"></i>
                     {% if tariff.amount %}
                       {{ tariff.amount|floatformat }} руб. на {{ tariff.validity }} мес.
                     {% else %}
-                      Бесплатно на {{ tariff.validity }} мес.
+                      Бесплатно
                     {% endif %}
                   </li>
                 </ul>
-              </div>
-              {% if current_tariff.uuid == tariff.uuid and subscription.subscription_active %}
-                <button class="btn btn-primary form-control" disabled="disabled">
-                  Активен
-                </button>
-              {% elif tariff.amount %}
-                <button class="btn btn-primary payer-form-collapse w-100" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-{{ tariff.id }}" aria-expanded="false" aria-controls="collapse-{{ tariff.id }}">
-                  Оплатить
-                </button>
-                <div class="collapse" id="collapse-{{ tariff.id }}">
-                  <p class="px-4">
-                    <b>Пожалуйста, проверьте платёжные данные</b> (необходимы для формирования чека)
-                  </p>
+                {% if subscription.tariff.uuid == tariff.uuid and subscription.subscription_active %}
+                  <button class="btn btn-primary form-control" disabled="disabled">
+                    Активен
+                  </button>
+                {% elif tariff.amount %}
+                  <button class="btn btn-primary payer-form-collapse w-100" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-{{ tariff.id }}" aria-expanded="false" aria-controls="collapse-{{ tariff.id }}">
+                    Оплатить
+                  </button>
+                  <div class="collapse" id="collapse-{{ tariff.id }}">
+                    <p>
+                      <b>Пожалуйста, проверьте платёжные данные</b> (необходимы для формирования чека)
+                    </p>
+                    <form method="post" action="{% url 'bitrixapp:subscription-add' tariff_uuid=tariff.uuid %}">
+                      {% csrf_token %}
+                      {{ payer_form|crispy }}
+                      <button class="btn btn-success w-100" type="submit">
+                        Оплатить
+                      </button>
+                    </form>
+                  </div>
+                {% else %}
                   <form method="post" action="{% url 'bitrixapp:subscription-add' tariff_uuid=tariff.uuid %}">
                     {% csrf_token %}
-                    <div class="px-4">
-                      {{ payer_form|crispy }}
-                    </div>
-                    <button class="btn btn-success w-100" type="submit">
-                      Оплатить
+                    <button class="btn btn-primary w-100" type="submit">
+                      Активировать
                     </button>
                   </form>
-                </div>
-              {% else %}
-                <form method="post" action="{% url 'bitrixapp:subscription-add' tariff_uuid=tariff.uuid %}">
-                  {% csrf_token %}
-                  <button class="btn btn-primary w-100" type="submit">
-                    Активировать
-                  </button>
-                </form>
-              {% endif %}
+                {% endif %}
+              </div>
             </div>
           </div>
         {% endfor %}
       </div>
+      <p><b>{% trans 'Текущий тариф' %}: {{ subscription.tariff.name }}</b></p>
+      {% if subscription.auto_renewal %}
+        <p><b>{% trans 'Дата продления подписки' %}: {{ subscription.subscription_end.date }}</b></p>
+        <form action="{% url 'bitrixapp:subscription-disable' %}" method="post">
+          {% csrf_token %}
+          <button class="btn btn-danger btn-sm" type="submit">Отключение автоплатежа</button>
+        </form>
+      {% else %}
+        <p><b>{% trans 'Дата окончания подписки' %}: {{ subscription.subscription_end.date }}</b></p>
+      {% endif %}
+      {% if last_payment_date_create %}
+        <p><b>{% trans 'Статус последнего платежа' %}: {{ last_payment_date_create }} {{ last_payment_status }}</b></p>
+      {% endif %}
+      {% comment %} <p><b>{% trans 'Для изменения тарифа свяжитесь с нами по телефону +79163193828' %}</b></p> {% endcomment %}
       <style>
         .payer-form-collapse[aria-expanded=true] {
-            display: none;
+          display: none;
         }
       </style>
       <script>
@@ -89,14 +101,6 @@
           document.querySelector('form [type="submit"]').disabled;
         })
       </script>
-      {% if current_tariff %}
-        <p><b>{% trans 'Текущий тариф' %}: {{ current_tariff.name }}</b></p>
-        <p><b>{% trans 'Дата продления подписки' %}: {{ subscription.subscription_end.date }}</b></p>
-      {% endif %}
-      {% if last_payment_date_create %}
-        <p><b>{% trans 'Статус последнего платежа' %}: {{ last_payment_date_create }} {{ last_payment_status }}</b></p>
-      {% endif %}
-      {% comment %} <p><b>{% trans 'Для изменения тарифа свяжитесь с нами по телефону +79163193828' %}</b></p> {% endcomment %}
     </div>
   </div>
 {% endblock %}

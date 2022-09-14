@@ -1,6 +1,10 @@
+from pyexpat.errors import messages
+
 from django.conf import settings
+from django.contrib import messages
 from django.core.signing import dumps, loads, BadSignature
 from django.shortcuts import redirect, get_object_or_404
+from django.views import View
 from django.views.generic import ListView, FormView
 from oauth_client.models import Integration
 from rest_framework.response import Response
@@ -8,9 +12,9 @@ from rest_framework.views import APIView
 
 import bitrixapp.services
 from bitrixapp.forms import TariffPayerForm
-from bitrixapp.models import Tariff
-from bitrixapp.views import AuthMixinBase
+from bitrixapp.models import Tariff, IntegrationSubscription
 from bitrixapp.services import apply_tariff
+from bitrixapp.views import AuthMixinBase
 
 
 class SubscriptionView(AuthMixinBase, ListView):
@@ -27,7 +31,6 @@ class SubscriptionView(AuthMixinBase, ListView):
 
         subscription = self.integration.subscription
         ctx['subscription'] = subscription
-        ctx['current_tariff'] = subscription.tariff
         ctx['last_payment_date_create'], ctx['last_payment_status'] = \
             self.get_last_payment_status(subscription)
 
@@ -120,6 +123,22 @@ class SubscriptionAddView(AuthMixinBase, FormView):
         else:
             ctx['error'] = self.error_msg
         return ctx
+
+
+class SubscriptionDisableView(AuthMixinBase, View):
+    model = IntegrationSubscription
+
+    def test_func(self):
+        return self.user_is_admin
+
+    def post(self, request, *args, **kwargs):
+        isub = IntegrationSubscription.objects \
+            .select_for_update() \
+            .get(integration=self.integration)
+        isub.auto_renewal = False
+        isub.save(update_fields=['auto_renewal'])
+        messages.success(request, 'Автоматическое продление успешно отключено')
+        return redirect('bitrixapp:subscription')
 
 
 class WebhookSubscriptionSuccess(APIView):
