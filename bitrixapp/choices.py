@@ -1,4 +1,4 @@
-from django.db.models import IntegerChoices
+from django.db.models import IntegerChoices, TextChoices
 
 
 class SubscriptionCheckResult(IntegerChoices):
@@ -60,3 +60,8 @@ class OwnerType(IntegerChoices):
     OFFER = 7, 'Предложение'
     REQUISITES = 8, 'Реквизиты'
     SMART_INVOICE = 31, 'Новый Счет'
+
+
+class SMSProviders(TextChoices):
+    SMSC = 'smsc', 'SMSC'
+    SMSRU = 'smsru', 'SMSRU'

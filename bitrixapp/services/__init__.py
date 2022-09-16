@@ -9,9 +9,9 @@ from django.utils import timezone
 from django.utils.timezone import localtime
 from oauth_client.models import Integration
 
-from .models import IntegrationSubscription
-from .bitrix24 import Bitrix24, get_api, get_user_token
-from .utils import report
+from bitrixapp.models import IntegrationSubscription
+from bitrixapp.bitrix24 import Bitrix24, get_api, get_user_token
+from bitrixapp.utils import report
 
 User = get_user_model()
 
