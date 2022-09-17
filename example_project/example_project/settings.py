@@ -370,7 +370,16 @@ APPLICATION_NAME = os.environ.get('APPLICATION_NAME', 'Приложение дл
 KASSA_BASE_URL = os.environ.get('KASSA_BASE_URL', 'https://kassa.archeon.io/')
 KASSA_AUTH_TOKEN = os.environ.get('KASSA_AUTH_TOKEN', 'test')
 
+CELERY_TASK_ALWAYS_EAGER = True
+CELERY_TASK_EAGER_PROPAGATES = True
+
 try:
     from .settings_local import *
 except ImportError as e:
     pass
+
+if os.environ.get('PRODUCTION'):
+    DEBUG = False
+
+    CELERY_TASK_ALWAYS_EAGER = False
+    CELERY_TASK_EAGER_PROPAGATES = False

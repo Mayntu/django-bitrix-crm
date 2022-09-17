@@ -18,6 +18,7 @@ from oauth_client.models import Integration
 
 from bitrixapp.choices import SubscriptionCheckResult
 from bitrixapp.models import IntegrationSubscription, BitrixUser, Tariff
+from bitrixapp.tasks import renew_all_integrations_subscription_task
 from bitrixapp.views.mixins import AuthMixinBase
 from bitrixapp.views.subscription import SubscriptionAddView
 
@@ -165,6 +166,49 @@ class TestSubscriptionsBitrixapp(TestCase):
             response = self.client.post(url, data=data, follow=False)
             self.assertEqual(response.status_code, 302)
             self.assertEqual(response.url, 'http://test')
+
+    @mock.patch('bitrixapp.services.kassa_api_request')
+    def test_renew_all_integrations_subscription(self, mock_kassa_api_request):
+        mock_kassa_api_request.side_effect = [
+            {
+            },
+        ]
+
+        now = timezone.now()
+
+        integration_renew = Integration.objects.create(
+            endpoint='integration_renew',
+            install_start=now - timedelta(days=1, minutes=1),
+            install_finish=now - timedelta(days=1))
+        subscription_renew = IntegrationSubscription.objects.create(
+            integration=integration_renew,
+            tariff=self.tariff1, auto_renewal=True, subscription_end=now)
+
+        integration_trial = Integration.objects.create(
+            endpoint='integration_trial',
+            install_start=now - timedelta(days=1, minutes=1),
+            install_finish=now - timedelta(days=1))
+        subscription_trial = IntegrationSubscription.objects.create(
+            integration=integration_trial,
+            tariff=self.tariff2, is_trial=True, subscription_end=now)
+
+        renew_all_integrations_subscription_task()
+
+        # запрос на обновление ушел, ничего не изменилось, ждём вебхука
+        subscription_renew.refresh_from_db()
+        self.assertEqual(subscription_renew.tariff, self.tariff1)
+        self.assertEqual(subscription_renew.auto_renewal, True)
+        self.assertEqual(subscription_renew.subscription_end, now)
+
+        # тариф сменился на базовый, триал сбросился
+        subscription_trial.refresh_from_db()
+        self.assertEqual(subscription_trial.tariff, self.basic_tariff)
+        self.assertEqual(subscription_trial.is_trial, False)
+        # almost потому что дата сбрасывается при изменении тарифа
+        self.assertAlmostEqual(
+            subscription_trial.subscription_end,
+            now + relativedelta(months=self.basic_tariff.validity),
+            delta=timedelta(seconds=1))
 
     def test_webhook_subscription_success(self):
         url = reverse('bitrixapp:webhook-subscription-success')

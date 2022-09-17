@@ -94,7 +94,7 @@ def kassa_api_request(path, data) -> dict:
 
 
 @transaction.atomic
-def apply_tariff(integration, tariff, auto_renewal=False):
+def apply_tariff(integration, tariff, auto_renewal=False, is_trial=False):
     """
     auto_renewal должно передаваться только в случае успешного платежа
     """
@@ -110,7 +110,8 @@ def apply_tariff(integration, tariff, auto_renewal=False):
         isub.subscription_start = now
         isub.subscription_end = now
 
-    isub.subscription_end += relativedelta(months=tariff.validity)
     isub.tariff = tariff
     isub.auto_renewal = auto_renewal
+    isub.is_trial = is_trial
+    isub.subscription_end += relativedelta(months=tariff.validity)
     isub.save()

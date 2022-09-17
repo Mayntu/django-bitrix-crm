@@ -166,7 +166,7 @@ def renew_all_integrations_subscription_task():
                 subscription_end__date__lte=today)
 
     for subscription in subscriptions:
-        basic_tariff = Tariff.objects.get_or_create(
+        basic_tariff, _ = Tariff.objects.get_or_create(
             is_basic=True, defaults={'name': 'Базовый', 'validity': 1200,
                                      'amount': Decimal(0), 'scopes': {}})
         if subscription.is_trial:
