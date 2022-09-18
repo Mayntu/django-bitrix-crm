@@ -260,24 +260,34 @@ class TestSubscriptionsBitrixapp(TestCase):
         request = factory.get('/test')
         request.user = self.admin
 
+        # открытая вьюха ======================================================
+
         response = ExampleView1.as_view()(request)
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.content, b'ok1')
 
+        # закрытая вьюха с истёкшей подпиской =================================
+
         response = ExampleView2.as_view()(request)
-        self.assertEqual(response.status_code, 200)
-        self.assertTrue(isinstance(response, TemplateResponse))
-        self.assertEqual(response.context_data['check_result'],
+        self.assertEqual(response.status_code, 302)
+        redirected = self.client.get(response.url)
+        self.assertEqual(redirected.context_data['check_result'],
                          SubscriptionCheckResult.EXPIRED)
+        self.assertQuerysetEqual(redirected.context_data['object_list'], [])
+
+        # закрытая вьюха с активной подпиской и недостаточным тарифом =========
 
         self.subscription.subscription_end = timezone.now() + timedelta(days=1)
         self.subscription.save()
 
         response = ExampleView2.as_view()(request)
-        self.assertEqual(response.status_code, 200)
-        self.assertTrue(isinstance(response, TemplateResponse))
-        self.assertEqual(response.context_data['check_result'],
+        self.assertEqual(response.status_code, 302)
+        redirected = self.client.get(response.url)
+        self.assertEqual(redirected.context_data['check_result'],
                          SubscriptionCheckResult.UNAVAILABLE)
+        self.assertQuerysetEqual(redirected.context_data['object_list'], [])
+
+        # закрытая вьюха с активной подпиской и достаточным тарифом =========== 
 
         self.basic_tariff.scopes['func'] = True
         self.basic_tariff.save()

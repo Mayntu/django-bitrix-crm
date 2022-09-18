@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.contrib import messages
 from django.core.signing import dumps, loads, BadSignature
+from django.http import Http404
 from django.shortcuts import redirect, get_object_or_404
 from django.views import View
 from django.views.generic import ListView, FormView
@@ -9,6 +10,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 import bitrixapp.services
+from bitrixapp.choices import SubscriptionCheckResult
 from bitrixapp.forms import TariffPayerForm
 from bitrixapp.models import Tariff, IntegrationSubscription
 from bitrixapp.services import apply_tariff
@@ -21,11 +23,23 @@ class SubscriptionView(AuthMixinBase, ListView):
     ordering = ['amount', 'id']
     kassa_method = 'api/v1/subscription/status/'
 
+    def dispatch(self, request, *args, **kwargs):
+        self.q = request.GET.get('q')
+        if self.q:
+            try:
+                self.q = loads(self.q)
+            except BadSignature:
+                raise Http404()
+        return super().dispatch(request, *args, **kwargs)
+
     def test_func(self):
         return self.bitrix_user is not None
 
     def get_queryset(self):
-        return super().get_queryset().filter(is_hidden=False)
+        qs = super().get_queryset().filter(is_hidden=False)
+        if self.q and ('allowed_tariffs' in self.q):
+            qs = qs.filter(id__in=self.q['allowed_tariffs'])
+        return qs
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
@@ -42,6 +56,10 @@ class SubscriptionView(AuthMixinBase, ListView):
             'payer_email': bu.email,
         }
         ctx['payer_form'] = TariffPayerForm(initial=initial)
+
+        if self.q and ('check_result' in self.q):
+            check_result = SubscriptionCheckResult(self.q['check_result'])
+            ctx['check_result'] = check_result
 
         return ctx
 
@@ -83,8 +101,8 @@ class SubscriptionAddView(AuthMixinBase, FormView):
     def post(self, request, *args, **kwargs):
         if not self.tariff.amount:
             apply_tariff(self.integration, self.tariff)
-            # TODO убедиться, что index есть во всех проектах
-            return redirect(self.request.META.get('HTTP_REFERER', 'index'))
+            messages.success(request, 'Тариф активирован')
+            return redirect('bitrixapp:subscription')
         return super().post(request, *args, **kwargs)
 
     def form_valid(self, form):

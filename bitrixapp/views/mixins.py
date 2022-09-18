@@ -3,8 +3,9 @@ from typing import Optional
 
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin, \
     AccessMixin
-from django.shortcuts import get_object_or_404
-from django.template.response import TemplateResponse
+from django.core.signing import dumps
+from django.shortcuts import get_object_or_404, redirect
+from django.urls import reverse
 from django.utils.functional import cached_property
 from oauth_client.models import Integration
 
@@ -66,13 +67,12 @@ class IntegrationSubscriptionMixin(AccessMixin):
         return Tariff.objects.all()
 
     def handle_subscription_error(self, check_result):
-        return TemplateResponse(
-            self.request, 'bitrixapp/subscription.html',
-            {'view': self,
-             'object_list': self.get_allowed_tariffs().order_by('amount', 'id'),
-             'current_tariff': self.integration.subscription.tariff,
-             'check_result': check_result,
-             'SubscriptionCheckResult': SubscriptionCheckResult})
+        q = dumps({
+            'check_result': check_result,
+            'allowed_tariffs': list(self.get_allowed_tariffs()
+                                    .values_list('id', flat=True)),
+        })
+        return redirect(f"{reverse('bitrixapp:subscription')}?q={q}")
 
 
 class AuthMixinBase(LoginRequiredMixin, UserPassesTestMixin,
