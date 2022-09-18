@@ -943,6 +943,8 @@ class Tariff(models.Model):
         verbose_name='Триальный тариф',
         blank=True, null=True, default=None, unique=True,
         choices=((True, 'Да'), (None, 'Нет')))
+    is_hidden = models.BooleanField(
+        verbose_name='Скрытый', default=False)
     uuid = models.UUIDField(
         verbose_name='UUID тарифа', editable=False, default=uuid4, unique=True)
     description = models.TextField(

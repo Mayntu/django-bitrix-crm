@@ -1,5 +1,3 @@
-from pyexpat.errors import messages
-
 from django.conf import settings
 from django.contrib import messages
 from django.core.signing import dumps, loads, BadSignature
@@ -25,6 +23,9 @@ class SubscriptionView(AuthMixinBase, ListView):
 
     def test_func(self):
         return self.bitrix_user is not None
+
+    def get_queryset(self):
+        return super().get_queryset().filter(is_hidden=False)
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
