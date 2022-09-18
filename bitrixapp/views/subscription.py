@@ -61,6 +61,8 @@ class SubscriptionView(AuthMixinBase, ListView):
             check_result = SubscriptionCheckResult(self.q['check_result'])
             ctx['check_result'] = check_result
 
+        ctx['SubscriptionCheckResult'] = SubscriptionCheckResult
+
         return ctx
 
     def get_last_payment_status(self, subscription):
