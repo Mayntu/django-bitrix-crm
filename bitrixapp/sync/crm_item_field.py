@@ -15,7 +15,7 @@ class SyncCrmItemFieldSerializer(serializers.ModelSerializer):
     class Meta:
         model = CrmItemField
         fields = ['bx_id', 'entityTypeId', 'name', 'type', 'isMultiple',
-                  'title', 'upperName', 'settings']
+                  'title', 'upperName', 'settings', 'items']
 
 
 class SyncCrmItemField(BaseSync):
