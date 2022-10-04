@@ -104,13 +104,15 @@ class BaseSync:
         raise NotImplementedError()
 
     def from_webhook(self, integration: Integration, event: str,
-                     external_id: int) -> None:
+                     external_id: int, **kwargs) -> None:
         if event.casefold() == self.deletion_webhook.casefold():
             self.handle_deletion(integration=integration,
-                                 filter_kwargs={'bx_id': external_id})
+                                 filter_kwargs={'bx_id': external_id},
+                                 **kwargs)
         else:
             self.from_external_id(integration=integration,
-                                  external_id=external_id)
+                                  external_id=external_id,
+                                  **kwargs)
 
     def from_local(self, integration: Integration, external_id: int
                    ) -> Optional[Model]:
@@ -269,7 +271,7 @@ class BaseSync:
         return diff
 
     def handle_deletion(self, integration: Integration,
-                        filter_kwargs: dict) -> None:
+                        filter_kwargs: dict, **kwargs) -> None:
         self.model.objects \
             .filter(integration=integration, **filter_kwargs) \
             .delete()
@@ -294,10 +296,10 @@ def sync_from_integration(entity: str, integration: Integration,
 
 
 def sync_from_webhook(entity: str, integration: Integration, event: str,
-                      external_id: int) -> None:
+                      external_id: int, **kwargs) -> None:
     syncronizer = get_syncronizer(entity)
     syncronizer.from_webhook(integration=integration, event=event,
-                             external_id=external_id)
+                             external_id=external_id, **kwargs)
 
 
 def sync_from_external_id(entity: str, integration: Integration,

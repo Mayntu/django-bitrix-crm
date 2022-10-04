@@ -773,6 +773,7 @@ class BaseCrmType(BaseBitrixModel):
 
     class Meta(BaseBitrixModel.Meta):
         abstract = True
+        unique_together = ['integration', 'bx_id', 'entityTypeId']
 
     def __str__(self):
         return f'{self.entityTypeId} - {self.title}'
@@ -788,6 +789,7 @@ class BaseCrmItem(BaseBitrixModel):
 
     class Meta(BaseBitrixModel.Meta):
         abstract = True
+        unique_together = ['integration', 'bx_id', 'entityTypeId']
 
     def __str__(self):
         return f'{self.entityTypeId} - {self.title}'
@@ -815,9 +817,12 @@ class BaseCrmItemField(BaseBitrixModel):
     upperName = models.CharField(max_length=64)
     settings = models.JSONField(
         blank=True, default=dict, encoder=DjangoJSONEncoder)
+    items = models.JSONField(
+        blank=True, default=list, encoder=DjangoJSONEncoder)
 
     class Meta(BaseBitrixModel.Meta):
         abstract = True
+        unique_together = ['integration', 'bx_id', 'entityTypeId']
 
     def __str__(self):
         return f'{self.bx_id} - {self.title}'

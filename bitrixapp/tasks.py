@@ -45,8 +45,8 @@ def sync_from_all_integrations_task(entity: str, **kwargs) -> None:
 
 
 @shared_task
-def process_webhook_task(integration_id: int, event: str, entity_id: str
-                         ) -> None:
+def process_webhook_task(integration_id: int, event: str, entity_id: str,
+                         **kwargs) -> None:
     integration = Integration.objects.get(id=integration_id)
     if entity_id.isdigit():
         entity_id = int(entity_id)
@@ -56,11 +56,11 @@ def process_webhook_task(integration_id: int, event: str, entity_id: str
             if webhook_config.handler:
                 api = get_api(integration)
                 handler = import_string(webhook_config.handler)
-                handler(api, integration, event, entity_id)
+                handler(api, integration, event, entity_id, **kwargs)
             elif webhook_config.sync_entity:
                 sync_from_webhook(
                     entity=webhook_config.sync_entity, integration=integration,
-                    event=event, external_id=entity_id)
+                    event=event, external_id=entity_id, **kwargs)
 
 
 @shared_task

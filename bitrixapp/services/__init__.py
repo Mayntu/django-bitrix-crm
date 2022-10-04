@@ -1,3 +1,4 @@
+from typing import Optional
 from urllib.parse import urljoin
 
 import requests
@@ -56,6 +57,23 @@ def get_entity_id_from_webhook(webhook_data: dict) -> str:
         except (KeyError, TypeError):
             continue
     raise NotImplementedError()
+
+
+def get_entity_type_id_from_webhook(webhook_data: dict) -> Optional[str]:
+    if 'data' in webhook_data:
+        data = webhook_data['data']
+    elif 'EVENT_DATA' in webhook_data:
+        data = webhook_data['EVENT_DATA']
+    else:
+        raise NotImplementedError()
+
+    if 'ENTITY_TYPE_ID' in data:
+        return str(data['ENTITY_TYPE_ID'])
+
+    if 'FIELDS' in data and 'ENTITY_TYPE_ID' in data['FIELDS']:
+        return str(data['FIELDS']['ENTITY_TYPE_ID'])
+
+    return None
 
 
 def get_bizproc_templates(integration) -> list:

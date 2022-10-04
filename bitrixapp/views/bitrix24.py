@@ -28,7 +28,8 @@ from rest_framework_tracking.mixins import LoggingMixin
 from bitrixapp.bitrix24 import Bitrix24
 from bitrixapp.forms import BitrixEntrypointGETForm, BitrixEntrypointPOSTForm
 from bitrixapp.models import IntegrationSubscription, Tariff
-from bitrixapp.services import get_entity_id_from_webhook
+from bitrixapp.services import get_entity_id_from_webhook, \
+    get_entity_type_id_from_webhook
 from bitrixapp.sync import sync_from_external_id
 from bitrixapp.tasks import setup_integration_task, process_webhook_task
 from bitrixapp.utils import report
@@ -327,12 +328,16 @@ class WebhookView(LoggingMixin, APIView):
         event = webhook_data['event'].upper()
         entity_id = get_entity_id_from_webhook(
             webhook_data=webhook_data).strip()
+        entity_type_id = get_entity_type_id_from_webhook(
+            webhook_data=webhook_data).strip()
 
         task_kwargs = {
             'integration_id': integration.id,
             'event': event,
             'entity_id': entity_id,
         }
+        if entity_type_id is not None:
+            task_kwargs['entity_type_id'] = entity_type_id
         task_countdown = 0
 
         # Время по умолчанию которое пропускаем между хуками по одной сущности
