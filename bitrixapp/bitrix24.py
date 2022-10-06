@@ -416,6 +416,6 @@ def get_user_token(user: User, integration: Integration
     if len(tokens) == 1:
         return tokens[0]
     if len(tokens) > 1:
-        msg = f'Too many tokens: user {user.id}, integration {integration.id}'
-        report(message=msg, level='warning')
+        # msg = f'Too many tokens: user {user.id}, integration {integration.id}'
+        # report(message=msg, level='warning')
         return tokens[0]
