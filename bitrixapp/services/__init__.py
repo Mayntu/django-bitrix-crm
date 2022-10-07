@@ -56,10 +56,11 @@ def get_entity_id_from_webhook(webhook_data: dict) -> str:
             return str(data[key]['ID'])
         except (KeyError, TypeError):
             continue
+
     raise NotImplementedError()
 
 
-def get_entity_type_id_from_webhook(webhook_data: dict) -> Optional[str]:
+def get_entity_type_id_from_webhook(webhook_data: dict) -> str:
     if 'data' in webhook_data:
         data = webhook_data['data']
     elif 'EVENT_DATA' in webhook_data:
@@ -73,7 +74,7 @@ def get_entity_type_id_from_webhook(webhook_data: dict) -> Optional[str]:
     if 'FIELDS' in data and 'ENTITY_TYPE_ID' in data['FIELDS']:
         return str(data['FIELDS']['ENTITY_TYPE_ID'])
 
-    return None
+    return ''
 
 
 def get_bizproc_templates(integration) -> list:

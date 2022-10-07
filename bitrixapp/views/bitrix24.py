@@ -336,7 +336,7 @@ class WebhookView(LoggingMixin, APIView):
             'event': event,
             'entity_id': entity_id,
         }
-        if entity_type_id is not None:
+        if entity_type_id:
             task_kwargs['entity_type_id'] = entity_type_id
         task_countdown = 0
 
