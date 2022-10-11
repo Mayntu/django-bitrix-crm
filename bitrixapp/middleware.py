@@ -8,6 +8,7 @@ from django.contrib.sessions.middleware import SessionMiddleware
 from django.core.exceptions import ImproperlyConfigured
 from django.http import HttpResponseRedirect, HttpRequest
 from django.urls import resolve, Resolver404
+from rest_framework.views import APIView
 
 from bitrixapp.utils import update_query_params
 
@@ -37,10 +38,11 @@ class CookielessMiddleware(SessionMiddleware):
         # для api вьюх от кукилеса больше вреда чем пользы, возможна ошибка
         # You cannot access body after reading from request's data stream
         self.force_default = False
-        if hasattr(request, '_force_auth_user') or \
-                request.META.get('headers', {}).get('Authorization') or \
-                request.META.get('headers', {}).get('HTTP_AUTHORIZATION'):
-            self.force_default = True
+        try:
+            if issubclass(resolve(request.path).func.view_class, APIView):
+                self.force_default = True
+        except (Resolver404, AttributeError) as e:
+            pass
 
         session_key = self.get_session_key(request)
         request.session = self.SessionStore(session_key)
