@@ -242,6 +242,37 @@ class BaseSync:
 
         return update_fields
 
+    def attach_related_measure(self, integration: Integration, instance: Model,
+                               field_name: str, entity: str, external_code_id: int,
+                               save: bool = True, **kwargs) -> List[str]:
+        update_fields = []
+
+        related_model = self.get_related_model(field_name)
+        if related_model is None:
+            return update_fields
+
+        related_object = getattr(instance, field_name, None)
+        related_external_code_id = getattr(related_object, 'code', None)
+
+        # удалён
+        if external_code_id in ['', 0, None]:
+            if related_object:
+                setattr(instance, field_name, None)
+                update_fields = [field_name]
+        # изменён
+        elif external_code_id != related_external_code_id:
+            related_object, _ = get_or_sync_measure(
+                entity=entity, integration=integration,
+                external_code_id=external_code_id, **kwargs)
+            if related_object is not None:
+                setattr(instance, field_name, related_object)
+                update_fields = [field_name]
+
+        if save and update_fields:
+            instance.save(update_fields=update_fields)
+
+        return update_fields
+
     def get_fields_to_select(self) -> List[str]:
         if self.config.save_raw:
             fields_to_select = ['*', 'UF_*'] + self.multifields
@@ -332,6 +363,28 @@ def get_or_sync(entity: str, integration: Integration, external_id: int,
         instance, created = syncronizer.from_external_id(
             integration=integration, external_id=external_id, **kwargs)
     return instance, created
+
+
+def get_or_sync_measure(entity: str, integration: Integration,
+                        external_code_id: int,
+                        **kwargs) -> Tuple[Optional[Model], Optional[bool]]:
+    if external_code_id is None:
+        return None, None
+
+    syncronizer = get_syncronizer(entity)
+    measure_model = syncronizer.model
+    filter_kwargs = {
+        'integration': integration,
+        'code': external_code_id,
+    }
+
+    measure_object = measure_model.objects.filter(**filter_kwargs).first()
+    if measure_object:
+        return get_or_sync(
+            entity=entity, integration=integration,
+            external_id=measure_object.bx_id)
+
+    return None, None
 
 
 # TODO возможно стоит сделать универсальный get_or_sync

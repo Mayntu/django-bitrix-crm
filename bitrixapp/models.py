@@ -11,7 +11,8 @@ from django.db.models.enums import IntegerChoices
 from django.utils.timezone import localtime, now
 
 from .choices import ActivityDirection, ActivityNotifyType, ActivityPriority, \
-                     ActivityType, ActivityStatus, CrmContentType, OwnerType
+                     ActivityType, ActivityStatus, CrmContentType, \
+                     EntityTypeAbbr, OwnerType
 
 
 class BaseBitrixModel(models.Model):
@@ -455,7 +456,7 @@ class Measure(BaseBitrixModel):
 class BaseProduct(BaseBitrixModel):
     name = models.CharField(max_length=257, blank=True)
     description = models.TextField(blank=True)
-    active = models.BooleanField(blank=True)
+    active = models.BooleanField(blank=True, null=True)
     price = models.DecimalField(
         max_digits=32, decimal_places=2, blank=True, null=True)
 
@@ -1002,3 +1003,130 @@ class IntegrationSubscription(models.Model):
     def subscription_active(self):
         end = self.subscription_end
         return end and (localtime(end).date() >= localtime(now()).date())
+
+
+class BaseCrmSmartInvoice(BaseBitrixModel):
+    title = models.CharField(max_length=255, blank=True)
+    xmlId = models.CharField(max_length=255, blank=True)
+    opened = models.BooleanField(blank=True, null=True, default=False)
+    comments = models.TextField(blank=True)
+    sourceId = models.CharField(max_length=100, blank=True)
+    taxValue = models.DecimalField(
+        max_digits=32, decimal_places=2, blank=True, null=True)
+    begindate = models.DateTimeField(blank=True, null=True)
+    closedate = models.DateTimeField(blank=True, null=True)
+    movedTime = models.DateTimeField(blank=True, null=True)
+    parentId2 = models.IntegerField(blank=True, null=True)
+    parentId7 = models.IntegerField(blank=True, null=True)
+    webformId = models.IntegerField(blank=True, null=True)
+    # Обязательное, если используется режим налога на документ
+    locationId = models.CharField(max_length=255, blank=True)
+    createdTime = models.DateTimeField(blank=True, null=True)
+    opportunity = models.DecimalField(
+        max_digits=32, decimal_places=2, blank=True, null=True)
+    updatedTime = models.DateTimeField(blank=True, null=True)
+    entityTypeId = models.PositiveSmallIntegerField(
+        blank=True, null=True, db_index=True)
+    accountNumber = models.CharField(max_length=255, blank=True)
+    sourceDescription = models.CharField(max_length=255, blank=True)
+    isManualOpportunity = models.BooleanField(
+        blank=True, null=True, default=False)
+    # utmSource = None
+    # utmMedium = None
+    # utmCampaign = None
+    # utmContent = None 
+    # utmTerm = None
+
+    class Meta(BaseBitrixModel.Meta):
+        abstract = True
+
+    def __str__(self):
+        return f'{self.integration} - {self.bx_id} - {self.title}'
+
+
+class CrmSmartInvoice(BaseCrmSmartInvoice):
+    deal = models.ForeignKey(
+        'bitrixapp.Deal', on_delete=models.CASCADE,
+        related_name='invoices', blank=True, null=True)
+    movedBy = models.ForeignKey(
+        'bitrixapp.BitrixUser', on_delete=models.SET_NULL,
+        related_name='invoices_moved_by', blank=True, null=True)
+    mycompany = models.ForeignKey(
+        'bitrixapp.Company', on_delete=models.SET_NULL,
+        related_name='invoices_mycompany', blank=True, null=True)
+    stage = models.ForeignKey(
+        'bitrixapp.Status', on_delete=models.SET_NULL,
+        related_name='invoices_stage', blank=True, null=True)
+    company = models.ForeignKey(
+        'bitrixapp.Company', on_delete=models.SET_NULL,
+        related_name='invoices_company', blank=True, null=True)
+    contact = models.ForeignKey(
+        'bitrixapp.Contact', on_delete=models.SET_NULL,
+        related_name='invoices', blank=True, null=True)
+    createdBy = models.ForeignKey(
+        'bitrixapp.BitrixUser', on_delete=models.SET_NULL,
+        related_name='invoices_created_by', blank=True, null=True)
+    updatedBy = models.ForeignKey(
+        'bitrixapp.BitrixUser', on_delete=models.SET_NULL,
+        related_name='invoices_updated_by', blank=True, null=True)
+    category = models.ForeignKey(
+        'bitrixapp.CrmCategory', on_delete=models.SET_NULL,
+        related_name='invoices', blank=True, null=True)
+    currency = models.ForeignKey(
+        'bitrixapp.Currency', on_delete=models.SET_NULL,
+        related_name='invoices', blank=True, null=True)
+    assignedBy = models.ForeignKey(
+        'bitrixapp.BitrixUser', on_delete=models.SET_NULL,
+        related_name='invoices_assigned_by', blank=True, null=True)
+    previousStage = models.ForeignKey(
+        'bitrixapp.Status', on_delete=models.SET_NULL,
+        related_name='invoices_previous_stage', blank=True, null=True)
+
+
+class BaseCrmItemProductRow(BaseBitrixModel):
+    ownerId = models.IntegerField(blank=True, null=True)
+    ownerType = models.CharField(
+        choices=EntityTypeAbbr.choices, max_length=3, blank=True, null=True)
+    productName = models.CharField(
+        max_length=255, blank=True, null=True)
+    price = models.DecimalField(
+        max_digits=32, decimal_places=2, blank=True, null=True)
+    priceAccount = models.DecimalField(
+        max_digits=32, decimal_places=2, blank=True, null=True)
+    priceExclusive = models.DecimalField(
+        max_digits=32, decimal_places=2, blank=True, null=True)
+    priceNetto = models.DecimalField(
+        max_digits=32, decimal_places=2, blank=True, null=True)
+    priceBrutto = models.DecimalField(
+        max_digits=32, decimal_places=2, blank=True, null=True)
+    quantity = models.DecimalField(
+        max_digits=32, decimal_places=2, blank=True, null=True)
+    discountTypeId = models.PositiveSmallIntegerField(default=2)
+    discountRate = models.DecimalField(
+        max_digits=32, decimal_places=2, blank=True, null=True)
+    discountSum = models.DecimalField(
+        max_digits=32, decimal_places=2, blank=True, null=True)
+    taxRate = models.DecimalField(
+        max_digits=32, decimal_places=2, blank=True, null=True)
+    taxIncluded = models.BooleanField(blank=True, null=True, default=False)
+    customized = models.BooleanField(blank=True, null=True, default=True)
+    measureName = models.CharField(max_length=100, blank=True, null=True)
+    sort = models.IntegerField(blank=True, null=True)
+
+    class Meta(BaseBitrixModel.Meta):
+        abstract = True
+
+    def __str__(self):
+        return f'{self.integration} - {self.bx_id} - {self.productName}'
+
+
+class CrmItemProductRow(BaseCrmItemProductRow):
+    measure = models.ForeignKey(
+        'bitrixapp.Measure', on_delete=models.SET_NULL,
+        related_name='item_productrows', blank=True, null=True)
+    owner_smart_invoice = models.ForeignKey(
+        'bitrixapp.CrmSmartInvoice', on_delete=models.SET_NULL,
+        related_name='invoice_productrows', blank=True, null=True)
+    product = models.ForeignKey(
+        'bitrixapp.Product', on_delete=models.SET_NULL,
+        related_name='item_productrows', blank=True, null=True)

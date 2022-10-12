@@ -1,11 +1,11 @@
 from django.contrib import admin
 
-from bitrixapp.models import Company, Contact, Deal, DealCategory, \
-    DealContact, DealUserField, Department, Diff, Logging, \
-    Requisite, Status, Task, WebhookLock, WebhookLockOffline, BitrixUser, \
-    Lead, LeadUserField, ListenSignal, CrmCategory, CrmType, CrmItem, \
-    CrmItemField, TaskElapsedItem, CrmActivity, CrmQuote, CrmQuoteUserField, \
-    Tariff, IntegrationSubscription
+from bitrixapp.models import Company, Contact, CrmItemProductRow, \
+    CrmSmartInvoice, Deal, DealCategory, DealContact, DealUserField, \
+    Department, Diff, Logging, Requisite, Status, Task, WebhookLock, \
+    WebhookLockOffline, BitrixUser, Lead, LeadUserField, ListenSignal, \
+    CrmCategory, CrmType, CrmItem, CrmItemField, TaskElapsedItem, \
+    CrmActivity, CrmQuote, CrmQuoteUserField, Tariff, IntegrationSubscription
 
 
 @admin.register(BitrixUser)
@@ -220,3 +220,17 @@ class IntegrationSubscriptionAdmin(admin.ModelAdmin):
     list_display = ['__str__', 'auto_renewal', 'is_trial',
                     'subscription_start', 'subscription_end']
     search_fields = ['integration__endpoint', 'tariff__name']
+
+
+@admin.register(CrmSmartInvoice)
+class CrmSmartInvoiceAdmin(admin.ModelAdmin):
+    raw_id_fields = ['integration', 'movedBy', 'mycompany', 'stage', 'company',
+                     'contact', 'createdBy', 'updatedBy', 'category',
+                     'currency', 'assignedBy', 'previousStage']
+    search_fields = ['integration__endpoint', 'bx_id', 'entityTypeId']
+
+
+@admin.register(CrmItemProductRow)
+class CrmItemProductRowAdmin(admin.ModelAdmin):
+    raw_id_fields = ['integration', 'measure', 'owner_smart_invoice', 'product']
+    search_fields = ['integration__endpoint', 'bx_id']

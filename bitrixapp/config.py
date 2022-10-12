@@ -92,6 +92,8 @@ class SyncMapping(TypedDict, total=False):
     crm_item: SyncConfig
     crm_item_field: SyncConfig
     crm_activity: SyncConfig
+    crm_smart_invoice: SyncConfig
+    crm_item_productrow: SyncConfig
 
 
 @dataclass

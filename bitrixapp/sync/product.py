@@ -1,3 +1,7 @@
+from typing import List, Optional, Tuple
+
+from django.db.models import Model
+from oauth_client.models import Integration
 from rest_framework import serializers
 
 from .api_mixins import CrmApiMixin
@@ -15,7 +19,7 @@ class SyncProductSerializer(serializers.ModelSerializer):
         source='price', max_digits=32, decimal_places=2, allow_null=True)
     CATALOG_ID = serializers.IntegerField(source='catalog_id', allow_null=True)
     MEASURE = serializers.IntegerField(
-        source='measure', allow_null=True)
+        source='measure.bx_id', allow_null=True)
 
     class Meta:
         model = Product
@@ -30,3 +34,27 @@ class SyncProduct(CrmApiMixin, BaseSync):
     serializer = SyncProductSerializer
     api_method_list = 'crm.product.list'
     api_method_get = 'crm.product.get'
+
+    def from_valid_data(self, integration: Integration, valid_data: dict,
+                        **kwargs) -> Tuple[Model, bool]:
+        measure_external_id = valid_data.pop('measure', {}).get('bx_id')
+
+        product, product_created = super().from_valid_data(
+            integration, valid_data, **kwargs)
+
+        update_fields = []
+        update_fields += self.attach_measure(
+            integration, product, measure_external_id, save=False)
+
+        if update_fields:
+            product.save(update_fields=update_fields)
+
+        return product, product_created
+
+    def attach_measure(self, integration: Integration,
+                       product: Product, product_external_id: int,
+                       save: bool = True) -> List[str]:
+        return self.attach_related(
+            integration=integration, instance=product,
+            field_name='product', entity='crm_product',
+            external_id=product_external_id, save=save)

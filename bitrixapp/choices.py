@@ -65,3 +65,15 @@ class OwnerType(IntegerChoices):
 class SMSProviders(TextChoices):
     SMSC = 'smsc', 'SMSC'
     SMSRU = 'smsru', 'SMSRU'
+
+
+# https://dev.1c-bitrix.ru/api_d7/bitrix/crm/crm_owner_type/identifiers.php
+class EntityTypeAbbr(TextChoices):
+    LEAD = 'L', 'Лид'
+    DEAL = 'D', 'Сделка'
+    CONTACT = 'C', 'Контакт'
+    COMPANY = 'CO', 'Компания'
+    INVOICE = 'I', 'Счет'
+    QUOTE = 'Q', 'Предложение'
+    ORDER = 'O', 'Заказы'
+    SMART_INVOICE = 'SI', 'Новый Счет'

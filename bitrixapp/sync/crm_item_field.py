@@ -36,7 +36,7 @@ class SyncCrmItemField(BaseSync):
                 'entityTypeId': entity_type_id
             }
             response = api.call(self.api_method_list, params=params)
-            result = (response.get('result', {}) or {}).get('fields', [])
+            result = (response.get('result', {}) or {}).get('fields', {})
             for name, values in result.items():
                 raw_data = values.copy()
                 raw_data.update({

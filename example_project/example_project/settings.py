@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/3.2/ref/settings/
 import os
 from pathlib import Path
 from django.utils.translation import gettext_lazy as _
+from bitrixapp.choices import OwnerType
 from bitrixapp.config import BitrixappConfig, SyncConfig, PlacementConfig, \
     SignalConfig, WebhookConfig, SyncMapping
 
@@ -209,6 +210,10 @@ BITRIXAPP_CONFIG = BitrixappConfig(
             synchronizer='bitrixapp.sync.crm_item_field.SyncCrmItemField'),
         crm_activity=SyncConfig(
             synchronizer='bitrixapp.sync.crm_activity.SyncCrmActivity'),
+        crm_smart_invoice=SyncConfig(
+            synchronizer='bitrixapp.sync.crm_smart_invoice.SyncCrmSmartInvoice'),
+        crm_item_productrow=SyncConfig(
+            synchronizer='bitrixapp.sync.crm_item_productrow.SyncCrmItemProductRow'),
     ),
     fields=[],
     placements=[],
@@ -339,6 +344,16 @@ BITRIXAPP_CONFIG = BitrixappConfig(
                       sync_entity='crm_activity'),
         WebhookConfig(event='onCrmActivityDelete',
                       sync_entity='crm_activity'),
+
+        WebhookConfig(event='onCrmDynamicItemAdd',
+                      sync_entity='crm_smart_invoice',
+                      entity_type_id = OwnerType.SMART_INVOICE),
+        WebhookConfig(event='onCrmDynamicItemUpdate',
+                      sync_entity='crm_smart_invoice',
+                      entity_type_id = OwnerType.SMART_INVOICE),
+        WebhookConfig(event='onCrmDynamicItemDelete',
+                      sync_entity='crm_smart_invoice',
+                      entity_type_id = OwnerType.SMART_INVOICE),
     ],
     signals=[
         SignalConfig(
