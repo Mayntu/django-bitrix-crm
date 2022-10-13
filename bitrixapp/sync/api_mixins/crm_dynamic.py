@@ -19,12 +19,12 @@ class CrmDynamicApiMixin:
         api = get_api(integration=integration)
         crm_type_syncronizer = get_syncronizer('crm_type')
         crm_type_model = crm_type_syncronizer.model
-        entityTypeId_qs = crm_type_model.objects \
+        entity_type_id_qs = crm_type_model.objects \
             .filter(integration=integration) \
             .values_list('entityTypeId', flat=True)
-        for entityTypeId in entityTypeId_qs:
+        for entity_type_id in entity_type_id_qs:
             params = {
-                'entityTypeId': entityTypeId
+                'entityTypeId': entity_type_id
             }
             response = api.call(self.api_method_list, params=params)
             result = response.get('result', {}) or {}
@@ -33,14 +33,14 @@ class CrmDynamicApiMixin:
                 self.from_raw_data(integration, raw_data, **kwargs)
 
     def from_external_id(self, integration: Integration,
-                         entityTypeId: int, external_id: int,
+                         entity_type_id: int, external_id: int,
                          **kwargs) -> Tuple[Optional[Model], Optional[bool]]:
         if external_id in [0, '0']:
             return None, None
 
         api = get_api(integration=integration)
         params = {
-            'entityTypeId': entityTypeId,
+            'entityTypeId': entity_type_id,
             'id': external_id,
         }
         response = api.call(self.api_method_get, params=params)

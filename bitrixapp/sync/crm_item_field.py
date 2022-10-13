@@ -28,20 +28,20 @@ class SyncCrmItemField(BaseSync):
         api = get_api(integration=integration)
         crm_type_syncronizer = get_syncronizer('crm_type')
         crm_type_model = crm_type_syncronizer.model
-        entityTypeId_qs = crm_type_model.objects \
+        entity_type_id_qs = crm_type_model.objects \
             .filter(integration=integration) \
             .values_list('entityTypeId', flat=True)
-        for entityTypeId in entityTypeId_qs:
+        for entity_type_id in entity_type_id_qs:
             params = {
-                'entityTypeId': entityTypeId
+                'entityTypeId': entity_type_id
             }
             response = api.call(self.api_method_list, params=params)
             result = (response.get('result', {}) or {}).get('fields', [])
             for name, values in result.items():
                 raw_data = values.copy()
                 raw_data.update({
-                    'bx_id': f'{entityTypeId}_{name}',
-                    'entityTypeId': entityTypeId,
+                    'bx_id': f'{entity_type_id}_{name}',
+                    'entityTypeId': entity_type_id,
                     'name': name
                 })
                 self.from_raw_data(integration, raw_data, **kwargs)

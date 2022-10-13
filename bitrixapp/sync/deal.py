@@ -131,7 +131,7 @@ class SyncDeal(CrmApiMixin, BaseSync):
             return self.attach_related(
                 integration=integration, instance=deal, field_name=field_name,
                 entity='crm_category', external_id=category_external_id,
-                save=save, entityTypeId=OwnerType.DEAL)
+                save=save, entity_type_id=OwnerType.DEAL)
         elif issubclass(related_model, BaseDealCategory):
             return self.attach_related(
                 integration=integration, instance=deal, field_name=field_name,

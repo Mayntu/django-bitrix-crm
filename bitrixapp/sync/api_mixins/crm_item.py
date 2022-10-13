@@ -14,19 +14,20 @@ class CrmItemApiMixin:
 
     def from_integration(self, integration: Integration, **kwargs) -> None:
         # если не указано, какой именно тип используется, синхронизируем все
-        if 'entityTypeId' not in kwargs:
+        if 'entity_type_id' not in kwargs:
             crm_type_model = get_syncronizer('crm_type').model
-            entityTypeId_qs = crm_type_model.objects \
+            entity_type_id_qs = crm_type_model.objects \
                 .filter(integration=integration) \
                 .values_list('entityTypeId', flat=True)
-            for entityTypeId in entityTypeId_qs:
-                self.from_integration(integration, entityTypeId=entityTypeId)
+            for entity_type_id in entity_type_id_qs:
+                self.from_integration(integration, entity_type_id=entity_type_id)
+            return
 
         api = get_api(integration=integration)
         filter_ = {'>id': 0}
         filter_.update(kwargs.pop('extra_filter', {}))
         params = {
-            'entityTypeId': kwargs['entityTypeId'],
+            'entityTypeId': kwargs['entity_type_id'],
             'select': self.get_fields_to_select(),
             'order': {'id': 'ASC'},
             'filter': filter_,
@@ -55,15 +56,15 @@ class CrmItemApiMixin:
                          **kwargs) -> Tuple[Optional[Model], Optional[bool]]:
         # забираем из kwargs, чтобы не ломать совместимость с остальными
         # синхронизаторами
-        if 'entityTypeId' not in kwargs:
-            raise TypeError('entityTypeId is required')
+        if 'entity_type_id' not in kwargs:
+            raise TypeError('entity_type_id is required')
 
         if external_id in [0, '0']:
             return None, None
 
         api = get_api(integration=integration)
         params = {
-            'entityTypeId': kwargs['entityTypeId'],
+            'entityTypeId': kwargs['entity_type_id'],
             'id': external_id,
         }
         response = api.call(self.api_method_get, params=params)
@@ -79,7 +80,7 @@ class CrmItemApiMixin:
                         filter_kwargs: dict, **kwargs) -> None:
         # забираем из kwargs, чтобы не ломать совместимость с остальными
         # синхронизаторами
-        if 'entityTypeId' not in kwargs:
-            raise TypeError('entityTypeId is required')
+        if 'entity_type_id' not in kwargs:
+            raise TypeError('entity_type_id is required')
 
         return super().handle_deletion(integration, filter_kwargs, **kwargs)

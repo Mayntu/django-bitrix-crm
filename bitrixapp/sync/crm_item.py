@@ -64,7 +64,7 @@ class SyncCrmItem(CrmItemApiMixin, BaseSync):
         return self.attach_related(
             integration=integration, instance=crm_item,
             field_name='category', entity='crm_category',
-            entityTypeId=crm_item.entityTypeId,
+            entity_type_id=crm_item.entityTypeId,
             external_id=category_external_id, save=save)
 
     def attach_stage(self, integration: Integration, crm_item: CrmItem,
