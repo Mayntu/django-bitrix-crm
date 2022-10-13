@@ -4,7 +4,7 @@ from django.db.models import Model
 from oauth_client.models import Integration
 from rest_framework import serializers
 
-from .api_mixins import CrmDynamicApiMixin
+from .api_mixins import CrmItemApiMixin
 from .base import BaseSync
 from ..models import CrmItem
 
@@ -21,7 +21,7 @@ class SyncCrmItemSerializer(serializers.ModelSerializer):
                   'assignedById']
 
 
-class SyncCrmItem(CrmDynamicApiMixin, BaseSync):
+class SyncCrmItem(CrmItemApiMixin, BaseSync):
     model = CrmItem
     serializer = SyncCrmItemSerializer
     api_method_list = 'crm.item.list'

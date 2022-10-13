@@ -8,6 +8,10 @@ from bitrixapp.sync import get_syncronizer
 
 
 class CrmDynamicApiMixin:
+    """
+    FIXME миксин нуждается в переделке и/или переименовании, т.к. он не
+     поддерживает пагинацию. Для crm.category вроде годится, для crm.item - нет
+    """
     result_key_list: str
     result_key_get: str
 

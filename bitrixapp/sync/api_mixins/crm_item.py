@@ -1,0 +1,85 @@
+from typing import Tuple, Optional
+
+from django.db.models import Model
+from oauth_client.models import Integration
+
+from bitrixapp.bitrix24 import get_api
+from bitrixapp.sync import get_syncronizer
+from bitrixapp.utils import report
+
+
+class CrmItemApiMixin:
+    result_key_list: str
+    result_key_get: str
+
+    def from_integration(self, integration: Integration, **kwargs) -> None:
+        # если не указано, какой именно тип используется, синхронизируем все
+        if 'entityTypeId' not in kwargs:
+            crm_type_model = get_syncronizer('crm_type').model
+            entityTypeId_qs = crm_type_model.objects \
+                .filter(integration=integration) \
+                .values_list('entityTypeId', flat=True)
+            for entityTypeId in entityTypeId_qs:
+                self.from_integration(integration, entityTypeId=entityTypeId)
+
+        api = get_api(integration=integration)
+        filter_ = {'>id': 0}
+        filter_.update(kwargs.pop('extra_filter', {}))
+        params = {
+            'entityTypeId': kwargs['entityTypeId'],
+            'select': self.get_fields_to_select(),
+            'order': {'id': 'ASC'},
+            'filter': filter_,
+            'start': -1,
+        }
+        while True:
+            response = api.call(self.api_method_list, params=params)
+            result = response.get('result', {}) or {}
+            raw_data_list = result.get(self.result_key_list, [])
+            for raw_data in raw_data_list:
+                self.from_raw_data(integration, raw_data, **kwargs)
+            if raw_data_list:
+                if params['filter']['>id'] != raw_data_list[-1]['id']:
+                    params['filter']['>id'] = raw_data_list[-1]['id']
+                else:
+                    report('Infinity loop', level='error', extra={
+                        'integration': integration,
+                        'params': params,
+                        'result': result,
+                    })
+                    break
+            else:
+                break
+
+    def from_external_id(self, integration: Integration, external_id: int,
+                         **kwargs) -> Tuple[Optional[Model], Optional[bool]]:
+        # забираем из kwargs, чтобы не ломать совместимость с остальными
+        # синхронизаторами
+        if 'entityTypeId' not in kwargs:
+            raise TypeError('entityTypeId is required')
+
+        if external_id in [0, '0']:
+            return None, None
+
+        api = get_api(integration=integration)
+        params = {
+            'entityTypeId': kwargs['entityTypeId'],
+            'id': external_id,
+        }
+        response = api.call(self.api_method_get, params=params)
+        result = response.get('result', {}) or {}
+        raw_data = result.get(self.result_key_get, {})
+        if not raw_data:
+            return None, None
+
+        instance, created = self.from_raw_data(integration, raw_data, **kwargs)
+        return instance, created
+
+    def handle_deletion(self, integration: Integration,
+                        filter_kwargs: dict, **kwargs) -> None:
+        # забираем из kwargs, чтобы не ломать совместимость с остальными
+        # синхронизаторами
+        if 'entityTypeId' not in kwargs:
+            raise TypeError('entityTypeId is required')
+
+        return super().handle_deletion(integration, filter_kwargs, **kwargs)
