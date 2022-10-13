@@ -46,21 +46,35 @@ def sync_from_all_integrations_task(entity: str, **kwargs) -> None:
 
 @shared_task
 def process_webhook_task(integration_id: int, event: str, entity_id: str,
-                         **kwargs) -> None:
+                         entity_type_id: Optional[int], **kwargs) -> None:
     integration = Integration.objects.get(id=integration_id)
+    # TODO подумать, надо ли это, по идее синхронизаторы должны и строку переварить
     if entity_id.isdigit():
         entity_id = int(entity_id)
 
-    for webhook_config in settings.BITRIXAPP_CONFIG.webhooks:
-        if webhook_config.event.casefold() == event.casefold():
-            if webhook_config.handler:
-                api = get_api(integration)
-                handler = import_string(webhook_config.handler)
-                handler(api, integration, event, entity_id, **kwargs)
-            elif webhook_config.sync_entity:
-                sync_from_webhook(
-                    entity=webhook_config.sync_entity, integration=integration,
-                    event=event, external_id=entity_id, **kwargs)
+    # {'oncrmdynamicitemupdate': {None: WebhookConfig(), 31: WebhookConfig()}}
+    matrix = {}
+    for wcfg in settings.BITRIXAPP_CONFIG.webhooks:
+        matrix.setdefault(wcfg.event.casefold(), {})
+        matrix[wcfg.event.casefold()][wcfg.entity_type_id] = wcfg
+
+    wcfg = matrix.get(event.casefold(), {}).get(entity_type_id)
+    if not wcfg:
+        wcfg = matrix.get(event.casefold(), {}).get(None)
+        if not wcfg:
+            return
+
+    if entity_type_id:
+        kwargs['entity_type_id'] = entity_type_id
+
+    if wcfg.handler:
+        api = get_api(integration)
+        handler = import_string(wcfg.handler)
+        handler(api, integration, event, entity_id, **kwargs)
+    elif wcfg.sync_entity:
+        sync_from_webhook(
+            entity=wcfg.sync_entity, integration=integration, event=event,
+            external_id=entity_id, **kwargs)
 
 
 @shared_task

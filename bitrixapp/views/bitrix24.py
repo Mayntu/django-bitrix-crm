@@ -1,6 +1,7 @@
 from datetime import timedelta, datetime
 from decimal import Decimal
 from logging import getLogger
+from typing import Optional
 from urllib.parse import urlunsplit
 
 from dateutil.relativedelta import relativedelta
@@ -326,18 +327,17 @@ class WebhookView(LoggingMixin, APIView):
         # WebhookLock.objects.filter(task_eta__lt=self.task_eta_prev).delete()
 
         event = webhook_data['event'].upper()
-        entity_id = get_entity_id_from_webhook(
-            webhook_data=webhook_data).strip()
-        entity_type_id = get_entity_type_id_from_webhook(
-            webhook_data=webhook_data).strip()
+        entity_id: str = \
+            get_entity_id_from_webhook(webhook_data=webhook_data)
+        entity_type_id: Optional[int] = \
+            get_entity_type_id_from_webhook(webhook_data=webhook_data)
 
         task_kwargs = {
             'integration_id': integration.id,
             'event': event,
             'entity_id': entity_id,
+            'entity_type_id': entity_type_id,
         }
-        if entity_type_id:
-            task_kwargs['entity_type_id'] = entity_type_id
         task_countdown = 0
 
         # Время по умолчанию которое пропускаем между хуками по одной сущности

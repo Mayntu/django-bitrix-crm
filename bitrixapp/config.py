@@ -1,5 +1,5 @@
 from dataclasses import dataclass, field
-from typing import TypedDict, List
+from typing import TypedDict, List, Optional
 
 
 @dataclass
@@ -49,6 +49,8 @@ class WebhookConfig:
     sync_entity: str = ''
     # webhook offline event type 
     offline: bool = False
+    # для смарт-процессов
+    entity_type_id: Optional[int] = None
 
 
 @dataclass
