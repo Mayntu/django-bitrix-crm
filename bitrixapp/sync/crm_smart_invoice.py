@@ -15,6 +15,8 @@ from ..models import CrmSmartInvoice
 class SyncCrmSmartInvoiceSerializer(serializers.ModelSerializer):
     id = serializers.IntegerField(
         source='bx_id', allow_null=True, required=False)
+    parentId2 = serializers.IntegerField(
+        source='deal.bx_id', allow_null=True, required=False)
     movedBy = serializers.IntegerField(
         source='movedBy.bx_id', allow_null=True, required=False)
     mycompanyId = serializers.IntegerField(
@@ -59,8 +61,14 @@ class SyncCrmSmartInvoice(CrmItemApiMixin, BaseSync):
     result_key_get = 'item'
     deletion_webhook = 'onCrmDynamicItemDelete'
 
+    def from_integration(self, integration: Integration, **kwargs) -> None:
+        entity_type_id = OwnerType.SMART_INVOICE
+        return super().from_integration(
+            integration, entity_type_id=entity_type_id, *kwargs)
+
     def from_valid_data(self, integration: Integration, valid_data: dict,
                         **kwargs) -> Tuple[Model, bool]:
+        deal_external_id = valid_data.pop('deal', {}).get('bx_id')
         moved_by_external_id = valid_data.pop('movedBy', {}).get('bx_id')
         mycompany_external_id = valid_data.pop('mycompany', {}).get('bx_id')
         category_external_id = valid_data.pop('category', {}).get('bx_id')
@@ -78,6 +86,8 @@ class SyncCrmSmartInvoice(CrmItemApiMixin, BaseSync):
             integration, valid_data, **kwargs)
 
         update_fields = []
+        update_fields += self.attach_deal(
+            integration, smart_invoice, deal_external_id, save=False)
         update_fields += self.attach_moved_by(
             integration, smart_invoice, moved_by_external_id, save=False)
         update_fields += self.attach_mycompany(
@@ -106,6 +116,15 @@ class SyncCrmSmartInvoice(CrmItemApiMixin, BaseSync):
 
         return smart_invoice, smart_invoice_created
 
+    def attach_deal(self, integration: Integration,
+                    smart_invoice: CrmSmartInvoice,
+                    deal_external_id: int,
+                    save: bool = True) -> List[str]:
+        return self.attach_related(
+            integration=integration, instance=smart_invoice,
+            field_name='deal', entity='crm.deal',
+            external_id=deal_external_id, save=save)
+
     def attach_moved_by(self, integration: Integration,
                         smart_invoice: CrmSmartInvoice,
                         moved_by_external_id: int,
@@ -131,7 +150,7 @@ class SyncCrmSmartInvoice(CrmItemApiMixin, BaseSync):
         return self.attach_related(
             integration=integration, instance=smart_invoice,
             field_name='category', entity='crm_category',
-            entityTypeId=smart_invoice.entityTypeId,
+            entity_type_id=smart_invoice.entityTypeId,
             external_id=category_external_id, save=save)
 
     def attach_stage(self, integration: Integration,

@@ -10,6 +10,7 @@ from bitrixapp.models import Company, Contact, CrmItemProductRow, \
 
 @admin.register(BitrixUser)
 class BitrixUserAdmin(admin.ModelAdmin):
+    search_fields = ['integration__endpoint', 'bx_id']
     list_display = ['__str__', 'integration', 'bx_id']
     raw_id_fields = ['user', 'departments']
 
@@ -224,13 +225,14 @@ class IntegrationSubscriptionAdmin(admin.ModelAdmin):
 
 @admin.register(CrmSmartInvoice)
 class CrmSmartInvoiceAdmin(admin.ModelAdmin):
-    raw_id_fields = ['integration', 'movedBy', 'mycompany', 'stage', 'company',
-                     'contact', 'createdBy', 'updatedBy', 'category',
-                     'currency', 'assignedBy', 'previousStage']
+    autocomplete_fields = ['integration', 'deal', 'movedBy', 'mycompany',
+                           'stage', 'company', 'contact', 'createdBy',
+                           'updatedBy', 'category', 'assignedBy',
+                           'previousStage']
     search_fields = ['integration__endpoint', 'bx_id', 'entityTypeId']
 
 
 @admin.register(CrmItemProductRow)
 class CrmItemProductRowAdmin(admin.ModelAdmin):
-    raw_id_fields = ['integration', 'measure', 'owner_smart_invoice', 'product']
+    autocomplete_fields = ['integration']
     search_fields = ['integration__endpoint', 'bx_id']

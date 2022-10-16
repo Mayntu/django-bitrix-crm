@@ -380,9 +380,7 @@ def get_or_sync_measure(entity: str, integration: Integration,
 
     measure_object = measure_model.objects.filter(**filter_kwargs).first()
     if measure_object:
-        return get_or_sync(
-            entity=entity, integration=integration,
-            external_id=measure_object.bx_id)
+        return measure_object, False
 
     return None, None
 

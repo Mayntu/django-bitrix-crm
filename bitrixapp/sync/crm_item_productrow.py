@@ -48,8 +48,10 @@ class SyncCrmItemProductRow(CrmItemProductRowApiMixin, BaseSync):
             integration, product_row, measure_external_code_id, save=False)
         update_fields += self.attach_owner(
             integration, product_row, save=False)
-        update_fields += self.attach_product(
-            integration, product_row, product_external_id, save=False)
+        
+        # вместо bx_id продукта, приходит id вариации продукта
+        # update_fields += self.attach_product(
+        #     integration, product_row, product_external_id, save=False)
 
         if update_fields:
             product_row.save(update_fields=update_fields)
@@ -75,6 +77,8 @@ class SyncCrmItemProductRow(CrmItemProductRowApiMixin, BaseSync):
         if product_row.ownerType == EntityTypeAbbr.SMART_INVOICE:
             field_name = 'owner_smart_invoice'
             entity = 'crm_smart_invoice'
+        else:
+            raise NotImplementedError()
 
         return self.attach_related(
             integration=integration, instance=product_row,

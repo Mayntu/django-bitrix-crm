@@ -452,6 +452,9 @@ class Measure(BaseBitrixModel):
     symbol_letter_intl = models.CharField(max_length=257, blank=True)
     symbol_rus = models.CharField(max_length=257, blank=True)
 
+    class Meta:
+        unique_together = ['integration', 'code']
+
 
 class BaseProduct(BaseBitrixModel):
     name = models.CharField(max_length=257, blank=True)

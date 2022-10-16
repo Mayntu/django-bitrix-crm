@@ -3,7 +3,7 @@ from typing import Tuple, Optional
 from django.db.models import Model
 from oauth_client.models import Integration
 
-from bitrixapp.bitrix24 import get_api
+from bitrixapp.bitrix24 import get_api, report
 from bitrixapp.sync import get_syncronizer
 
 from ...choices import EntityTypeAbbr
@@ -14,25 +14,47 @@ class CrmItemProductRowApiMixin:
     result_key_get: str
 
     def from_integration(self, integration: Integration, **kwargs) -> None:
-        api = get_api(integration=integration)
-        crm_smart_invoice_syncronizer = get_syncronizer('crm_smart_invoice')
-        crm_smart_invoice_model = crm_smart_invoice_syncronizer.model
-        ownerId_qs = crm_smart_invoice_model.objects \
-            .filter(integration=integration) \
-            .values_list('bx_id', flat=True)
+        # если не указано, какой владелец используется, синхронизируем все
+        if 'owner_id' not in kwargs:
+            smart_invoice_model = get_syncronizer('crm_smart_invoice').model
+            owner_id_qs = smart_invoice_model.objects \
+                .filter(integration=integration) \
+                .values_list('bx_id', flat=True)
+            for owner_id in owner_id_qs:
+                self.from_integration(integration, owner_id=owner_id)
+            return
 
-        for ownerId in ownerId_qs:
-            params = {
-                'filter': {
-                    '=ownerType': EntityTypeAbbr.SMART_INVOICE,
-                    '=ownerId': ownerId
-                }
-            }
+        api = get_api(integration=integration)
+        filter_ = {
+            '>id': 0,
+            '=ownerType': EntityTypeAbbr.SMART_INVOICE,
+            '=ownerId': kwargs['owner_id'],
+        }
+        filter_.update(kwargs.pop('extra_filter', {}))
+        params = {
+            'select': self.get_fields_to_select(),
+            'order': {'id': 'ASC'},
+            'filter': filter_,
+            'start': -1,
+        }
+        while True:
             response = api.call(self.api_method_list, params=params)
             result = response.get('result', {}) or {}
             raw_data_list = result.get(self.result_key_list, [])
             for raw_data in raw_data_list:
                 self.from_raw_data(integration, raw_data, **kwargs)
+            if raw_data_list:
+                if params['filter']['>id'] != raw_data_list[-1]['id']:
+                    params['filter']['>id'] = raw_data_list[-1]['id']
+                else:
+                    report('Infinity loop', level='error', extra={
+                           'integration': integration,
+                           'params': params,
+                           'result': result,
+                    })
+                    break
+            else:
+                break
 
     def from_external_id(self, integration: Integration,
                          external_id: int,
