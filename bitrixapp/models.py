@@ -446,7 +446,7 @@ class Logging(models.Model):
         indexes = [GinIndex(fields=['params']), GinIndex(fields=['response'])]
 
 
-class Measure(BaseBitrixModel):
+class BaseMeasure(BaseBitrixModel):
     code = models.IntegerField()
     is_default = models.BooleanField()
     title = models.CharField(max_length=257)
@@ -455,9 +455,14 @@ class Measure(BaseBitrixModel):
     symbol_rus = models.CharField(max_length=257, blank=True)
 
     class Meta(BaseBitrixModel.Meta):
+        abstract = True
         unique_together = BaseBitrixModel.Meta.unique_together + [
             ['integration', 'code'],
         ]
+
+
+class Measure(BaseMeasure):
+    pass
 
 
 class BaseProduct(BaseBitrixModel):
