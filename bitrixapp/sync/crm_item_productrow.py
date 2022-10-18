@@ -38,7 +38,9 @@ class SyncCrmItemProductRow(CrmItemProductRowApiMixin, BaseSync):
     def from_valid_data(self, integration: Integration, valid_data: dict,
                         **kwargs) -> Tuple[Model, bool]:
         measure_code = valid_data.pop('measure', {}).get('code')
-        # product_external_id = valid_data.pop('product', {}).get('bx_id')
+        # функционал по этой переменной отключен, но саму её не удаляем, т.к.
+        # valid_data не должна содержать product
+        product_external_id = valid_data.pop('product', {}).get('bx_id')
 
         product_row, product_row_created = super().from_valid_data(
             integration, valid_data, **kwargs)
