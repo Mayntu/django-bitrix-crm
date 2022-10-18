@@ -8,9 +8,6 @@ from django.http import HttpRequest, QueryDict
 from django.template.response import TemplateResponse
 from oauth_client.models import Integration
 
-from .choices import OwnerType
-from .config import WebhookConfig
-
 
 def report(
         message: str,

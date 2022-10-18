@@ -221,21 +221,20 @@ class BaseSync:
         if status_model is None:
             return update_fields
 
-        status = getattr(instance, field_name, None)
-        status__status_id = getattr(status, 'status_id', None)
+        related_object = getattr(instance, field_name, None)
+        related_status_id = getattr(related_object, 'status_id', None)
         # удалён
         if status_id == '':
-            if status:
+            if related_object:
                 setattr(instance, field_name, None)
                 update_fields = [field_name]
         # изменён
-        elif status_id != status__status_id:
-            status, _ = get_or_sync_status(
+        elif status_id != related_status_id:
+            related_object, _ = get_or_sync_status(
                 entity=entity, integration=integration,
                 entity_id=entity_id, status_id=status_id)
-            if status is not None:
-                setattr(instance, field_name, status)
-                update_fields = [field_name]
+            setattr(instance, field_name, related_object)
+            update_fields = [field_name]
 
         if save and update_fields:
             instance.save(update_fields=update_fields)
@@ -243,7 +242,7 @@ class BaseSync:
         return update_fields
 
     def attach_related_measure(self, integration: Integration, instance: Model,
-                               field_name: str, entity: str, external_code_id: int,
+                               field_name: str, entity: str, code: int,
                                save: bool = True, **kwargs) -> List[str]:
         update_fields = []
 
@@ -252,21 +251,20 @@ class BaseSync:
             return update_fields
 
         related_object = getattr(instance, field_name, None)
-        related_external_code_id = getattr(related_object, 'code', None)
+        related_code = getattr(related_object, 'code', None)
 
         # удалён
-        if external_code_id in ['', 0, None]:
+        if code in ['', 0, None]:
             if related_object:
                 setattr(instance, field_name, None)
                 update_fields = [field_name]
         # изменён
-        elif external_code_id != related_external_code_id:
+        elif code != related_code:
             related_object, _ = get_or_sync_measure(
                 entity=entity, integration=integration,
-                external_code_id=external_code_id, **kwargs)
-            if related_object is not None:
-                setattr(instance, field_name, related_object)
-                update_fields = [field_name]
+                code=code, **kwargs)
+            setattr(instance, field_name, related_object)
+            update_fields = [field_name]
 
         if save and update_fields:
             instance.save(update_fields=update_fields)
@@ -365,17 +363,16 @@ def get_or_sync(entity: str, integration: Integration, external_id: int,
     return instance, created
 
 
-def get_or_sync_measure(entity: str, integration: Integration,
-                        external_code_id: int,
+def get_or_sync_measure(entity: str, integration: Integration, code: int,
                         **kwargs) -> Tuple[Optional[Model], Optional[bool]]:
-    if external_code_id is None:
+    if code is None:
         return None, None
 
     syncronizer = get_syncronizer(entity)
     measure_model = syncronizer.model
     filter_kwargs = {
         'integration': integration,
-        'code': external_code_id,
+        'code': code,
     }
 
     measure_object = measure_model.objects.filter(**filter_kwargs).first()

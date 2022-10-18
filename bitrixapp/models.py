@@ -25,7 +25,9 @@ class BaseBitrixModel(models.Model):
 
     class Meta:
         abstract = True
-        unique_together = ['integration', 'bx_id']
+        unique_together = [
+            ['integration', 'bx_id'],
+        ]
         indexes = [GinIndex(fields=['raw_data'])]
 
 
@@ -452,8 +454,10 @@ class Measure(BaseBitrixModel):
     symbol_letter_intl = models.CharField(max_length=257, blank=True)
     symbol_rus = models.CharField(max_length=257, blank=True)
 
-    class Meta:
-        unique_together = ['integration', 'code']
+    class Meta(BaseBitrixModel.Meta):
+        unique_together = BaseBitrixModel.Meta.unique_together + [
+            ['integration', 'code'],
+        ]
 
 
 class BaseProduct(BaseBitrixModel):

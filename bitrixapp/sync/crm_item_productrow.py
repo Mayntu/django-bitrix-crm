@@ -1,4 +1,4 @@
-from typing import Tuple, List
+from typing import Tuple, List, TYPE_CHECKING
 
 from django.db.models import Model
 from oauth_client.models import Integration
@@ -37,15 +37,18 @@ class SyncCrmItemProductRow(CrmItemProductRowApiMixin, BaseSync):
 
     def from_valid_data(self, integration: Integration, valid_data: dict,
                         **kwargs) -> Tuple[Model, bool]:
-        measure_external_code_id = valid_data.pop('measure', {}).get('code')
-        product_external_id = valid_data.pop('product', {}).get('bx_id')
+        measure_code = valid_data.pop('measure', {}).get('code')
+        # product_external_id = valid_data.pop('product', {}).get('bx_id')
 
         product_row, product_row_created = super().from_valid_data(
             integration, valid_data, **kwargs)
 
+        if TYPE_CHECKING:
+            assert isinstance(product_row, self.model)
+
         update_fields = []
         update_fields += self.attach_measure(
-            integration, product_row, measure_external_code_id, save=False)
+            integration, product_row, measure_code, save=False)
         update_fields += self.attach_owner(
             integration, product_row, save=False)
         
@@ -59,20 +62,15 @@ class SyncCrmItemProductRow(CrmItemProductRowApiMixin, BaseSync):
         return product_row, product_row_created
 
     def attach_measure(self, integration: Integration,
-                       product_row: CrmItemProductRow,
-                       measure_external_code_id: int,
+                       product_row: CrmItemProductRow, code: int,
                        save: bool = True) -> List[str]:
         return self.attach_related_measure(
             integration=integration, instance=product_row,
-            field_name='measure', entity='crm_measure',
-            external_code_id=measure_external_code_id, save=save)
+            field_name='measure', entity='crm_measure', code=code, save=save)
 
     def attach_owner(self, integration: Integration,
                      product_row: CrmItemProductRow,
                      save: bool = True) -> List[str]:
-        field_name = ''
-        entity = ''
-
         # Предполагаю, могут быть другие овнеры в соответствии с EntityTypeAbbr
         if product_row.ownerType == EntityTypeAbbr.SMART_INVOICE:
             field_name = 'owner_smart_invoice'

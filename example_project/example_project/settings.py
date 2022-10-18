@@ -347,13 +347,13 @@ BITRIXAPP_CONFIG = BitrixappConfig(
 
         WebhookConfig(event='onCrmDynamicItemAdd',
                       sync_entity='crm_smart_invoice',
-                      entity_type_id = OwnerType.SMART_INVOICE),
+                      entity_type_id=OwnerType.SMART_INVOICE),
         WebhookConfig(event='onCrmDynamicItemUpdate',
                       sync_entity='crm_smart_invoice',
-                      entity_type_id = OwnerType.SMART_INVOICE),
+                      entity_type_id=OwnerType.SMART_INVOICE),
         WebhookConfig(event='onCrmDynamicItemDelete',
                       sync_entity='crm_smart_invoice',
-                      entity_type_id = OwnerType.SMART_INVOICE),
+                      entity_type_id=OwnerType.SMART_INVOICE),
     ],
     signals=[
         SignalConfig(

@@ -5,8 +5,7 @@ from oauth_client.models import Integration
 
 from bitrixapp.choices import OwnerType
 from bitrixapp.bitrix24 import get_api
-from bitrixapp.sync import get_syncronizer
-from bitrixapp.tasks import sync_from_integration_task
+from bitrixapp.sync import get_syncronizer, sync_from_integration
 from bitrixapp.utils import report
 
 
@@ -79,8 +78,8 @@ class CrmItemApiMixin:
 
         if kwargs['entity_type_id'] == OwnerType.SMART_INVOICE:
             # дергаем синхронизацию товарных позиций по номеру счета
-            sync_from_integration_task(
-                entity='crm_item_productrow', integration_id=integration.id,
+            sync_from_integration(
+                entity='crm_item_productrow', integration=integration,
                 owner_id=external_id)
 
         return instance, created
