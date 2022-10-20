@@ -99,7 +99,8 @@ class DeletionLog(models.Model):
     bx_id = models.IntegerField(
         verbose_name='ID сущности в Битриксе', db_index=True)
     extra = models.JSONField(
-        verbose_name='Дополнительная информация', blank=True, default=dict)
+        verbose_name='Дополнительная информация', blank=True, default=dict,
+        encoder=DjangoJSONEncoder)
     datetime = models.DateTimeField(
         verbose_name='Дата и время', default=timezone.now, db_index=True)
 
