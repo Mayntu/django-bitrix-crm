@@ -5,7 +5,8 @@ from bitrixapp.models import Company, Contact, CrmItemProductRow, \
     Department, Diff, Logging, Requisite, Status, Task, WebhookLock, \
     WebhookLockOffline, BitrixUser, Lead, LeadUserField, ListenSignal, \
     CrmCategory, CrmType, CrmItem, CrmItemField, TaskElapsedItem, \
-    CrmActivity, CrmQuote, CrmQuoteUserField, Tariff, IntegrationSubscription
+    CrmActivity, CrmQuote, CrmQuoteUserField, Tariff, IntegrationSubscription, \
+    DeletionLog
 
 
 @admin.register(BitrixUser)
@@ -235,4 +236,12 @@ class CrmSmartInvoiceAdmin(admin.ModelAdmin):
 @admin.register(CrmItemProductRow)
 class CrmItemProductRowAdmin(admin.ModelAdmin):
     autocomplete_fields = ['integration']
+    search_fields = ['integration__endpoint', 'bx_id']
+
+
+@admin.register(DeletionLog)
+class DeletionLogAdmin(admin.ModelAdmin):
+    autocomplete_fields = ['integration']
+    list_display = ['integration', 'entityTypeLabel', 'bx_id', 'datetime']
+    list_filter = ['entityTypeId']
     search_fields = ['integration__endpoint', 'bx_id']

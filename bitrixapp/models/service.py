@@ -3,6 +3,9 @@ from django.contrib.contenttypes.models import ContentType
 from django.contrib.postgres.indexes import GinIndex
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import models
+from django.utils import timezone
+
+from bitrixapp.choices import OwnerType
 
 
 class WebhookLock(models.Model):
@@ -82,3 +85,35 @@ class ListenSignal(models.Model):
 
     def __str__(self):
         return f'{self.integration} {self.signal_name}'
+
+
+class DeletionLog(models.Model):
+    """
+    Для сохранения информации об удалённых сущностях
+    """
+    integration = models.ForeignKey(
+        'oauth_client.Integration', on_delete=models.CASCADE,
+        related_name='+', verbose_name='Интеграция')
+    entityTypeId = models.PositiveSmallIntegerField(
+        verbose_name='Тип сущности в Битриксе', db_index=True)
+    bx_id = models.IntegerField(
+        verbose_name='ID сущности в Битриксе', db_index=True)
+    extra = models.JSONField(
+        verbose_name='Дополнительная информация', blank=True, default=dict)
+    datetime = models.DateTimeField(
+        verbose_name='Дата и время', default=timezone.now, db_index=True)
+
+    class Meta:
+        verbose_name = 'Лог удаления'
+        verbose_name_plural = 'Логи удалений'
+
+    @property
+    def entityTypeLabel(self):
+        """
+        В поле entityTypeId ставить choices нельзя, т.к. у crm_item они всегда
+        разные, захардкодить всё не получится
+        """
+        try:
+            return OwnerType(self.entityTypeId).label
+        except ValueError:
+            return str(self.entityTypeId)
