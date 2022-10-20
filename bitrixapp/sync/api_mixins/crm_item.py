@@ -21,7 +21,8 @@ class CrmItemApiMixin:
                 .filter(integration=integration) \
                 .values_list('entityTypeId', flat=True)
             for entity_type_id in entity_type_id_qs:
-                self.from_integration(integration, entity_type_id=entity_type_id)
+                self.from_integration(
+                    integration, entity_type_id=entity_type_id, **kwargs)
             return
 
         api = get_api(integration=integration)
@@ -91,4 +92,5 @@ class CrmItemApiMixin:
         if 'entity_type_id' not in kwargs:
             raise TypeError('entity_type_id is required')
 
+        filter_kwargs['entityTypeId'] = kwargs['entity_type_id']
         return super().handle_deletion(integration, filter_kwargs, **kwargs)

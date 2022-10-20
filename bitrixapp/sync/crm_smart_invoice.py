@@ -64,7 +64,7 @@ class SyncCrmSmartInvoice(CrmItemApiMixin, BaseSync):
     def from_integration(self, integration: Integration, **kwargs) -> None:
         entity_type_id = OwnerType.SMART_INVOICE
         return super().from_integration(
-            integration, entity_type_id=entity_type_id, *kwargs)
+            integration, entity_type_id=entity_type_id, **kwargs)
 
     def from_valid_data(self, integration: Integration, valid_data: dict,
                         **kwargs) -> Tuple[Model, bool]:

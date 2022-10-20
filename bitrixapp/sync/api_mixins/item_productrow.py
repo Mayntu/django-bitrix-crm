@@ -21,7 +21,7 @@ class CrmItemProductRowApiMixin:
                 .filter(integration=integration) \
                 .values_list('bx_id', flat=True)
             for owner_id in owner_id_qs:
-                self.from_integration(integration, owner_id=owner_id)
+                self.from_integration(integration, owner_id=owner_id, **kwargs)
             return
 
         api = get_api(integration=integration)
