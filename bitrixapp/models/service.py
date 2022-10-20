@@ -1,0 +1,84 @@
+from django.contrib.contenttypes.fields import GenericForeignKey
+from django.contrib.contenttypes.models import ContentType
+from django.contrib.postgres.indexes import GinIndex
+from django.core.serializers.json import DjangoJSONEncoder
+from django.db import models
+
+
+class WebhookLock(models.Model):
+    """
+    - Первый вешает "я работаю, следующий не ранее чем через 3 секунды"
+    - Следующий смотрит "о, следующий не ранее чем через 3 секунды, вешаю
+      delay с countdown=3 и флаг об этом в БД"
+    - Следующий пришедший смотрит "висит с coundown datetime > now()" я
+      игнорируюсь!
+    """
+    integration = models.ForeignKey(
+        'oauth_client.Integration', on_delete=models.CASCADE, related_name='+')
+
+    event = models.CharField(max_length=64)
+    entity_id = models.CharField(max_length=64)
+
+    task_eta = models.DateTimeField()
+    task_id = models.UUIDField(blank=True, null=True)
+
+    class Meta:
+        unique_together = ['integration', 'event', 'entity_id', 'task_eta']
+
+
+class WebhookLockOffline(models.Model):
+    """
+    Лок запроса оффлайн вебхуков по интеграции
+    https://dev.1c-bitrix.ru/learning/course/?COURSE_ID=99&LESSON_ID=4462&LESSON_PATH=8771.5380.2461.4462
+    """
+    integration = models.OneToOneField(
+        'oauth_client.Integration', on_delete=models.CASCADE, related_name='+')
+    datetime_lock = models.DateTimeField(
+        blank=True, null=True)
+
+    def __str__(self):
+        return f'{self.integration}'
+
+
+class Diff(models.Model):
+    content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
+    object_id = models.PositiveIntegerField(db_index=True)
+    content_object = GenericForeignKey('content_type', 'object_id')
+
+    create_datetime = models.DateTimeField(auto_now_add=True)
+
+    valid_data = models.JSONField(
+        default=dict, encoder=DjangoJSONEncoder,
+        help_text='{"field_name": {"old": old_value, "new": new_value}}')
+    raw_data = models.JSONField(
+        default=dict, encoder=DjangoJSONEncoder,
+        help_text='{"key": {"old": old_value, "new": new_value}}')
+
+
+class Logging(models.Model):
+    integration = models.ForeignKey(
+        'oauth_client.Integration', on_delete=models.CASCADE, related_name='+')
+    datetime = models.DateTimeField(auto_now_add=True, db_index=True)
+    method = models.CharField(max_length=50, db_index=True)
+    params = models.JSONField(default=dict, null=True)
+    response = models.JSONField(default=dict)
+    error = models.BooleanField(db_index=True)
+
+    class Meta:
+        indexes = [GinIndex(fields=['params']), GinIndex(fields=['response'])]
+
+
+class ListenSignal(models.Model):
+    """
+    Connect bizproc to signals
+    """
+    integration = models.ForeignKey(
+        'oauth_client.Integration', on_delete=models.CASCADE,
+        related_name='+')
+    signal_name = models.CharField('Название события', max_length=257)
+    bizproc_template_label = models.CharField(
+        'Название бизнес-процесса', max_length=257)
+    bizproc_template_id = models.CharField(max_length=10)
+
+    def __str__(self):
+        return f'{self.integration} {self.signal_name}'

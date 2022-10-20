@@ -1,0 +1,53 @@
+from django.conf import settings
+from django.db import models
+
+from bitrixapp.models.base import BaseBitrixModel
+
+
+class BaseBitrixUser(BaseBitrixModel):
+    active = models.BooleanField(
+        verbose_name='Активность', default=True, db_index=True)
+    email = models.CharField(
+        verbose_name='E-Mail', max_length=254,
+        blank=True, db_index=True)
+    name = models.CharField(
+        verbose_name='Имя', max_length=255,
+        blank=True, db_index=True)
+    last_name = models.CharField(
+        verbose_name='Фамилия', max_length=255,
+        blank=True, db_index=True)
+    second_name = models.CharField(
+        verbose_name='Отчество', max_length=255,
+        blank=True, db_index=True)
+    personal_phone = models.CharField(
+        verbose_name='Личный телефон', max_length=255,
+        blank=True, db_index=True)
+    personal_mobile = models.CharField(
+        verbose_name='Личный мобильный', max_length=255,
+        blank=True, db_index=True)
+    time_zone = models.CharField(max_length=40, blank=True)
+    # TODO уточнить, возможно это должен быть null-абельный decimal
+    time_zone_offset = models.SmallIntegerField(
+        verbose_name='Часовой пояс (сдвиг)', default=0)
+    work_position = models.CharField(
+        verbose_name='Должность', max_length=255, blank=True, db_index=True)
+
+    class Meta(BaseBitrixModel.Meta):
+        abstract = True
+
+    def __str__(self):
+        return f'{self.integration} {self.bx_id} {self.full_name}'
+
+    @property
+    def full_name(self):
+        chunk_list = [self.name, self.second_name, self.last_name]
+        full_name = ' '.join(chunk for chunk in chunk_list if chunk)
+        return full_name
+
+
+class BitrixUser(BaseBitrixUser):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, related_name='+',
+        blank=True, null=True, default=None)
+    departments = models.ManyToManyField(
+        'bitrixapp.Department', blank=True)

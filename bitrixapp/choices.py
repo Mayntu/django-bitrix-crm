@@ -77,3 +77,17 @@ class EntityTypeAbbr(TextChoices):
     QUOTE = 'Q', 'Предложение'
     ORDER = 'O', 'Заказы'
     SMART_INVOICE = 'SI', 'Новый Счет'
+
+
+class TaskPriorityChoices(IntegerChoices):
+    hight = 2, 'Высокий'
+    medium = 1, 'Средний'  # default
+    low = 0, 'Низкий'
+
+
+class TaskStatusChoices(IntegerChoices):
+    waiting = 2, 'Ждет выполнения'  # default
+    in_progress = 3, 'Выполняется'
+    awaiting = 4, 'Ожидает контроля'
+    completed = 5, 'Завершена'
+    postponed = 6, 'Отложена'
