@@ -60,7 +60,8 @@ class SyncCrmSmartInvoice(CrmItemApiMixin, BaseSync):
     result_key_get = 'item'
     deletion_webhook = 'onCrmDynamicItemDelete'
 
-    def from_integration(self, integration: Integration, **kwargs) -> None:
+    def from_integration(self, integration: Integration,
+                         **kwargs) -> List[int]:
         entity_type_id = OwnerType.SMART_INVOICE
         return super().from_integration(
             integration, entity_type_id=entity_type_id, **kwargs)

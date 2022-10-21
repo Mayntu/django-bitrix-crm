@@ -1,4 +1,5 @@
-from typing import Tuple, Optional
+from contextlib import suppress
+from typing import Tuple, Optional, List
 
 from oauth_client.models import Integration
 
@@ -15,7 +16,8 @@ class CrmItemProductRowApiMixin:
     result_key_list: str
     result_key_get: str
 
-    def from_integration(self, integration: Integration, **kwargs) -> None:
+    def from_integration(self, integration: Integration,
+                         **kwargs) -> List[int]:
         # если не указано, какой владелец используется, синхронизируем все
         if 'owner_id' not in kwargs:
             smart_invoice_model = get_syncronizer('crm_smart_invoice').model
@@ -24,7 +26,12 @@ class CrmItemProductRowApiMixin:
                 .values_list('bx_id', flat=True)
             for owner_id in owner_id_qs:
                 self.from_integration(integration, owner_id=owner_id, **kwargs)
-            return
+            return []
+
+        id_list = list(self.model.objects
+                       .filter(integration=integration,
+                               owner_id=kwargs['owner_id'])
+                       .values_list('id', flat=True))
 
         api = get_api(integration=integration)
         filter_ = {
@@ -44,7 +51,9 @@ class CrmItemProductRowApiMixin:
             result = response.get('result', {}) or {}
             raw_data_list = result.get(self.result_key_list, [])
             for raw_data in raw_data_list:
-                self.from_raw_data(integration, raw_data, **kwargs)
+                instance, created = self.from_raw_data(integration, raw_data, **kwargs)
+                with suppress(ValueError, AttributeError):
+                    id_list.remove(instance.id)
             if raw_data_list:
                 if params['filter']['>id'] != raw_data_list[-1]['id']:
                     params['filter']['>id'] = raw_data_list[-1]['id']
@@ -57,6 +66,8 @@ class CrmItemProductRowApiMixin:
                     break
             else:
                 break
+
+        return id_list
 
     def from_external_id(self, integration: Integration,
                          external_id: int,

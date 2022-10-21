@@ -1,4 +1,5 @@
-from typing import Tuple, Optional
+from contextlib import suppress
+from typing import Tuple, Optional, List
 
 from oauth_client.models import Integration
 from rest_framework import serializers
@@ -35,15 +36,23 @@ class SyncDealCategory(CrmApiMixin, BaseSync):
                                   dealcategory=dealcategory)
         return dealcategory, created
 
-    def from_integration(self, integration: Integration, **kwargs) -> None:
+    def from_integration(self, integration: Integration,
+                         **kwargs) -> List[int]:
         api = get_api(integration=integration)
         response = api.call('crm.dealcategory.default.get')
         raw_data = response.get('result')
+        instance_id = None
         if raw_data:
-            self.from_raw_data(
+            instance, created = self.from_raw_data(
                 integration=integration, raw_data=raw_data, **kwargs)
+            instance_id = instance.id if instance else None
 
-        super().from_integration(integration, **kwargs)
+        id_list = super().from_integration(integration, **kwargs)
+
+        with suppress(ValueError, AttributeError):
+            id_list.remove(instance_id)
+
+        return id_list
 
     def from_external_id(self, integration: Integration, external_id: int,
                          **kwargs) -> Tuple[Optional[BitrixModel], Optional[bool]]:

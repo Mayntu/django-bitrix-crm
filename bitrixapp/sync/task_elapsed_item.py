@@ -1,3 +1,4 @@
+from contextlib import suppress
 from typing import Tuple, Optional, List
 
 from oauth_client.models import Integration
@@ -69,7 +70,12 @@ class SyncTaskElapsedItem(BaseSync):
             field_name='user', entity='user', external_id=user_bx_id,
             save=save)
 
-    def from_integration(self, integration: Integration, **kwargs) -> None:
+    def from_integration(self, integration: Integration,
+                         **kwargs) -> List[int]:
+        id_list = list(self.model.objects
+                       .filter(integration=integration)
+                       .values_list('id', flat=True))
+
         api = get_api(integration)
         filter_ = {}
         filter_.update(kwargs.pop('extra_filter', {}))
@@ -88,11 +94,15 @@ class SyncTaskElapsedItem(BaseSync):
             response = api.call(self.api_method_list, params=params)
             result = response.get('result', [])
             for raw_data in result:
-                self.from_raw_data(integration, raw_data, **kwargs)
+                instance, created = self.from_raw_data(integration, raw_data, **kwargs)
+                with suppress(ValueError, AttributeError):
+                    id_list.remove(instance.id)
             if 'next' in response:
                 params['PARAMS']['NAV_PARAMS']['iNumPage'] += 1
             else:
                 break
+
+        return id_list
 
     def from_external_id(self, integration: Integration, external_id: int,
                          **kwargs) -> Tuple[Optional[BitrixModel], Optional[bool]]:
