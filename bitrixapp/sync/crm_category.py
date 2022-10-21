@@ -1,7 +1,11 @@
+from oauth_client.models import Integration
 from rest_framework import serializers
 
-from .api_mixins import CrmDynamicApiMixin
+from . import get_syncronizer
+from .api_mixins import CrmItemApiMixin
 from .base import BaseSync
+from ..bitrix24 import get_api
+from ..choices import OwnerType
 from ..models import CrmCategory
 
 
@@ -13,10 +17,35 @@ class SyncCrmCategorySerializer(serializers.ModelSerializer):
         fields = ['id', 'entityTypeId', 'name', 'sort', 'isDefault']
 
 
-class SyncCrmCategory(CrmDynamicApiMixin, BaseSync):
+class SyncCrmCategory(CrmItemApiMixin, BaseSync):
     model = CrmCategory
     serializer = SyncCrmCategorySerializer
     api_method_list = 'crm.category.list'
     api_method_get = 'crm.category.get'
     result_key_list = 'categories'
     result_key_get = 'category'
+
+    def from_integration(self, integration: Integration, **kwargs) -> None:
+        # если не указано, какой именно тип используется, синхронизируем все,
+        # причём берем не только динамические, но и предустановленные значения
+        if 'entity_type_id' not in kwargs:
+            crm_type_model = get_syncronizer('crm_type').model
+            entity_type_id_qs = crm_type_model.objects \
+                .filter(integration=integration) \
+                .values_list('entityTypeId', flat=True)
+            entity_types = set(entity_type_id_qs) | set(OwnerType.values)
+            for entity_type_id in entity_types:
+                self.from_integration(
+                    integration, entity_type_id=entity_type_id, **kwargs)
+            return
+
+        # фильтрация и пагинация не предусмотрены
+        api = get_api(integration=integration)
+        params = {
+            'entityTypeId': kwargs['entity_type_id'],
+        }
+        response = api.call(self.api_method_list, params=params)
+        result = response.get('result', {}) or {}
+        raw_data_list = result.get(self.result_key_list, [])
+        for raw_data in raw_data_list:
+            self.from_raw_data(integration, raw_data, **kwargs)
