@@ -3,9 +3,8 @@ from typing import Tuple, Optional
 from django.db.models import Model
 from oauth_client.models import Integration
 
-from bitrixapp.choices import OwnerType
 from bitrixapp.bitrix24 import get_api
-from bitrixapp.sync import get_syncronizer, sync_from_integration
+from bitrixapp.sync import get_syncronizer
 from bitrixapp.utils import report
 
 
@@ -76,13 +75,6 @@ class CrmItemApiMixin:
             return None, None
 
         instance, created = self.from_raw_data(integration, raw_data, **kwargs)
-
-        if kwargs['entity_type_id'] == OwnerType.SMART_INVOICE:
-            # дергаем синхронизацию товарных позиций по номеру счета
-            sync_from_integration(
-                entity='crm_item_productrow', integration=integration,
-                owner_id=external_id)
-
         return instance, created
 
     def handle_deletion(self, integration: Integration,

@@ -1,11 +1,11 @@
-from typing import Tuple, List
+from typing import Tuple, List, TYPE_CHECKING
 
 from django.db.models import Model
 from oauth_client.models import Integration
 from rest_framework import serializers
 
 from bitrixapp.choices import OwnerType
-
+from . import sync_from_integration
 from .api_mixins import CrmItemApiMixin
 from .base import BaseSync
 from .fields import CharField
@@ -85,6 +85,9 @@ class SyncCrmSmartInvoice(CrmItemApiMixin, BaseSync):
         smart_invoice, smart_invoice_created = super().from_valid_data(
             integration, valid_data, **kwargs)
 
+        if TYPE_CHECKING:
+            assert isinstance(smart_invoice, self.model)
+
         update_fields = []
         update_fields += self.attach_deal(
             integration, smart_invoice, deal_external_id, save=False)
@@ -113,6 +116,8 @@ class SyncCrmSmartInvoice(CrmItemApiMixin, BaseSync):
 
         if update_fields:
             smart_invoice.save(update_fields=update_fields)
+
+        self.attach_products(integration, smart_invoice)
 
         return smart_invoice, smart_invoice_created
 
@@ -226,3 +231,12 @@ class SyncCrmSmartInvoice(CrmItemApiMixin, BaseSync):
             integration=integration, instance=smart_invoice,
             field_name='previousStage', entity='crm_status',
             entity_id=entity_id, status_id=stage_external_id, save=save)
+
+    def attach_products(self, integration: Integration,
+                        smart_invoice: CrmSmartInvoice) -> None:
+        """
+        Дергаем синхронизацию товарных позиций по номеру счета
+        """
+        sync_from_integration(
+            entity='crm_item_productrow', integration=integration,
+            owner_id=smart_invoice.bx_id)

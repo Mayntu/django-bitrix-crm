@@ -10,6 +10,9 @@ from ...choices import EntityTypeAbbr
 
 
 class CrmItemProductRowApiMixin:
+    """
+    Внимание, работает только со SMART_INVOICE
+    """
     result_key_list: str
     result_key_get: str
 
