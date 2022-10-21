@@ -1,11 +1,10 @@
 from typing import Tuple, List, TYPE_CHECKING
 
-from django.db.models import Model
 from oauth_client.models import Integration
 from rest_framework import serializers
 
 from .api_mixins import CrmItemProductRowApiMixin
-from .base import BaseSync
+from .base import BaseSync, BitrixModel
 from ..choices import EntityTypeAbbr
 from ..models import CrmItemProductRow
 
@@ -36,7 +35,7 @@ class SyncCrmItemProductRow(CrmItemProductRowApiMixin, BaseSync):
     result_key_get = 'productRow'
 
     def from_valid_data(self, integration: Integration, valid_data: dict,
-                        **kwargs) -> Tuple[Model, bool]:
+                        **kwargs) -> Tuple[BitrixModel, bool]:
         measure_code = valid_data.pop('measure', {}).get('code')
         # функционал по этой переменной отключен, но саму её не удаляем, т.к.
         # valid_data не должна содержать product

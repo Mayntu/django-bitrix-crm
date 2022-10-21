@@ -1,11 +1,10 @@
 from typing import Tuple, Optional
 
-from django.db import models
 from oauth_client.models import Integration
 from rest_framework import serializers
 
 from .api_mixins import CrmApiMixin
-from .base import BaseSync
+from .base import BaseSync, BitrixModel
 from .fields import BooleanField, CharField
 from ..bitrix24 import get_api
 from ..models import DealCategory
@@ -29,7 +28,7 @@ class SyncDealCategory(CrmApiMixin, BaseSync):
     api_method_get = 'crm.dealcategory.get'
 
     def from_valid_data(self, integration: Integration, valid_data: dict,
-                        **kwargs) -> Tuple[models.Model, bool]:
+                        **kwargs) -> Tuple[BitrixModel, bool]:
         dealcategory, created = super().from_valid_data(
             integration, valid_data, **kwargs)
         self.set_status_entity_id(integration=integration,
@@ -47,7 +46,7 @@ class SyncDealCategory(CrmApiMixin, BaseSync):
         super().from_integration(integration, **kwargs)
 
     def from_external_id(self, integration: Integration, external_id: int,
-                         **kwargs) -> Tuple[Optional[models.Model], Optional[bool]]:
+                         **kwargs) -> Tuple[Optional[BitrixModel], Optional[bool]]:
         if external_id == 0:
             api = get_api(integration=integration)
             response = api.call('crm.dealcategory.default.get')

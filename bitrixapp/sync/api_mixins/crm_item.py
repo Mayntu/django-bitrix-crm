@@ -1,9 +1,9 @@
 from typing import Tuple, Optional
 
-from django.db.models import Model
 from oauth_client.models import Integration
 
 from bitrixapp.bitrix24 import get_api
+from bitrixapp.models import BitrixModel
 from bitrixapp.sync import get_syncronizer
 from bitrixapp.utils import report
 
@@ -54,7 +54,7 @@ class CrmItemApiMixin:
                 break
 
     def from_external_id(self, integration: Integration, external_id: int,
-                         **kwargs) -> Tuple[Optional[Model], Optional[bool]]:
+                         **kwargs) -> Tuple[Optional[BitrixModel], Optional[bool]]:
         # забираем из kwargs, чтобы не ломать совместимость с остальными
         # синхронизаторами
         if 'entity_type_id' not in kwargs:

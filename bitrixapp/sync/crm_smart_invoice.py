@@ -1,13 +1,12 @@
-from typing import Tuple, List, TYPE_CHECKING
+from typing import Tuple, List
 
-from django.db.models import Model
 from oauth_client.models import Integration
 from rest_framework import serializers
 
 from bitrixapp.choices import OwnerType
 from . import sync_from_integration
 from .api_mixins import CrmItemApiMixin
-from .base import BaseSync
+from .base import BaseSync, BitrixModel
 from .fields import CharField
 from ..models import CrmSmartInvoice
 
@@ -67,7 +66,7 @@ class SyncCrmSmartInvoice(CrmItemApiMixin, BaseSync):
             integration, entity_type_id=entity_type_id, **kwargs)
 
     def from_valid_data(self, integration: Integration, valid_data: dict,
-                        **kwargs) -> Tuple[Model, bool]:
+                        **kwargs) -> Tuple[BitrixModel, bool]:
         deal_external_id = valid_data.pop('deal', {}).get('bx_id')
         moved_by_external_id = valid_data.pop('movedBy', {}).get('bx_id')
         mycompany_external_id = valid_data.pop('mycompany', {}).get('bx_id')
@@ -85,8 +84,8 @@ class SyncCrmSmartInvoice(CrmItemApiMixin, BaseSync):
         smart_invoice, smart_invoice_created = super().from_valid_data(
             integration, valid_data, **kwargs)
 
-        if TYPE_CHECKING:
-            assert isinstance(smart_invoice, self.model)
+        # if TYPE_CHECKING:
+        #     assert isinstance(smart_invoice, self.model)
 
         update_fields = []
         update_fields += self.attach_deal(

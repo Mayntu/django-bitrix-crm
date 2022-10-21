@@ -1,11 +1,10 @@
 from typing import Tuple, List
 
-from django.db.models import Model
 from oauth_client.models import Integration
 from rest_framework import serializers
 
 from .api_mixins import CrmItemApiMixin
-from .base import BaseSync
+from .base import BaseSync, BitrixModel
 from ..models import CrmItem
 
 
@@ -30,7 +29,7 @@ class SyncCrmItem(CrmItemApiMixin, BaseSync):
     result_key_get = 'item'
 
     def from_valid_data(self, integration: Integration, valid_data: dict,
-                        **kwargs) -> Tuple[Model, bool]:
+                        **kwargs) -> Tuple[BitrixModel, bool]:
         assigned_by_external_id = valid_data.pop('assignedBy', {}).get('bx_id')
         category_external_id = valid_data.pop('category', {}).get('bx_id')
         stage_external_id = valid_data.pop('stage', {}).get('status_id')

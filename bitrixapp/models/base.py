@@ -1,3 +1,5 @@
+from typing import TypeVar
+
 from django.contrib.postgres.indexes import GinIndex
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import models
@@ -17,6 +19,9 @@ class BaseBitrixModel(models.Model):
             ['integration', 'bx_id'],
         ]
         indexes = [GinIndex(fields=['raw_data'])]
+
+
+BitrixModel = TypeVar('BitrixModel', bound=BaseBitrixModel)
 
 
 class BaseUserField(BaseBitrixModel):

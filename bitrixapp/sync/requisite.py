@@ -1,14 +1,12 @@
 from typing import Dict, Tuple
 
-from django.db import models
-from django.db.models import Model
 from oauth_client.models import Integration
 from rest_framework import serializers
 
 from .api_mixins import CrmApiMixin
-from .base import BaseSync
-from .fields import BooleanField, CharField, DateTimeField, PhoneField
-from ..models import Requisite, Company, Contact, BaseRequisite
+from .base import BaseSync, BitrixModel
+from .fields import CharField, DateTimeField
+from ..models import Requisite
 
 
 class SyncRequisiteSerializer(serializers.ModelSerializer):
@@ -109,7 +107,7 @@ class SyncRequisite(CrmApiMixin, BaseSync):
     api_method_get = 'crm.requisite.get'
 
     def from_valid_data(self, integration: Integration, valid_data: Dict,
-                        **kwargs) -> Tuple[models.Model, bool]:
+                        **kwargs) -> Tuple[BitrixModel, bool]:
         requisite, requisite_created = super().from_valid_data(
             integration, valid_data, **kwargs)
 
@@ -127,13 +125,13 @@ class SyncRequisite(CrmApiMixin, BaseSync):
 
         return requisite, requisite_created
 
-    def attach_contact(self, integration: Integration, requisite: Model,
+    def attach_contact(self, integration: Integration, requisite: BitrixModel,
                        contact_external_id: int) -> None:
         self.attach_related(
             integration=integration, instance=requisite, field_name='contact',
             entity='crm.contact', external_id=contact_external_id)
 
-    def attach_company(self, integration: Integration, requisite: Model,
+    def attach_company(self, integration: Integration, requisite: BitrixModel,
                        company_external_id: int) -> None:
         self.attach_related(
             integration=integration, instance=requisite, field_name='company',

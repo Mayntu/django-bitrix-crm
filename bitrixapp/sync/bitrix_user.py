@@ -2,12 +2,11 @@ from typing import Tuple
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import make_password
-from django.db.models import Model
 from oauth_client.models import Integration
 from rest_framework import serializers
 
 from .api_mixins import UserDepartmentApiMixin
-from .base import BaseSync
+from .base import BaseSync, BitrixModel
 from .fields import BooleanField, CharField, PhoneField
 from ..models import BitrixUser
 
@@ -69,7 +68,7 @@ class SyncBitrixUser(UserDepartmentApiMixin, BaseSync):
     api_method_get = 'user.get'
 
     def from_valid_data(self, integration: Integration, valid_data: dict,
-                        **kwargs) -> Tuple[Model, bool]:
+                        **kwargs) -> Tuple[BitrixModel, bool]:
         department_bx_ids = valid_data.pop('departments', [])
         bitrix_user, bitrix_user_created = \
             super().from_valid_data(integration, valid_data, **kwargs)
@@ -78,7 +77,7 @@ class SyncBitrixUser(UserDepartmentApiMixin, BaseSync):
         return bitrix_user, bitrix_user_created
 
     def attach_departments(self, integration: Integration,
-                           bitrix_user: BitrixUser,
+                           bitrix_user: BitrixModel,
                            external_ids: list) -> None:
         self.attach_related_many(
             integration=integration, instance=bitrix_user,
@@ -86,7 +85,7 @@ class SyncBitrixUser(UserDepartmentApiMixin, BaseSync):
             external_ids=external_ids)
 
     def ensure_user(self, integration: Integration,
-                    bitrix_user: BitrixUser) -> Tuple[User, bool]:
+                    bitrix_user: BitrixModel) -> Tuple[User, bool]:
         if bitrix_user.user:
             return bitrix_user.user, False
 
@@ -99,6 +98,6 @@ class SyncBitrixUser(UserDepartmentApiMixin, BaseSync):
         return bitrix_user.user, created
 
     def get_username(self, integration: Integration,
-                     bitrix_user: BitrixUser) -> str:
+                     bitrix_user: BitrixModel) -> str:
         username = f'{bitrix_user.bx_id}@{integration.endpoint}'
         return username

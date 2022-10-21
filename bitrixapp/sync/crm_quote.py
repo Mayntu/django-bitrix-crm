@@ -1,12 +1,10 @@
 from typing import Dict, Tuple, TYPE_CHECKING
 
-from django.db import models
-from django.utils import timezone
 from oauth_client.models import Integration
 from rest_framework import serializers
 
 from .api_mixins import CrmApiMixin
-from .base import BaseSync
+from .base import BaseSync, BitrixModel
 from .fields import BooleanField, CharField, DateTimeField
 from ..models import CrmQuote, BaseCrmQuote
 
@@ -136,7 +134,7 @@ class SyncCrmQuote(CrmApiMixin, BaseSync):
     deletion_webhook = 'onCrmQuoteDelete'
 
     def from_valid_data(self, integration: Integration, valid_data: Dict,
-                        **kwargs) -> Tuple[models.Model, bool]:
+                        **kwargs) -> Tuple[BitrixModel, bool]:
         quote, quote_created = super().from_valid_data(
             integration, valid_data, **kwargs)
 

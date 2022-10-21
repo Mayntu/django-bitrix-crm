@@ -1,14 +1,13 @@
 from typing import Dict, Tuple, List
 
-from django.db import models
 from oauth_client.models import Integration
 from rest_framework import serializers
 from rest_framework.fields import IntegerField
 
 from .api_mixins import TasksApiMixin
-from ..models import Task
-from .base import BaseSync
+from .base import BaseSync, BitrixModel
 from .fields import DateTimeField
+from ..models import Task
 
 
 class SyncTaskSerializer(serializers.ModelSerializer):
@@ -46,7 +45,7 @@ class SyncTask(TasksApiMixin, BaseSync):
         return ['*', 'UF_*'] + self.multifields
 
     def from_valid_data(self, integration: Integration, valid_data: Dict,
-                        **kwargs) -> Tuple[models.Model, bool]:
+                        **kwargs) -> Tuple[BitrixModel, bool]:
         parent_bx_id = valid_data.pop('parentId')
         created_by_bx_id = valid_data.pop('createdBy')
         responsible_bx_id = valid_data.pop('responsibleId')

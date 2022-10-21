@@ -1,9 +1,9 @@
 from typing import List
 
-from bitrixapp.sync.base import BaseSync
-from bitrixapp.sync.fields import CharField
 from rest_framework import serializers
 
+from bitrixapp.sync.base import BaseSync
+from bitrixapp.sync.fields import CharField
 from .api_mixins import UserDepartmentApiMixin
 from ..models import Department
 

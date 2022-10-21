@@ -1,9 +1,9 @@
 from typing import Tuple, Optional
 
-from django.db.models import Model
 from oauth_client.models import Integration
 
 from bitrixapp.bitrix24 import get_api
+from bitrixapp.models import BitrixModel
 from bitrixapp.utils import report
 
 
@@ -37,7 +37,7 @@ class TasksApiMixin:
                 break
 
     def from_external_id(self, integration: Integration, external_id: int,
-                         **kwargs) -> Tuple[Optional[Model], Optional[bool]]:
+                         **kwargs) -> Tuple[Optional[BitrixModel], Optional[bool]]:
         if external_id in [0, '0']:
             return None, None
 

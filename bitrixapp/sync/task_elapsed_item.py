@@ -1,10 +1,9 @@
 from typing import Tuple, Optional, List
 
-from django.db.models import Model
 from oauth_client.models import Integration
 from rest_framework import serializers
 
-from .base import BaseSync
+from .base import BaseSync, BitrixModel
 from .fields import CharField
 from ..bitrix24 import get_api
 from ..models import TaskElapsedItem
@@ -37,7 +36,7 @@ class SyncTaskElapsedItem(BaseSync):
     api_method_get = 'task.elapseditem.get'
 
     def from_valid_data(self, integration: Integration, valid_data: dict,
-                        **kwargs) -> Tuple[Model, bool]:
+                        **kwargs) -> Tuple[BitrixModel, bool]:
         task_bx_id = valid_data.pop('task', {}).get('bx_id')
         user_bx_id = valid_data.pop('user', {}).get('bx_id')
 
@@ -96,5 +95,5 @@ class SyncTaskElapsedItem(BaseSync):
                 break
 
     def from_external_id(self, integration: Integration, external_id: int,
-                         **kwargs) -> Tuple[Optional[Model], Optional[bool]]:
+                         **kwargs) -> Tuple[Optional[BitrixModel], Optional[bool]]:
         raise NotImplementedError()

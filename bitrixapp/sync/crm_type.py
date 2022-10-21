@@ -1,10 +1,9 @@
 from typing import Tuple, Optional
 
-from django.db.models import Model
 from oauth_client.models import Integration
 from rest_framework import serializers
 
-from .base import BaseSync
+from .base import BaseSync, BitrixModel
 from ..bitrix24 import get_api
 from ..models import CrmType
 
@@ -34,7 +33,7 @@ class SyncCrmType(BaseSync):
             self.from_raw_data(integration, raw_data, **kwargs)
 
     def from_external_id(self, integration: Integration, external_id: int,
-                         **kwargs) -> Tuple[Optional[Model], Optional[bool]]:
+                         **kwargs) -> Tuple[Optional[BitrixModel], Optional[bool]]:
         api = get_api(integration=integration)
         params = {
             'id': external_id,

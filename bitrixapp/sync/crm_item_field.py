@@ -1,12 +1,10 @@
 from typing import Tuple, Optional
 
-from django.db.models import Model
 from oauth_client.models import Integration
 from rest_framework import serializers
 
 from . import get_syncronizer
-from .api_mixins import CrmSimpleApiMixin
-from .base import BaseSync
+from .base import BaseSync, BitrixModel
 from ..bitrix24 import get_api
 from ..models import CrmItemField
 
@@ -47,5 +45,5 @@ class SyncCrmItemField(BaseSync):
                 self.from_raw_data(integration, raw_data, **kwargs)
 
     def from_external_id(self, integration: Integration, external_id: int,
-                         **kwargs) -> Tuple[Optional[Model], Optional[bool]]:
+                         **kwargs) -> Tuple[Optional[BitrixModel], Optional[bool]]:
         raise NotImplementedError()

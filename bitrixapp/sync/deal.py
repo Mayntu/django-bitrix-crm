@@ -1,12 +1,11 @@
 from typing import Dict, Tuple, List, TYPE_CHECKING
 
-from django.db import models
 from oauth_client.models import Integration
 from rest_framework import serializers
 
 from . import get_or_sync
 from .api_mixins import CrmApiMixin
-from .base import BaseSync
+from .base import BaseSync, BitrixModel
 from .fields import BooleanField, CharField, DateTimeField
 from ..bitrix24 import get_api
 from ..choices import OwnerType
@@ -77,7 +76,7 @@ class SyncDeal(CrmApiMixin, BaseSync):
     api_method_get = 'crm.deal.get'
 
     def from_valid_data(self, integration: Integration, valid_data: Dict,
-                        **kwargs) -> Tuple[models.Model, bool]:
+                        **kwargs) -> Tuple[BitrixModel, bool]:
         assigned_by_external_id = valid_data.pop('assigned_by', {}).get('bx_id')
         category_external_id = valid_data.pop('category', {}).get('bx_id')
         # пустая компания приходит как 0

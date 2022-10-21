@@ -1,11 +1,10 @@
 from typing import Tuple, List
 
-from django.db.models import Model
 from oauth_client.models import Integration
 from rest_framework import serializers
 
 from .api_mixins import CrmApiMixin
-from .base import BaseSync
+from .base import BaseSync, BitrixModel
 from .fields import CharField, EmailMultiField, PhoneMultiField
 from ..models import Contact
 
@@ -40,7 +39,7 @@ class SyncContact(CrmApiMixin, BaseSync):
     multifields = ['PHONE', 'EMAIL', 'WEB', 'IM']
 
     def from_valid_data(self, integration: Integration, valid_data: dict,
-                        **kwargs) -> Tuple[Model, bool]:
+                        **kwargs) -> Tuple[BitrixModel, bool]:
         assigned_by_external_id = valid_data.pop('assigned_by', {}).get('bx_id')
 
         contact, contact_created = super().from_valid_data(

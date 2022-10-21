@@ -2,16 +2,15 @@ from typing import Tuple, Optional, Type, List
 
 from django.conf import settings
 from django.core.exceptions import ValidationError, FieldDoesNotExist
-from django.db.models import Model
 from django.utils import timezone
 from django.utils.module_loading import import_string
 from oauth_client.models import Integration
 from rest_framework import serializers
 
 from bitrixapp.config import SyncConfig
-from bitrixapp.models import Diff
-from bitrixapp.utils import report
+from bitrixapp.models import BitrixModel, Diff
 from bitrixapp.services import get_entity_id_from_webhook
+from bitrixapp.utils import report
 
 
 # TODO начали появляться сущности со строковым bx_id, подумать над хинтами
@@ -27,7 +26,7 @@ class BaseSync:
     ``from_webhook`` принимает сигнал с хука, получает данные и передаёт в
     ``from_raw_data``, дальше всё то же самое.
     """
-    model: Type[Model]
+    model: Type[BitrixModel]
     serializer: Type[serializers.ModelSerializer]
     #: ``'crm.contact.list'``, ``'crm.deal.list'``, etc.
     api_method_list: str
@@ -44,7 +43,7 @@ class BaseSync:
         self.config = config
 
     def from_valid_data(self, integration: Integration, valid_data: dict,
-                        **kwargs) -> Tuple[Model, bool]:
+                        **kwargs) -> Tuple[BitrixModel, bool]:
         # TODO убрать когда sync_datetime переедет в BaseBitrixModel
         try:
             self.model._meta.get_field('sync_datetime')
@@ -58,7 +57,7 @@ class BaseSync:
         return instance, created
 
     def from_raw_data(self, integration: Integration, raw_data: dict,
-                      **kwargs) -> Tuple[Optional[Model], Optional[bool]]:
+                      **kwargs) -> Tuple[Optional[BitrixModel], Optional[bool]]:
         try:
             valid_data = self.clean_raw_data(raw_data)
         except ValidationError as e:
@@ -97,7 +96,7 @@ class BaseSync:
         raise NotImplementedError()
 
     def from_external_id(self, integration: Integration, external_id: int,
-                         **kwargs) -> Tuple[Optional[Model], Optional[bool]]:
+                         **kwargs) -> Tuple[Optional[BitrixModel], Optional[bool]]:
         """
         Запрашивает из битрикса объект по интеграции и внешнему id
         """
@@ -115,7 +114,7 @@ class BaseSync:
                                   **kwargs)
 
     def from_local(self, integration: Integration, external_id: int
-                   ) -> Optional[Model]:
+                   ) -> Optional[BitrixModel]:
         """
         Ищет в локальной базе объект по интеграции и внешнему id (для моделей,
         построенных на BaseBitrixModel эта пара уникальна)
@@ -149,21 +148,21 @@ class BaseSync:
 
         return serializer.validated_data.copy()
 
-    def get_related_model(self, field_name: str) -> Optional[Model]:
+    def get_related_model(self, field_name: str) -> Optional[BitrixModel]:
         try:
             field = self.model._meta.get_field(field_name)
             return field.related_model
         except FieldDoesNotExist:
             return None
 
-    def get_thought_model(self, field_name: str) -> Optional[Model]:
+    def get_thought_model(self, field_name: str) -> Optional[BitrixModel]:
         try:
             field = self.model._meta.get_field(field_name)
             return field.remote_field.through
         except FieldDoesNotExist:
             return None
 
-    def attach_related(self, integration: Integration, instance: Model,
+    def attach_related(self, integration: Integration, instance: BitrixModel,
                        field_name: str, entity: str, external_id: int,
                        save: bool = True, **kwargs) -> List[str]:
         """
@@ -197,7 +196,7 @@ class BaseSync:
         return update_fields
 
     def attach_related_many(self, integration: Integration,
-                            instance: Model, field_name: str,
+                            instance: BitrixModel, field_name: str,
                             entity: str, external_ids: List[int]) -> None:
         related_model = self.get_related_model(field_name)
         if not related_model:
@@ -212,7 +211,7 @@ class BaseSync:
                 related_objects.append(related_object)
         getattr(instance, field_name).set(related_objects)
 
-    def attach_related_status(self, integration: Integration, instance: Model,
+    def attach_related_status(self, integration: Integration, instance: BitrixModel,
                               field_name: str, entity: str, entity_id: str,
                               status_id: str, save: bool = True) -> List[str]:
         update_fields = []
@@ -241,7 +240,7 @@ class BaseSync:
 
         return update_fields
 
-    def attach_related_measure(self, integration: Integration, instance: Model,
+    def attach_related_measure(self, integration: Integration, instance: BitrixModel,
                                field_name: str, entity: str, code: int,
                                save: bool = True, **kwargs) -> List[str]:
         update_fields = []
@@ -278,8 +277,8 @@ class BaseSync:
             fields_to_select = self.serializer.Meta.fields
         return fields_to_select
 
-    def save_diff(self, old_instance: Model,
-                  instance: Model) -> Diff:
+    def save_diff(self, old_instance: BitrixModel,
+                  instance: BitrixModel) -> Diff:
         valid_data = {}
         raw_data = {}
         for field in self.model._meta.concrete_fields:
@@ -333,7 +332,7 @@ def sync_from_webhook(entity: str, integration: Integration, event: str,
 
 def sync_from_external_id(entity: str, integration: Integration,
                           external_id: int, **kwargs
-                          ) -> Tuple[Optional[Model], Optional[bool]]:
+                          ) -> Tuple[Optional[BitrixModel], Optional[bool]]:
     syncronizer = get_syncronizer(entity)
     instance, created = syncronizer.from_external_id(integration=integration,
                                                      external_id=external_id,
@@ -342,7 +341,7 @@ def sync_from_external_id(entity: str, integration: Integration,
 
 
 def sync_from_local(entity: str, integration: Integration, external_id: int
-                    ) -> Optional[Model]:
+                    ) -> Optional[BitrixModel]:
     syncronizer = get_syncronizer(entity)
     instance = syncronizer.from_local(integration=integration,
                                       external_id=external_id)
@@ -350,7 +349,7 @@ def sync_from_local(entity: str, integration: Integration, external_id: int
 
 
 def get_or_sync(entity: str, integration: Integration, external_id: int,
-                **kwargs) -> Tuple[Optional[Model], Optional[bool]]:
+                **kwargs) -> Tuple[Optional[BitrixModel], Optional[bool]]:
     if external_id is None:
         return None, None
 
@@ -364,7 +363,7 @@ def get_or_sync(entity: str, integration: Integration, external_id: int,
 
 
 def get_or_sync_measure(entity: str, integration: Integration, code: int,
-                        **kwargs) -> Tuple[Optional[Model], Optional[bool]]:
+                        **kwargs) -> Tuple[Optional[BitrixModel], Optional[bool]]:
     if code is None:
         return None, None
 
@@ -385,7 +384,7 @@ def get_or_sync_measure(entity: str, integration: Integration, code: int,
 # TODO возможно стоит сделать универсальный get_or_sync
 def get_or_sync_status(entity: str, integration: Integration,
                        entity_id: str, status_id: str,
-                       **kwargs) -> Tuple[Optional[Model], Optional[bool]]:
+                       **kwargs) -> Tuple[Optional[BitrixModel], Optional[bool]]:
     if (entity_id == '') or (status_id == ''):
         return None, None
 

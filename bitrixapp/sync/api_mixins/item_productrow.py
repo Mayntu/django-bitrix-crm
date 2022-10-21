@@ -1,12 +1,11 @@
 from typing import Tuple, Optional
 
-from django.db.models import Model
 from oauth_client.models import Integration
 
 from bitrixapp.bitrix24 import get_api, report
 from bitrixapp.sync import get_syncronizer
-
 from ...choices import EntityTypeAbbr
+from ...models import BitrixModel
 
 
 class CrmItemProductRowApiMixin:
@@ -61,7 +60,7 @@ class CrmItemProductRowApiMixin:
 
     def from_external_id(self, integration: Integration,
                          external_id: int,
-                         **kwargs) -> Tuple[Optional[Model], Optional[bool]]:
+                         **kwargs) -> Tuple[Optional[BitrixModel], Optional[bool]]:
         api = get_api(integration=integration)
         params = {
             'id': external_id,

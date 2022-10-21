@@ -1,15 +1,13 @@
 from typing import Dict, Tuple, List, Optional
 
-from django.db import models
-from django.db.models import Model
 from oauth_client.models import Integration
 from rest_framework import serializers
 
 from .api_mixins import CrmApiMixin
-from .base import BaseSync
+from .base import BaseSync, BitrixModel
+from .fields import BooleanField, CharField, DateTimeField
 from ..bitrix24 import get_api
 from ..choices import OwnerType
-from .fields import BooleanField, CharField, DateTimeField
 from ..models import CrmActivity
 
 
@@ -97,7 +95,7 @@ class SyncCrmActivity(CrmApiMixin, BaseSync):
     api_method_get = 'crm.activity.get'
 
     def from_valid_data(self, integration: Integration, valid_data: Dict,
-                        **kwargs) -> Tuple[models.Model, bool]:
+                        **kwargs) -> Tuple[BitrixModel, bool]:
         author_external_id = valid_data.pop('author', {}).get('bx_id')
         communications = valid_data.pop('communications', [])
         editor_external_id = valid_data.pop('editor', {}).get('bx_id')
@@ -216,7 +214,7 @@ class SyncCrmActivity(CrmApiMixin, BaseSync):
             external_ids=external_company_ids)
 
     def from_external_id(self, integration: Integration, external_id: int,
-                         **kwargs) -> Tuple[Optional[Model], Optional[bool]]:
+                         **kwargs) -> Tuple[Optional[BitrixModel], Optional[bool]]:
         """
         По .get() не отдают COMMUNICATIONS
         """
