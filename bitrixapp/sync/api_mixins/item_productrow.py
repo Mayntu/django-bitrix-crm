@@ -30,7 +30,7 @@ class CrmItemProductRowApiMixin:
 
         id_list = list(self.model.objects
                        .filter(integration=integration,
-                               owner_id=kwargs['owner_id'])
+                               ownerId=kwargs['owner_id'])
                        .values_list('id', flat=True))
 
         api = get_api(integration=integration)
