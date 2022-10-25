@@ -113,26 +113,38 @@ class SyncRequisite(CrmApiMixin, BaseSync):
 
         if requisite.entity_type == requisite.EntityType.CONTACT:
             self.attach_contact(integration, requisite, requisite.entity_id)
-            if requisite.contact:
-                requisite.company = None
-                requisite.save(update_fields=['company'])
 
         if requisite.entity_type == requisite.EntityType.COMPANY:
             self.attach_company(integration, requisite, requisite.entity_id)
-            if requisite.company:
-                requisite.contact = None
-                requisite.save(update_fields=['contact'])
 
         return requisite, requisite_created
 
     def attach_contact(self, integration: Integration, requisite: BitrixModel,
                        contact_external_id: int) -> None:
+        contact_field_name = 'contact'
+        company_field_name = 'company'
+
         self.attach_related(
-            integration=integration, instance=requisite, field_name='contact',
-            entity='crm.contact', external_id=contact_external_id)
+            integration=integration, instance=requisite,
+            field_name=contact_field_name, entity='crm.contact',
+            external_id=contact_external_id)
+
+        if getattr(requisite, contact_field_name, None) and \
+                getattr(requisite, company_field_name, None):
+            setattr(requisite, company_field_name, None)
+            requisite.save(update_fields=[company_field_name])
 
     def attach_company(self, integration: Integration, requisite: BitrixModel,
                        company_external_id: int) -> None:
+        company_field_name = 'company'
+        contact_field_name = 'contact'
+
         self.attach_related(
-            integration=integration, instance=requisite, field_name='company',
-            entity='crm.company', external_id=company_external_id)
+            integration=integration, instance=requisite,
+            field_name=company_field_name, entity='crm.company',
+            external_id=company_external_id)
+
+        if getattr(requisite, company_field_name, None) and \
+                getattr(requisite, contact_field_name, None):
+            setattr(requisite, contact_field_name, None)
+            requisite.save(update_fields=[contact_field_name])
