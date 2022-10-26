@@ -5,12 +5,12 @@ django-crispy-forms
 django-redis
 djangorestframework
 drf-api-tracking
-pybitrix24
 querystring-parser
 requests
 urllib3<1.26.3  # снять когда requests будет больше 2.27.1
 lxml
 -e git+https://github.com/hovel/django-oauth-client.git@ng#egg=oauth-client
+-e git+https://github.com/hovel/pybitrix24.git#egg=pybitrix24
 
 # optional
 phonenumberslite
