@@ -104,6 +104,8 @@ class SyncDeal(CrmApiMixin, BaseSync):
             integration, deal, currency_external_id, save=False)
         update_fields += self.attach_status(
             integration, deal, status_id, save=False)
+        update_fields += self.attach_stage(
+            integration, deal, stage_id=status_id, save=False)
         if update_fields:
             deal.save(update_fields=update_fields)
 
