@@ -11,6 +11,7 @@ class BaseCrmCategory(BaseBitrixModel):
 
     class Meta(BaseBitrixModel.Meta):
         abstract = True
+        unique_together = ['integration', 'bx_id', 'entityTypeId']
 
     def __str__(self):
         return f'{self.entityTypeId} - {self.name}'
