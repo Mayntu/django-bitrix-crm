@@ -8,6 +8,7 @@ from django.views.generic import ListView, FormView
 from oauth_client.models import Integration
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework_tracking.mixins import LoggingMixin
 
 import bitrixapp.services
 from bitrixapp.choices import SubscriptionCheckResult
@@ -162,7 +163,7 @@ class SubscriptionDisableView(AuthMixinBase, View):
         return redirect('bitrixapp:subscription')
 
 
-class WebhookSubscriptionSuccess(APIView):
+class WebhookSubscriptionSuccess(LoggingMixin, APIView):
     """
     Обработка хука от Финансов+(bitrix_kassa)
     об успешном выполнении платежа.
