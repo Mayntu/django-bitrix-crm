@@ -329,9 +329,9 @@ def get_syncronizer(entity: str) -> BaseSync:
 
 
 def sync_from_integration(entity: str, integration: Integration,
-                          **kwargs) -> None:
+                          **kwargs) -> List[int]:
     syncronizer = get_syncronizer(entity)
-    syncronizer.from_integration(integration=integration, **kwargs)
+    return syncronizer.from_integration(integration=integration, **kwargs)
 
 
 def sync_from_webhook(entity: str, integration: Integration, event: str,
