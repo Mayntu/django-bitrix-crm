@@ -93,9 +93,6 @@ DATABASES = {
         'HOST': 'db',
         'PORT': '5432',
         'ATOMIC_REQUESTS': True,
-        'TEST': {
-            'MIGRATE': False,
-        }
     }
 }
 

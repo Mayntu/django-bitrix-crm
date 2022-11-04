@@ -69,7 +69,7 @@ class BaseSync:
             return None, None
 
         old_instance = None
-        if self.config.save_diff:
+        if self.is_save_diff_enabled(integration):
             bx_id = valid_data['bx_id']
             try:
                 old_instance = self.model.objects \
@@ -83,7 +83,7 @@ class BaseSync:
         instance, created = self.from_valid_data(
             integration=integration, valid_data=valid_data, **kwargs)
 
-        if self.config.save_diff:
+        if self.is_save_diff_enabled(integration):
             self.save_diff(old_instance, instance)
 
         return instance, created
@@ -133,6 +133,9 @@ class BaseSync:
         except self.model.DoesNotExist:
             instance = None
         return instance
+
+    def is_save_diff_enabled(self, integration: Integration) -> bool:
+        return self.config.save_diff
 
     def clean_raw_data(self, raw_data):
         serializer = self.serializer(data=raw_data)
