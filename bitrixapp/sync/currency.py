@@ -1,9 +1,12 @@
+from typing import Optional, Tuple
+
+from oauth_client.models import Integration
 from rest_framework import serializers
 
 from .api_mixins import CrmSimpleApiMixin
 from .base import BaseSync
 from .fields import CharField, BooleanField
-from ..models import Currency
+from ..models import Currency, BitrixModel
 
 
 class SyncCurrencySerializer(serializers.ModelSerializer):
@@ -26,3 +29,21 @@ class SyncCurrency(CrmSimpleApiMixin, BaseSync):
     serializer = SyncCurrencySerializer
     api_method_list = 'crm.currency.list'
     api_method_get = 'crm.currency.get'
+
+    def from_external_id(self, integration: Integration, external_id: int,
+                         **kwargs) -> Tuple[Optional[BitrixModel], Optional[bool]]:
+        if external_id == 'base':
+            self.from_integration(integration)
+            return self.from_local(integration, external_id)
+        else:
+            return super().from_external_id(integration, external_id, **kwargs)
+
+    def from_local(self, integration: Integration, external_id: int
+                   ) -> Optional[BitrixModel]:
+        if external_id == 'base':
+            # TODO подумать над тем, чтобы сделать base уникальным на уровне базы
+            return self.model.objects \
+                .filter(integration=integration, base=True) \
+                .first()
+        else:
+            return super().from_local(integration, external_id)

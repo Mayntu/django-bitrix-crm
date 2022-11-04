@@ -83,7 +83,8 @@ class CrmContactUserFieldAdmin(ModelAdmin):
 @admin.register(Currency)
 class CrmCurrencyAdmin(ModelAdmin):
     autocomplete_fields = ['integration']
-    search_fields = ['integration__endpoint']
+    list_display = ['integration', 'bx_id', 'full_name', 'base']
+    search_fields = ['integration__endpoint', 'bx_id', 'full_name']
 
 
 @admin.register(Deal)
