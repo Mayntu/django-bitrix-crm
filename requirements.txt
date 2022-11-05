@@ -9,7 +9,7 @@ querystring-parser
 requests
 urllib3<1.26.3  # снять когда requests будет больше 2.27.1
 lxml
--e git+https://github.com/hovel/django-oauth-client.git@ng#egg=oauth-client
+-e git+https://github.com/hovel/django-oauth-client.git@c574a96861409f74cfd211c2fb33eb480c1311cb#egg=oauth-client
 -e git+https://github.com/hovel/pybitrix24.git#egg=pybitrix24
 
 # optional

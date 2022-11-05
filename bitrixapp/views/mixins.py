@@ -4,7 +4,7 @@ from typing import Optional
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin, \
     AccessMixin
 from django.core.signing import dumps
-from django.shortcuts import get_object_or_404, redirect
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.functional import cached_property
 from oauth_client.models import Integration
@@ -15,6 +15,15 @@ from bitrixapp.choices import SubscriptionCheckResult
 from bitrixapp.models import Tariff
 from bitrixapp.services import is_admin
 from bitrixapp.sync import get_syncronizer
+
+
+class IntegrationStateMixin(AccessMixin):
+
+    # TODO редиректить на "подождите", если интеграция не установлена
+    def dispatch(self, request, *args, **kwargs):
+        if not self.integration.is_enabled:
+            return render(request, 'bitrixapp/integration-disabled.html')
+        return super().dispatch(request, *args, **kwargs)
 
 
 class IntegrationSubscriptionMixin(AccessMixin):
@@ -75,14 +84,19 @@ class IntegrationSubscriptionMixin(AccessMixin):
         return redirect(f"{reverse('bitrixapp:subscription')}?q={q}")
 
 
-class AuthMixinBase(LoginRequiredMixin, UserPassesTestMixin,
-                    IntegrationSubscriptionMixin):
+class AuthMixinBase(
+    LoginRequiredMixin,
+    IntegrationStateMixin,
+    UserPassesTestMixin,
+    IntegrationSubscriptionMixin
+):
     """
     В отличие от предыдущего AuthMixin не опирается на self.setup(), что
-    делает проверку более гибкой. За счёт наследования от 3 предков позволяет
-    сначала выяснить, что пользователь залогинен, затем уточнить, имеет ли он
-    доступ к функционалу, а затем проверить, доступен ли этот функционал в
-    действующей подписке.
+    делает проверку более гибкой. За счёт наследования от 4 предков позволяет:
+    - выяснить, что пользователь залогинен;
+    - определить, включена ли интеграция, и отредиректить на заглушку если нет;
+    - уточнить, имеет ли он доступ к функционалу;
+    - проверить, доступен ли этот функционал в действующей подписке;
     """
 
     @functools.cached_property
