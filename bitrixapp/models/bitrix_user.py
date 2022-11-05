@@ -46,8 +46,8 @@ class BaseBitrixUser(BaseBitrixModel):
 
 
 class BitrixUser(BaseBitrixUser):
-    user = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, related_name='+',
-        blank=True, null=True, default=None)
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
+        related_name='bitrix_user', blank=True, null=True, default=None)
     departments = models.ManyToManyField(
         'bitrixapp.Department', blank=True)

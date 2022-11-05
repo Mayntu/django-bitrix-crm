@@ -26,9 +26,10 @@ class ModelAdmin(admin.ModelAdmin):
 
 @admin.register(BitrixUser)
 class BitrixUserAdmin(ModelAdmin):
+    autocomplete_fields = ['integration', 'user']
     search_fields = ['integration__endpoint', 'bx_id']
     list_display = ['__str__', 'integration', 'bx_id']
-    raw_id_fields = ['user', 'departments']
+    raw_id_fields = ['departments']
 
 
 @admin.register(CrmActivity)
