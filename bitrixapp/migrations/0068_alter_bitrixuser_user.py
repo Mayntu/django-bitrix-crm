@@ -16,6 +16,6 @@ class Migration(migrations.Migration):
         migrations.AlterField(
             model_name='bitrixuser',
             name='user',
-            field=models.OneToOneField(blank=True, default=None, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='bitrix_user', to=settings.AUTH_USER_MODEL),
+            field=models.OneToOneField(blank=True, default=None, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='bitrixapp_bitrix_user', to=settings.AUTH_USER_MODEL),
         ),
     ]

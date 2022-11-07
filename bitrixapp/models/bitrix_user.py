@@ -46,8 +46,9 @@ class BaseBitrixUser(BaseBitrixModel):
 
 
 class BitrixUser(BaseBitrixUser):
+    # в боевых проектах related_name необходимо заменять на bitrix_user
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
-        related_name='bitrix_user', blank=True, null=True, default=None)
+        related_name='bitrixapp_bitrix_user', blank=True, null=True, default=None)
     departments = models.ManyToManyField(
         'bitrixapp.Department', blank=True)
