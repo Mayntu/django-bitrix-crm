@@ -42,6 +42,10 @@ class BaseUserField(BaseBitrixModel):
     def __str__(self):
         return f'{self.integration} {self.bx_id} {self.field_name}'
 
+    @property
+    def list_sorted(self):
+        return sorted(self.list, key=lambda i: int(i['SORT']))
+
     def get_label(self, label_type='edit_form_label', lang='ru'):
         """
         Лейблы не синхронизируются при использовании метода .list, поэтому

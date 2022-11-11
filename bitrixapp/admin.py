@@ -299,4 +299,5 @@ class IntegrationSubscriptionAdmin(ModelAdmin):
     autocomplete_fields = ['integration', 'tariff']
     list_display = ['__str__', 'auto_renewal', 'is_trial',
                     'subscription_start', 'subscription_end']
+    list_filter = ['auto_renewal', 'is_trial']
     search_fields = ['integration__endpoint', 'tariff__name']
