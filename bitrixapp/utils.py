@@ -27,7 +27,8 @@ def report(
 
 
 def placement404(request: HttpRequest, placement: str,
-                 template: str) -> TemplateResponse:
+                 template: str = 'bitrixapp/errors/404_placement.html'
+                 ) -> TemplateResponse:
     if placement.startswith('CRM_LEAD'):
         msg = 'Лид ещё не сохранён'
     elif placement.startswith('CRM_COMPANY'):
