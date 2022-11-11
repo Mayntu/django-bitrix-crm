@@ -22,7 +22,8 @@ class IntegrationStateMixin(AccessMixin):
     # TODO редиректить на "подождите", если интеграция не установлена
     def dispatch(self, request, *args, **kwargs):
         if not self.integration or not self.integration.is_enabled:
-            return render(request, 'bitrixapp/integration-disabled.html')
+            return render(request,
+                          'bitrixapp/errors/integration_disabled.html')
         return super().dispatch(request, *args, **kwargs)
 
 

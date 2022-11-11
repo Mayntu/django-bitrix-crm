@@ -71,7 +71,7 @@ class BaseEntrypointView(View):
         except ValidationError as e:
             report(message='Ошибка авторизации Битрикс24', level='warning',
                    extra={'e': e, 'GET': request.GET, 'POST': request.POST})
-            return render(request, template_name='bitrixapp/500-auth-error.html')
+            return render(request, template_name='bitrixapp/errors/500_noauth.html')
         self.get_data = self.post_data = self.request_data  # compatibility
         # TODO отрефакторить всё, что ниже, должна быть удобная синхронизация
         #  информации по пользователю и прозрачное сохранение токена

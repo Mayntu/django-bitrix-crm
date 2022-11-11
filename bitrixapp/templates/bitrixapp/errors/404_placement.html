@@ -1,0 +1,5 @@
+{% extends 'bitrixapp/errors/base_error.html' %}
+
+{% block error_message %}
+  {{ error_message|default:'Объект ещё не сохранён, перейдите на вкладку "Общие"' }}
+{% endblock %}

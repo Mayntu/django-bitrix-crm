@@ -1,0 +1,5 @@
+{% extends 'bitrixapp/errors/base_error.html' %}
+
+{% block error_message %}
+  {{ error_message|default:'Ошибка авторизации Битрикс24. Попробуйте обновить страницу' }}
+{% endblock %}
