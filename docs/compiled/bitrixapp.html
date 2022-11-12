@@ -50,24 +50,11 @@
 <li class="toctree-l2"><a class="reference internal" href="#submodules">Submodules</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#module-bitrixapp.admin">bitrixapp.admin module</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#bitrixapp.admin.BitrixUserAdmin"><code class="docutils literal notranslate"><span class="pre">BitrixUserAdmin</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.BitrixUserAdmin.autocomplete_fields"><code class="docutils literal notranslate"><span class="pre">BitrixUserAdmin.autocomplete_fields</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.BitrixUserAdmin.list_display"><code class="docutils literal notranslate"><span class="pre">BitrixUserAdmin.list_display</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.BitrixUserAdmin.media"><code class="docutils literal notranslate"><span class="pre">BitrixUserAdmin.media</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.BitrixUserAdmin.raw_id_fields"><code class="docutils literal notranslate"><span class="pre">BitrixUserAdmin.raw_id_fields</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.BitrixUserAdmin.search_fields"><code class="docutils literal notranslate"><span class="pre">BitrixUserAdmin.search_fields</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="#bitrixapp.admin.CompanyAdmin"><code class="docutils literal notranslate"><span class="pre">CompanyAdmin</span></code></a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CompanyAdmin.list_display"><code class="docutils literal notranslate"><span class="pre">CompanyAdmin.list_display</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CompanyAdmin.media"><code class="docutils literal notranslate"><span class="pre">CompanyAdmin.media</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CompanyAdmin.raw_id_fields"><code class="docutils literal notranslate"><span class="pre">CompanyAdmin.raw_id_fields</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CompanyAdmin.search_fields"><code class="docutils literal notranslate"><span class="pre">CompanyAdmin.search_fields</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="#bitrixapp.admin.ContactAdmin"><code class="docutils literal notranslate"><span class="pre">ContactAdmin</span></code></a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.ContactAdmin.list_display"><code class="docutils literal notranslate"><span class="pre">ContactAdmin.list_display</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.ContactAdmin.media"><code class="docutils literal notranslate"><span class="pre">ContactAdmin.media</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.ContactAdmin.raw_id_fields"><code class="docutils literal notranslate"><span class="pre">ContactAdmin.raw_id_fields</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.ContactAdmin.search_fields"><code class="docutils literal notranslate"><span class="pre">ContactAdmin.search_fields</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="#bitrixapp.admin.CrmActivityAdmin"><code class="docutils literal notranslate"><span class="pre">CrmActivityAdmin</span></code></a><ul>
@@ -78,9 +65,68 @@
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="#bitrixapp.admin.CrmCategoryAdmin"><code class="docutils literal notranslate"><span class="pre">CrmCategoryAdmin</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmCategoryAdmin.autocomplete_fields"><code class="docutils literal notranslate"><span class="pre">CrmCategoryAdmin.autocomplete_fields</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmCategoryAdmin.media"><code class="docutils literal notranslate"><span class="pre">CrmCategoryAdmin.media</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmCategoryAdmin.raw_id_fields"><code class="docutils literal notranslate"><span class="pre">CrmCategoryAdmin.raw_id_fields</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmCategoryAdmin.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmCategoryAdmin.search_fields</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#bitrixapp.admin.CrmCompanyAdmin"><code class="docutils literal notranslate"><span class="pre">CrmCompanyAdmin</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmCompanyAdmin.list_display"><code class="docutils literal notranslate"><span class="pre">CrmCompanyAdmin.list_display</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmCompanyAdmin.media"><code class="docutils literal notranslate"><span class="pre">CrmCompanyAdmin.media</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmCompanyAdmin.raw_id_fields"><code class="docutils literal notranslate"><span class="pre">CrmCompanyAdmin.raw_id_fields</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmCompanyAdmin.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmCompanyAdmin.search_fields</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#bitrixapp.admin.CrmCompanyUserFieldAdmin"><code class="docutils literal notranslate"><span class="pre">CrmCompanyUserFieldAdmin</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmCompanyUserFieldAdmin.autocomplete_fields"><code class="docutils literal notranslate"><span class="pre">CrmCompanyUserFieldAdmin.autocomplete_fields</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmCompanyUserFieldAdmin.media"><code class="docutils literal notranslate"><span class="pre">CrmCompanyUserFieldAdmin.media</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmCompanyUserFieldAdmin.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmCompanyUserFieldAdmin.search_fields</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#bitrixapp.admin.CrmContactAdmin"><code class="docutils literal notranslate"><span class="pre">CrmContactAdmin</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmContactAdmin.list_display"><code class="docutils literal notranslate"><span class="pre">CrmContactAdmin.list_display</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmContactAdmin.media"><code class="docutils literal notranslate"><span class="pre">CrmContactAdmin.media</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmContactAdmin.raw_id_fields"><code class="docutils literal notranslate"><span class="pre">CrmContactAdmin.raw_id_fields</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmContactAdmin.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmContactAdmin.search_fields</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#bitrixapp.admin.CrmContactUserFieldAdmin"><code class="docutils literal notranslate"><span class="pre">CrmContactUserFieldAdmin</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmContactUserFieldAdmin.autocomplete_fields"><code class="docutils literal notranslate"><span class="pre">CrmContactUserFieldAdmin.autocomplete_fields</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmContactUserFieldAdmin.media"><code class="docutils literal notranslate"><span class="pre">CrmContactUserFieldAdmin.media</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmContactUserFieldAdmin.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmContactUserFieldAdmin.search_fields</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#bitrixapp.admin.CrmCurrencyAdmin"><code class="docutils literal notranslate"><span class="pre">CrmCurrencyAdmin</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmCurrencyAdmin.autocomplete_fields"><code class="docutils literal notranslate"><span class="pre">CrmCurrencyAdmin.autocomplete_fields</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmCurrencyAdmin.list_display"><code class="docutils literal notranslate"><span class="pre">CrmCurrencyAdmin.list_display</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmCurrencyAdmin.media"><code class="docutils literal notranslate"><span class="pre">CrmCurrencyAdmin.media</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmCurrencyAdmin.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmCurrencyAdmin.search_fields</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#bitrixapp.admin.CrmDealAdmin"><code class="docutils literal notranslate"><span class="pre">CrmDealAdmin</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmDealAdmin.list_display"><code class="docutils literal notranslate"><span class="pre">CrmDealAdmin.list_display</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmDealAdmin.media"><code class="docutils literal notranslate"><span class="pre">CrmDealAdmin.media</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmDealAdmin.raw_id_fields"><code class="docutils literal notranslate"><span class="pre">CrmDealAdmin.raw_id_fields</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmDealAdmin.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmDealAdmin.search_fields</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#bitrixapp.admin.CrmDealCategoryAdmin"><code class="docutils literal notranslate"><span class="pre">CrmDealCategoryAdmin</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmDealCategoryAdmin.list_display"><code class="docutils literal notranslate"><span class="pre">CrmDealCategoryAdmin.list_display</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmDealCategoryAdmin.media"><code class="docutils literal notranslate"><span class="pre">CrmDealCategoryAdmin.media</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmDealCategoryAdmin.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmDealCategoryAdmin.search_fields</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#bitrixapp.admin.CrmDealProductRowAdmin"><code class="docutils literal notranslate"><span class="pre">CrmDealProductRowAdmin</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmDealProductRowAdmin.autocomplete_fields"><code class="docutils literal notranslate"><span class="pre">CrmDealProductRowAdmin.autocomplete_fields</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmDealProductRowAdmin.media"><code class="docutils literal notranslate"><span class="pre">CrmDealProductRowAdmin.media</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmDealProductRowAdmin.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmDealProductRowAdmin.search_fields</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#bitrixapp.admin.CrmDealUserFieldAdmin"><code class="docutils literal notranslate"><span class="pre">CrmDealUserFieldAdmin</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmDealUserFieldAdmin.autocomplete_fields"><code class="docutils literal notranslate"><span class="pre">CrmDealUserFieldAdmin.autocomplete_fields</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmDealUserFieldAdmin.list_display"><code class="docutils literal notranslate"><span class="pre">CrmDealUserFieldAdmin.list_display</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmDealUserFieldAdmin.media"><code class="docutils literal notranslate"><span class="pre">CrmDealUserFieldAdmin.media</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmDealUserFieldAdmin.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmDealUserFieldAdmin.search_fields</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="#bitrixapp.admin.CrmItemAdmin"><code class="docutils literal notranslate"><span class="pre">CrmItemAdmin</span></code></a><ul>
@@ -90,8 +136,8 @@
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="#bitrixapp.admin.CrmItemFieldAdmin"><code class="docutils literal notranslate"><span class="pre">CrmItemFieldAdmin</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmItemFieldAdmin.autocomplete_fields"><code class="docutils literal notranslate"><span class="pre">CrmItemFieldAdmin.autocomplete_fields</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmItemFieldAdmin.media"><code class="docutils literal notranslate"><span class="pre">CrmItemFieldAdmin.media</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmItemFieldAdmin.raw_id_fields"><code class="docutils literal notranslate"><span class="pre">CrmItemFieldAdmin.raw_id_fields</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmItemFieldAdmin.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmItemFieldAdmin.search_fields</span></code></a></li>
 </ul>
 </li>
@@ -101,6 +147,33 @@
 <li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmItemProductRowAdmin.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmItemProductRowAdmin.search_fields</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l3"><a class="reference internal" href="#bitrixapp.admin.CrmLeadAdmin"><code class="docutils literal notranslate"><span class="pre">CrmLeadAdmin</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmLeadAdmin.autocomplete_fields"><code class="docutils literal notranslate"><span class="pre">CrmLeadAdmin.autocomplete_fields</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmLeadAdmin.list_display"><code class="docutils literal notranslate"><span class="pre">CrmLeadAdmin.list_display</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmLeadAdmin.media"><code class="docutils literal notranslate"><span class="pre">CrmLeadAdmin.media</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmLeadAdmin.raw_id_fields"><code class="docutils literal notranslate"><span class="pre">CrmLeadAdmin.raw_id_fields</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmLeadAdmin.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmLeadAdmin.search_fields</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#bitrixapp.admin.CrmLeadUserFieldAdmin"><code class="docutils literal notranslate"><span class="pre">CrmLeadUserFieldAdmin</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmLeadUserFieldAdmin.autocomplete_fields"><code class="docutils literal notranslate"><span class="pre">CrmLeadUserFieldAdmin.autocomplete_fields</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmLeadUserFieldAdmin.list_display"><code class="docutils literal notranslate"><span class="pre">CrmLeadUserFieldAdmin.list_display</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmLeadUserFieldAdmin.media"><code class="docutils literal notranslate"><span class="pre">CrmLeadUserFieldAdmin.media</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmLeadUserFieldAdmin.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmLeadUserFieldAdmin.search_fields</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#bitrixapp.admin.CrmMeasureAdmin"><code class="docutils literal notranslate"><span class="pre">CrmMeasureAdmin</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmMeasureAdmin.autocomplete_fields"><code class="docutils literal notranslate"><span class="pre">CrmMeasureAdmin.autocomplete_fields</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmMeasureAdmin.media"><code class="docutils literal notranslate"><span class="pre">CrmMeasureAdmin.media</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmMeasureAdmin.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmMeasureAdmin.search_fields</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#bitrixapp.admin.CrmProductAdmin"><code class="docutils literal notranslate"><span class="pre">CrmProductAdmin</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmProductAdmin.autocomplete_fields"><code class="docutils literal notranslate"><span class="pre">CrmProductAdmin.autocomplete_fields</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmProductAdmin.media"><code class="docutils literal notranslate"><span class="pre">CrmProductAdmin.media</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmProductAdmin.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmProductAdmin.search_fields</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="#bitrixapp.admin.CrmQuoteAdmin"><code class="docutils literal notranslate"><span class="pre">CrmQuoteAdmin</span></code></a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmQuoteAdmin.media"><code class="docutils literal notranslate"><span class="pre">CrmQuoteAdmin.media</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmQuoteAdmin.raw_id_fields"><code class="docutils literal notranslate"><span class="pre">CrmQuoteAdmin.raw_id_fields</span></code></a></li>
@@ -108,10 +181,16 @@
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="#bitrixapp.admin.CrmQuoteUserFieldAdmin"><code class="docutils literal notranslate"><span class="pre">CrmQuoteUserFieldAdmin</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmQuoteUserFieldAdmin.autocomplete_fields"><code class="docutils literal notranslate"><span class="pre">CrmQuoteUserFieldAdmin.autocomplete_fields</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmQuoteUserFieldAdmin.list_display"><code class="docutils literal notranslate"><span class="pre">CrmQuoteUserFieldAdmin.list_display</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmQuoteUserFieldAdmin.media"><code class="docutils literal notranslate"><span class="pre">CrmQuoteUserFieldAdmin.media</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmQuoteUserFieldAdmin.raw_id_fields"><code class="docutils literal notranslate"><span class="pre">CrmQuoteUserFieldAdmin.raw_id_fields</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmQuoteUserFieldAdmin.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmQuoteUserFieldAdmin.search_fields</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#bitrixapp.admin.CrmRequisiteAdmin"><code class="docutils literal notranslate"><span class="pre">CrmRequisiteAdmin</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmRequisiteAdmin.list_display"><code class="docutils literal notranslate"><span class="pre">CrmRequisiteAdmin.list_display</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmRequisiteAdmin.media"><code class="docutils literal notranslate"><span class="pre">CrmRequisiteAdmin.media</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmRequisiteAdmin.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmRequisiteAdmin.search_fields</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="#bitrixapp.admin.CrmSmartInvoiceAdmin"><code class="docutils literal notranslate"><span class="pre">CrmSmartInvoiceAdmin</span></code></a><ul>
@@ -120,34 +199,23 @@
 <li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmSmartInvoiceAdmin.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmSmartInvoiceAdmin.search_fields</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l3"><a class="reference internal" href="#bitrixapp.admin.CrmStatusAdmin"><code class="docutils literal notranslate"><span class="pre">CrmStatusAdmin</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmStatusAdmin.autocomplete_fields"><code class="docutils literal notranslate"><span class="pre">CrmStatusAdmin.autocomplete_fields</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmStatusAdmin.list_display"><code class="docutils literal notranslate"><span class="pre">CrmStatusAdmin.list_display</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmStatusAdmin.media"><code class="docutils literal notranslate"><span class="pre">CrmStatusAdmin.media</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmStatusAdmin.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmStatusAdmin.search_fields</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="#bitrixapp.admin.CrmTypeAdmin"><code class="docutils literal notranslate"><span class="pre">CrmTypeAdmin</span></code></a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmTypeAdmin.media"><code class="docutils literal notranslate"><span class="pre">CrmTypeAdmin.media</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmTypeAdmin.raw_id_fields"><code class="docutils literal notranslate"><span class="pre">CrmTypeAdmin.raw_id_fields</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.CrmTypeAdmin.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmTypeAdmin.search_fields</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#bitrixapp.admin.DealAdmin"><code class="docutils literal notranslate"><span class="pre">DealAdmin</span></code></a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.DealAdmin.list_display"><code class="docutils literal notranslate"><span class="pre">DealAdmin.list_display</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.DealAdmin.media"><code class="docutils literal notranslate"><span class="pre">DealAdmin.media</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.DealAdmin.raw_id_fields"><code class="docutils literal notranslate"><span class="pre">DealAdmin.raw_id_fields</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.DealAdmin.search_fields"><code class="docutils literal notranslate"><span class="pre">DealAdmin.search_fields</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="#bitrixapp.admin.DealCategoryAdmin"><code class="docutils literal notranslate"><span class="pre">DealCategoryAdmin</span></code></a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.DealCategoryAdmin.list_display"><code class="docutils literal notranslate"><span class="pre">DealCategoryAdmin.list_display</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.DealCategoryAdmin.media"><code class="docutils literal notranslate"><span class="pre">DealCategoryAdmin.media</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.DealCategoryAdmin.search_fields"><code class="docutils literal notranslate"><span class="pre">DealCategoryAdmin.search_fields</span></code></a></li>
-</ul>
-</li>
 <li class="toctree-l3"><a class="reference internal" href="#bitrixapp.admin.DealContactAdmin"><code class="docutils literal notranslate"><span class="pre">DealContactAdmin</span></code></a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.DealContactAdmin.list_display"><code class="docutils literal notranslate"><span class="pre">DealContactAdmin.list_display</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.DealContactAdmin.media"><code class="docutils literal notranslate"><span class="pre">DealContactAdmin.media</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.DealContactAdmin.raw_id_fields"><code class="docutils literal notranslate"><span class="pre">DealContactAdmin.raw_id_fields</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="#bitrixapp.admin.DealUserFieldAdmin"><code class="docutils literal notranslate"><span class="pre">DealUserFieldAdmin</span></code></a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.DealUserFieldAdmin.list_display"><code class="docutils literal notranslate"><span class="pre">DealUserFieldAdmin.list_display</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.DealUserFieldAdmin.media"><code class="docutils literal notranslate"><span class="pre">DealUserFieldAdmin.media</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="#bitrixapp.admin.DeletionLogAdmin"><code class="docutils literal notranslate"><span class="pre">DeletionLogAdmin</span></code></a><ul>
@@ -173,20 +241,9 @@
 <li class="toctree-l3"><a class="reference internal" href="#bitrixapp.admin.IntegrationSubscriptionAdmin"><code class="docutils literal notranslate"><span class="pre">IntegrationSubscriptionAdmin</span></code></a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.IntegrationSubscriptionAdmin.autocomplete_fields"><code class="docutils literal notranslate"><span class="pre">IntegrationSubscriptionAdmin.autocomplete_fields</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.IntegrationSubscriptionAdmin.list_display"><code class="docutils literal notranslate"><span class="pre">IntegrationSubscriptionAdmin.list_display</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.IntegrationSubscriptionAdmin.list_filter"><code class="docutils literal notranslate"><span class="pre">IntegrationSubscriptionAdmin.list_filter</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.IntegrationSubscriptionAdmin.media"><code class="docutils literal notranslate"><span class="pre">IntegrationSubscriptionAdmin.media</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.IntegrationSubscriptionAdmin.search_fields"><code class="docutils literal notranslate"><span class="pre">IntegrationSubscriptionAdmin.search_fields</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="#bitrixapp.admin.LeadAdmin"><code class="docutils literal notranslate"><span class="pre">LeadAdmin</span></code></a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.LeadAdmin.list_display"><code class="docutils literal notranslate"><span class="pre">LeadAdmin.list_display</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.LeadAdmin.media"><code class="docutils literal notranslate"><span class="pre">LeadAdmin.media</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.LeadAdmin.raw_id_fields"><code class="docutils literal notranslate"><span class="pre">LeadAdmin.raw_id_fields</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.LeadAdmin.search_fields"><code class="docutils literal notranslate"><span class="pre">LeadAdmin.search_fields</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="#bitrixapp.admin.LeadUserFieldAdmin"><code class="docutils literal notranslate"><span class="pre">LeadUserFieldAdmin</span></code></a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.LeadUserFieldAdmin.list_display"><code class="docutils literal notranslate"><span class="pre">LeadUserFieldAdmin.list_display</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.LeadUserFieldAdmin.media"><code class="docutils literal notranslate"><span class="pre">LeadUserFieldAdmin.media</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="#bitrixapp.admin.ListenSignalAdmin"><code class="docutils literal notranslate"><span class="pre">ListenSignalAdmin</span></code></a><ul>
@@ -202,16 +259,9 @@
 <li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.LoggingAdmin.search_fields"><code class="docutils literal notranslate"><span class="pre">LoggingAdmin.search_fields</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#bitrixapp.admin.RequisiteAdmin"><code class="docutils literal notranslate"><span class="pre">RequisiteAdmin</span></code></a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.RequisiteAdmin.list_display"><code class="docutils literal notranslate"><span class="pre">RequisiteAdmin.list_display</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.RequisiteAdmin.media"><code class="docutils literal notranslate"><span class="pre">RequisiteAdmin.media</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.RequisiteAdmin.search_fields"><code class="docutils literal notranslate"><span class="pre">RequisiteAdmin.search_fields</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="#bitrixapp.admin.StatusAdmin"><code class="docutils literal notranslate"><span class="pre">StatusAdmin</span></code></a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.StatusAdmin.list_display"><code class="docutils literal notranslate"><span class="pre">StatusAdmin.list_display</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.StatusAdmin.media"><code class="docutils literal notranslate"><span class="pre">StatusAdmin.media</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.StatusAdmin.search_fields"><code class="docutils literal notranslate"><span class="pre">StatusAdmin.search_fields</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#bitrixapp.admin.ModelAdmin"><code class="docutils literal notranslate"><span class="pre">ModelAdmin</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.ModelAdmin.formfield_overrides"><code class="docutils literal notranslate"><span class="pre">ModelAdmin.formfield_overrides</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.ModelAdmin.media"><code class="docutils literal notranslate"><span class="pre">ModelAdmin.media</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="#bitrixapp.admin.TariffAdmin"><code class="docutils literal notranslate"><span class="pre">TariffAdmin</span></code></a><ul>
@@ -232,10 +282,10 @@
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="#bitrixapp.admin.WebhookLockAdmin"><code class="docutils literal notranslate"><span class="pre">WebhookLockAdmin</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.WebhookLockAdmin.autocomplete_fields"><code class="docutils literal notranslate"><span class="pre">WebhookLockAdmin.autocomplete_fields</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.WebhookLockAdmin.list_display"><code class="docutils literal notranslate"><span class="pre">WebhookLockAdmin.list_display</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.WebhookLockAdmin.list_filter"><code class="docutils literal notranslate"><span class="pre">WebhookLockAdmin.list_filter</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.WebhookLockAdmin.media"><code class="docutils literal notranslate"><span class="pre">WebhookLockAdmin.media</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.WebhookLockAdmin.raw_id_fields"><code class="docutils literal notranslate"><span class="pre">WebhookLockAdmin.raw_id_fields</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#bitrixapp.admin.WebhookLockAdmin.search_fields"><code class="docutils literal notranslate"><span class="pre">WebhookLockAdmin.search_fields</span></code></a></li>
 </ul>
 </li>
@@ -500,6 +550,7 @@
 <li class="toctree-l4"><a class="reference internal" href="bitrixapp.sync.html#bitrixapp.sync.base.BaseSync.get_related_model"><code class="docutils literal notranslate"><span class="pre">BaseSync.get_related_model()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="bitrixapp.sync.html#bitrixapp.sync.base.BaseSync.get_thought_model"><code class="docutils literal notranslate"><span class="pre">BaseSync.get_thought_model()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="bitrixapp.sync.html#bitrixapp.sync.base.BaseSync.handle_deletion"><code class="docutils literal notranslate"><span class="pre">BaseSync.handle_deletion()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="bitrixapp.sync.html#bitrixapp.sync.base.BaseSync.is_save_diff_enabled"><code class="docutils literal notranslate"><span class="pre">BaseSync.is_save_diff_enabled()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="bitrixapp.sync.html#bitrixapp.sync.base.BaseSync.model"><code class="docutils literal notranslate"><span class="pre">BaseSync.model</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="bitrixapp.sync.html#bitrixapp.sync.base.BaseSync.multifields"><code class="docutils literal notranslate"><span class="pre">BaseSync.multifields</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="bitrixapp.sync.html#bitrixapp.sync.base.BaseSync.save_diff"><code class="docutils literal notranslate"><span class="pre">BaseSync.save_diff()</span></code></a></li>
@@ -723,7 +774,12 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="bitrixapp.admin.BitrixUserAdmin">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">BitrixUserAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.BitrixUserAdmin" title="Ссылка на это определение"></a></dt>
-<dd><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></p>
+<dd><p>Базовые классы: <a class="reference internal" href="#bitrixapp.admin.ModelAdmin" title="bitrixapp.admin.ModelAdmin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></a></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.BitrixUserAdmin.autocomplete_fields">
+<span class="sig-name descname"><span class="pre">autocomplete_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration',</span> <span class="pre">'user']</span></em><a class="headerlink" href="#bitrixapp.admin.BitrixUserAdmin.autocomplete_fields" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.admin.BitrixUserAdmin.list_display">
 <span class="sig-name descname"><span class="pre">list_display</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['__str__',</span> <span class="pre">'integration',</span> <span class="pre">'bx_id']</span></em><a class="headerlink" href="#bitrixapp.admin.BitrixUserAdmin.list_display" title="Ссылка на это определение"></a></dt>
@@ -736,7 +792,7 @@
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.admin.BitrixUserAdmin.raw_id_fields">
-<span class="sig-name descname"><span class="pre">raw_id_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['user',</span> <span class="pre">'departments']</span></em><a class="headerlink" href="#bitrixapp.admin.BitrixUserAdmin.raw_id_fields" title="Ссылка на это определение"></a></dt>
+<span class="sig-name descname"><span class="pre">raw_id_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['departments']</span></em><a class="headerlink" href="#bitrixapp.admin.BitrixUserAdmin.raw_id_fields" title="Ссылка на это определение"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
@@ -747,61 +803,9 @@
 </dd></dl>
 
 <dl class="py class">
-<dt class="sig sig-object py" id="bitrixapp.admin.CompanyAdmin">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">CompanyAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.CompanyAdmin" title="Ссылка на это определение"></a></dt>
-<dd><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></p>
-<dl class="py attribute">
-<dt class="sig sig-object py" id="bitrixapp.admin.CompanyAdmin.list_display">
-<span class="sig-name descname"><span class="pre">list_display</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration',</span> <span class="pre">'bx_id',</span> <span class="pre">'title']</span></em><a class="headerlink" href="#bitrixapp.admin.CompanyAdmin.list_display" title="Ссылка на это определение"></a></dt>
-<dd></dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="bitrixapp.admin.CompanyAdmin.media">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">media</span></span><a class="headerlink" href="#bitrixapp.admin.CompanyAdmin.media" title="Ссылка на это определение"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="bitrixapp.admin.CompanyAdmin.raw_id_fields">
-<span class="sig-name descname"><span class="pre">raw_id_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['assigned_by']</span></em><a class="headerlink" href="#bitrixapp.admin.CompanyAdmin.raw_id_fields" title="Ссылка на это определение"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="bitrixapp.admin.CompanyAdmin.search_fields">
-<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration__endpoint',</span> <span class="pre">'bx_id',</span> <span class="pre">'title']</span></em><a class="headerlink" href="#bitrixapp.admin.CompanyAdmin.search_fields" title="Ссылка на это определение"></a></dt>
-<dd></dd></dl>
-
-</dd></dl>
-
-<dl class="py class">
-<dt class="sig sig-object py" id="bitrixapp.admin.ContactAdmin">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">ContactAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.ContactAdmin" title="Ссылка на это определение"></a></dt>
-<dd><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></p>
-<dl class="py attribute">
-<dt class="sig sig-object py" id="bitrixapp.admin.ContactAdmin.list_display">
-<span class="sig-name descname"><span class="pre">list_display</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration',</span> <span class="pre">'bx_id',</span> <span class="pre">'name',</span> <span class="pre">'last_name',</span> <span class="pre">'phone']</span></em><a class="headerlink" href="#bitrixapp.admin.ContactAdmin.list_display" title="Ссылка на это определение"></a></dt>
-<dd></dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="bitrixapp.admin.ContactAdmin.media">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">media</span></span><a class="headerlink" href="#bitrixapp.admin.ContactAdmin.media" title="Ссылка на это определение"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="bitrixapp.admin.ContactAdmin.raw_id_fields">
-<span class="sig-name descname"><span class="pre">raw_id_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['assigned_by']</span></em><a class="headerlink" href="#bitrixapp.admin.ContactAdmin.raw_id_fields" title="Ссылка на это определение"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="bitrixapp.admin.ContactAdmin.search_fields">
-<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration__endpoint',</span> <span class="pre">'bx_id',</span> <span class="pre">'name',</span> <span class="pre">'last_name',</span> <span class="pre">'phone']</span></em><a class="headerlink" href="#bitrixapp.admin.ContactAdmin.search_fields" title="Ссылка на это определение"></a></dt>
-<dd></dd></dl>
-
-</dd></dl>
-
-<dl class="py class">
 <dt class="sig sig-object py" id="bitrixapp.admin.CrmActivityAdmin">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">CrmActivityAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.CrmActivityAdmin" title="Ссылка на это определение"></a></dt>
-<dd><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></p>
+<dd><p>Базовые классы: <a class="reference internal" href="#bitrixapp.admin.ModelAdmin" title="bitrixapp.admin.ModelAdmin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></a></p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.admin.CrmActivityAdmin.list_filter">
 <span class="sig-name descname"><span class="pre">list_filter</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['type_id']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmActivityAdmin.list_filter" title="Ссылка на это определение"></a></dt>
@@ -827,15 +831,15 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="bitrixapp.admin.CrmCategoryAdmin">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">CrmCategoryAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.CrmCategoryAdmin" title="Ссылка на это определение"></a></dt>
-<dd><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></p>
+<dd><p>Базовые классы: <a class="reference internal" href="#bitrixapp.admin.ModelAdmin" title="bitrixapp.admin.ModelAdmin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></a></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmCategoryAdmin.autocomplete_fields">
+<span class="sig-name descname"><span class="pre">autocomplete_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmCategoryAdmin.autocomplete_fields" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
 <dl class="py property">
 <dt class="sig sig-object py" id="bitrixapp.admin.CrmCategoryAdmin.media">
 <em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">media</span></span><a class="headerlink" href="#bitrixapp.admin.CrmCategoryAdmin.media" title="Ссылка на это определение"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="bitrixapp.admin.CrmCategoryAdmin.raw_id_fields">
-<span class="sig-name descname"><span class="pre">raw_id_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmCategoryAdmin.raw_id_fields" title="Ссылка на это определение"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
@@ -846,9 +850,223 @@
 </dd></dl>
 
 <dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmCompanyAdmin">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">CrmCompanyAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.CrmCompanyAdmin" title="Ссылка на это определение"></a></dt>
+<dd><p>Базовые классы: <a class="reference internal" href="#bitrixapp.admin.ModelAdmin" title="bitrixapp.admin.ModelAdmin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></a></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmCompanyAdmin.list_display">
+<span class="sig-name descname"><span class="pre">list_display</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration',</span> <span class="pre">'bx_id',</span> <span class="pre">'title']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmCompanyAdmin.list_display" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmCompanyAdmin.media">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">media</span></span><a class="headerlink" href="#bitrixapp.admin.CrmCompanyAdmin.media" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmCompanyAdmin.raw_id_fields">
+<span class="sig-name descname"><span class="pre">raw_id_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['assigned_by']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmCompanyAdmin.raw_id_fields" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmCompanyAdmin.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration__endpoint',</span> <span class="pre">'bx_id',</span> <span class="pre">'title']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmCompanyAdmin.search_fields" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmCompanyUserFieldAdmin">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">CrmCompanyUserFieldAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.CrmCompanyUserFieldAdmin" title="Ссылка на это определение"></a></dt>
+<dd><p>Базовые классы: <a class="reference internal" href="#bitrixapp.admin.ModelAdmin" title="bitrixapp.admin.ModelAdmin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></a></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmCompanyUserFieldAdmin.autocomplete_fields">
+<span class="sig-name descname"><span class="pre">autocomplete_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmCompanyUserFieldAdmin.autocomplete_fields" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmCompanyUserFieldAdmin.media">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">media</span></span><a class="headerlink" href="#bitrixapp.admin.CrmCompanyUserFieldAdmin.media" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmCompanyUserFieldAdmin.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration__endpoint',</span> <span class="pre">'field_name']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmCompanyUserFieldAdmin.search_fields" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmContactAdmin">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">CrmContactAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.CrmContactAdmin" title="Ссылка на это определение"></a></dt>
+<dd><p>Базовые классы: <a class="reference internal" href="#bitrixapp.admin.ModelAdmin" title="bitrixapp.admin.ModelAdmin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></a></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmContactAdmin.list_display">
+<span class="sig-name descname"><span class="pre">list_display</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration',</span> <span class="pre">'bx_id',</span> <span class="pre">'name',</span> <span class="pre">'last_name',</span> <span class="pre">'phone']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmContactAdmin.list_display" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmContactAdmin.media">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">media</span></span><a class="headerlink" href="#bitrixapp.admin.CrmContactAdmin.media" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmContactAdmin.raw_id_fields">
+<span class="sig-name descname"><span class="pre">raw_id_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['assigned_by']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmContactAdmin.raw_id_fields" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmContactAdmin.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration__endpoint',</span> <span class="pre">'bx_id',</span> <span class="pre">'name',</span> <span class="pre">'last_name',</span> <span class="pre">'phone']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmContactAdmin.search_fields" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmContactUserFieldAdmin">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">CrmContactUserFieldAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.CrmContactUserFieldAdmin" title="Ссылка на это определение"></a></dt>
+<dd><p>Базовые классы: <a class="reference internal" href="#bitrixapp.admin.ModelAdmin" title="bitrixapp.admin.ModelAdmin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></a></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmContactUserFieldAdmin.autocomplete_fields">
+<span class="sig-name descname"><span class="pre">autocomplete_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmContactUserFieldAdmin.autocomplete_fields" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmContactUserFieldAdmin.media">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">media</span></span><a class="headerlink" href="#bitrixapp.admin.CrmContactUserFieldAdmin.media" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmContactUserFieldAdmin.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration__endpoint',</span> <span class="pre">'field_name']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmContactUserFieldAdmin.search_fields" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmCurrencyAdmin">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">CrmCurrencyAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.CrmCurrencyAdmin" title="Ссылка на это определение"></a></dt>
+<dd><p>Базовые классы: <a class="reference internal" href="#bitrixapp.admin.ModelAdmin" title="bitrixapp.admin.ModelAdmin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></a></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmCurrencyAdmin.autocomplete_fields">
+<span class="sig-name descname"><span class="pre">autocomplete_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmCurrencyAdmin.autocomplete_fields" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmCurrencyAdmin.list_display">
+<span class="sig-name descname"><span class="pre">list_display</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration',</span> <span class="pre">'bx_id',</span> <span class="pre">'full_name',</span> <span class="pre">'base']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmCurrencyAdmin.list_display" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmCurrencyAdmin.media">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">media</span></span><a class="headerlink" href="#bitrixapp.admin.CrmCurrencyAdmin.media" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmCurrencyAdmin.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration__endpoint',</span> <span class="pre">'bx_id',</span> <span class="pre">'full_name']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmCurrencyAdmin.search_fields" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmDealAdmin">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">CrmDealAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.CrmDealAdmin" title="Ссылка на это определение"></a></dt>
+<dd><p>Базовые классы: <a class="reference internal" href="#bitrixapp.admin.ModelAdmin" title="bitrixapp.admin.ModelAdmin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></a></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmDealAdmin.list_display">
+<span class="sig-name descname"><span class="pre">list_display</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration',</span> <span class="pre">'bx_id',</span> <span class="pre">'title']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmDealAdmin.list_display" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmDealAdmin.media">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">media</span></span><a class="headerlink" href="#bitrixapp.admin.CrmDealAdmin.media" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmDealAdmin.raw_id_fields">
+<span class="sig-name descname"><span class="pre">raw_id_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['company',</span> <span class="pre">'assigned_by']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmDealAdmin.raw_id_fields" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmDealAdmin.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration__endpoint',</span> <span class="pre">'bx_id',</span> <span class="pre">'title']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmDealAdmin.search_fields" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmDealCategoryAdmin">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">CrmDealCategoryAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.CrmDealCategoryAdmin" title="Ссылка на это определение"></a></dt>
+<dd><p>Базовые классы: <a class="reference internal" href="#bitrixapp.admin.ModelAdmin" title="bitrixapp.admin.ModelAdmin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></a></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmDealCategoryAdmin.list_display">
+<span class="sig-name descname"><span class="pre">list_display</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration',</span> <span class="pre">'bx_id',</span> <span class="pre">'name']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmDealCategoryAdmin.list_display" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmDealCategoryAdmin.media">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">media</span></span><a class="headerlink" href="#bitrixapp.admin.CrmDealCategoryAdmin.media" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmDealCategoryAdmin.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration__endpoint',</span> <span class="pre">'bx_id',</span> <span class="pre">'name']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmDealCategoryAdmin.search_fields" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmDealProductRowAdmin">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">CrmDealProductRowAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.CrmDealProductRowAdmin" title="Ссылка на это определение"></a></dt>
+<dd><p>Базовые классы: <a class="reference internal" href="#bitrixapp.admin.ModelAdmin" title="bitrixapp.admin.ModelAdmin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></a></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmDealProductRowAdmin.autocomplete_fields">
+<span class="sig-name descname"><span class="pre">autocomplete_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmDealProductRowAdmin.autocomplete_fields" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmDealProductRowAdmin.media">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">media</span></span><a class="headerlink" href="#bitrixapp.admin.CrmDealProductRowAdmin.media" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmDealProductRowAdmin.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration__endpoint',</span> <span class="pre">'deal__bx_id']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmDealProductRowAdmin.search_fields" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmDealUserFieldAdmin">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">CrmDealUserFieldAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.CrmDealUserFieldAdmin" title="Ссылка на это определение"></a></dt>
+<dd><p>Базовые классы: <a class="reference internal" href="#bitrixapp.admin.ModelAdmin" title="bitrixapp.admin.ModelAdmin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></a></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmDealUserFieldAdmin.autocomplete_fields">
+<span class="sig-name descname"><span class="pre">autocomplete_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmDealUserFieldAdmin.autocomplete_fields" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmDealUserFieldAdmin.list_display">
+<span class="sig-name descname"><span class="pre">list_display</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration',</span> <span class="pre">'bx_id',</span> <span class="pre">'field_name',</span> <span class="pre">'user_type_id']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmDealUserFieldAdmin.list_display" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmDealUserFieldAdmin.media">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">media</span></span><a class="headerlink" href="#bitrixapp.admin.CrmDealUserFieldAdmin.media" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmDealUserFieldAdmin.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration__endpoint',</span> <span class="pre">'field_name']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmDealUserFieldAdmin.search_fields" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
 <dt class="sig sig-object py" id="bitrixapp.admin.CrmItemAdmin">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">CrmItemAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.CrmItemAdmin" title="Ссылка на это определение"></a></dt>
-<dd><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></p>
+<dd><p>Базовые классы: <a class="reference internal" href="#bitrixapp.admin.ModelAdmin" title="bitrixapp.admin.ModelAdmin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></a></p>
 <dl class="py property">
 <dt class="sig sig-object py" id="bitrixapp.admin.CrmItemAdmin.media">
 <em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">media</span></span><a class="headerlink" href="#bitrixapp.admin.CrmItemAdmin.media" title="Ссылка на это определение"></a></dt>
@@ -869,15 +1087,15 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="bitrixapp.admin.CrmItemFieldAdmin">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">CrmItemFieldAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.CrmItemFieldAdmin" title="Ссылка на это определение"></a></dt>
-<dd><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></p>
+<dd><p>Базовые классы: <a class="reference internal" href="#bitrixapp.admin.ModelAdmin" title="bitrixapp.admin.ModelAdmin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></a></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmItemFieldAdmin.autocomplete_fields">
+<span class="sig-name descname"><span class="pre">autocomplete_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmItemFieldAdmin.autocomplete_fields" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
 <dl class="py property">
 <dt class="sig sig-object py" id="bitrixapp.admin.CrmItemFieldAdmin.media">
 <em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">media</span></span><a class="headerlink" href="#bitrixapp.admin.CrmItemFieldAdmin.media" title="Ссылка на это определение"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="bitrixapp.admin.CrmItemFieldAdmin.raw_id_fields">
-<span class="sig-name descname"><span class="pre">raw_id_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmItemFieldAdmin.raw_id_fields" title="Ссылка на это определение"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
@@ -890,7 +1108,7 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="bitrixapp.admin.CrmItemProductRowAdmin">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">CrmItemProductRowAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.CrmItemProductRowAdmin" title="Ссылка на это определение"></a></dt>
-<dd><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></p>
+<dd><p>Базовые классы: <a class="reference internal" href="#bitrixapp.admin.ModelAdmin" title="bitrixapp.admin.ModelAdmin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></a></p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.admin.CrmItemProductRowAdmin.autocomplete_fields">
 <span class="sig-name descname"><span class="pre">autocomplete_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmItemProductRowAdmin.autocomplete_fields" title="Ссылка на это определение"></a></dt>
@@ -909,9 +1127,108 @@
 </dd></dl>
 
 <dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmLeadAdmin">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">CrmLeadAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.CrmLeadAdmin" title="Ссылка на это определение"></a></dt>
+<dd><p>Базовые классы: <a class="reference internal" href="#bitrixapp.admin.ModelAdmin" title="bitrixapp.admin.ModelAdmin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></a></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmLeadAdmin.autocomplete_fields">
+<span class="sig-name descname"><span class="pre">autocomplete_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmLeadAdmin.autocomplete_fields" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmLeadAdmin.list_display">
+<span class="sig-name descname"><span class="pre">list_display</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration',</span> <span class="pre">'bx_id',</span> <span class="pre">'title']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmLeadAdmin.list_display" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmLeadAdmin.media">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">media</span></span><a class="headerlink" href="#bitrixapp.admin.CrmLeadAdmin.media" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmLeadAdmin.raw_id_fields">
+<span class="sig-name descname"><span class="pre">raw_id_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['assigned_by']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmLeadAdmin.raw_id_fields" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmLeadAdmin.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration__endpoint',</span> <span class="pre">'bx_id',</span> <span class="pre">'title']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmLeadAdmin.search_fields" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmLeadUserFieldAdmin">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">CrmLeadUserFieldAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.CrmLeadUserFieldAdmin" title="Ссылка на это определение"></a></dt>
+<dd><p>Базовые классы: <a class="reference internal" href="#bitrixapp.admin.ModelAdmin" title="bitrixapp.admin.ModelAdmin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></a></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmLeadUserFieldAdmin.autocomplete_fields">
+<span class="sig-name descname"><span class="pre">autocomplete_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmLeadUserFieldAdmin.autocomplete_fields" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmLeadUserFieldAdmin.list_display">
+<span class="sig-name descname"><span class="pre">list_display</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration',</span> <span class="pre">'bx_id',</span> <span class="pre">'field_name',</span> <span class="pre">'user_type_id']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmLeadUserFieldAdmin.list_display" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmLeadUserFieldAdmin.media">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">media</span></span><a class="headerlink" href="#bitrixapp.admin.CrmLeadUserFieldAdmin.media" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmLeadUserFieldAdmin.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration__endpoint',</span> <span class="pre">'field_name']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmLeadUserFieldAdmin.search_fields" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmMeasureAdmin">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">CrmMeasureAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.CrmMeasureAdmin" title="Ссылка на это определение"></a></dt>
+<dd><p>Базовые классы: <a class="reference internal" href="#bitrixapp.admin.ModelAdmin" title="bitrixapp.admin.ModelAdmin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></a></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmMeasureAdmin.autocomplete_fields">
+<span class="sig-name descname"><span class="pre">autocomplete_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmMeasureAdmin.autocomplete_fields" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmMeasureAdmin.media">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">media</span></span><a class="headerlink" href="#bitrixapp.admin.CrmMeasureAdmin.media" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmMeasureAdmin.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration__endpoint']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmMeasureAdmin.search_fields" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmProductAdmin">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">CrmProductAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.CrmProductAdmin" title="Ссылка на это определение"></a></dt>
+<dd><p>Базовые классы: <a class="reference internal" href="#bitrixapp.admin.ModelAdmin" title="bitrixapp.admin.ModelAdmin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></a></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmProductAdmin.autocomplete_fields">
+<span class="sig-name descname"><span class="pre">autocomplete_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmProductAdmin.autocomplete_fields" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmProductAdmin.media">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">media</span></span><a class="headerlink" href="#bitrixapp.admin.CrmProductAdmin.media" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmProductAdmin.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration__endpoint']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmProductAdmin.search_fields" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
 <dt class="sig sig-object py" id="bitrixapp.admin.CrmQuoteAdmin">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">CrmQuoteAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.CrmQuoteAdmin" title="Ссылка на это определение"></a></dt>
-<dd><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></p>
+<dd><p>Базовые классы: <a class="reference internal" href="#bitrixapp.admin.ModelAdmin" title="bitrixapp.admin.ModelAdmin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></a></p>
 <dl class="py property">
 <dt class="sig sig-object py" id="bitrixapp.admin.CrmQuoteAdmin.media">
 <em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">media</span></span><a class="headerlink" href="#bitrixapp.admin.CrmQuoteAdmin.media" title="Ссылка на это определение"></a></dt>
@@ -932,7 +1249,12 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="bitrixapp.admin.CrmQuoteUserFieldAdmin">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">CrmQuoteUserFieldAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.CrmQuoteUserFieldAdmin" title="Ссылка на это определение"></a></dt>
-<dd><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></p>
+<dd><p>Базовые классы: <a class="reference internal" href="#bitrixapp.admin.ModelAdmin" title="bitrixapp.admin.ModelAdmin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></a></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmQuoteUserFieldAdmin.autocomplete_fields">
+<span class="sig-name descname"><span class="pre">autocomplete_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmQuoteUserFieldAdmin.autocomplete_fields" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.admin.CrmQuoteUserFieldAdmin.list_display">
 <span class="sig-name descname"><span class="pre">list_display</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration',</span> <span class="pre">'bx_id',</span> <span class="pre">'field_name',</span> <span class="pre">'user_type_id']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmQuoteUserFieldAdmin.list_display" title="Ссылка на это определение"></a></dt>
@@ -944,11 +1266,6 @@
 <dd></dd></dl>
 
 <dl class="py attribute">
-<dt class="sig sig-object py" id="bitrixapp.admin.CrmQuoteUserFieldAdmin.raw_id_fields">
-<span class="sig-name descname"><span class="pre">raw_id_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmQuoteUserFieldAdmin.raw_id_fields" title="Ссылка на это определение"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.admin.CrmQuoteUserFieldAdmin.search_fields">
 <span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration__endpoint',</span> <span class="pre">'field_name']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmQuoteUserFieldAdmin.search_fields" title="Ссылка на это определение"></a></dt>
 <dd></dd></dl>
@@ -956,9 +1273,30 @@
 </dd></dl>
 
 <dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmRequisiteAdmin">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">CrmRequisiteAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.CrmRequisiteAdmin" title="Ссылка на это определение"></a></dt>
+<dd><p>Базовые классы: <a class="reference internal" href="#bitrixapp.admin.ModelAdmin" title="bitrixapp.admin.ModelAdmin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></a></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmRequisiteAdmin.list_display">
+<span class="sig-name descname"><span class="pre">list_display</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration',</span> <span class="pre">'bx_id',</span> <span class="pre">'name']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmRequisiteAdmin.list_display" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmRequisiteAdmin.media">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">media</span></span><a class="headerlink" href="#bitrixapp.admin.CrmRequisiteAdmin.media" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmRequisiteAdmin.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration__endpoint',</span> <span class="pre">'bx_id',</span> <span class="pre">'name']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmRequisiteAdmin.search_fields" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
 <dt class="sig sig-object py" id="bitrixapp.admin.CrmSmartInvoiceAdmin">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">CrmSmartInvoiceAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.CrmSmartInvoiceAdmin" title="Ссылка на это определение"></a></dt>
-<dd><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></p>
+<dd><p>Базовые классы: <a class="reference internal" href="#bitrixapp.admin.ModelAdmin" title="bitrixapp.admin.ModelAdmin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></a></p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.admin.CrmSmartInvoiceAdmin.autocomplete_fields">
 <span class="sig-name descname"><span class="pre">autocomplete_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration',</span> <span class="pre">'deal',</span> <span class="pre">'movedBy',</span> <span class="pre">'mycompany',</span> <span class="pre">'stage',</span> <span class="pre">'company',</span> <span class="pre">'contact',</span> <span class="pre">'createdBy',</span> <span class="pre">'updatedBy',</span> <span class="pre">'category',</span> <span class="pre">'assignedBy',</span> <span class="pre">'previousStage']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmSmartInvoiceAdmin.autocomplete_fields" title="Ссылка на это определение"></a></dt>
@@ -977,9 +1315,35 @@
 </dd></dl>
 
 <dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmStatusAdmin">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">CrmStatusAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.CrmStatusAdmin" title="Ссылка на это определение"></a></dt>
+<dd><p>Базовые классы: <a class="reference internal" href="#bitrixapp.admin.ModelAdmin" title="bitrixapp.admin.ModelAdmin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></a></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmStatusAdmin.autocomplete_fields">
+<span class="sig-name descname"><span class="pre">autocomplete_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmStatusAdmin.autocomplete_fields" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmStatusAdmin.list_display">
+<span class="sig-name descname"><span class="pre">list_display</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration',</span> <span class="pre">'bx_id',</span> <span class="pre">'name',</span> <span class="pre">'status_id',</span> <span class="pre">'category_id',</span> <span class="pre">'entity_id',</span> <span class="pre">'semantics']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmStatusAdmin.list_display" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmStatusAdmin.media">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">media</span></span><a class="headerlink" href="#bitrixapp.admin.CrmStatusAdmin.media" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmStatusAdmin.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration__endpoint',</span> <span class="pre">'bx_id',</span> <span class="pre">'name',</span> <span class="pre">'status_id',</span> <span class="pre">'category_id',</span> <span class="pre">'entity_id']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmStatusAdmin.search_fields" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
 <dt class="sig sig-object py" id="bitrixapp.admin.CrmTypeAdmin">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">CrmTypeAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.CrmTypeAdmin" title="Ссылка на это определение"></a></dt>
-<dd><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></p>
+<dd><p>Базовые классы: <a class="reference internal" href="#bitrixapp.admin.ModelAdmin" title="bitrixapp.admin.ModelAdmin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></a></p>
 <dl class="py property">
 <dt class="sig sig-object py" id="bitrixapp.admin.CrmTypeAdmin.media">
 <em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">media</span></span><a class="headerlink" href="#bitrixapp.admin.CrmTypeAdmin.media" title="Ссылка на это определение"></a></dt>
@@ -998,56 +1362,9 @@
 </dd></dl>
 
 <dl class="py class">
-<dt class="sig sig-object py" id="bitrixapp.admin.DealAdmin">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">DealAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.DealAdmin" title="Ссылка на это определение"></a></dt>
-<dd><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></p>
-<dl class="py attribute">
-<dt class="sig sig-object py" id="bitrixapp.admin.DealAdmin.list_display">
-<span class="sig-name descname"><span class="pre">list_display</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration',</span> <span class="pre">'bx_id',</span> <span class="pre">'title']</span></em><a class="headerlink" href="#bitrixapp.admin.DealAdmin.list_display" title="Ссылка на это определение"></a></dt>
-<dd></dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="bitrixapp.admin.DealAdmin.media">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">media</span></span><a class="headerlink" href="#bitrixapp.admin.DealAdmin.media" title="Ссылка на это определение"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="bitrixapp.admin.DealAdmin.raw_id_fields">
-<span class="sig-name descname"><span class="pre">raw_id_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['company',</span> <span class="pre">'assigned_by']</span></em><a class="headerlink" href="#bitrixapp.admin.DealAdmin.raw_id_fields" title="Ссылка на это определение"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="bitrixapp.admin.DealAdmin.search_fields">
-<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration__endpoint',</span> <span class="pre">'bx_id',</span> <span class="pre">'title']</span></em><a class="headerlink" href="#bitrixapp.admin.DealAdmin.search_fields" title="Ссылка на это определение"></a></dt>
-<dd></dd></dl>
-
-</dd></dl>
-
-<dl class="py class">
-<dt class="sig sig-object py" id="bitrixapp.admin.DealCategoryAdmin">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">DealCategoryAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.DealCategoryAdmin" title="Ссылка на это определение"></a></dt>
-<dd><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></p>
-<dl class="py attribute">
-<dt class="sig sig-object py" id="bitrixapp.admin.DealCategoryAdmin.list_display">
-<span class="sig-name descname"><span class="pre">list_display</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration',</span> <span class="pre">'bx_id',</span> <span class="pre">'name']</span></em><a class="headerlink" href="#bitrixapp.admin.DealCategoryAdmin.list_display" title="Ссылка на это определение"></a></dt>
-<dd></dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="bitrixapp.admin.DealCategoryAdmin.media">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">media</span></span><a class="headerlink" href="#bitrixapp.admin.DealCategoryAdmin.media" title="Ссылка на это определение"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="bitrixapp.admin.DealCategoryAdmin.search_fields">
-<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration__endpoint',</span> <span class="pre">'bx_id',</span> <span class="pre">'name']</span></em><a class="headerlink" href="#bitrixapp.admin.DealCategoryAdmin.search_fields" title="Ссылка на это определение"></a></dt>
-<dd></dd></dl>
-
-</dd></dl>
-
-<dl class="py class">
 <dt class="sig sig-object py" id="bitrixapp.admin.DealContactAdmin">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">DealContactAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.DealContactAdmin" title="Ссылка на это определение"></a></dt>
-<dd><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></p>
+<dd><p>Базовые классы: <a class="reference internal" href="#bitrixapp.admin.ModelAdmin" title="bitrixapp.admin.ModelAdmin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></a></p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.admin.DealContactAdmin.list_display">
 <span class="sig-name descname"><span class="pre">list_display</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['__str__']</span></em><a class="headerlink" href="#bitrixapp.admin.DealContactAdmin.list_display" title="Ссылка на это определение"></a></dt>
@@ -1066,25 +1383,9 @@
 </dd></dl>
 
 <dl class="py class">
-<dt class="sig sig-object py" id="bitrixapp.admin.DealUserFieldAdmin">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">DealUserFieldAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.DealUserFieldAdmin" title="Ссылка на это определение"></a></dt>
-<dd><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></p>
-<dl class="py attribute">
-<dt class="sig sig-object py" id="bitrixapp.admin.DealUserFieldAdmin.list_display">
-<span class="sig-name descname"><span class="pre">list_display</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration',</span> <span class="pre">'bx_id',</span> <span class="pre">'field_name',</span> <span class="pre">'user_type_id']</span></em><a class="headerlink" href="#bitrixapp.admin.DealUserFieldAdmin.list_display" title="Ссылка на это определение"></a></dt>
-<dd></dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="bitrixapp.admin.DealUserFieldAdmin.media">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">media</span></span><a class="headerlink" href="#bitrixapp.admin.DealUserFieldAdmin.media" title="Ссылка на это определение"></a></dt>
-<dd></dd></dl>
-
-</dd></dl>
-
-<dl class="py class">
 <dt class="sig sig-object py" id="bitrixapp.admin.DeletionLogAdmin">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">DeletionLogAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.DeletionLogAdmin" title="Ссылка на это определение"></a></dt>
-<dd><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></p>
+<dd><p>Базовые классы: <a class="reference internal" href="#bitrixapp.admin.ModelAdmin" title="bitrixapp.admin.ModelAdmin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></a></p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.admin.DeletionLogAdmin.autocomplete_fields">
 <span class="sig-name descname"><span class="pre">autocomplete_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration']</span></em><a class="headerlink" href="#bitrixapp.admin.DeletionLogAdmin.autocomplete_fields" title="Ссылка на это определение"></a></dt>
@@ -1115,7 +1416,7 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="bitrixapp.admin.DepartmentAdmin">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">DepartmentAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.DepartmentAdmin" title="Ссылка на это определение"></a></dt>
-<dd><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></p>
+<dd><p>Базовые классы: <a class="reference internal" href="#bitrixapp.admin.ModelAdmin" title="bitrixapp.admin.ModelAdmin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></a></p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.admin.DepartmentAdmin.list_display">
 <span class="sig-name descname"><span class="pre">list_display</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['__str__',</span> <span class="pre">'integration',</span> <span class="pre">'bx_id']</span></em><a class="headerlink" href="#bitrixapp.admin.DepartmentAdmin.list_display" title="Ссылка на это определение"></a></dt>
@@ -1136,7 +1437,7 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="bitrixapp.admin.DiffAdmin">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">DiffAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.DiffAdmin" title="Ссылка на это определение"></a></dt>
-<dd><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></p>
+<dd><p>Базовые классы: <a class="reference internal" href="#bitrixapp.admin.ModelAdmin" title="bitrixapp.admin.ModelAdmin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></a></p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.admin.DiffAdmin.list_display">
 <span class="sig-name descname"><span class="pre">list_display</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['content_type',</span> <span class="pre">'object_id',</span> <span class="pre">'create_datetime']</span></em><a class="headerlink" href="#bitrixapp.admin.DiffAdmin.list_display" title="Ссылка на это определение"></a></dt>
@@ -1157,7 +1458,7 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="bitrixapp.admin.IntegrationSubscriptionAdmin">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">IntegrationSubscriptionAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.IntegrationSubscriptionAdmin" title="Ссылка на это определение"></a></dt>
-<dd><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></p>
+<dd><p>Базовые классы: <a class="reference internal" href="#bitrixapp.admin.ModelAdmin" title="bitrixapp.admin.ModelAdmin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></a></p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.admin.IntegrationSubscriptionAdmin.autocomplete_fields">
 <span class="sig-name descname"><span class="pre">autocomplete_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration',</span> <span class="pre">'tariff']</span></em><a class="headerlink" href="#bitrixapp.admin.IntegrationSubscriptionAdmin.autocomplete_fields" title="Ссылка на это определение"></a></dt>
@@ -1166,6 +1467,11 @@
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.admin.IntegrationSubscriptionAdmin.list_display">
 <span class="sig-name descname"><span class="pre">list_display</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['__str__',</span> <span class="pre">'auto_renewal',</span> <span class="pre">'is_trial',</span> <span class="pre">'subscription_start',</span> <span class="pre">'subscription_end']</span></em><a class="headerlink" href="#bitrixapp.admin.IntegrationSubscriptionAdmin.list_display" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.IntegrationSubscriptionAdmin.list_filter">
+<span class="sig-name descname"><span class="pre">list_filter</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['auto_renewal',</span> <span class="pre">'is_trial']</span></em><a class="headerlink" href="#bitrixapp.admin.IntegrationSubscriptionAdmin.list_filter" title="Ссылка на это определение"></a></dt>
 <dd></dd></dl>
 
 <dl class="py property">
@@ -1181,51 +1487,9 @@
 </dd></dl>
 
 <dl class="py class">
-<dt class="sig sig-object py" id="bitrixapp.admin.LeadAdmin">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">LeadAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.LeadAdmin" title="Ссылка на это определение"></a></dt>
-<dd><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></p>
-<dl class="py attribute">
-<dt class="sig sig-object py" id="bitrixapp.admin.LeadAdmin.list_display">
-<span class="sig-name descname"><span class="pre">list_display</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration',</span> <span class="pre">'bx_id',</span> <span class="pre">'title']</span></em><a class="headerlink" href="#bitrixapp.admin.LeadAdmin.list_display" title="Ссылка на это определение"></a></dt>
-<dd></dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="bitrixapp.admin.LeadAdmin.media">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">media</span></span><a class="headerlink" href="#bitrixapp.admin.LeadAdmin.media" title="Ссылка на это определение"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="bitrixapp.admin.LeadAdmin.raw_id_fields">
-<span class="sig-name descname"><span class="pre">raw_id_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['assigned_by']</span></em><a class="headerlink" href="#bitrixapp.admin.LeadAdmin.raw_id_fields" title="Ссылка на это определение"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="bitrixapp.admin.LeadAdmin.search_fields">
-<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration__endpoint',</span> <span class="pre">'bx_id',</span> <span class="pre">'title']</span></em><a class="headerlink" href="#bitrixapp.admin.LeadAdmin.search_fields" title="Ссылка на это определение"></a></dt>
-<dd></dd></dl>
-
-</dd></dl>
-
-<dl class="py class">
-<dt class="sig sig-object py" id="bitrixapp.admin.LeadUserFieldAdmin">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">LeadUserFieldAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.LeadUserFieldAdmin" title="Ссылка на это определение"></a></dt>
-<dd><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></p>
-<dl class="py attribute">
-<dt class="sig sig-object py" id="bitrixapp.admin.LeadUserFieldAdmin.list_display">
-<span class="sig-name descname"><span class="pre">list_display</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration',</span> <span class="pre">'bx_id',</span> <span class="pre">'field_name',</span> <span class="pre">'user_type_id']</span></em><a class="headerlink" href="#bitrixapp.admin.LeadUserFieldAdmin.list_display" title="Ссылка на это определение"></a></dt>
-<dd></dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="bitrixapp.admin.LeadUserFieldAdmin.media">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">media</span></span><a class="headerlink" href="#bitrixapp.admin.LeadUserFieldAdmin.media" title="Ссылка на это определение"></a></dt>
-<dd></dd></dl>
-
-</dd></dl>
-
-<dl class="py class">
 <dt class="sig sig-object py" id="bitrixapp.admin.ListenSignalAdmin">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">ListenSignalAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.ListenSignalAdmin" title="Ссылка на это определение"></a></dt>
-<dd><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></p>
+<dd><p>Базовые классы: <a class="reference internal" href="#bitrixapp.admin.ModelAdmin" title="bitrixapp.admin.ModelAdmin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></a></p>
 <dl class="py property">
 <dt class="sig sig-object py" id="bitrixapp.admin.ListenSignalAdmin.media">
 <em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">media</span></span><a class="headerlink" href="#bitrixapp.admin.ListenSignalAdmin.media" title="Ссылка на это определение"></a></dt>
@@ -1241,7 +1505,7 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="bitrixapp.admin.LoggingAdmin">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">LoggingAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.LoggingAdmin" title="Ссылка на это определение"></a></dt>
-<dd><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></p>
+<dd><p>Базовые классы: <a class="reference internal" href="#bitrixapp.admin.ModelAdmin" title="bitrixapp.admin.ModelAdmin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></a></p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.admin.LoggingAdmin.list_display">
 <span class="sig-name descname"><span class="pre">list_display</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration',</span> <span class="pre">'datetime',</span> <span class="pre">'method',</span> <span class="pre">'error',</span> <span class="pre">'response',</span> <span class="pre">'params']</span></em><a class="headerlink" href="#bitrixapp.admin.LoggingAdmin.list_display" title="Ссылка на это определение"></a></dt>
@@ -1270,43 +1534,17 @@
 </dd></dl>
 
 <dl class="py class">
-<dt class="sig sig-object py" id="bitrixapp.admin.RequisiteAdmin">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">RequisiteAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.RequisiteAdmin" title="Ссылка на это определение"></a></dt>
+<dt class="sig sig-object py" id="bitrixapp.admin.ModelAdmin">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">ModelAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.ModelAdmin" title="Ссылка на это определение"></a></dt>
 <dd><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></p>
 <dl class="py attribute">
-<dt class="sig sig-object py" id="bitrixapp.admin.RequisiteAdmin.list_display">
-<span class="sig-name descname"><span class="pre">list_display</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration',</span> <span class="pre">'bx_id',</span> <span class="pre">'name']</span></em><a class="headerlink" href="#bitrixapp.admin.RequisiteAdmin.list_display" title="Ссылка на это определение"></a></dt>
+<dt class="sig sig-object py" id="bitrixapp.admin.ModelAdmin.formfield_overrides">
+<span class="sig-name descname"><span class="pre">formfield_overrides</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{&lt;class</span> <span class="pre">'django.db.models.fields.json.JSONField'&gt;:</span> <span class="pre">{'widget':</span> <span class="pre">&lt;class</span> <span class="pre">'django.forms.widgets.Textarea'&gt;}}</span></em><a class="headerlink" href="#bitrixapp.admin.ModelAdmin.formfield_overrides" title="Ссылка на это определение"></a></dt>
 <dd></dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="bitrixapp.admin.RequisiteAdmin.media">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">media</span></span><a class="headerlink" href="#bitrixapp.admin.RequisiteAdmin.media" title="Ссылка на это определение"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="bitrixapp.admin.RequisiteAdmin.search_fields">
-<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration__endpoint',</span> <span class="pre">'bx_id',</span> <span class="pre">'name']</span></em><a class="headerlink" href="#bitrixapp.admin.RequisiteAdmin.search_fields" title="Ссылка на это определение"></a></dt>
-<dd></dd></dl>
-
-</dd></dl>
-
-<dl class="py class">
-<dt class="sig sig-object py" id="bitrixapp.admin.StatusAdmin">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">StatusAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.StatusAdmin" title="Ссылка на это определение"></a></dt>
-<dd><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></p>
-<dl class="py attribute">
-<dt class="sig sig-object py" id="bitrixapp.admin.StatusAdmin.list_display">
-<span class="sig-name descname"><span class="pre">list_display</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration',</span> <span class="pre">'bx_id',</span> <span class="pre">'name',</span> <span class="pre">'status_id',</span> <span class="pre">'category_id',</span> <span class="pre">'entity_id',</span> <span class="pre">'semantics']</span></em><a class="headerlink" href="#bitrixapp.admin.StatusAdmin.list_display" title="Ссылка на это определение"></a></dt>
-<dd></dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="bitrixapp.admin.StatusAdmin.media">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">media</span></span><a class="headerlink" href="#bitrixapp.admin.StatusAdmin.media" title="Ссылка на это определение"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="bitrixapp.admin.StatusAdmin.search_fields">
-<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration__endpoint',</span> <span class="pre">'bx_id',</span> <span class="pre">'name',</span> <span class="pre">'status_id',</span> <span class="pre">'category_id',</span> <span class="pre">'entity_id']</span></em><a class="headerlink" href="#bitrixapp.admin.StatusAdmin.search_fields" title="Ссылка на это определение"></a></dt>
+<dt class="sig sig-object py" id="bitrixapp.admin.ModelAdmin.media">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">media</span></span><a class="headerlink" href="#bitrixapp.admin.ModelAdmin.media" title="Ссылка на это определение"></a></dt>
 <dd></dd></dl>
 
 </dd></dl>
@@ -1314,7 +1552,7 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="bitrixapp.admin.TariffAdmin">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">TariffAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.TariffAdmin" title="Ссылка на это определение"></a></dt>
-<dd><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></p>
+<dd><p>Базовые классы: <a class="reference internal" href="#bitrixapp.admin.ModelAdmin" title="bitrixapp.admin.ModelAdmin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></a></p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.admin.TariffAdmin.list_display">
 <span class="sig-name descname"><span class="pre">list_display</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['__str__',</span> <span class="pre">'is_basic',</span> <span class="pre">'is_trial',</span> <span class="pre">'is_hidden',</span> <span class="pre">'validity',</span> <span class="pre">'amount']</span></em><a class="headerlink" href="#bitrixapp.admin.TariffAdmin.list_display" title="Ссылка на это определение"></a></dt>
@@ -1335,7 +1573,7 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="bitrixapp.admin.TaskAdmin">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">TaskAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.TaskAdmin" title="Ссылка на это определение"></a></dt>
-<dd><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></p>
+<dd><p>Базовые классы: <a class="reference internal" href="#bitrixapp.admin.ModelAdmin" title="bitrixapp.admin.ModelAdmin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></a></p>
 <dl class="py property">
 <dt class="sig sig-object py" id="bitrixapp.admin.TaskAdmin.media">
 <em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">media</span></span><a class="headerlink" href="#bitrixapp.admin.TaskAdmin.media" title="Ссылка на это определение"></a></dt>
@@ -1351,7 +1589,7 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="bitrixapp.admin.TaskElapsedItemAdmin">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">TaskElapsedItemAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.TaskElapsedItemAdmin" title="Ссылка на это определение"></a></dt>
-<dd><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></p>
+<dd><p>Базовые классы: <a class="reference internal" href="#bitrixapp.admin.ModelAdmin" title="bitrixapp.admin.ModelAdmin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></a></p>
 <dl class="py property">
 <dt class="sig sig-object py" id="bitrixapp.admin.TaskElapsedItemAdmin.media">
 <em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">media</span></span><a class="headerlink" href="#bitrixapp.admin.TaskElapsedItemAdmin.media" title="Ссылка на это определение"></a></dt>
@@ -1372,7 +1610,12 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="bitrixapp.admin.WebhookLockAdmin">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">WebhookLockAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.WebhookLockAdmin" title="Ссылка на это определение"></a></dt>
-<dd><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></p>
+<dd><p>Базовые классы: <a class="reference internal" href="#bitrixapp.admin.ModelAdmin" title="bitrixapp.admin.ModelAdmin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></a></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.WebhookLockAdmin.autocomplete_fields">
+<span class="sig-name descname"><span class="pre">autocomplete_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration']</span></em><a class="headerlink" href="#bitrixapp.admin.WebhookLockAdmin.autocomplete_fields" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.admin.WebhookLockAdmin.list_display">
 <span class="sig-name descname"><span class="pre">list_display</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration',</span> <span class="pre">'event',</span> <span class="pre">'entity_id',</span> <span class="pre">'task_id',</span> <span class="pre">'task_eta']</span></em><a class="headerlink" href="#bitrixapp.admin.WebhookLockAdmin.list_display" title="Ссылка на это определение"></a></dt>
@@ -1389,11 +1632,6 @@
 <dd></dd></dl>
 
 <dl class="py attribute">
-<dt class="sig sig-object py" id="bitrixapp.admin.WebhookLockAdmin.raw_id_fields">
-<span class="sig-name descname"><span class="pre">raw_id_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration']</span></em><a class="headerlink" href="#bitrixapp.admin.WebhookLockAdmin.raw_id_fields" title="Ссылка на это определение"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.admin.WebhookLockAdmin.search_fields">
 <span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration__endpoint',</span> <span class="pre">'event',</span> <span class="pre">'entity_id']</span></em><a class="headerlink" href="#bitrixapp.admin.WebhookLockAdmin.search_fields" title="Ссылка на это определение"></a></dt>
 <dd></dd></dl>
@@ -1403,7 +1641,7 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="bitrixapp.admin.WebhookLockOfflineAdmin">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">WebhookLockOfflineAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.WebhookLockOfflineAdmin" title="Ссылка на это определение"></a></dt>
-<dd><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></p>
+<dd><p>Базовые классы: <a class="reference internal" href="#bitrixapp.admin.ModelAdmin" title="bitrixapp.admin.ModelAdmin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></a></p>
 <dl class="py property">
 <dt class="sig sig-object py" id="bitrixapp.admin.WebhookLockOfflineAdmin.media">
 <em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">media</span></span><a class="headerlink" href="#bitrixapp.admin.WebhookLockOfflineAdmin.media" title="Ссылка на это определение"></a></dt>

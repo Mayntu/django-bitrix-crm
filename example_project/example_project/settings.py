@@ -441,8 +441,12 @@ BITRIXAPP_CONFIG = BitrixappConfig(
     ]
 )
 
-GET_INTEGRATION_FROM_REQUEST: str = 'bitrixapp.auth_utils._get_integration_from_session'
-GET_BITRIX_USER_FROM_REQUEST: str = 'bitrixapp.auth_utils._get_bitrix_user_from_session'
+GET_INTEGRATION_FROM_REQUEST: str = \
+    'bitrixapp.auth_utils._get_integration_from_session'
+GET_INTEGRATION_SETTINGS_FROM_REQUEST: str = \
+    'bitrixapp.auth_utils._get_integration_settings_from_integration'
+GET_BITRIX_USER_FROM_REQUEST: str = \
+    'bitrixapp.auth_utils._get_bitrix_user_from_session'
 
 CSRF_USE_SESSIONS = True
 

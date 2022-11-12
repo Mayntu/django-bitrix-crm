@@ -10,7 +10,7 @@ from django.utils.functional import cached_property
 from oauth_client.models import Integration
 
 from bitrixapp.auth_utils import get_integration_from_request, \
-    get_bitrix_user_form_request
+    get_integration_settings_from_request, get_bitrix_user_form_request
 from bitrixapp.choices import SubscriptionCheckResult
 from bitrixapp.models import Tariff
 from bitrixapp.services import is_admin
@@ -101,8 +101,12 @@ class AuthMixinBase(
     """
 
     @functools.cached_property
-    def integration(self) -> Optional[Integration]:
+    def integration(self) -> Optional['Integration']:
         return get_integration_from_request(self.request)
+
+    @functools.cached_property
+    def integration_settings(self) -> Optional['IntegrationSettings']:
+        return get_integration_settings_from_request(self.request)
 
     @functools.cached_property
     def bitrix_user(self) -> Optional['BitrixUser']:

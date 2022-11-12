@@ -1,3 +1,17 @@
+"""
+Модуль содержит функции для получения часто используемых сущностей из request.
+В проектах должны применяться публичные (не начинающиеся с подчёркивания)
+функции: get_integration_from_request, get_integration_settings_from_request и
+get_bitrix_user_form_request. Эти функции являются плейсхолдерами, внутри себя
+они импортируют и вызывают обработчики в соответствии с настройками. Это
+позволяет легко переопределить поведение в тестах и при разработке.
+
+Пример. В проекте используется получение интеграции из сессии. В тестах,
+вместо того, чтобы пытаться прокинуть id нужной интеграции в сессию,
+прописываем в settings.GET_INTEGRATION_FROM_REQUEST путь к функции, в которой
+захардкожено возвращение нужной интеграции.
+"""
+
 from typing import Optional
 
 from django.conf import settings
@@ -50,6 +64,23 @@ def _get_integration_from_settings(request: HttpRequest
     """
     from oauth_client.models import Integration
     return Integration.objects.get(id=settings.INTEGRATION_ID)
+
+
+# IntegrationSettings =========================================================
+
+
+def get_integration_settings_from_request(request: HttpRequest
+                                          ) -> Optional['IntegrationSettings']:
+    if not hasattr(request, '_integration_settings'):
+        func = import_string(settings.GET_INTEGRATION_SETTINGS_FROM_REQUEST)
+        request._integration_settings = func(request)
+    return request._integration_settings
+
+
+def _get_integration_settings_from_integration(request: HttpRequest
+                                               ) -> Optional['IntegrationSettings']:
+    integration = get_integration_from_request(request)
+    return getattr(integration, 'settings', None)
 
 
 # BitrixUser ==================================================================
