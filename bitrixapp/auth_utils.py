@@ -10,16 +10,16 @@ from bitrixapp.sync import get_syncronizer
 # Integration =================================================================
 
 
-def get_integration_from_request(request: HttpRequest) -> Optional['Integration']:
-    if hasattr(request, '_integration'):
-        return request._integration
+def get_integration_from_request(request: HttpRequest
+                                 ) -> Optional['Integration']:
+    if not hasattr(request, '_integration'):
+        func = import_string(settings.GET_INTEGRATION_FROM_REQUEST)
+        request._integration = func(request)
+    return request._integration
 
-    func = import_string(settings.GET_INTEGRATION_FROM_REQUEST)
-    integration = func(request)
-    return integration
 
-
-def _get_integration_from_session(request: HttpRequest) -> Optional['Integration']:
+def _get_integration_from_session(request: HttpRequest
+                                  ) -> Optional['Integration']:
     """
     Вариант по умолчанию для большей части приложений на сентябрь 2022
     """
@@ -31,7 +31,8 @@ def _get_integration_from_session(request: HttpRequest) -> Optional['Integration
         return None
 
 
-def _get_integration_from_user(request: HttpRequest) -> Optional['Integration']:
+def _get_integration_from_user(request: HttpRequest
+                               ) -> Optional['Integration']:
     """
     Вариант для приложений, в которых bitrix_user привязан к user через o2o
     (более простой и предпочтительный)
@@ -42,7 +43,8 @@ def _get_integration_from_user(request: HttpRequest) -> Optional['Integration']:
         return None
 
 
-def _get_integration_from_settings(request: HttpRequest) -> Optional['Integration']:
+def _get_integration_from_settings(request: HttpRequest
+                                   ) -> Optional['Integration']:
     """
     Для тестирования
     """
@@ -53,16 +55,16 @@ def _get_integration_from_settings(request: HttpRequest) -> Optional['Integratio
 # BitrixUser ==================================================================
 
 
-def get_bitrix_user_form_request(request: HttpRequest) -> Optional['BitrixUser']:
-    if hasattr(request, '_bitrix_user'):
-        return request._bitrix_user
+def get_bitrix_user_form_request(request: HttpRequest
+                                 ) -> Optional['BitrixUser']:
+    if not hasattr(request, '_bitrix_user'):
+        func = import_string(settings.GET_BITRIX_USER_FROM_REQUEST)
+        request._bitrix_user = func(request)
+    return request._bitrix_user
 
-    func = import_string(settings.GET_BITRIX_USER_FROM_REQUEST)
-    bitrix_user = func(request)
-    return bitrix_user
 
-
-def _get_bitrix_user_from_session(request: HttpRequest) -> Optional['BitrixUser']:
+def _get_bitrix_user_from_session(request: HttpRequest
+                                  ) -> Optional['BitrixUser']:
     """
     Вариант по умолчанию для большей части приложений на сентябрь 2022
     """
@@ -75,7 +77,8 @@ def _get_bitrix_user_from_session(request: HttpRequest) -> Optional['BitrixUser'
         return None
 
 
-def _get_bitrix_user_from_user(request: HttpRequest) -> Optional['BitrixUser']:
+def _get_bitrix_user_from_user(request: HttpRequest
+                               ) -> Optional['BitrixUser']:
     """
     Вариант для приложений, в которых bitrix_user привязан к user через o2o
     (более простой и предпочтительный)
@@ -87,7 +90,8 @@ def _get_bitrix_user_from_user(request: HttpRequest) -> Optional['BitrixUser']:
         return None
 
 
-def _get_bitrix_user_from_settings(request: HttpRequest) -> Optional['Bitrix_user']:
+def _get_bitrix_user_from_settings(request: HttpRequest
+                                   ) -> Optional['Bitrix_user']:
     """
     Для тестирования
     """
