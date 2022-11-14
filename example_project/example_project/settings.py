@@ -29,7 +29,8 @@ SECRET_KEY = 'django-insecure-9x=3h1s92xjhm%l9vnlzx8_%t6v)6l(@%ur#k33ji)t$r6o7i1
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', '.ngrok.io'] + \
+                os.environ.get('ALLOWED_HOSTS', '').split(';')
 
 
 # Application definition
@@ -41,10 +42,14 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'rest_framework_tracking',
-    'crispy_forms',
-    'oauth_client',
+
     'bitrixapp',
+    'crispy_forms',
+    'dal',
+    'dal_select2',
+    'oauth_client',
+    'rest_framework_tracking',
+
     'example_app',
 ]
 
