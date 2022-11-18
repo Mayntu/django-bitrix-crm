@@ -1,3 +1,4 @@
+import warnings
 from uuid import uuid4
 
 from django.db import models
@@ -66,6 +67,11 @@ class IntegrationSubscription(models.Model):
         return f'{self.integration} - {self.tariff}'
 
     @property
-    def subscription_active(self):
+    def is_active(self):
         end = self.subscription_end
         return end and (localtime(end).date() >= localtime(now()).date())
+
+    @property
+    def subscription_active(self):
+        warnings.warn('Deprecated, use is_active', DeprecationWarning)
+        return self.is_active

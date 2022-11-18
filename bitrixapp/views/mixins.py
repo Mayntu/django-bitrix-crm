@@ -50,7 +50,7 @@ class IntegrationSubscriptionMixin(AccessMixin):
             return SubscriptionCheckResult.ALLOWED
 
         subscription = self.integration.subscription
-        if not subscription.subscription_active:
+        if not subscription.is_active:
             return SubscriptionCheckResult.EXPIRED
 
         tariff = subscription.tariff
