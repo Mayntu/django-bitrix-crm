@@ -69,7 +69,11 @@ class SyncCrmItem(CrmItemApiMixin, BaseSync):
     def attach_stage(self, integration: Integration, crm_item: CrmItem,
                      stage_external_id: int,
                      save: bool = True) -> List[str]:
-        entity_id = f'DYNAMIC_{crm_item.entityTypeId}_STAGE_{crm_item.category.bx_id}'
+        crm_category = getattr(crm_item, 'category', None)
+        if not crm_category:
+            return []
+
+        entity_id = f'DYNAMIC_{crm_item.entityTypeId}_STAGE_{crm_category.bx_id}'
         return self.attach_related_status(
             integration=integration, instance=crm_item,
             field_name='stage', entity='crm_status', entity_id=entity_id,
