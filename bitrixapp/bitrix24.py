@@ -207,19 +207,19 @@ class PlacementMixin:
     integration: Optional[Integration] = None
     user_token: Optional[UserToken] = None
 
-    def list_placements(self):
+    def list_placements(self, fail_silently=False):
         response = self.call('placement.get')
-        return response['result']
+        if fail_silently:
+            return response.get('result') or []
+        else:
+            return response['result']
 
     def ensure_placement_set(self):
-        configured = settings.BITRIXAPP_CONFIG.placements
-        configured_names = [c.placement.casefold() for c in configured]
-
-        installed = self.list_placements()
+        installed = self.list_placements(fail_silently=True)
         for placement in installed:
-            if placement['placement'].casefold() in configured_names:
-                response = self.call('placement.unbind', params=placement)
+            response = self.call('placement.unbind', params=placement)
 
+        configured = settings.BITRIXAPP_CONFIG.placements
         provider = self.user_token.provider
         for placement in configured:
             relative_url = reverse(placement.handler, kwargs={
@@ -252,22 +252,22 @@ class ReadOnlyMixin:
 class WebhookMixin:
     integration: Optional[Integration] = None
 
-    def list_webhooks(self):
+    def list_webhooks(self, fail_silently=False):
         response = self.call('event.get')
-        return response['result']
+        if fail_silently:
+            return response.get('result') or []
+        else:
+            return response['result']
 
     def ensure_webhook_set(self):
-        configured = settings.BITRIXAPP_CONFIG.webhooks
-        configured_names = [c.event.casefold() for c in configured]
-
         # [{"event":"ONAPPUNINSTALL",
         #   "handler":"https:\/\/www.apphost.com\/eventhandler.php",
         #   "auth_type":"0"}]
-        installed = self.list_webhooks()
+        installed = self.list_webhooks(fail_silently=True)
         for webhook in installed:
-            if webhook['event'].casefold() in configured_names:
-                response = self.call('event.unbind', params=webhook)
+            response = self.call('event.unbind', params=webhook)
 
+        configured = settings.BITRIXAPP_CONFIG.webhooks
         signer = Signer()
         relative_url = reverse('bitrixapp:webhook', kwargs={
             'signed_integration_id': signer.sign(self.integration.id)})
