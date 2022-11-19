@@ -11,7 +11,7 @@ from oauth_client.models import Integration
 
 def report(
         message: str,
-        level: str = 'debug',
+        level: str = 'warning',
         extra: Optional[Dict] = None
 ) -> None:
     if extra is None:
@@ -21,7 +21,7 @@ def report(
         with sentry_sdk.push_scope() as scope:
             for k, v in extra.items():
                 scope.set_extra(k, v)
-            sentry_sdk.capture_message(message=message, level='warning')
+            sentry_sdk.capture_message(message=message, level=level)
     except ImportError:
         print(message, extra)
 

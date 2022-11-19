@@ -7,6 +7,7 @@ from oauth_client.utils import lock_integration, unlock_integration
 from bitrixapp.bitrix24 import get_api, Bitrix24
 from bitrixapp.sync import sync_from_integration
 from bitrixapp.tasks import setup_integration_task
+from bitrixapp.utils import report
 
 
 class Installer:
@@ -56,9 +57,21 @@ class Installer:
 
     def configure_bitrix(self, integration: Integration, api: Bitrix24
                          ) -> None:
-        api.ensure_field_set()
-        api.ensure_placement_set()
-        api.ensure_webhook_set()
+        try:
+            api.ensure_field_set()
+        except Exception as e:
+            report(f'Не удалось настроить поля для {integration}',
+                   level='error', extra={'e': e})
+        try:
+            api.ensure_placement_set()
+        except Exception as e:
+            report(f'Не удалось настроить встройки для {integration}',
+                   level='error', extra={'e': e})
+        try:
+            api.ensure_webhook_set()
+        except Exception as e:
+            report(f'Не удалось настроить вебхуки для {integration}',
+                   level='error', extra={'e': e})
 
     def sync_entities(self, integration: Integration) -> None:
         # sync - это SyncMapping, словарь вида {'entity': SyncConfig(order=0)}
