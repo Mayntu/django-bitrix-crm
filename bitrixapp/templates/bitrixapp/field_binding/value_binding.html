@@ -74,7 +74,13 @@
                   {{ form.local_value }}
                   {{ form.errors.local_value.as_text }}
                 </td>
-                <td></td>
+                <td>
+                  {% if form.instance.pk %}
+                    <a class="btn p-0" href="{% url view.value_binding_delete_url_name form.instance.pk %}" data-bs-toggle="tooltip" data-bs-placement="top" title="Удалить">
+                      <span class="text-500 fas fa-trash-alt"></span>
+                    </a>
+                  {% endif %}
+                </td>
               </tr>
             {% endfor %}
           </tbody>

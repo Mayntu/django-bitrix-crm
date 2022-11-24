@@ -75,8 +75,15 @@
                   {{ form.errors.local_field.as_text }}
                 </td>
                 <td>
-                  {% if form.instance.pk and form.instance.bitrix_field.type == 'enumeration' %}
-                    <a href="{% url view.value_binding_url_name form.instance.pk %}">Привязка значений</a>
+                  {% if form.instance.pk %}
+                    {% if form.instance.bitrix_field.type == 'enumeration' %}
+                      <a class="btn p-0" href="{% url view.value_binding_url_name form.instance.pk %}" data-bs-toggle="tooltip" data-bs-placement="top" title="Настроить">
+                        <span class="text-500 fas fa-wrench"></span>
+                      </a>
+                    {% endif %}
+                    <a class="btn p-0" href="{% url view.field_binding_delete_url_name form.instance.pk %}" data-bs-toggle="tooltip" data-bs-placement="top" title="Удалить">
+                      <span class="text-500 fas fa-trash-alt"></span>
+                    </a>
                   {% endif %}
                 </td>
               </tr>

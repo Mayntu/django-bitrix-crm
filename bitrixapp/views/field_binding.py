@@ -4,7 +4,8 @@ from dal_select2.widgets import Select2, ModelSelect2
 from django import forms
 from django.db.models import BLANK_CHOICE_DASH, QuerySet
 from django.shortcuts import get_object_or_404
-from django.views.generic import ListView
+from django.urls import reverse
+from django.views.generic import ListView, DeleteView
 
 from bitrixapp.bitrix24 import get_api
 from bitrixapp.forms import BaseInstanceKwargsModelFormSet
@@ -13,23 +14,28 @@ from bitrixapp.models import BaseFieldBinding, BaseValueBinding, \
 from bitrixapp.views import AuthMixinBase, ModelFormSetView
 
 
-class BaseTypeBindingView(AuthMixinBase, ListView):
+class UrlNameMixin:
+    field_binding_url_name = 'field-binding'
+    field_binding_delete_url_name = 'field-binding-delete'
+    value_binding_url_name = 'value-binding'
+    value_binding_delete_url_name = 'value-binding-delete'
+
+
+class BaseTypeBindingView(AuthMixinBase, UrlNameMixin, ListView):
     """
     Выводит список типов для настройки маппинга
     """
     model = BaseBitrixType
     template_name = 'bitrixapp/field_binding/type_binding.html'
-    field_binding_url_name = ''
 
     def get_queryset(self):
         return super().get_queryset().filter(integration=self.integration)
 
 
-class BaseFieldBindingView(AuthMixinBase, ModelFormSetView):
+class BaseFieldBindingView(AuthMixinBase, UrlNameMixin, ModelFormSetView):
     model = BaseFieldBinding
     formset_class = BaseInstanceKwargsModelFormSet
     template_name = 'bitrixapp/field_binding/field_binding.html'
-    value_binding_url_name = ''
 
     def dispatch(self, request, *args, **kwargs):
         self.bitrix_type = self.get_bitrix_type()
@@ -98,7 +104,19 @@ class BaseFieldBindingView(AuthMixinBase, ModelFormSetView):
         return super().get_queryset().filter(integration=self.integration)
 
 
-class BaseValueBindingView(AuthMixinBase, ModelFormSetView):
+class BaseFieldBindingDeleteView(AuthMixinBase, UrlNameMixin, DeleteView):
+    model = BaseFieldBinding
+    template_name = 'bitrixapp/field_binding/field_binding_delete.html'
+
+    def get_queryset(self):
+        return super().get_queryset().filter(integration=self.integration)
+
+    def get_success_url(self):
+        return reverse(self.field_binding_url_name, kwargs={
+            'bitrix_type_pk': self.object.bitrix_field.bitrix_type.pk})
+
+
+class BaseValueBindingView(AuthMixinBase, UrlNameMixin, ModelFormSetView):
     model = BaseValueBinding
     formset_class = BaseInstanceKwargsModelFormSet
     template_name = 'bitrixapp/field_binding/value_binding.html'
@@ -145,3 +163,15 @@ class BaseValueBindingView(AuthMixinBase, ModelFormSetView):
     def get_queryset(self):
         return super().get_queryset().filter(integration=self.integration,
                                              field_binding=self.field_binding)
+
+
+class BaseValueBindingDeleteView(AuthMixinBase, UrlNameMixin, DeleteView):
+    model = BaseValueBinding
+    template_name = 'bitrixapp/field_binding/value_binding_delete.html'
+
+    def get_queryset(self):
+        return super().get_queryset().filter(integration=self.integration)
+
+    def get_success_url(self):
+        return reverse(self.value_binding_url_name, kwargs={
+            'field_binding_pk': self.object.field_binding.pk})
