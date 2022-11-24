@@ -8,7 +8,6 @@ from django.urls import reverse
 from django.views.generic import ListView, DeleteView
 
 from bitrixapp.bitrix24 import get_api
-from bitrixapp.forms import BaseInstanceKwargsModelFormSet
 from bitrixapp.models import BaseFieldBinding, BaseValueBinding, \
     BaseBitrixType, BaseLocalField
 from bitrixapp.views import AuthMixinBase, ModelFormSetView
@@ -34,7 +33,6 @@ class BaseTypeBindingView(AuthMixinBase, UrlNameMixin, ListView):
 
 class BaseFieldBindingView(AuthMixinBase, UrlNameMixin, ModelFormSetView):
     model = BaseFieldBinding
-    formset_class = BaseInstanceKwargsModelFormSet
     template_name = 'bitrixapp/field_binding/field_binding.html'
 
     def dispatch(self, request, *args, **kwargs):
@@ -48,18 +46,23 @@ class BaseFieldBindingView(AuthMixinBase, UrlNameMixin, ModelFormSetView):
                                  pk=self.kwargs['bitrix_type_pk'])
 
     def get_form_class(self):
+        view = self
 
         class FieldBindingForm(forms.ModelForm):
             bitrix_field = forms.ModelChoiceField(
-                queryset=self.get_bitrix_field_queryset(),
+                queryset=view.get_bitrix_field_queryset(),
                 widget=ModelSelect2())
             local_field = forms.ModelChoiceField(
-                queryset=self.get_local_field_queryset(),
+                queryset=view.get_local_field_queryset(),
                 widget=ModelSelect2())
 
             class Meta:
-                model = self.model
+                model = view.model
                 fields = ['bitrix_field', 'local_field']
+
+            def __init__(self, *args, **kwargs):
+                super().__init__(*args, **kwargs)
+                self.instance.integration = view.integration
 
         return FieldBindingForm
 
@@ -94,12 +97,6 @@ class BaseFieldBindingView(AuthMixinBase, UrlNameMixin, ModelFormSetView):
         LocalField = self.model._meta.get_field('local_field').related_model
         return LocalField.objects.all()
 
-    def get_formset_kwargs(self):
-        fkwargs = super().get_formset_kwargs()
-        fkwargs.setdefault('instance_kwargs', {})
-        fkwargs['instance_kwargs']['integration'] = self.integration
-        return fkwargs
-
     def get_queryset(self):
         return super().get_queryset().filter(integration=self.integration)
 
@@ -118,7 +115,6 @@ class BaseFieldBindingDeleteView(AuthMixinBase, UrlNameMixin, DeleteView):
 
 class BaseValueBindingView(AuthMixinBase, UrlNameMixin, ModelFormSetView):
     model = BaseValueBinding
-    formset_class = BaseInstanceKwargsModelFormSet
     template_name = 'bitrixapp/field_binding/value_binding.html'
 
     def dispatch(self, request, *args, **kwargs):
@@ -131,18 +127,24 @@ class BaseValueBindingView(AuthMixinBase, UrlNameMixin, ModelFormSetView):
                                  pk=self.kwargs['field_binding_pk'])
 
     def get_form_class(self):
+        view = self
 
         class ValueBindingForm(forms.ModelForm):
             bitrix_value = forms.ChoiceField(
-                choices=BLANK_CHOICE_DASH + self.get_bitrix_value_choices(),
+                choices=BLANK_CHOICE_DASH + view.get_bitrix_value_choices(),
                 widget=Select2())
             local_value = forms.ChoiceField(
-                choices=BLANK_CHOICE_DASH + self.get_local_value_choices(),
+                choices=BLANK_CHOICE_DASH + view.get_local_value_choices(),
                 widget=Select2())
 
             class Meta:
-                model = self.model
+                model = view.model
                 fields = ['bitrix_value', 'local_value']
+
+            def __init__(self, *args, **kwargs):
+                super().__init__(*args, **kwargs)
+                self.instance.integration = view.integration
+                self.instance.field_binding = view.field_binding
 
         return ValueBindingForm
 
@@ -152,13 +154,6 @@ class BaseValueBindingView(AuthMixinBase, UrlNameMixin, ModelFormSetView):
 
     def get_local_value_choices(self) -> List[Tuple[str, str]]:
         return []
-
-    def get_formset_kwargs(self):
-        fkwargs = super().get_formset_kwargs()
-        fkwargs.setdefault('instance_kwargs', {})
-        fkwargs['instance_kwargs']['integration'] = self.integration
-        fkwargs['instance_kwargs']['field_binding'] = self.field_binding
-        return fkwargs
 
     def get_queryset(self):
         return super().get_queryset().filter(integration=self.integration,

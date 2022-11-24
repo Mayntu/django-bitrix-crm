@@ -67,9 +67,11 @@ class BaseFieldBinding(models.Model):
         abstract = True
         unique_together = ['integration', 'bitrix_field', 'local_field']
 
-
     def __str__(self):
         return f'{self.bitrix_field} -> {self.local_field}'
+
+    def clean(self):
+        self.validate_unique()
 
 
 class BaseValueBinding(models.Model):
@@ -90,3 +92,6 @@ class BaseValueBinding(models.Model):
     def __str__(self):
         return f'{self.field_binding}: ' \
                f'{self.bitrix_value} -> {self.local_value}'
+
+    def clean(self):
+        self.validate_unique()

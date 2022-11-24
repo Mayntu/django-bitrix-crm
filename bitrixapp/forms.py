@@ -1,5 +1,4 @@
 from django import forms
-from django.forms import BaseModelFormSet
 
 
 class BitrixEntrypointGETForm(forms.Form):
@@ -23,15 +22,3 @@ class TariffPayerForm(forms.Form):
     payer_name = forms.CharField(label='ФИО')
     payer_phone = forms.CharField(label='Телефон')
     payer_email = forms.EmailField(label='Email')
-
-
-class BaseInstanceKwargsModelFormSet(BaseModelFormSet):
-
-    def __init__(self, instance_kwargs: dict, *args, **kwargs):
-        self.instance_kwargs = instance_kwargs
-        super().__init__(*args, **kwargs)
-
-    def save_new(self, form, commit=True):
-        for k, v in self.instance_kwargs.items():
-            setattr(form.instance, k, v)
-        return super().save_new(form, commit)
