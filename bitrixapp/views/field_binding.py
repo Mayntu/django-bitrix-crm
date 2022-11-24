@@ -14,6 +14,7 @@ from bitrixapp.views import AuthMixinBase, ModelFormSetView
 
 
 class UrlNameMixin:
+    type_binding_url_name = 'type-binding'
     field_binding_url_name = 'field-binding'
     field_binding_delete_url_name = 'field-binding-delete'
     value_binding_url_name = 'value-binding'
