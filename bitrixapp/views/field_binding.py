@@ -1,55 +1,55 @@
 from typing import List, Tuple
 
-from dal_select2.widgets import Select2
+from dal_select2.widgets import Select2, ModelSelect2
 from django import forms
-from django.db.models import BLANK_CHOICE_DASH
+from django.db.models import BLANK_CHOICE_DASH, QuerySet
 from django.shortcuts import get_object_or_404
-from django.views.generic import TemplateView
+from django.views.generic import ListView
 
 from bitrixapp.bitrix24 import get_api
 from bitrixapp.forms import BaseInstanceKwargsModelFormSet
-from bitrixapp.models import BaseFieldBinding, BaseValueBinding
+from bitrixapp.models import BaseFieldBinding, BaseValueBinding, \
+    BaseBitrixType, BaseLocalField
 from bitrixapp.views import AuthMixinBase, ModelFormSetView
 
 
-class BaseTypeBindingView(AuthMixinBase, TemplateView):
+class BaseTypeBindingView(AuthMixinBase, ListView):
     """
     Выводит список типов для настройки маппинга
     """
-    field_binding_url_name = ''
+    model = BaseBitrixType
     template_name = 'bitrixapp/field_binding/type_binding.html'
+    field_binding_url_name = ''
 
-    def get_context_data(self, **kwargs):
-        ctx = super().get_context_data(**kwargs)
-        ctx['types'] = self.get_types()
-        return ctx
-
-    def get_types(self) -> List[Tuple[str, str, str]]:
-        # вместо пустого entity_type_id нужно передавать _
-        # [('crm_deal', '_', 'Сделка'), ('crm_item', 160, 'Мой смарт-процесс')]
-        return []
+    def get_queryset(self):
+        return super().get_queryset().filter(integration=self.integration)
 
 
 class BaseFieldBindingView(AuthMixinBase, ModelFormSetView):
-    value_binding_url_name = ''
     model = BaseFieldBinding
     formset_class = BaseInstanceKwargsModelFormSet
     template_name = 'bitrixapp/field_binding/field_binding.html'
+    value_binding_url_name = ''
 
     def dispatch(self, request, *args, **kwargs):
-        self.entity = self.kwargs['entity']
-        self.entity_type_id = self.kwargs['entity_type_id'].strip('_')
+        self.bitrix_type = self.get_bitrix_type()
         return super().dispatch(request, *args, **kwargs)
+
+    def get_bitrix_type(self) -> BaseBitrixType:
+        BitrixField = self.model._meta.get_field('bitrix_field').related_model
+        BitrixType = BitrixField._meta.get_field('bitrix_type').related_model
+        return get_object_or_404(BitrixType, integration=self.integration,
+                                 pk=self.kwargs['bitrix_type_pk'])
 
     def get_form_class(self):
 
         class FieldBindingForm(forms.ModelForm):
-            bitrix_field = forms.ChoiceField(
-                choices=BLANK_CHOICE_DASH + self.get_bitrix_field_choices(),
-                widget=Select2())
-            local_field = forms.ChoiceField(
-                choices=BLANK_CHOICE_DASH + self.get_local_field_choices(),
-                widget=Select2())
+            bitrix_field = forms.ModelChoiceField(
+                queryset=self.get_bitrix_field_queryset(),
+                widget=ModelSelect2())
+            local_field = forms.ModelChoiceField(
+                queryset=self.get_local_field_queryset(),
+                widget=ModelSelect2())
 
             class Meta:
                 model = self.model
@@ -57,24 +57,41 @@ class BaseFieldBindingView(AuthMixinBase, ModelFormSetView):
 
         return FieldBindingForm
 
-    def get_bitrix_field_choices(self):
+    def get_bitrix_field_queryset(self) -> QuerySet[BaseBitrixType]:
         api = get_api(self.integration)
-        method = '.'.join(self.entity.split('_') + ['fields'])
+        method = '.'.join(self.bitrix_type.entity.split('_') + ['fields'])
         params = {}
-        if self.entity_type_id:
-            params['entityTypeId'] = self.entity_type_id
+        if self.bitrix_type.entity_type_id:
+            params['entityTypeId'] = self.bitrix_type.entity_type_id
         result = api.call(method, params).get('result', {})
-        return [(k, v.get('formLabel', v['title'])) for k, v in result.items()]
 
-    def get_local_field_choices(self):
-        return []
+        BitrixField = self.model._meta.get_field('bitrix_field').related_model
+        BitrixField.objects.bulk_create([
+            BitrixField(
+                integration=self.integration,
+                bitrix_type=self.bitrix_type,
+                name=k,
+                type=v['type'],
+                label=v.get('formLabel', v['title']),
+                items=v.get('items', [])
+            ) for k, v in result.items()
+        ], ignore_conflicts=True)
+
+        return BitrixField.objects.filter(integration=self.integration,
+                                          bitrix_type=self.bitrix_type)
+
+    def get_local_field_queryset(self) -> QuerySet[BaseLocalField]:
+        """
+        Необходимо добавлять фильтрацию по content_type в зависимости от
+        self.bitrix_type, чтобы нельзя было забиндить сделку на компанию и т.д.
+        """
+        LocalField = self.model._meta.get_field('local_field').related_model
+        return LocalField.objects.all()
 
     def get_formset_kwargs(self):
         fkwargs = super().get_formset_kwargs()
         fkwargs.setdefault('instance_kwargs', {})
         fkwargs['instance_kwargs']['integration'] = self.integration
-        fkwargs['instance_kwargs']['entity'] = self.entity
-        fkwargs['instance_kwargs']['entity_type_id'] = self.entity_type_id
         return fkwargs
 
     def get_queryset(self):
@@ -111,18 +128,11 @@ class BaseValueBindingView(AuthMixinBase, ModelFormSetView):
 
         return ValueBindingForm
 
-    def get_bitrix_value_choices(self):
-        api = get_api(self.integration)
-        method = '.'.join(self.field_binding.entity.split('_') + ['fields'])
-        params = {}
-        if self.field_binding.entity_type_id:
-            params['entityTypeId'] = self.field_binding.entity_type_id
-        result = api.call(method, params).get('result', {})
-        field = result.get(self.field_binding.bitrix_field, {})
-        items = field.get('items', [])
-        return [(i['ID'], i['VALUE']) for i in items]
+    def get_bitrix_value_choices(self) -> List[Tuple[str, str]]:
+        return [(i['ID'], i['VALUE'])
+                for i in self.field_binding.bitrix_field.items]
 
-    def get_local_value_choices(self):
+    def get_local_value_choices(self) -> List[Tuple[str, str]]:
         return []
 
     def get_formset_kwargs(self):

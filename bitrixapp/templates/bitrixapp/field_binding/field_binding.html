@@ -33,7 +33,7 @@
 {% block content %}
   <div class="card my-3">
     <div class="card-header d-flex flex-between-center">
-      <h3 class="mb-0">Привязка полей</h3>
+      <h3 class="mb-0">Привязка полей типа "{{ view.bitrix_type.title }}"</h3>
     </div>
     <div class="card-body bg-light">
       <form method="post" autocomplete="off">
@@ -75,7 +75,7 @@
                   {{ form.errors.local_field.as_text }}
                 </td>
                 <td>
-                  {% if form.instance.pk %}
+                  {% if form.instance.pk and form.instance.bitrix_field.type == 'enumeration' %}
                     <a href="{% url view.value_binding_url_name form.instance.pk %}">Привязка значений</a>
                   {% endif %}
                 </td>
