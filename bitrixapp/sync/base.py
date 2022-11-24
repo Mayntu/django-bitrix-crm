@@ -82,7 +82,7 @@ class BaseSync:
         if self.config.save_raw:
             valid_data['raw_data'] = raw_data
 
-        self.handle_field_bindings(
+        valid_data = self.handle_field_bindings(
             integration=integration, valid_data=valid_data, **kwargs)
 
         instance, created = self.from_valid_data(
@@ -180,8 +180,9 @@ class BaseSync:
             .prefetch_related('bitrix_field', 'local_field', 'value_bindings')
 
         for fb in field_bindings:
-            if fb.bitrix_field.name in valid_data:
-                value = valid_data.pop(fb.bitrix_field.name)
+            # FIXME работать будет только при наличии save_raw=True
+            if fb.bitrix_field.name in valid_data.get('raw_data', {}):
+                value = valid_data['raw_data'][fb.bitrix_field.name]
                 value_bindings = fb.value_bindings.all()
                 if value_bindings:
                     for vb in value_bindings:
@@ -190,7 +191,7 @@ class BaseSync:
                         if str(value) == str(vb.bitrix_value):
                             # FIXME похоже, для таких случаев надо привязывать
                             #  к local_value сам объект
-                            model = fb.local_field.content_type.model_class
+                            model = fb.local_field.content_type.model_class()
                             field = model._meta.get_field(fb.local_field.name)
                             related_model = field.related_model
                             if related_model:
@@ -205,6 +206,8 @@ class BaseSync:
                         # то пропускаем преобразование этого поля, т.к.
                         # значение всё равно не подойдёт для поля в модели
                         continue
+                # FIXME данные нуждаются в очистке, если они не прошли через
+                #  сопоставление значений
                 valid_data[fb.local_field.name] = value
 
         return valid_data
