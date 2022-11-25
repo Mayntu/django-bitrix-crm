@@ -31,11 +31,18 @@
 {% endblock %}
 
 {% block content %}
+  {% block content_navigation %}{% endblock %}
   <div class="card my-3">
     <div class="card-header d-flex flex-between-center">
       <h3 class="mb-0">Привязка значений поля "{{ view.field_binding.bitrix_field.label }}" типа "{{ view.field_binding.bitrix_field.bitrix_type.title }}"</h3>
     </div>
     <div class="card-body bg-light">
+      <p>
+        Укажите, какие значения полей Битрикс24 и приложения должны соответствовать друг другу.
+      </p>
+      <p>
+        При синхронизации данных приложение автоматически выполнит их конвертацию.
+      </p>
       <form method="post" autocomplete="off">
         {% csrf_token %}
         <template id="form-template">
