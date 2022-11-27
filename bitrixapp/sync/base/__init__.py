@@ -6,14 +6,17 @@ from oauth_client.models import Integration
 from rest_framework import serializers
 
 from bitrixapp.config import SyncConfig
-from bitrixapp.models import BitrixModel, Diff
+from bitrixapp.models import BitrixModel
+from bitrixapp.sync.base.diff import DiffMixin
+from bitrixapp.sync.base.field_bindings import FieldBindingsMixin
+from bitrixapp.sync.base.relations import RelationsMixin
 from bitrixapp.sync.base.utils import *
 from bitrixapp.utils import report
 
 
 # TODO начали появляться сущности со строковым bx_id, подумать над хинтами
 #  и конвертацией
-class BaseSync:
+class BaseSync(DiffMixin, FieldBindingsMixin, RelationsMixin):
     """
     Суть ниженаписанного в разделении процесса синхронизации на этапы.
     Когда необходимо подтянуть все данные с нового портала, запускается метод
@@ -24,6 +27,7 @@ class BaseSync:
     ``from_webhook`` принимает сигнал с хука, получает данные и передаёт в
     ``from_raw_data``, дальше всё то же самое.
     """
+    config: SyncConfig
     model: Type[BitrixModel]
     serializer: Type[serializers.ModelSerializer]
     #: обрабатываемый тип (ключ SyncMapping): crm_deal, crm_item, task и т.п.
@@ -137,9 +141,6 @@ class BaseSync:
             instance = None
         return instance
 
-    def is_save_diff_enabled(self, integration: Integration) -> bool:
-        return self.config.save_diff
-
     def clean_raw_data(self, raw_data):
         serializer = self.serializer(data=raw_data)
         if not serializer.is_valid():
@@ -162,203 +163,12 @@ class BaseSync:
 
         return serializer.validated_data.copy()
 
-    def handle_field_bindings(self, integration: Integration, valid_data: dict,
-                              **kwargs) -> dict:
-        # для проектов, где модели биндингов только абстрактные
-        if not hasattr(self, 'entity') or \
-                not hasattr(integration, 'field_bindings'):
-            return valid_data
-
-        q = {'bitrix_field__bitrix_type__entity': self.entity}
-        if 'entity_type_id' in kwargs:
-            q['bitrix_field__bitrix_type__entity_type_id'] = kwargs['entity_type_id']
-
-        field_bindings = integration.field_bindings \
-            .filter(**q) \
-            .prefetch_related('bitrix_field', 'local_field', 'value_bindings')
-
-        for fb in field_bindings:
-            # FIXME работать будет только при наличии save_raw=True
-            if fb.bitrix_field.name in valid_data.get('raw_data', {}):
-                value = valid_data['raw_data'][fb.bitrix_field.name]
-                value_bindings = fb.value_bindings.all()
-                if value_bindings:
-                    for vb in value_bindings:
-                        # FIXME чую потенциальные косяки с приведением типов,
-                        #  поэтому пока всё в строки преобразовываем
-                        if str(value) == str(vb.bitrix_value):
-                            # FIXME похоже, для таких случаев надо привязывать
-                            #  к local_value сам объект
-                            model = fb.local_field.content_type.model_class()
-                            field = model._meta.get_field(fb.local_field.name)
-                            related_model = field.related_model
-                            if related_model:
-                                value = related_model.objects \
-                                    .filter(id=vb.local_value) \
-                                    .first()
-                            else:
-                                value = vb.local_value
-                            break
-                    else:
-                        # если биндинги значений есть, но ни одно не совпало,
-                        # то пропускаем преобразование этого поля, т.к.
-                        # значение всё равно не подойдёт для поля в модели
-                        continue
-                # FIXME данные нуждаются в очистке, если они не прошли через
-                #  сопоставление значений
-                valid_data[fb.local_field.name] = value
-
-        return valid_data
-
-    def get_related_model(self, field_name: str) -> Optional[BitrixModel]:
-        try:
-            field = self.model._meta.get_field(field_name)
-            return field.related_model
-        except FieldDoesNotExist:
-            return None
-
-    def get_thought_model(self, field_name: str) -> Optional[BitrixModel]:
-        try:
-            field = self.model._meta.get_field(field_name)
-            return field.remote_field.through
-        except FieldDoesNotExist:
-            return None
-
-    def attach_related(self, integration: Integration, instance: BitrixModel,
-                       field_name: str, entity: str, external_id: int,
-                       save: bool = True, **kwargs) -> List[str]:
-        """
-        Возвращает список обновившихся полей
-        """
-        update_fields = []
-
-        related_model = self.get_related_model(field_name)
-        if related_model is None:
-            return update_fields
-
-        related_object = getattr(instance, field_name, None)
-        related_external_id = getattr(related_object, 'bx_id', None)
-        # удалён (0 и '0' обрабатываем в "изменён", т.к. он может указывать
-        # на дефолтное значение, например на дефолтную воронку в сделках)
-        if external_id in ['', None]:
-            if related_object:
-                setattr(instance, field_name, None)
-                update_fields = [field_name]
-        # изменён
-        elif external_id != related_external_id:
-            related_object, _ = get_or_sync(
-                entity=entity, integration=integration,
-                external_id=external_id, **kwargs)
-            setattr(instance, field_name, related_object)
-            update_fields = [field_name]
-
-        if save and update_fields:
-            instance.save(update_fields=update_fields)
-
-        return update_fields
-
-    def attach_related_many(self, integration: Integration,
-                            instance: BitrixModel, field_name: str,
-                            entity: str, external_ids: List[int]) -> None:
-        related_model = self.get_related_model(field_name)
-        if not related_model:
-            return
-
-        related_objects = []
-        for external_id in external_ids:
-            related_object, _ = get_or_sync(
-                entity=entity, integration=integration,
-                external_id=external_id)
-            if related_object is not None:
-                related_objects.append(related_object)
-        getattr(instance, field_name).set(related_objects)
-
-    def attach_related_status(self, integration: Integration, instance: BitrixModel,
-                              field_name: str, entity: str, entity_id: str,
-                              status_id: str, save: bool = True) -> List[str]:
-        update_fields = []
-
-        status_model = self.get_related_model(field_name)
-        if status_model is None:
-            return update_fields
-
-        related_object = getattr(instance, field_name, None)
-        related_status_id = getattr(related_object, 'status_id', None)
-        # удалён
-        if status_id == '':
-            if related_object:
-                setattr(instance, field_name, None)
-                update_fields = [field_name]
-        # изменён
-        elif status_id != related_status_id:
-            related_object, _ = get_or_sync_status(
-                entity=entity, integration=integration,
-                entity_id=entity_id, status_id=status_id)
-            setattr(instance, field_name, related_object)
-            update_fields = [field_name]
-
-        if save and update_fields:
-            instance.save(update_fields=update_fields)
-
-        return update_fields
-
-    def attach_related_measure(self, integration: Integration, instance: BitrixModel,
-                               field_name: str, entity: str, code: int,
-                               save: bool = True, **kwargs) -> List[str]:
-        update_fields = []
-
-        related_model = self.get_related_model(field_name)
-        if related_model is None:
-            return update_fields
-
-        related_object = getattr(instance, field_name, None)
-        related_code = getattr(related_object, 'code', None)
-
-        # удалён
-        if code in ['', 0, None]:
-            if related_object:
-                setattr(instance, field_name, None)
-                update_fields = [field_name]
-        # изменён
-        elif code != related_code:
-            related_object, _ = get_or_sync_measure(
-                entity=entity, integration=integration,
-                code=code, **kwargs)
-            setattr(instance, field_name, related_object)
-            update_fields = [field_name]
-
-        if save and update_fields:
-            instance.save(update_fields=update_fields)
-
-        return update_fields
-
     def get_fields_to_select(self) -> List[str]:
         if self.config.save_raw:
             fields_to_select = ['*', 'UF_*'] + self.multifields
         else:
             fields_to_select = self.serializer.Meta.fields
         return fields_to_select
-
-    def save_diff(self, old_instance: BitrixModel,
-                  instance: BitrixModel) -> Diff:
-        valid_data = {}
-        raw_data = {}
-        for field in self.model._meta.concrete_fields:
-            old_value = field.value_from_object(old_instance)
-            new_value = field.value_from_object(instance)
-            if old_value != new_value:
-                if field.name == 'raw_data':
-                    for key in (old_value.keys() | new_value.keys()):
-                        old = old_value.get(key)
-                        new = new_value.get(key)
-                        if old != new:
-                            raw_data[key] = {'old': old, 'new': new}
-                else:
-                    valid_data[field.name] = {'old': old_value,
-                                              'new': new_value}
-        diff = Diff.objects.create(
-            content_object=instance, valid_data=valid_data, raw_data=raw_data)
-        return diff
 
     def handle_deletion(self, integration: Integration,
                         filter_kwargs: dict, **kwargs) -> None:
