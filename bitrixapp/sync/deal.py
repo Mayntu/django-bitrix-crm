@@ -70,6 +70,7 @@ class SyncDealProductRowsSerializer(serializers.ModelSerializer):
 
 
 class SyncDeal(CrmApiMixin, BaseSync):
+    entity = 'crm_deal'
     model = Deal
     serializer = SyncDealSerializer
     api_method_list = 'crm.deal.list'
