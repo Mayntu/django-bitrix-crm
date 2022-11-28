@@ -72,6 +72,10 @@ class BaseSync(DiffMixin, FieldBindingsMixin, RelationsMixin):
             })
             return None, None
 
+        binded_data = self.handle_field_bindings(
+            integration=integration, raw_data=raw_data, **kwargs)
+        valid_data.update(binded_data)
+
         old_instance = None
         if self.is_save_diff_enabled(integration):
             bx_id = valid_data['bx_id']
@@ -83,9 +87,6 @@ class BaseSync(DiffMixin, FieldBindingsMixin, RelationsMixin):
 
         if self.config.save_raw:
             valid_data['raw_data'] = raw_data
-
-        valid_data = self.handle_field_bindings(
-            integration=integration, valid_data=valid_data, **kwargs)
 
         instance, created = self.from_valid_data(
             integration=integration, valid_data=valid_data, **kwargs)
@@ -141,7 +142,7 @@ class BaseSync(DiffMixin, FieldBindingsMixin, RelationsMixin):
             instance = None
         return instance
 
-    def clean_raw_data(self, raw_data):
+    def clean_raw_data(self, raw_data) -> dict:
         serializer = self.serializer(data=raw_data)
         if not serializer.is_valid():
             # raw_data не трогаем, чтоб была возможность сообщение об ошибке

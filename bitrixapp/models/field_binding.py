@@ -51,6 +51,10 @@ class BaseLocalField(models.Model):
     def __str__(self):
         return f'{self.label}'
 
+    @property
+    def instance(self) -> models.Field:
+        return self.content_type.model_class()._meta.get_field(self.name)
+
 
 class BaseFieldBinding(models.Model):
     integration = models.ForeignKey(
