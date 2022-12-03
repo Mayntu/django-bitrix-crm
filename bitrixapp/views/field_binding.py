@@ -74,6 +74,9 @@ class BaseFieldBindingView(AuthMixinBase, UrlNameMixin, ModelFormSetView):
         if self.bitrix_type.entity_type_id:
             params['entityTypeId'] = self.bitrix_type.entity_type_id
         result = api.call(method, params).get('result', {})
+        # формат для старых сущностей crm отличается от формата для crm_item
+        if 'fields' in result:
+            result = result['fields']
 
         BitrixField = self.model._meta.get_field('bitrix_field').related_model
         BitrixField.objects.bulk_create([
