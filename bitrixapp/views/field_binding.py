@@ -28,7 +28,7 @@ class BaseTypeBindingView(AuthMixinBase, UrlNameMixin, ListView):
     model = BaseBitrixType
     template_name = 'bitrixapp/field_binding/type_binding.html'
 
-    def get_queryset(self):
+    def get_queryset(self) -> QuerySet[BaseBitrixType]:
         return super().get_queryset().filter(integration=self.integration)
 
 
@@ -98,7 +98,7 @@ class BaseFieldBindingView(AuthMixinBase, UrlNameMixin, ModelFormSetView):
         LocalField = self.model._meta.get_field('local_field').related_model
         return LocalField.objects.all()
 
-    def get_queryset(self):
+    def get_queryset(self) -> QuerySet[BaseFieldBinding]:
         return super().get_queryset().filter(integration=self.integration)
 
 
@@ -106,10 +106,10 @@ class BaseFieldBindingDeleteView(AuthMixinBase, UrlNameMixin, DeleteView):
     model = BaseFieldBinding
     template_name = 'bitrixapp/field_binding/field_binding_delete.html'
 
-    def get_queryset(self):
+    def get_queryset(self) -> QuerySet[BaseFieldBinding]:
         return super().get_queryset().filter(integration=self.integration)
 
-    def get_success_url(self):
+    def get_success_url(self) -> str:
         return reverse(self.field_binding_url_name, kwargs={
             'bitrix_type_pk': self.object.bitrix_field.bitrix_type.pk})
 
@@ -122,7 +122,7 @@ class BaseValueBindingView(AuthMixinBase, UrlNameMixin, ModelFormSetView):
         self.field_binding = self.get_field_binding()
         return super().dispatch(request, *args, **kwargs)
 
-    def get_field_binding(self):
+    def get_field_binding(self) -> BaseFieldBinding:
         model = self.model._meta.get_field('field_binding').related_model
         return get_object_or_404(model, integration=self.integration,
                                  pk=self.kwargs['field_binding_pk'])
@@ -158,7 +158,7 @@ class BaseValueBindingView(AuthMixinBase, UrlNameMixin, ModelFormSetView):
             return self.field_binding.local_field.instance.choices
         return []
 
-    def get_queryset(self):
+    def get_queryset(self) -> QuerySet[BaseValueBinding]:
         return super().get_queryset().filter(integration=self.integration,
                                              field_binding=self.field_binding)
 
@@ -167,9 +167,9 @@ class BaseValueBindingDeleteView(AuthMixinBase, UrlNameMixin, DeleteView):
     model = BaseValueBinding
     template_name = 'bitrixapp/field_binding/value_binding_delete.html'
 
-    def get_queryset(self):
+    def get_queryset(self) -> QuerySet[BaseValueBinding]:
         return super().get_queryset().filter(integration=self.integration)
 
-    def get_success_url(self):
+    def get_success_url(self) -> str:
         return reverse(self.value_binding_url_name, kwargs={
             'field_binding_pk': self.object.field_binding.pk})
