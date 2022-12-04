@@ -61,6 +61,11 @@ class TestFieldBindings(TestCase):
 
         # с биндингами для значений ===========================================
 
+        local_field_integer.allow_value_binding = True
+        local_field_integer.save()
+        local_field_enumeration.allow_value_binding = True
+        local_field_enumeration.save()
+
         ValueBinding.objects.create(
             integration=self.integration,
             field_binding=field_binding_integer,

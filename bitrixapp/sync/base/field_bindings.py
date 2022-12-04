@@ -1,7 +1,8 @@
 from typing import Iterable
 
-from django.core.exceptions import ValidationError
+from django.core import exceptions as django_exceptions
 from oauth_client.models import Integration
+from rest_framework import exceptions as drf_exceptions
 from rest_framework import fields as drf_fields
 
 from bitrixapp.models import BaseFieldBinding
@@ -22,34 +23,39 @@ class FieldBindingsMixin:
                 continue
 
             raw_value = raw_data[fb.bitrix_field.name]
-            value_bindings = fb.value_bindings.all()
-            if value_bindings:
-                for vb in value_bindings:
+            if fb.local_field.allow_value_binding or \
+                    fb.local_field.allow_value_autogeneration:
+                for vb in fb.value_bindings.all():
                     # привязка идёт по значениям, отдаваемым битриксом,
                     # поэтому есть надежда, что типы будут одинаковыми, но на
-                    # всякий случай в преобразовываем строку
+                    # всякий случай преобразовываем в строку
                     if str(raw_value) == str(vb.bitrix_value):
-                        # FIXME похоже, для таких случаев надо привязывать
-                        #  к local_value сам объект
-                        related_model = fb.local_field.instance.related_model
-                        if related_model:
-                            # интеграцию не проверяем, т.к. она уже должна
-                            # быть проверена на этапе обработки формы биндинга
-                            value = related_model.objects \
-                                .filter(id=vb.local_value) \
-                                .first()
-                        else:
-                            value = vb.local_value
+                        # TODO возможно стоит перенести в синхронизатор
+                        value = fb.transform_local_value(vb.local_value)
                         break
                 else:
-                    # если биндинги значений есть, но ни одно не совпало,
-                    # то пропускаем преобразование этого поля, т.к.
-                    # значение всё равно не подойдёт для поля в модели
-                    continue
+                    # если подходящее значение не нашлось, то пробуем
+                    # сгенерировать его; если генерация отключена или не
+                    # удалась, проп
+
+                    # если подходящее значение не нашлось и автогенерация
+                    # выключена, то нет смысла пытаться сохранить значение
+                    # в текущем виде, т.к. оно для этого не предназначено,
+                    # поэтому переходим к обработке следующего поля
+                    if fb.local_field.allow_value_autogeneration:
+                        try:
+                            # TODO возможно стоит перенести в синхронизатор
+                            value = fb.generate_local_value(raw_value)
+                        except NotImplementedError as e:
+                            continue
+                    else:
+                        continue
             else:
                 try:
+                    # TODO возможно стоит перенести в модель
                     value = self.clean_field_binding_raw_value(fb, raw_value)
-                except ValidationError:
+                except (django_exceptions.ValidationError,
+                        drf_exceptions.ValidationError) as e:
                     continue
 
             binded_data[fb.local_field.name] = value
@@ -72,6 +78,8 @@ class FieldBindingsMixin:
         return field_bindings
 
     def clean_field_binding_raw_value(self, field_binding, raw_value):
+        # TODO для полей типа crm надо сохранять настройки, вынимать оттуда
+        #  тип связанной сущности и get_or_sync-ать её
         field_type = field_binding.bitrix_field.type
         if field_type in ['integer', 'crm']:
             f = drf_fields.IntegerField()

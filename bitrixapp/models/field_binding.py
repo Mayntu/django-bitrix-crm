@@ -1,3 +1,5 @@
+from typing import Union
+
 from django.db import models
 
 
@@ -43,6 +45,8 @@ class BaseLocalField(models.Model):
         related_name='local_fields')
     name = models.CharField(max_length=255, help_text='my_field')
     label = models.CharField(max_length=255, help_text='Моё поле')
+    allow_value_binding = models.BooleanField(default='False')
+    allow_value_autogeneration = models.BooleanField(default='False')
 
     class Meta:
         abstract = True
@@ -53,6 +57,9 @@ class BaseLocalField(models.Model):
 
     @property
     def instance(self) -> models.Field:
+        """
+        Возвращает инстанс поля модели, на который указывает это BaseLocalField
+        """
         return self.content_type.model_class()._meta.get_field(self.name)
 
 
@@ -76,6 +83,43 @@ class BaseFieldBinding(models.Model):
 
     def clean(self):
         self.validate_unique()
+
+    def transform_local_value(self, local_value: str
+                              ) -> Union[models.Model, None, str]:
+        """
+        Преобразовывает строковое значение из BaseValueBinding.local_value в
+        объект, используемый для привязки. Например, если BaseValueBinding
+        используется для привязки значений списочного поля к департаментам,
+        то этот метод будет принимать id департамента (в виде строки), а
+        возвращать инстанс Department-а. Если поле не является ForeignKey,
+        то значение возвращается как есть.
+        """
+        related_model = self.local_field.instance.related_model
+        if related_model:
+            return related_model.objects \
+                .filter(integration=self.integration, id=local_value) \
+                .first()
+        return local_value
+
+    def generate_local_value(self, raw_value: Union[str, int]) -> models.Model:
+        """
+        Автогенерацию значений имеет смысл использовать, например, если надо
+        скопировать списочное поле со статусами или чем-то подобным.
+        Использовать простое поле с choices мы не можем, т.к. нет возможности
+        предусмотеть и забить в код все значения, зато можно использовать
+        ForeignKey на простую модель, которая и будет их содержать.
+        Код метода написан больше в качестве иллюстрации и подразумевает
+        переопределение и адаптацию.
+        """
+        related_model = self.local_field.instance.related_model
+        if related_model and self.bitrix_field.type == 'enumeration':
+            for item in self.bitrix_field.items:
+                if str(raw_value) == str(item['ID']):
+                    local_value, created = related_model.objects.get_or_create(
+                        integration=self.integration, name=item['VALUE'])
+                    return local_value
+
+        raise NotImplementedError()
 
 
 class BaseValueBinding(models.Model):
