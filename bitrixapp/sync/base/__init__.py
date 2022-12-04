@@ -48,6 +48,13 @@ class BaseSync(DiffMixin, FieldBindingsMixin, RelationsMixin):
 
     def from_valid_data(self, integration: Integration, valid_data: dict,
                         **kwargs) -> Tuple[BitrixModel, bool]:
+        # на всякий случай проверяем, не осталось ли данных, полученных при
+        # обработке биндингов другой модели, и удаляем их, чтобы
+        # update_or_create не упал
+        for k in list(valid_data.keys()):
+            if isinstance(k, tuple):
+                del valid_data[k]
+
         # TODO убрать когда sync_datetime переедет в BaseBitrixModel
         try:
             self.model._meta.get_field('sync_datetime')

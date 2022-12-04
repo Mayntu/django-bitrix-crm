@@ -1,17 +1,23 @@
-from typing import Iterable
+from typing import Iterable, Type
 
+from django.contrib.contenttypes.models import ContentType
 from django.core import exceptions as django_exceptions
 from oauth_client.models import Integration
 from rest_framework import exceptions as drf_exceptions
 from rest_framework import fields as drf_fields
 
-from bitrixapp.models import BaseFieldBinding
+from bitrixapp.models import BaseFieldBinding, BitrixModel
 from bitrixapp.sync import fields as bitrixapp_fields
 
 
 class FieldBindingsMixin:
     #: обрабатываемый тип (ключ SyncMapping): crm_deal, crm_item, task и т.п.
     entity: str
+    model: Type[BitrixModel]
+
+    @property
+    def content_type(self):
+        return ContentType.objects.get_for_model(self.model)
 
     def handle_field_bindings(self, integration: Integration, raw_data: dict,
                               **kwargs) -> dict:
@@ -58,7 +64,18 @@ class FieldBindingsMixin:
                         drf_exceptions.ValidationError) as e:
                     continue
 
-            binded_data[fb.local_field.name] = value
+            # если поле принадлежит модели, используемой в синхронизаторе,
+            # то добавляем его напрямую, если нет, то используем префикс,
+            # чтобы не было пересечений; предполагается, что потом в
+            # from_valid_data эти данные будут убраны из valid_data и
+            # обработаны отдельно
+            if fb.local_field.content_type == self.content_type:
+                binded_data[fb.local_field.name] = value
+            else:
+                # в данном случае key будет кортежем вида ('myapp', 'mymodel')
+                key = fb.local_field.content_type.natural_key()
+                binded_data.setdefault(key, {})
+                binded_data[key][fb.local_field.name] = value
 
         return binded_data
 
