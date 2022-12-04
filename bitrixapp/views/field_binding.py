@@ -157,8 +157,9 @@ class BaseValueBindingView(AuthMixinBase, UrlNameMixin, ModelFormSetView):
                 for i in self.field_binding.bitrix_field.items]
 
     def get_local_value_choices(self) -> List[Tuple[str, str]]:
-        if self.field_binding.local_field.instance.choices:
-            return self.field_binding.local_field.instance.choices
+        choices = getattr(self.field_binding.local_field.instance, 'choices')
+        if choices:
+            return choices
         return []
 
     def get_queryset(self) -> QuerySet[BaseValueBinding]:

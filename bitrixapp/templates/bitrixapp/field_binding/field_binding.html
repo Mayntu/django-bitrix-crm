@@ -37,14 +37,16 @@
       <h3 class="mb-0">Привязка полей типа "{{ view.bitrix_type.title }}"</h3>
     </div>
     <div class="card-body bg-light">
-      <p>
-        Выберите поле Битрикс24 и укажите, в каком поле приложения необходимо хранить эту информацию.
-      </p>
-      <p>
-        При необходимости можно настроить соответствие значений, для этого сохраните привязку
-        полей и нажмите на иконку наечного ключа в последней колонке (иконка появится после
-        сохранения привязки полей).
-      </p>
+      {% block content_help %}
+        <p>
+          Выберите поле Битрикс24 и укажите, в каком поле приложения необходимо хранить эту информацию.
+        </p>
+        <p>
+          При необходимости можно настроить соответствие значений, для этого сохраните привязку
+          полей и нажмите на иконку наечного ключа в последней колонке (иконка появится после
+          сохранения привязки полей).
+        </p>
+      {% endblock %}
       <form method="post" autocomplete="off">
         {% csrf_token %}
         <template id="form-template">
@@ -85,9 +87,11 @@
                 </td>
                 <td>
                   {% if form.instance.pk %}
-                    <a class="btn p-0" href="{% url view.value_binding_url_name form.instance.pk %}" data-bs-toggle="tooltip" data-bs-placement="top" title="Настроить">
-                      <span class="text-500 fas fa-wrench"></span>
-                    </a>
+                    {% if form.instance.local_field.allow_value_binding %}
+                      <a class="btn p-0" href="{% url view.value_binding_url_name form.instance.pk %}" data-bs-toggle="tooltip" data-bs-placement="top" title="Настроить">
+                        <span class="text-500 fas fa-wrench"></span>
+                      </a>
+                    {% endif %}
                     <a class="btn p-0" href="{% url view.field_binding_delete_url_name form.instance.pk %}" data-bs-toggle="tooltip" data-bs-placement="top" title="Удалить">
                       <span class="text-500 fas fa-trash-alt"></span>
                     </a>

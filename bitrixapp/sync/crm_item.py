@@ -11,7 +11,8 @@ from ..models import CrmItem
 class SyncCrmItemSerializer(serializers.ModelSerializer):
     id = serializers.IntegerField(source='bx_id')
     categoryId = serializers.IntegerField(source='category.bx_id')
-    stageId = serializers.CharField(source='stage.status_id')
+    stageId = serializers.CharField(source='stage.status_id',
+                                    allow_blank=True, allow_null=True)
     assignedById = serializers.IntegerField(source='assignedBy.bx_id')
 
     class Meta:
