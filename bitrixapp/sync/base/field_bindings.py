@@ -95,9 +95,13 @@ class FieldBindingsMixin:
         # TODO для полей типа crm надо сохранять настройки, вынимать оттуда
         #  тип связанной сущности и get_or_sync-ать её
         field_type = field_binding.bitrix_field.type
-        if field_type in ['integer', 'crm']:
+        if field_type == 'integer':
             f = drf_fields.IntegerField()
             value = f.run_validation(raw_value)
+        elif field_type == 'crm':
+            # может приходить 10, а может D_10
+            f = drf_fields.IntegerField()
+            value = f.run_validation(str(raw_value).split('_')[-1])
         elif field_type == 'double':
             f = drf_fields.DecimalField(max_digits=32, decimal_places=2)
             value = f.run_validation(raw_value)
