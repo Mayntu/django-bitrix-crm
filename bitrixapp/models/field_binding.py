@@ -84,6 +84,18 @@ class BaseFieldBinding(models.Model):
     def clean(self):
         self.validate_unique()
 
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+
+        # см. описание generate_local_value
+        if self.local_field.allow_value_autogeneration:
+            for item in self.bitrix_field.items:
+                try:
+                    self.generate_local_value(item['ID'])
+                except NotImplementedError:
+                    continue
+
+
     def transform_local_value(self, local_value: str
                               ) -> Union[models.Model, None, str]:
         """
@@ -112,7 +124,7 @@ class BaseFieldBinding(models.Model):
         переопределение и адаптацию.
         """
         related_model = self.local_field.instance.related_model
-        if related_model and self.bitrix_field.type == 'enumeration':
+        if related_model:
             for item in self.bitrix_field.items:
                 if str(raw_value) == str(item['ID']):
                     local_value, created = related_model.objects.get_or_create(
