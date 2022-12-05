@@ -48,7 +48,7 @@ class FieldBindingsMixin:
                     if fb.local_field.allow_value_autogeneration:
                         try:
                             # TODO возможно стоит перенести в синхронизатор
-                            value = fb.generate_local_value(raw_value)
+                            value = fb.get_or_create_local_value(raw_value)
                         except NotImplementedError as e:
                             continue
                     else:
@@ -109,6 +109,9 @@ class FieldBindingsMixin:
             value = f.run_validation(raw_value)
         elif field_type == 'money':
             f = bitrixapp_fields.MoneyField(max_digits=32, decimal_places=2)
+            value = f.run_validation(raw_value)
+        elif field_type == 'file':
+            f = drf_fields.JSONField()
             value = f.run_validation(raw_value)
         else:
             f = bitrixapp_fields.CharField()

@@ -87,11 +87,11 @@ class BaseFieldBinding(models.Model):
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
 
-        # см. описание generate_local_value
+        # см. описание get_or_create_local_value
         if self.local_field.allow_value_autogeneration:
             for item in self.bitrix_field.items:
                 try:
-                    self.generate_local_value(item['ID'])
+                    self.get_or_create_local_value(item['ID'])
                 except NotImplementedError:
                     continue
 
@@ -113,7 +113,8 @@ class BaseFieldBinding(models.Model):
                 .first()
         return local_value
 
-    def generate_local_value(self, raw_value: Union[str, int]) -> models.Model:
+    def get_or_create_local_value(self, raw_value: Union[str, int]
+                                  ) -> models.Model:
         """
         Автогенерацию значений имеет смысл использовать, например, если надо
         скопировать списочное поле со статусами или чем-то подобным.
@@ -128,7 +129,10 @@ class BaseFieldBinding(models.Model):
             for item in self.bitrix_field.items:
                 if str(raw_value) == str(item['ID']):
                     local_value, created = related_model.objects.get_or_create(
-                        integration=self.integration, name=item['VALUE'])
+                        integration=self.integration,
+                        bitrix_field=self.bitrix_field,
+                        bx_id=item['ID'],
+                        defaults={'bx_value': item['VALUE']})
                     return local_value
 
         raise NotImplementedError()
