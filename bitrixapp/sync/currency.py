@@ -34,7 +34,7 @@ class SyncCurrency(CrmSimpleApiMixin, BaseSync):
                          **kwargs) -> Tuple[Optional[BitrixModel], Optional[bool]]:
         if external_id == 'base':
             self.from_integration(integration)
-            return self.from_local(integration, external_id)
+            return self.from_local(integration, external_id), False
         else:
             return super().from_external_id(integration, external_id, **kwargs)
 
