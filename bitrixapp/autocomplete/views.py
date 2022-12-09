@@ -4,7 +4,7 @@ from dal_select2.views import Select2QuerySetView
 
 from bitrixapp.autocomplete.utils import label_from_instance
 from bitrixapp.models import BitrixModel
-from bitrixapp.sync import get_syncronizer
+from bitrixapp.sync import get_synchronizer
 from bitrixapp.views import AuthMixinBase
 
 
@@ -16,7 +16,7 @@ class AutocompleteMixin(AuthMixinBase, Select2QuerySetView):
     @property
     def model(self) -> Optional[BitrixModel]:
         if self.entity:
-            return get_syncronizer(self.entity).model
+            return get_synchronizer(self.entity).model
         return None
 
     def test_func(self):

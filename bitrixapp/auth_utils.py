@@ -18,7 +18,7 @@ from django.conf import settings
 from django.http import HttpRequest
 from django.utils.module_loading import import_string
 
-from bitrixapp.sync import get_syncronizer
+from bitrixapp.sync import get_synchronizer
 
 
 # Integration =================================================================
@@ -100,7 +100,7 @@ def _get_bitrix_user_from_session(request: HttpRequest
     Вариант по умолчанию для большей части приложений на сентябрь 2022
     """
     # TODO подумать над необходимостью проверки соответствия Integration и User
-    BitrixUser = get_syncronizer('user').model
+    BitrixUser = get_synchronizer('user').model
     try:
         bitrix_user_id = request.session['bitrix_user_id']
         return BitrixUser.objects.get(id=bitrix_user_id)
@@ -126,5 +126,5 @@ def _get_bitrix_user_from_settings(request: HttpRequest
     """
     Для тестирования
     """
-    BitrixUser = get_syncronizer('user').model
+    BitrixUser = get_synchronizer('user').model
     return BitrixUser.objects.get(id=settings.BITRIX_USER_ID)

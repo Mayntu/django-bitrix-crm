@@ -13,34 +13,34 @@ if TYPE_CHECKING:
     from oauth_client.models import Integration
 
 __all__ = [
-    'get_syncronizer_config', 'get_syncronizer', 'sync_from_integration',
+    'get_synchronizer_config', 'get_synchronizer', 'sync_from_integration',
     'sync_from_webhook', 'sync_from_external_id', 'sync_from_local',
     'get_or_sync', 'get_or_sync_measure', 'get_or_sync_status',
     'sync_offline_webhooks',
 ]
 
 
-def get_syncronizer_config(entity: str) -> 'SyncConfig':
+def get_synchronizer_config(entity: str) -> 'SyncConfig':
     entity = entity.replace('.', '_').lower()
     syncronizer_config = settings.BITRIXAPP_CONFIG.sync[entity]
     return syncronizer_config
 
 
-def get_syncronizer(entity: str) -> 'BaseSync':
-    syncronizer_config = get_syncronizer_config(entity)
+def get_synchronizer(entity: str) -> 'BaseSync':
+    syncronizer_config = get_synchronizer_config(entity)
     syncronizer_class = import_string(syncronizer_config.synchronizer)
     return syncronizer_class(config=syncronizer_config)
 
 
 def sync_from_integration(entity: str, integration: 'Integration',
                           **kwargs) -> List[int]:
-    syncronizer = get_syncronizer(entity)
+    syncronizer = get_synchronizer(entity)
     return syncronizer.from_integration(integration=integration, **kwargs)
 
 
 def sync_from_webhook(entity: str, integration: 'Integration', event: str,
                       external_id: int, **kwargs) -> None:
-    syncronizer = get_syncronizer(entity)
+    syncronizer = get_synchronizer(entity)
     syncronizer.from_webhook(integration=integration, event=event,
                              external_id=external_id, **kwargs)
 
@@ -48,7 +48,7 @@ def sync_from_webhook(entity: str, integration: 'Integration', event: str,
 def sync_from_external_id(entity: str, integration: 'Integration',
                           external_id: int, **kwargs
                           ) -> Tuple[Optional['BitrixModel'], Optional[bool]]:
-    syncronizer = get_syncronizer(entity)
+    syncronizer = get_synchronizer(entity)
     instance, created = syncronizer.from_external_id(integration=integration,
                                                      external_id=external_id,
                                                      **kwargs)
@@ -57,7 +57,7 @@ def sync_from_external_id(entity: str, integration: 'Integration',
 
 def sync_from_local(entity: str, integration: 'Integration', external_id: int
                     ) -> Optional['BitrixModel']:
-    syncronizer = get_syncronizer(entity)
+    syncronizer = get_synchronizer(entity)
     instance = syncronizer.from_local(integration=integration,
                                       external_id=external_id)
     return instance
@@ -68,7 +68,7 @@ def get_or_sync(entity: str, integration: 'Integration', external_id: int,
     if external_id is None:
         return None, None
 
-    syncronizer = get_syncronizer(entity)
+    syncronizer = get_synchronizer(entity)
     instance, created = syncronizer.from_local(
         integration=integration, external_id=external_id), False
     if instance is None:
@@ -82,7 +82,7 @@ def get_or_sync_measure(entity: str, integration: 'Integration', code: int,
     if code is None:
         return None, None
 
-    syncronizer = get_syncronizer(entity)
+    syncronizer = get_synchronizer(entity)
     measure_model = syncronizer.model
     filter_kwargs = {
         'integration': integration,
@@ -111,7 +111,7 @@ def get_or_sync_status(entity: str, integration: 'Integration',
         if status_category != entity_category:
             return None, None  # категория не совпадает
 
-    syncronizer = get_syncronizer(entity)
+    syncronizer = get_synchronizer(entity)
     status_model = syncronizer.model
     filter_kwargs = {
         'integration': integration,

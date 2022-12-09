@@ -4,7 +4,7 @@ from typing import List
 from oauth_client.models import Integration
 from rest_framework import serializers
 
-from . import get_syncronizer
+from . import get_synchronizer
 from .api_mixins import CrmItemApiMixin
 from .base import BaseSync
 from ..bitrix24 import get_api
@@ -33,7 +33,7 @@ class SyncCrmCategory(CrmItemApiMixin, BaseSync):
         # если не указано, какой именно тип используется, синхронизируем все,
         # причём берем не только динамические, но и предустановленные значения
         if 'entity_type_id' not in kwargs:
-            crm_type_model = get_syncronizer('crm_type').model
+            crm_type_model = get_synchronizer('crm_type').model
             entity_type_id_qs = crm_type_model.objects \
                 .filter(integration=integration) \
                 .values_list('entityTypeId', flat=True)

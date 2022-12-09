@@ -14,7 +14,7 @@ from bitrixapp.auth_utils import get_integration_from_request, \
 from bitrixapp.choices import SubscriptionCheckResult
 from bitrixapp.models import Tariff
 from bitrixapp.services import is_admin
-from bitrixapp.sync import get_syncronizer
+from bitrixapp.sync import get_synchronizer
 
 
 class IntegrationStateMixin(AccessMixin):
@@ -142,7 +142,7 @@ class AuthMixin(LoginRequiredMixin, UserPassesTestMixin):
             self.integration = get_object_or_404(
                 Integration, id=integration_id)
 
-            bitrix_user_model = get_syncronizer('user').model
+            bitrix_user_model = get_synchronizer('user').model
             bitrix_user__bx_id = self.request.session['bitrix_user__bx_id']
             self.bitrix_user = get_object_or_404(
                 bitrix_user_model, bx_id=bitrix_user__bx_id,

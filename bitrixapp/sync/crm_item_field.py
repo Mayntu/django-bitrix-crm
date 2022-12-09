@@ -4,7 +4,7 @@ from typing import Tuple, Optional, List
 from oauth_client.models import Integration
 from rest_framework import serializers
 
-from . import get_syncronizer
+from . import get_synchronizer
 from .base import BaseSync, BitrixModel
 from ..bitrix24 import get_api
 from ..models import CrmItemField
@@ -30,7 +30,7 @@ class SyncCrmItemField(BaseSync):
                        .values_list('id', flat=True))
 
         api = get_api(integration=integration)
-        crm_type_syncronizer = get_syncronizer('crm_type')
+        crm_type_syncronizer = get_synchronizer('crm_type')
         crm_type_model = crm_type_syncronizer.model
         entity_type_id_qs = crm_type_model.objects \
             .filter(integration=integration) \

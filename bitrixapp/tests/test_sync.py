@@ -10,7 +10,7 @@ from rest_framework import serializers
 
 from bitrixapp.config import BitrixappConfig, SyncMapping, SyncConfig
 from bitrixapp.models import Department, Diff, Contact, Company, Requisite
-from bitrixapp.sync.base import get_syncronizer
+from bitrixapp.sync.base import get_synchronizer
 from bitrixapp.sync.fields import BooleanField, MoneyField
 from bitrixapp.tests.mixins import CeleryAlwaysEagerMixin
 
@@ -62,7 +62,7 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
                 self.assertEqual(s.validated_data['field'], expected)
 
     def test_sync_requisite(self):
-        syncronizer = get_syncronizer(entity='crm.requisite')
+        syncronizer = get_synchronizer(entity='crm.requisite')
         integration, _ = Integration.objects.get_or_create(endpoint='test')
         contact, _ = Contact.objects.get_or_create(integration=integration,
                                                    bx_id=1, name='Vasya')
@@ -142,7 +142,7 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
         print('test_sync_requisite is ok')
 
     def test_sync_contact(self):
-        syncronizer = get_syncronizer(entity='crm.contact')
+        syncronizer = get_synchronizer(entity='crm.contact')
 
         integration, _ = Integration.objects.get_or_create(endpoint='test')
 
@@ -209,7 +209,7 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
         ]
 
         contact = Contact.objects.create(integration=self.integration, bx_id=1)
-        syncronizer = get_syncronizer(entity='crm.deal')
+        syncronizer = get_synchronizer(entity='crm.deal')
 
         raw_data = {
             'ID': '1',
@@ -248,7 +248,7 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
                     synchronizer='bitrixapp.sync.contact.SyncContact',
                     save_raw=True, save_diff=True))))
     def test_crm_contact_diff(self):
-        syncronizer = get_syncronizer(entity='crm.contact')
+        syncronizer = get_synchronizer(entity='crm.contact')
         integration, _ = Integration.objects.get_or_create(endpoint='test')
 
         # 1 синхронизация =====================================================
@@ -397,7 +397,7 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
         attach_contacts_mock.side_effect = None
         attach_products_mock.side_effect = None
 
-        syncronizer = get_syncronizer(entity='crm.deal')
+        syncronizer = get_synchronizer(entity='crm.deal')
         integration, _ = Integration.objects.get_or_create(endpoint='test')
 
         # 1 синхронизация =====================================================
@@ -531,7 +531,7 @@ class BitrixappSyncTestCase(CeleryAlwaysEagerMixin, TransactionTestCase):
         self.assertEqual(department_subordinate.parent, None)
         self.assertEqual(department_subordinate.head, None)
 
-        syncronizer = get_syncronizer(entity='department')
+        syncronizer = get_synchronizer(entity='department')
         raw_data = {
             'ID':'220',
             'NAME':'Деп_2',

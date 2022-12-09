@@ -4,7 +4,7 @@ from typing import Tuple, Optional, List
 from oauth_client.models import Integration
 
 from bitrixapp.bitrix24 import get_api, report
-from bitrixapp.sync import get_syncronizer
+from bitrixapp.sync import get_synchronizer
 from ...choices import EntityTypeAbbr
 from ...models import BitrixModel
 
@@ -20,7 +20,7 @@ class CrmItemProductRowApiMixin:
                          **kwargs) -> List[int]:
         # если не указано, какой владелец используется, синхронизируем все
         if 'owner_id' not in kwargs:
-            smart_invoice_model = get_syncronizer('crm_smart_invoice').model
+            smart_invoice_model = get_synchronizer('crm_smart_invoice').model
             owner_id_qs = smart_invoice_model.objects \
                 .filter(integration=integration) \
                 .values_list('bx_id', flat=True)

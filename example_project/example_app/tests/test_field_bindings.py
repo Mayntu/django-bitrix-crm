@@ -3,7 +3,7 @@ from django.test import TestCase
 from oauth_client.models import Integration
 
 from bitrixapp.models import Deal, BitrixUser, DealCategory
-from bitrixapp.sync import get_syncronizer
+from bitrixapp.sync import get_synchronizer
 from example_app.models import BitrixType, BitrixField, LocalField, \
     FieldBinding, ValueBinding
 
@@ -44,7 +44,7 @@ class TestFieldBindings(TestCase):
             bitrix_field=bitrix_field_enumeration,
             local_field=local_field_enumeration)
 
-        sync_deal = get_syncronizer('crm_deal')
+        sync_deal = get_synchronizer('crm_deal')
 
         # без биндингов для значений ==========================================
 

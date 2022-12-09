@@ -5,7 +5,7 @@ from oauth_client.models import Integration
 
 from bitrixapp.bitrix24 import get_api
 from bitrixapp.models import BitrixModel
-from bitrixapp.sync import get_syncronizer
+from bitrixapp.sync import get_synchronizer
 from bitrixapp.utils import report
 
 
@@ -17,7 +17,7 @@ class CrmItemApiMixin:
                          **kwargs) -> List[int]:
         # если не указано, какой именно тип используется, синхронизируем все
         if 'entity_type_id' not in kwargs:
-            crm_type_model = get_syncronizer('crm_type').model
+            crm_type_model = get_synchronizer('crm_type').model
             entity_type_id_qs = crm_type_model.objects \
                 .filter(integration=integration) \
                 .values_list('entityTypeId', flat=True)
