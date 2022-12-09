@@ -42,11 +42,21 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+]
 
+try:
+    import dal
+except ImportError:
+    pass
+else:
+    INSTALLED_APPS += [
+        'dal',
+        'dal_select2',
+    ]
+
+INSTALLED_APPS += [
     'bitrixapp',
     'crispy_forms',
-    'dal',
-    'dal_select2',
     'oauth_client',
     'rest_framework_tracking',
 
