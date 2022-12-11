@@ -11,7 +11,7 @@ from ..bitrix24 import get_api
 from ..choices import OwnerType
 from ..models import Deal, DealContact, DealProductRows, BaseCrmCategory, \
     BaseDealCategory
-from ..utils import report
+from ..utils import report, non_blocking_update_or_create
 
 
 class SyncDealSerializer(serializers.ModelSerializer):
@@ -216,8 +216,9 @@ class SyncDeal(CrmApiMixin, BaseSync):
                     entity='crm.contact', integration=integration,
                     external_id=contact_bx_id)
                 if contact:
-                    deal_contact_model.objects.update_or_create(
-                        deal=deal, contact=contact, defaults=valid_data)
+                    non_blocking_update_or_create(
+                        deal_contact_model.objects, defaults=valid_data,
+                        deal=deal, contact=contact)
             else:
                 report('Validation error', level='warning', extra={
                     'integration': integration,
@@ -250,8 +251,9 @@ class SyncDeal(CrmApiMixin, BaseSync):
                 if product:
                     valid_data['product'] = product
                     bx_id = valid_data.pop('bx_id')
-                    deal_product_row_model.objects.update_or_create(
-                        integration=integration, bx_id=bx_id, defaults=valid_data)
+                    non_blocking_update_or_create(
+                        deal_product_row_model.objects, defaults=valid_data,
+                        integration=integration, bx_id=bx_id)
             else:
                 report('Validation error', level='warning', extra={
                     'integration': integration,

@@ -11,7 +11,7 @@ from bitrixapp.sync.base.diff import DiffMixin
 from bitrixapp.sync.base.field_bindings import FieldBindingsMixin
 from bitrixapp.sync.base.relations import RelationsMixin
 from bitrixapp.sync.base.utils import *
-from bitrixapp.utils import report
+from bitrixapp.utils import report, non_blocking_update_or_create
 
 
 # TODO начали появляться сущности со строковым bx_id, подумать над хинтами
@@ -63,8 +63,9 @@ class BaseSync(DiffMixin, FieldBindingsMixin, RelationsMixin):
             pass
 
         bx_id = valid_data.pop('bx_id')
-        instance, created = self.model.objects.update_or_create(
-            integration=integration, bx_id=bx_id, defaults=valid_data)
+        instance, created = non_blocking_update_or_create(
+            self.model.objects, defaults=valid_data,
+            integration=integration, bx_id=bx_id)
         return instance, created
 
     def from_raw_data(self, integration: Integration, raw_data: dict,

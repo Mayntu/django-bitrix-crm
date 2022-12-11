@@ -33,7 +33,7 @@ from bitrixapp.services import get_entity_id_from_webhook, \
     get_entity_type_id_from_webhook
 from bitrixapp.sync import sync_from_external_id
 from bitrixapp.tasks import setup_integration_task, process_webhook_task
-from bitrixapp.utils import report
+from bitrixapp.utils import report, non_blocking_update_or_create
 
 logger = getLogger('integrations')
 
@@ -120,9 +120,9 @@ class BaseEntrypointView(View):
                                           self.request.scheme)
         netloc = self.request.get_host()
         app_url = urlunsplit((scheme, netloc, '', '', ''))
-        integration, _ = Integration.objects.update_or_create(
-            endpoint=endpoint, defaults={
-                'app_url': app_url, 'read_only': self.provider.read_only})
+        defaults = {'app_url': app_url, 'read_only': self.provider.read_only}
+        integration, _ = non_blocking_update_or_create(
+            Integration.objects, defaults=defaults, endpoint=endpoint)
         return integration
 
     def ensure_subscription(self):
@@ -172,16 +172,15 @@ class BaseEntrypointView(View):
 
     def get_user_token(self, integration, access_token, expires_at,
                        provider, refresh_token, scope, user):
-        user_token, created = UserToken.objects.update_or_create(
-            user=user,
-            provider=provider,
-            integration=integration,
-            defaults={
-                'scope': scope,
-                'expires_at': expires_at,
-                'access_token': access_token,
-                'refresh_token': refresh_token,
-            })
+        defaults = {
+            'scope': scope,
+            'expires_at': expires_at,
+            'access_token': access_token,
+            'refresh_token': refresh_token,
+        }
+        user_token, created = non_blocking_update_or_create(
+            UserToken.objects, defaults=defaults, user=user,
+            provider=provider, integration=integration)
         return user_token, created
 
     def set_request_user(self, request: HttpRequest,

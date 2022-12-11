@@ -3,7 +3,9 @@ from typing import Optional, Dict
 from urllib.parse import urlsplit, urlunsplit
 
 from django.core.cache import cache
-from django.db.models import Model
+from django.db import transaction
+from django.db.models import Model, QuerySet
+from django.db.models.utils import resolve_callables
 from django.http import HttpRequest, QueryDict
 from django.template.response import TemplateResponse
 from oauth_client.models import Integration
@@ -86,3 +88,23 @@ def cache_function_result(func, qualname=None, timeout=86400):
         return cache.get_or_set(key, lambda: func(*args, **kwargs), timeout)
 
     return wrapper
+
+
+def non_blocking_update_or_create(objects: QuerySet, defaults=None, **kwargs):
+    """
+    Аналогично QuerySet.update_or_create, но без select_for_update.
+    Допускает гонки, но не блокирует базу (транзакции по-прежнему используются
+    при записи)
+    """
+    defaults = defaults or {}
+
+    obj, created = objects.get_or_create(defaults, **kwargs)
+    if created:
+        return obj, created
+
+    objects._for_write = True
+    with transaction.atomic(using=objects.db):
+        for k, v in resolve_callables(defaults):
+            setattr(obj, k, v)
+        obj.save(using=objects.db)
+    return obj, False
