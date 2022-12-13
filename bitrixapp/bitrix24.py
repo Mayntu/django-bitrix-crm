@@ -176,24 +176,22 @@ class LoggingMixin:
         error = 'error' in response
 
         if os.environ.get('USE_DB_LOGS_FOR_PYBITRIX', False):
-            request_log = Logging.objects.create(
+            Logging.objects.create(
                 integration=self.integration,
                 method=method,
                 params=params,
                 response=response,
-                error=error,
-            )
+                error=error)
         else:
-            logger = getLogger('pybitrix')
-            logger.debug(
+            pybitrix_logger = getLogger('pybitrix')
+            pybitrix_logger.debug(
                 f'pybitrix request;'
                 f' datetime: {datetime.datetime.now().isoformat()};'
                 f' integration: #{self.integration.id} {self.integration.endpoint};'
                 f' method: {method};'
                 f' params: {params};'
                 f' response: {response};'
-                f' error: {error};'
-            )
+                f' error: {error};')
 
         return response
 

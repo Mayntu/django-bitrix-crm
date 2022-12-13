@@ -1,3 +1,4 @@
+import os
 from datetime import timedelta, datetime
 from decimal import Decimal
 from logging import getLogger
@@ -24,7 +25,8 @@ from querystring_parser import parser
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
-from rest_framework_tracking.mixins import LoggingMixin
+from rest_framework_tracking.base_mixins import BaseLoggingMixin
+from rest_framework_tracking.models import APIRequestLog
 
 from bitrixapp.bitrix24 import Bitrix24
 from bitrixapp.forms import BitrixEntrypointGETForm, BitrixEntrypointPOSTForm
@@ -38,6 +40,28 @@ from bitrixapp.utils import report, non_blocking_update_or_create
 logger = getLogger('integrations')
 
 User = get_user_model()
+
+
+class LoggingMixin(BaseLoggingMixin):
+
+    def handle_log(self):
+        if os.environ.get('USE_DB_LOGS_FOR_DRF', False):
+            APIRequestLog(**self.log).save()
+        else:
+            drf_logger = getLogger('drf')
+            drf_logger.debug(
+                f'drf request;'
+                f' requested_at: {self.log["requested_at"].isoformat()};'
+                f' response_ms: {self.log.get("response_ms")};'
+                f' path: {self.log.get("path")};'
+                f' remote_addr: {self.log.get("remote_addr")};'
+                f' host: {self.log.get("host")};'
+                f' method: {self.log.get("method")};'
+                f' query_params: {self.log.get("query_params")};'
+                f' data: {self.log.get("data")};'
+                f' response: {self.log.get("response")};'
+                f' errors: {self.log.get("errors")};'
+                f' status_code: {self.log.get("status_code")};')
 
 
 class BaseEntrypointView(View):

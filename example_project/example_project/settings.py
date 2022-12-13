@@ -17,6 +17,7 @@ from django.utils.translation import gettext_lazy as _
 from bitrixapp.choices import OwnerType
 from bitrixapp.config import BitrixappConfig, SyncConfig, PlacementConfig, \
     SignalConfig, WebhookConfig, SyncMapping
+from bitrixapp.logging import setup_bitrixapp_logging
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -492,27 +493,7 @@ REST_FRAMEWORK = {
 CELERY_TASK_ALWAYS_EAGER = True
 CELERY_TASK_EAGER_PROPAGATES = True
 
-LOGGING = DEFAULT_LOGGING
-LOGGING.setdefault('handlers', {})
-LOGGING['handlers'].update({
-    'debug_console': {
-        'level': 'DEBUG',
-        'filters': ['require_debug_true'],
-        'class': 'logging.StreamHandler',
-    },
-    'production_console': {
-        'level': 'DEBUG',
-        'filters': ['require_debug_false'],
-        'class': 'logging.StreamHandler',
-    },
-})
-LOGGING.setdefault('loggers', {})
-LOGGING['loggers'].update({
-    'pybitrix': {
-        'handlers': ['debug_console', 'production_console'],
-        'level': 'DEBUG',
-    },
-})
+LOGGING = setup_bitrixapp_logging(DEFAULT_LOGGING)
 
 try:
     from .settings_local import *
