@@ -8,7 +8,7 @@ from .views import (BitrixEntrypointView, BitrixInstallView,
                     ProviderCreateView, ProviderDeleteView, ProviderListView,
                     ProviderUpdateView, SubscriptionAddView,
                     SubscriptionView, WebhookSubscriptionSuccess,
-                    WebhookView, SubscriptionDisableView)
+                    BitrixWebhookView, SubscriptionDisableView)
 
 app_name = 'bitrixapp'
 urlpatterns = [
@@ -41,7 +41,7 @@ urlpatterns = [
          name='bitrix_entrypoint'),
 
     path('webhooks/bx24/<str:signed_integration_id>/',
-         WebhookView.as_view(),
+         BitrixWebhookView.as_view(),
          name='webhook'),
 
     path('provider/add/',

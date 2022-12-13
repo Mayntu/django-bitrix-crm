@@ -40,22 +40,6 @@ logger = getLogger('integrations')
 User = get_user_model()
 
 
-class BitrixWebhookThrottle(SimpleRateThrottle):
-    scope = 'bitrix_webhook'
-
-    def get_cache_key(self, request, view):
-        return self.cache_format % {
-            'scope': self.scope,
-            'ident': request.path,
-        }
-
-    def get_rate(self):
-        try:
-            return self.THROTTLE_RATES[self.scope]
-        except KeyError:
-            return '20/m'  # 20 запросов в минуту
-
-
 class BaseEntrypointView(View):
     http_method_names = ['post', 'head']
     success_url = None
@@ -290,40 +274,38 @@ class LoggedOAuth2CallbackView(LoggingMixin,
     pass
 
 
-class WebhookView(LoggingMixin, APIView):
+class BitrixWebhookThrottle(SimpleRateThrottle):
+    rate = '300/m'
+
+    def get_cache_key(self, request, view):
+        return f'throttle_bitrix_webhook_{view.integration_id}'
+
+
+class BitrixWebhookView(LoggingMixin, APIView):
     authentication_classes = []
     permission_classes = []
     throttle_classes = [BitrixWebhookThrottle]
-
-    def setup(self, request, *args, **kwargs):
-        # Стандартный приоритет обработки
-        self.task_priority = getattr(
-            settings, 'CELERY_TASK_DEFAULT_PRIORITY', 5)
-
-        super().setup(request, *args, **kwargs)
-
-    def throttled(self, request, wait):
-        # Пропускаем но снижаем приоритет обработки на минимум
-        self.task_priority = 1
+    log_this_request = True
 
     @transaction.non_atomic_requests
     def dispatch(self, request, *args, **kwargs):
+        signer = Signer()
+        signed_integration_id = self.kwargs['signed_integration_id']
+        self.integration_id = signer.unsign(signed_integration_id)
+
+        if not Integration.objects \
+                .filter(id=self.integration_id,
+                        is_enabled=True, is_installed=True) \
+                .exists():
+            # TODO возможно стоит отправлять 403 или 404, но не будет ли
+            #  битрикс повторять запросы?
+            self.log_this_request = False
+            return Response({'status': 'ok'})
+
         return super().dispatch(request, *args, **kwargs)
 
     def post(self, request, *args, **kwargs):
         webhook_data = parser.parse(request.POST.urlencode())
-        logger.debug(f'Webhook recieved: {webhook_data}')
-
-        signer = Signer()
-        signed_integration_id = self.kwargs['signed_integration_id']
-        integration_id = signer.unsign(signed_integration_id)
-
-        integration = Integration.objects.get(id=integration_id)
-        if not integration.is_installed:
-            return Response({'status': 'ok'})
-
-        # подрезаем хвосты
-        # WebhookLock.objects.filter(task_eta__lt=self.task_eta_prev).delete()
 
         event = webhook_data['event'].upper()
         entity_id: str = \
@@ -332,7 +314,7 @@ class WebhookView(LoggingMixin, APIView):
             get_entity_type_id_from_webhook(webhook_data=webhook_data)
 
         task_kwargs = {
-            'integration_id': integration.id,
+            'integration_id': self.integration_id,
             'event': event,
             'entity_id': entity_id,
             'entity_type_id': entity_type_id,
@@ -344,22 +326,26 @@ class WebhookView(LoggingMixin, APIView):
         lock_key = repr(task_kwargs)
 
         # Запускался ли процесс по сделке в течение lock_timeout секунд?
-        lock_launch = cache.lock(f'{lock_key}_launched', timeout=lock_timeout)
+        lock_launch = cache.lock(f'{lock_key}_launch', timeout=lock_timeout)
         if not lock_launch.acquire(blocking=False):
             # Процесс запускался!
             # Проверяем, есть ли отложенный хук на обработку
-            lock_delay = cache.lock(
-                f'{lock_key}_delayed', timeout=lock_timeout)
+            lock_delay = cache.lock(f'{lock_key}_delay', timeout=lock_timeout)
             if not lock_delay.acquire(blocking=False):
-                # Есть, выходим
-                logger.debug(f'Skipping webhook {lock_key}')
+                # Хук уже отложен, выходим
                 return Response({'status': 'ok'})
 
-            # Нету, откладываем свой на lock_timeout секунд
+            # Нет отложенного хука, откладываем свой на lock_timeout секунд
             task_countdown = lock_timeout
 
-        async_result = process_webhook_task.apply_async(
-            kwargs=task_kwargs, countdown=task_countdown,
-            priority=self.task_priority)
+        process_webhook_task.apply_async(
+            kwargs=task_kwargs, countdown=task_countdown)
 
         return Response({'status': 'ok'})
+
+    def throttled(self, request, wait):
+        self.log_this_request = False
+        return super().throttled(request, wait)
+
+    def should_log(self, request, response):
+        return self.log_this_request
