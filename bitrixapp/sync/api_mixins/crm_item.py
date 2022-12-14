@@ -1,6 +1,7 @@
 from contextlib import suppress
 from typing import Tuple, Optional, List
 
+from django.core.exceptions import ValidationError
 from oauth_client.models import Integration
 
 from bitrixapp.bitrix24 import get_api
@@ -94,6 +95,9 @@ class CrmItemApiMixin:
         # синхронизаторами
         if 'entity_type_id' not in kwargs:
             raise TypeError('entity_type_id is required')
+
+        if not filter_kwargs:
+            raise ValidationError('filter_kwargs can not be empty')
 
         filter_kwargs['entityTypeId'] = kwargs['entity_type_id']
         return super().handle_deletion(integration, filter_kwargs, **kwargs)

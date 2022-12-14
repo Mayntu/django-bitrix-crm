@@ -181,6 +181,9 @@ class BaseSync(DiffMixin, FieldBindingsMixin, RelationsMixin):
 
     def handle_deletion(self, integration: Integration,
                         filter_kwargs: dict, **kwargs) -> None:
+        if not filter_kwargs:
+            raise ValidationError('filter_kwargs can not be empty')
+
         self.model.objects \
             .filter(integration=integration, **filter_kwargs) \
             .delete()
