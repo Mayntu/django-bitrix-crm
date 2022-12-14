@@ -30,7 +30,7 @@ class BaseCrmActivity(BaseBitrixModel):
     # origin_id =
     # origin_version =
     owner_id = models.IntegerField(blank=True, null=True)
-    owner_type_id = models.PositiveSmallIntegerField(
+    owner_type_id = models.IntegerField(
         choices=OwnerType.choices, blank=True, null=True)
     priority = models.PositiveSmallIntegerField(
         choices=ActivityPriority.choices, default=ActivityPriority.LOW)

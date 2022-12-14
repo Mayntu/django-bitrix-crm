@@ -5,7 +5,7 @@ from django.core.serializers.json import DjangoJSONEncoder
 from django.db import models
 from django.utils import timezone
 
-from bitrixapp.choices import OwnerType
+from bitrixapp.choices import OwnerType, EntityType
 
 
 class WebhookLock(models.Model):
@@ -94,8 +94,9 @@ class DeletionLog(models.Model):
     integration = models.ForeignKey(
         'oauth_client.Integration', on_delete=models.CASCADE,
         related_name='+', verbose_name='Интеграция')
-    entityTypeId = models.PositiveSmallIntegerField(
-        verbose_name='Тип сущности в Битриксе', db_index=True)
+    entityTypeId = models.IntegerField(
+        verbose_name='Тип сущности в Битриксе', db_index=True,
+        choices=EntityType.choices)
     bx_id = models.IntegerField(
         verbose_name='ID сущности в Битриксе', db_index=True)
     extra = models.JSONField(

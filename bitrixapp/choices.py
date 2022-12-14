@@ -51,7 +51,14 @@ class CrmContentType(IntegerChoices):
     HTML = 3, 'HTML'
 
 
-class OwnerType(IntegerChoices):
+class EntityType(IntegerChoices):
+    """
+    Отрицательных в битриксе нет, они добавлены для удобства, чтобы можно было
+    из одного класса указать на любой тип сущности
+    """
+    DEPARTMENT = -2, 'Отдел'
+    USER = -1, 'Сотрудник'
+
     LEAD = 1, 'Лид'
     DEAL = 2, 'Сделка'
     CONTACT = 3, 'Контакт'
@@ -62,9 +69,7 @@ class OwnerType(IntegerChoices):
     SMART_INVOICE = 31, 'Новый Счет'
 
 
-class SMSProviders(TextChoices):
-    SMSC = 'smsc', 'SMSC'
-    SMSRU = 'smsru', 'SMSRU'
+OwnerType = EntityType
 
 
 # https://dev.1c-bitrix.ru/api_d7/bitrix/crm/crm_owner_type/identifiers.php
@@ -91,3 +96,8 @@ class TaskStatusChoices(IntegerChoices):
     awaiting = 4, 'Ожидает контроля'
     completed = 5, 'Завершена'
     postponed = 6, 'Отложена'
+
+
+class SMSProviders(TextChoices):
+    SMSC = 'smsc', 'SMSC'
+    SMSRU = 'smsru', 'SMSRU'
