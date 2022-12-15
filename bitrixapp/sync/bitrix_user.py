@@ -1,14 +1,15 @@
-from typing import Tuple
+from typing import Tuple, Optional
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import make_password
+from django.contrib.auth.models import AbstractUser
 from oauth_client.models import Integration
 from rest_framework import serializers
 
 from .api_mixins import UserDepartmentApiMixin
 from .base import BaseSync, BitrixModel
 from .fields import BooleanField, CharField, PhoneField
-from ..models import BitrixUser
+from ..models import BitrixUser, BaseBitrixUser
 
 User = get_user_model()
 
@@ -68,7 +69,7 @@ class SyncBitrixUser(UserDepartmentApiMixin, BaseSync):
     api_method_get = 'user.get'
 
     def from_valid_data(self, integration: Integration, valid_data: dict,
-                        **kwargs) -> Tuple[BitrixModel, bool]:
+                        **kwargs) -> Tuple[BaseBitrixUser, bool]:
         department_bx_ids = valid_data.pop('departments', [])
         bitrix_user, bitrix_user_created = \
             super().from_valid_data(integration, valid_data, **kwargs)
@@ -77,25 +78,45 @@ class SyncBitrixUser(UserDepartmentApiMixin, BaseSync):
         return bitrix_user, bitrix_user_created
 
     def attach_departments(self, integration: Integration,
-                           bitrix_user: BitrixModel,
+                           bitrix_user: BaseBitrixUser,
                            external_ids: list) -> None:
         self.attach_related_many(
             integration=integration, instance=bitrix_user,
             field_name='departments', entity='department',
             external_ids=external_ids)
 
-    def ensure_user(self, integration: Integration,
-                    bitrix_user: BitrixModel) -> Tuple[User, bool]:
-        if bitrix_user.user:
-            return bitrix_user.user, False
+    def ensure_user(self, integration: Integration, bitrix_user: BaseBitrixUser
+                    ) -> Tuple[Optional[User], Optional[bool]]:
+        # проверяем наличие поля
+        User: AbstractUser = self.get_related_model('user')
+        if not User:
+            return None, None
 
-        username = self.get_username(integration, bitrix_user)
-        password = make_password(password=None)
-        user, created = User.objects.get_or_create(
-            username=username, defaults={'password': password})
-        bitrix_user.user = user
-        bitrix_user.save(update_fields=['user'])
-        return bitrix_user.user, created
+        user, created = bitrix_user.user, False
+        if not user:
+            username = self.get_username(integration, bitrix_user)
+            password = make_password(password=None)
+            user, created = User.objects.get_or_create(
+                username=username, defaults={'password': password})
+            bitrix_user.user = user
+            bitrix_user.save(update_fields=['user'])
+
+        pairs = [
+            ['first_name', 'name'],
+            ['last_name', 'last_name'],
+            ['is_active', 'active'],
+        ]
+        update_fields = []
+        for user_field, bitrix_user_field in pairs:
+            user_value = getattr(user, user_field)
+            bitrix_user_value = getattr(bitrix_user, bitrix_user_field)
+            if user_value != bitrix_user_value:
+                setattr(user, user_field, bitrix_user_value)
+                update_fields.append(user_field)
+        if update_fields:
+            user.save(update_fields=update_fields)
+
+        return user, created
 
     def get_username(self, integration: Integration,
                      bitrix_user: BitrixModel) -> str:
