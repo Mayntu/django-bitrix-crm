@@ -481,6 +481,12 @@ APPLICATION_NAME = os.environ.get('APPLICATION_NAME', 'Приложение дл
 KASSA_BASE_URL = os.environ.get('KASSA_BASE_URL', 'https://kassa.archeon.io/')
 KASSA_AUTH_TOKEN = os.environ.get('KASSA_AUTH_TOKEN', 'test')
 
+REST_FRAMEWORK = {
+    'DEFAULT_THROTTLE_RATES': {
+        'BITRIX_WEBHOOK': os.environ.get('THROTTLE_BITRIX_WEBHOOK', '400/m'),
+    },
+}
+
 CELERY_TASK_ALWAYS_EAGER = True
 CELERY_TASK_EAGER_PROPAGATES = True
 

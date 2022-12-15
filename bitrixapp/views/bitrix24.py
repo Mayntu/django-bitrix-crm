@@ -22,7 +22,7 @@ from oauth_client import views as oauth_client_views
 from oauth_client.models import Provider, Integration, UserToken
 from querystring_parser import parser
 from rest_framework.response import Response
-from rest_framework.throttling import SimpleRateThrottle
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 from rest_framework_tracking.mixins import LoggingMixin
 
@@ -274,17 +274,27 @@ class LoggedOAuth2CallbackView(LoggingMixin,
     pass
 
 
-class BitrixWebhookThrottle(SimpleRateThrottle):
-    rate = '300/m'
+class BitrixThrottle(ScopedRateThrottle):
+    """
+    Внимание, для использования у вьюхи на момент вызова get_cache_key должны
+    быть атрибуты throttle_scope и integration_id, а в настройках должны быть
+    прописаны DEFAULT_THROTTLE_RATES (см. настройки example_project)
+    """
+    scope_attr = 'throttle_scope'
+    ident_attr = 'integration_id'
 
     def get_cache_key(self, request, view):
-        return f'throttle_bitrix_webhook_{view.integration_id}'
+        return self.cache_format % {
+            'scope': getattr(view, self.scope_attr, None),  # аналог self.scope
+            'ident': getattr(view, self.ident_attr, None)
+        }
 
 
 class BitrixWebhookView(LoggingMixin, APIView):
     authentication_classes = []
     permission_classes = []
-    throttle_classes = [BitrixWebhookThrottle]
+    throttle_classes = [BitrixThrottle]
+    throttle_scope = 'BITRIX_WEBHOOK'
     log_this_request = True
 
     @transaction.non_atomic_requests
