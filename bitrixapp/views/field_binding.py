@@ -52,10 +52,10 @@ class BaseFieldBindingView(AuthMixinBase, UrlNameMixin, ModelFormSetView):
         class FieldBindingForm(forms.ModelForm):
             bitrix_field = forms.ModelChoiceField(
                 queryset=view.get_bitrix_field_queryset(),
-                widget=ModelSelect2())
+                widget=ModelSelect2(attrs={'data-width': '100%'}))
             local_field = forms.ModelChoiceField(
                 queryset=view.get_local_field_queryset(),
-                widget=ModelSelect2())
+                widget=ModelSelect2(attrs={'data-width': '100%'}))
 
             class Meta:
                 model = view.model
