@@ -48,6 +48,8 @@ class BaseSync(DiffMixin, FieldBindingsMixin, RelationsMixin):
 
     def from_valid_data(self, integration: Integration, valid_data: dict,
                         **kwargs) -> Tuple[BitrixModel, bool]:
+        valid_data['integration'] = integration
+
         # на всякий случай проверяем, не осталось ли данных, полученных при
         # обработке биндингов другой модели, и удаляем их, чтобы
         # update_or_create не упал
@@ -62,10 +64,17 @@ class BaseSync(DiffMixin, FieldBindingsMixin, RelationsMixin):
         except FieldDoesNotExist:
             pass
 
-        bx_id = valid_data.pop('bx_id')
+        # у unique_together два синтаксиса: [['f1', 'f2']] и ['f1', 'f2']
+        unique_fields = self.model._meta.unique_together[0]
+        if not isinstance(unique_fields, (list, tuple)):
+            unique_fields = self.model._meta.unique_together
+
+        unique_data = {}
+        for unique_field in unique_fields:
+            unique_data[unique_field] = valid_data.pop(unique_field)
+
         instance, created = non_blocking_update_or_create(
-            self.model.objects, defaults=valid_data,
-            integration=integration, bx_id=bx_id)
+            self.model.objects, defaults=valid_data, **unique_data)
         return instance, created
 
     def from_raw_data(self, integration: Integration, raw_data: dict,
