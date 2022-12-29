@@ -26,9 +26,13 @@ from bitrixapp.sync import get_synchronizer
 
 def get_integration_from_request(request: HttpRequest
                                  ) -> Optional['Integration']:
+    if not request:
+        return None
+
     if not hasattr(request, '_integration'):
         func = import_string(settings.GET_INTEGRATION_FROM_REQUEST)
         request._integration = func(request)
+
     return request._integration
 
 
@@ -37,6 +41,9 @@ def _get_integration_from_session(request: HttpRequest
     """
     Вариант по умолчанию для большей части приложений на сентябрь 2022
     """
+    if not request:
+        return None
+
     from oauth_client.models import Integration
     try:
         integration_id = request.session['integration_id']
@@ -51,6 +58,9 @@ def _get_integration_from_user(request: HttpRequest
     Вариант для приложений, в которых bitrix_user привязан к user через o2o
     (более простой и предпочтительный)
     """
+    if not request:
+        return None
+
     try:
         return request.user.bitrix_user.integration
     except AttributeError:
@@ -71,14 +81,21 @@ def _get_integration_from_settings(request: HttpRequest
 
 def get_integration_settings_from_request(request: HttpRequest
                                           ) -> Optional['IntegrationSettings']:
+    if not request:
+        return None
+
     if not hasattr(request, '_integration_settings'):
         func = import_string(settings.GET_INTEGRATION_SETTINGS_FROM_REQUEST)
         request._integration_settings = func(request)
+
     return request._integration_settings
 
 
 def _get_integration_settings_from_integration(request: HttpRequest
                                                ) -> Optional['IntegrationSettings']:
+    if not request:
+        return None
+
     integration = get_integration_from_request(request)
     return getattr(integration, 'settings', None)
 
@@ -88,9 +105,13 @@ def _get_integration_settings_from_integration(request: HttpRequest
 
 def get_bitrix_user_form_request(request: HttpRequest
                                  ) -> Optional['BitrixUser']:
+    if not request:
+        return None
+
     if not hasattr(request, '_bitrix_user'):
         func = import_string(settings.GET_BITRIX_USER_FROM_REQUEST)
         request._bitrix_user = func(request)
+
     return request._bitrix_user
 
 
@@ -99,6 +120,9 @@ def _get_bitrix_user_from_session(request: HttpRequest
     """
     Вариант по умолчанию для большей части приложений на сентябрь 2022
     """
+    if not request:
+        return None
+
     # TODO подумать над необходимостью проверки соответствия Integration и User
     BitrixUser = get_synchronizer('user').model
     try:
@@ -114,6 +138,9 @@ def _get_bitrix_user_from_user(request: HttpRequest
     Вариант для приложений, в которых bitrix_user привязан к user через o2o
     (более простой и предпочтительный)
     """
+    if not request:
+        return None
+
     # TODO подумать над необходимостью проверки соответствия Integration
     try:
         return request.user.bitrix_user
