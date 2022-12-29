@@ -64,14 +64,7 @@ class BaseSync(DiffMixin, FieldBindingsMixin, RelationsMixin):
         except FieldDoesNotExist:
             pass
 
-        # у unique_together два синтаксиса: [['f1', 'f2']] и ['f1', 'f2']
-        unique_fields = self.model._meta.unique_together[0]
-        if not isinstance(unique_fields, (list, tuple)):
-            unique_fields = self.model._meta.unique_together
-
-        unique_data = {}
-        for unique_field in unique_fields:
-            unique_data[unique_field] = valid_data.pop(unique_field)
+        unique_data = self.get_unique_data(valid_data)
 
         instance, created = non_blocking_update_or_create(
             self.model.objects, defaults=valid_data, **unique_data)
@@ -89,16 +82,17 @@ class BaseSync(DiffMixin, FieldBindingsMixin, RelationsMixin):
             })
             return None, None
 
+        valid_data['integration'] = integration
+
         binded_data = self.handle_field_bindings(
             integration=integration, raw_data=raw_data, **kwargs)
         valid_data.update(binded_data)
 
         old_instance = None
         if self.is_save_diff_enabled(integration):
-            bx_id = valid_data['bx_id']
+            unique_data = self.get_unique_data(valid_data, pop=False)
             try:
-                old_instance = self.model.objects \
-                    .get(integration=integration, bx_id=bx_id)
+                old_instance = self.model.objects.get(**unique_data)
             except self.model.DoesNotExist:
                 old_instance = self.model()
 
@@ -187,6 +181,19 @@ class BaseSync(DiffMixin, FieldBindingsMixin, RelationsMixin):
         else:
             fields_to_select = self.serializer.Meta.fields
         return fields_to_select
+
+    def get_unique_data(self, valid_data, pop=True):
+        # у unique_together два синтаксиса: [['f1', 'f2']] и ['f1', 'f2']
+        unique_fields = self.model._meta.unique_together[0]
+        if not isinstance(unique_fields, (list, tuple)):
+            unique_fields = self.model._meta.unique_together
+        unique_data = {}
+        for unique_field in unique_fields:
+            if pop:
+                unique_data[unique_field] = valid_data.pop(unique_field)
+            else:
+                unique_data[unique_field] = valid_data[unique_field]
+        return unique_data
 
     def handle_deletion(self, integration: Integration,
                         filter_kwargs: dict, **kwargs) -> None:
