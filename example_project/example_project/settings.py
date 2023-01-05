@@ -11,6 +11,8 @@ https://docs.djangoproject.com/en/3.2/ref/settings/
 """
 import os
 from pathlib import Path
+
+from django.utils.log import DEFAULT_LOGGING
 from django.utils.translation import gettext_lazy as _
 from bitrixapp.choices import OwnerType
 from bitrixapp.config import BitrixappConfig, SyncConfig, PlacementConfig, \
@@ -489,6 +491,28 @@ REST_FRAMEWORK = {
 
 CELERY_TASK_ALWAYS_EAGER = True
 CELERY_TASK_EAGER_PROPAGATES = True
+
+LOGGING = DEFAULT_LOGGING
+LOGGING.setdefault('handlers', {})
+LOGGING['handlers'].update({
+    'debug_console': {
+        'level': 'DEBUG',
+        'filters': ['require_debug_true'],
+        'class': 'logging.StreamHandler',
+    },
+    'production_console': {
+        'level': 'DEBUG',
+        'filters': ['require_debug_false'],
+        'class': 'logging.StreamHandler',
+    },
+})
+LOGGING.setdefault('loggers', {})
+LOGGING['loggers'].update({
+    'pybitrix': {
+        'handlers': ['debug_console', 'production_console'],
+        'level': 'DEBUG',
+    },
+})
 
 try:
     from .settings_local import *

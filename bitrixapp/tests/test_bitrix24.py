@@ -1,3 +1,4 @@
+import os
 from unittest.mock import patch, call
 
 from django.test import TransactionTestCase, override_settings
@@ -24,9 +25,9 @@ class Bitrix24Test(TransactionTestCase):
         call_mock.side_effect = [
             {},
         ]
-        response = api.call(method='text', params={})
+        response = api.call(method='test', params={})
         call_mock.assert_has_calls([
-            call(method='text', params={}),
+            call(method='test', params={}),
         ])
         self.assertEqual(response, {})
         call_mock.reset_mock(return_value=True, side_effect=True)
@@ -37,10 +38,10 @@ class Bitrix24Test(TransactionTestCase):
             {'error': 'query_limit_exceeded'},
             {},
         ]
-        response = api.call(method='text', params={})
+        response = api.call(method='test', params={})
         call_mock.assert_has_calls([
-            call(method='text', params={}),
-            call(method='text', params={}),
+            call(method='test', params={}),
+            call(method='test', params={}),
         ])
         self.assertEqual(response, {})
         call_mock.reset_mock(return_value=True, side_effect=True)
@@ -54,19 +55,20 @@ class Bitrix24Test(TransactionTestCase):
             {'error': 'query_limit_exceeded'},
             {'error': 'query_limit_exceeded'},
         ]
-        response = api.call(method='text', params={})
+        response = api.call(method='test', params={})
         call_mock.assert_has_calls([
-            call(method='text', params={}),
-            call(method='text', params={}),
-            call(method='text', params={}),
-            call(method='text', params={}),
-            call(method='text', params={}),
+            call(method='test', params={}),
+            call(method='test', params={}),
+            call(method='test', params={}),
+            call(method='test', params={}),
+            call(method='test', params={}),
         ])
         self.assertEqual(response, {'error': 'query_limit_exceeded'})
         call_mock.reset_mock(return_value=True, side_effect=True)
 
     @override_settings(BITRIXAPP_CONFIG=BitrixappConfig())
     @patch('pybitrix24.bitrix24.Bitrix24.call')
+    @patch.dict(os.environ, {'USE_DB_LOGS_FOR_PYBITRIX': 'True'})
     def test_logging(self, call_mock):
         api = Bitrix24(hostname='hostname', client_id='client_id',
                        client_secret='client_secret')

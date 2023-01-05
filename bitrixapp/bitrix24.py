@@ -1,3 +1,5 @@
+import datetime
+import os
 from copy import copy
 from datetime import timedelta
 from json import JSONDecodeError
@@ -173,13 +175,25 @@ class LoggingMixin:
 
         error = 'error' in response
 
-        request_log = Logging.objects.create(
-            integration=self.integration,
-            method=method,
-            params=params,
-            response=response,
-            error=error,
-        )
+        if os.environ.get('USE_DB_LOGS_FOR_PYBITRIX', False):
+            request_log = Logging.objects.create(
+                integration=self.integration,
+                method=method,
+                params=params,
+                response=response,
+                error=error,
+            )
+        else:
+            logger = getLogger('pybitrix')
+            logger.debug(
+                f'pybitrix request;'
+                f' datetime: {datetime.datetime.now().isoformat()};'
+                f' integration: #{self.integration.id} {self.integration.endpoint};'
+                f' method: {method};'
+                f' params: {params};'
+                f' response: {response};'
+                f' error: {error};'
+            )
 
         return response
 
