@@ -10,6 +10,8 @@ from bitrixapp.choices import OwnerType, EntityType
 
 class WebhookLock(models.Model):
     """
+    Deprecated, лочим через redis.
+
     - Первый вешает "я работаю, следующий не ранее чем через 3 секунды"
     - Следующий смотрит "о, следующий не ранее чем через 3 секунды, вешаю
       delay с countdown=3 и флаг об этом в БД"
@@ -59,6 +61,9 @@ class Diff(models.Model):
 
 
 class Logging(models.Model):
+    """
+    Deprecated, логируем в консоль.
+    """
     integration = models.ForeignKey(
         'oauth_client.Integration', on_delete=models.CASCADE, related_name='+')
     datetime = models.DateTimeField(auto_now_add=True, db_index=True)
