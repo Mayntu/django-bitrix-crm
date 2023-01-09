@@ -23,7 +23,7 @@ class Migration(migrations.Migration):
 
     dependencies = [
         ('bitrixapp', '0069_auto_20221214_2158'),
-        ('rest_framework_tracking', '0012_alter_apirequestlog_id'),
+        ('rest_framework_tracking', '0011_auto_20201117_2016'),
     ]
 
     operations = [
