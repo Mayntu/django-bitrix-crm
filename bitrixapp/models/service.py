@@ -33,6 +33,8 @@ class WebhookLock(models.Model):
 
 class WebhookLockOffline(models.Model):
     """
+    Deprecated, лочим через redis.
+
     Лок запроса оффлайн вебхуков по интеграции
     https://dev.1c-bitrix.ru/learning/course/?COURSE_ID=99&LESSON_ID=4462&LESSON_PATH=8771.5380.2461.4462
     """

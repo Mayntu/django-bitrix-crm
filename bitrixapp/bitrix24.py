@@ -98,8 +98,7 @@ class UserTokenMixin:
             expires_at = now + timedelta(seconds=data['expires_in'])
             self.user_token.expires_at = expires_at
         else:
-            msg = f'Failed to refresh token {self.user_token.id}: {data}'
-            report(message=msg, level='warning')
+            logger.error(f'Failed to refresh token {self.user_token.id}: {data}')
         self.user_token.refresh_lock_datetime = None
         self.user_token.save()
         return data

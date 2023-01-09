@@ -17,6 +17,10 @@ def setup_bitrixapp_logging(config: dict) -> dict:
     })
     config.setdefault('loggers', {})
     config['loggers'].update({
+        'bitrixapp': {
+            'handlers': ['debug_console', 'production_console'],
+            'level': 'DEBUG',
+        },
         'drf': {
             'handlers': ['debug_console', 'production_console'],
             'level': 'DEBUG',

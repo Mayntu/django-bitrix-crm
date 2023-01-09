@@ -5,7 +5,7 @@ from typing import Optional
 from celery import shared_task
 from django.conf import settings
 from django.contrib.sessions.models import Session
-from django.db import transaction
+from django.core.cache import cache
 from django.db.models import Q
 from django.utils import timezone
 from django.utils.module_loading import import_string
@@ -15,8 +15,7 @@ from rest_framework_tracking.models import APIRequestLog
 
 import bitrixapp.services
 from bitrixapp.bitrix24 import get_api
-from bitrixapp.models import IntegrationSubscription, WebhookLockOffline, \
-    Logging, Tariff
+from bitrixapp.models import IntegrationSubscription, Logging, Tariff
 from bitrixapp.sync import (sync_from_integration, sync_from_webhook,
                             sync_offline_webhooks)
 from bitrixapp.utils import report
@@ -79,6 +78,10 @@ def process_webhook_task(integration_id: int, event: str, entity_id: str,
 
 @shared_task
 def get_integration_offline_webhook(integration_id: int):
+    lock = cache.lock(f'offline_webhook_{integration_id}', timeout=600)
+    if not lock.acquire(blocking=False):
+        return
+
     # TODO При использовании event.offline.get события удаляются сразу после просмотра.
     # Подумать над переходом на усложнённую схему
     # https://dev.1c-bitrix.ru/learning/course/?COURSE_ID=99&LESSON_ID=4462&LESSON_PATH=8771.5380.2461.4462
@@ -94,9 +97,8 @@ def get_integration_offline_webhook(integration_id: int):
             'response': response
         }
         report('Get offline webhook list', 'error', extra)
-    WebhookLockOffline.objects \
-        .filter(integration=integration) \
-        .update(datetime_lock=None)
+
+    lock.release()
 
 
 @shared_task
@@ -104,23 +106,13 @@ def start_sync_offline_webhooks():
     """
     Запуск синхронизации по крону, раз в 2 сек.
     """
-    integrations = Integration.objects.filter(is_installed=True)
-    for integration in integrations.iterator(chunk_size=50):
-        with transaction.atomic():
-            lock, _ = WebhookLockOffline.objects \
-                .get_or_create(integration=integration)
-            if lock.datetime_lock:
-                if timezone.now() - lock.datetime_lock > timedelta(minutes=1):
-                    # на случай если упадет синк и лок не вернется
-                    report('Lock offline webhook more then 1 min',
-                           extra={'lock': lock})
-                    lock.datetime_lock = None
-                    lock.save(update_fields=['datetime_lock'])
-                continue
-            lock.datetime_lock = timezone.now()
-            lock.save(update_fields=['datetime_lock'])
-            transaction.on_commit(
-                lambda: get_integration_offline_webhook.delay(integration.id))
+    integration_ids = Integration.objects \
+        .filter(is_installed=True, is_enabled=True) \
+        .values_list('id', flat=True)
+    for integration_id in integration_ids:
+        lock = cache.lock(f'offline_webhook_{integration_id}', timeout=600)
+        if not lock.locked():
+            get_integration_offline_webhook.delay(integration_id)
 
 
 @shared_task

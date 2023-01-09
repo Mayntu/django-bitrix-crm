@@ -5,10 +5,12 @@ from django.db import migrations
 
 def forward(apps, schema_editor):
     WebhookLock = apps.get_model('bitrixapp', 'WebhookLock')
+    WebhookLockOffline = apps.get_model('bitrixapp', 'WebhookLockOffline')
     Logging = apps.get_model('bitrixapp', 'Logging')
     APIRequestLog = apps.get_model('rest_framework_tracking', 'APIRequestLog')
 
     WebhookLock.objects.all().delete()
+    WebhookLockOffline.objects.all().delete()
     Logging.objects.all().delete()
     APIRequestLog.objects.all().delete()
 
