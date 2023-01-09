@@ -1,5 +1,6 @@
 from datetime import timedelta
 from decimal import Decimal
+from logging import getLogger
 from typing import Optional
 
 from celery import shared_task
@@ -19,6 +20,8 @@ from bitrixapp.models import IntegrationSubscription, Logging, Tariff
 from bitrixapp.sync import (sync_from_integration, sync_from_webhook,
                             sync_offline_webhooks)
 from bitrixapp.utils import report
+
+logger = getLogger(__name__)
 
 
 @shared_task
@@ -91,14 +94,12 @@ def get_integration_offline_webhook(integration_id: int):
     result = response.get('result')
     if result:
         sync_offline_webhooks(integration, result)
+        lock.release()
     elif response.get('error'):
-        extra = {
-            'integration': integration,
-            'response': response
-        }
-        report('Get offline webhook list', 'error', extra)
-
-    lock.release()
+        logger.error(f'failed to get offline webhooks for integration '
+                     f'{integration_id}: {response}')
+        # в случае ошибки лочим ещё на час, чтоб не валило репортами
+        lock.extend(3600)
 
 
 @shared_task
