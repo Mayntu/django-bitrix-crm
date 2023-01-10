@@ -323,6 +323,9 @@ class BitrixWebhookView(LoggingMixin, APIView):
 
     @transaction.non_atomic_requests
     def dispatch(self, request, *args, **kwargs):
+        return super().dispatch(request, *args, **kwargs)
+
+    def initial(self, request, *args, **kwargs):
         signer = Signer()
         signed_integration_id = self.kwargs['signed_integration_id']
         self.integration_id = signer.unsign(signed_integration_id)
@@ -331,12 +334,18 @@ class BitrixWebhookView(LoggingMixin, APIView):
                 .filter(id=self.integration_id,
                         is_enabled=True, is_installed=True) \
                 .exists():
+            raise Integration.DoesNotExist()
+
+        super().initial(request, *args, **kwargs)
+
+    def handle_exception(self, exc):
+        if isinstance(exc, Integration.DoesNotExist):
             # TODO возможно стоит отправлять 403 или 404, но не будет ли
             #  битрикс повторять запросы?
             self.log_this_request = False
             return Response({'status': 'ok'})
 
-        return super().dispatch(request, *args, **kwargs)
+        return super().handle_exception(exc)
 
     def post(self, request, *args, **kwargs):
         webhook_data = parser.parse(request.POST.urlencode())
