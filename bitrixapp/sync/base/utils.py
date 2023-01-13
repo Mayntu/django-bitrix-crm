@@ -70,7 +70,7 @@ def get_or_sync(entity: str, integration: 'Integration', external_id: int,
 
     syncronizer = get_synchronizer(entity)
     instance, created = syncronizer.from_local(
-        integration=integration, external_id=external_id), False
+        integration=integration, external_id=external_id, **kwargs), False
     if instance is None:
         instance, created = syncronizer.from_external_id(
             integration=integration, external_id=external_id, **kwargs)

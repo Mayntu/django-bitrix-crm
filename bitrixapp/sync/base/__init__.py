@@ -140,8 +140,8 @@ class BaseSync(DiffMixin, FieldBindingsMixin, RelationsMixin):
                                   external_id=external_id,
                                   **kwargs)
 
-    def from_local(self, integration: Integration, external_id: int
-                   ) -> Optional[BitrixModel]:
+    def from_local(self, integration: Integration, external_id: int,
+                   **kwargs) -> Optional[BitrixModel]:
         """
         Ищет в локальной базе объект по интеграции и внешнему id (для моделей,
         построенных на BaseBitrixModel эта пара уникальна)

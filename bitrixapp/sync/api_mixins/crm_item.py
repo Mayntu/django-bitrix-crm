@@ -89,6 +89,21 @@ class CrmItemApiMixin:
         instance, created = self.from_raw_data(integration, raw_data, **kwargs)
         return instance, created
 
+    def from_local(self, integration: Integration, external_id: int,
+                   **kwargs) -> Optional[BitrixModel]:
+        # забираем из kwargs, чтобы не ломать совместимость с остальными
+        # синхронизаторами
+        if 'entity_type_id' not in kwargs:
+            raise TypeError('entity_type_id is required')
+
+        try:
+            instance = self.model.objects.get(
+                integration=integration, bx_id=external_id,
+                entityTypeId=kwargs['entity_type_id'])
+        except self.model.DoesNotExist:
+            instance = None
+        return instance
+
     def handle_deletion(self, integration: Integration,
                         filter_kwargs: dict, **kwargs) -> None:
         # забираем из kwargs, чтобы не ломать совместимость с остальными
