@@ -68,18 +68,19 @@ class SubscriptionView(AuthMixinBase, ListView):
 
     def get_last_payment_status(self, subscription):
         """
-        Пытаемся получить данные по последнему платежу из кассы
+        Пытаемся получить данные по последнему платежу из кассы. Запрос делаем
+        только в случае автопродления на платный тариф, потому что в иных
+        случаях, как правило, платежей быть не должно
         """
-        tariff = subscription.tariff
-        if tariff.amount and subscription.auto_renewal:  # FIXME почему только для автопродления?
+        s = subscription
+        if s.auto_renewal and s.auto_renewal_tariff.amount:
             data = {
                 'receiver_endpoint': settings.SUBSCRIPTION_RECEIVER_ENDPOINT,
                 'payer_endpoint': self.integration.endpoint,
-                'tariff_uuid': tariff.uuid
+                'tariff_uuid': s.auto_renewal_tariff.uuid
             }
-            response = bitrixapp.services.kassa_api_request(
-                self.kassa_method, data)
-            return response.get('date_create'), response.get('status')
+            r = bitrixapp.services.kassa_api_request(self.kassa_method, data)
+            return r.get('date_create'), r.get('status')
         return None, None
 
 

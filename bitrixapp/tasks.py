@@ -17,6 +17,7 @@ from rest_framework_tracking.models import APIRequestLog
 import bitrixapp.services
 from bitrixapp.bitrix24 import get_api
 from bitrixapp.models import IntegrationSubscription, Logging, Tariff
+from bitrixapp.services import ensure_basic_tariff
 from bitrixapp.sync import (sync_from_integration, sync_from_webhook,
                             sync_offline_webhooks)
 from bitrixapp.utils import report
@@ -146,14 +147,13 @@ def start_bizproc_task(integration_id: int, template_bx_id: int,
 @shared_task
 def renew_integration_subscription_task(integration_id: int):
     integration = Integration.objects.get(id=integration_id)
-    subscription = integration.subscription
-    tariff = subscription.tariff
+    auto_renewal_tariff = integration.subscription.auto_renewal_tariff
     # TODO подумать что делать в случае обновления цен
     kassa_method = 'api/v1/subscription/renew/'
     data = {
         'receiver_endpoint': settings.SUBSCRIPTION_RECEIVER_ENDPOINT,
         'payer_endpoint': integration.endpoint,
-        'tariff_uuid': tariff.uuid,
+        'tariff_uuid': auto_renewal_tariff.uuid,
     }
     response = bitrixapp.services.kassa_api_request(kassa_method, data)
     # если оплата прошла, придёт хук от кассы
@@ -165,17 +165,17 @@ def renew_all_integrations_subscription_task():
     Ежедневный запуск, продление подписок и сброс тарифов для триала.
     Выбираются все подписки с датой окончания в день запуска и ранее.
     """
-    installed_integrations = Integration.objects.filter(is_installed=True)
+    basic_tariff = ensure_basic_tariff()
+
+    integrations = Integration.objects \
+        .filter(is_installed=True, is_enabled=True)
     today = localtime(timezone.now()).date()
     subscriptions = IntegrationSubscription.objects \
         .filter(Q(auto_renewal=True) | Q(is_trial=True),
-                integration__in=installed_integrations,
+                integration__in=integrations,
                 subscription_end__date__lte=today)
 
     for subscription in subscriptions:
-        basic_tariff, _ = Tariff.objects.get_or_create(
-            is_basic=True, defaults={'name': 'Базовый', 'validity': 1200,
-                                     'amount': Decimal(0), 'scopes': {}})
         if subscription.is_trial:
             bitrixapp.services.apply_tariff(
                 integration=subscription.integration, tariff=basic_tariff)

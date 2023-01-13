@@ -1,11 +1,9 @@
 import os
 from datetime import timedelta, datetime
-from decimal import Decimal
 from logging import getLogger
 from typing import Optional
 from urllib.parse import urlunsplit
 
-from dateutil.relativedelta import relativedelta
 from django.conf import settings
 from django.contrib.auth import logout, login, get_user_model
 from django.core.cache import cache
@@ -30,9 +28,9 @@ from rest_framework_tracking.models import APIRequestLog
 
 from bitrixapp.bitrix24 import Bitrix24
 from bitrixapp.forms import BitrixEntrypointGETForm, BitrixEntrypointPOSTForm
-from bitrixapp.models import IntegrationSubscription, Tariff
+from bitrixapp.models import Tariff
 from bitrixapp.services import get_entity_id_from_webhook, \
-    get_entity_type_id_from_webhook
+    get_entity_type_id_from_webhook, ensure_subscription
 from bitrixapp.sync import sync_from_external_id
 from bitrixapp.tasks import setup_integration_task, process_webhook_task
 from bitrixapp.utils import report, non_blocking_update_or_create
@@ -135,19 +133,7 @@ class BaseEntrypointView(View):
 
     def ensure_subscription(self):
         tariff = Tariff.objects.filter(is_trial=True).first()
-        if tariff is None:
-            tariff, _ = Tariff.objects.get_or_create(
-                is_basic=True, defaults={'name': 'Базовый', 'validity': 1200,
-                                         'amount': Decimal(0), 'scopes': {}})
-        now = timezone.now()
-        subscription, _ = IntegrationSubscription.objects.get_or_create(
-            integration=self.integration, defaults={
-                'tariff': tariff,
-                'auto_renewal': False,
-                'is_trial': bool(tariff.is_trial),  # в тарифе True и None
-                'subscription_start': now,
-                'subscription_end': now + relativedelta(months=tariff.validity)
-            })
+        ensure_subscription(self.integration, tariff=tariff)
 
     def get_api(self) -> Bitrix24:
         access_token = self.request_data['AUTH_ID']

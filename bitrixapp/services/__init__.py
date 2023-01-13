@@ -1,3 +1,4 @@
+from decimal import Decimal
 from typing import Optional
 from urllib.parse import urljoin
 
@@ -10,7 +11,7 @@ from django.utils import timezone
 from django.utils.timezone import localtime
 from oauth_client.models import Integration
 
-from bitrixapp.models import IntegrationSubscription
+from bitrixapp.models import IntegrationSubscription, Tariff
 from bitrixapp.bitrix24 import Bitrix24, get_api, get_user_token
 from bitrixapp.utils import report
 
@@ -113,24 +114,56 @@ def kassa_api_request(path, data) -> dict:
         return {}
 
 
+def ensure_basic_tariff() -> Tariff:
+    tariff, _ = Tariff.objects.get_or_create(
+        is_basic=True, defaults={'name': 'Базовый', 'validity': 1200,
+                                 'amount': Decimal(0), 'scopes': {}})
+    return tariff
+
+
+def ensure_subscription(integration: Integration,
+                        tariff: Optional[Tariff] = None
+                        ) -> IntegrationSubscription:
+    if tariff is None:
+        tariff = ensure_basic_tariff()
+
+    now = timezone.now()
+    subscription, _ = IntegrationSubscription.objects.get_or_create(
+        integration=integration, defaults={
+            'tariff': tariff,
+            'auto_renewal': False,
+            'auto_renewal_tariff': tariff,
+            'is_trial': bool(tariff.is_trial),  # в тарифе True и None
+            'subscription_start': now,
+            'subscription_end': now + relativedelta(months=tariff.validity)
+        })
+    return subscription
+
+
 @transaction.atomic
 def apply_tariff(integration, tariff, auto_renewal=False, is_trial=False):
     """
-    auto_renewal должно передаваться только в случае успешного платежа
+    Проверка тарифа делается по дополнительному полю auto_renewal_tariff, т.к.
+    в основном поле tariff может быть не тот тариф, который был куплен, а
+    более старший, поставленный вручную, например, в рекламных целях.
+    auto_renewal должно передаваться только в случае успешного платежа.
     """
     isub = IntegrationSubscription.objects \
         .select_for_update() \
         .get(integration=integration)
 
     now = timezone.now()
-    sub_is_new = not isub.subscription_start and not isub.subscription_end
+    sub_tariff_is_different = isub.auto_renewal_tariff != tariff
     sub_is_expired = localtime(isub.subscription_end).date() < localtime(now).date()
-    sub_tariff_is_different = isub.tariff != tariff
-    if sub_is_new or sub_is_expired or sub_tariff_is_different:
-        isub.subscription_start = now
-        isub.subscription_end = now
 
-    isub.tariff = tariff
+    if sub_tariff_is_different or sub_is_expired:
+        isub.subscription_start = now
+        isub.subscription_end = now  # увеличивается ниже
+
+    if sub_tariff_is_different:
+        isub.tariff = tariff
+        isub.auto_renewal_tariff = tariff
+
     isub.auto_renewal = auto_renewal
     isub.is_trial = is_trial
     isub.subscription_end += relativedelta(months=tariff.validity)

@@ -1,12 +1,10 @@
 from datetime import timedelta
-from decimal import Decimal
 from unittest import mock
 
 from dateutil.relativedelta import relativedelta
 from django.contrib.auth import get_user_model
 from django.core.signing import dumps
 from django.http import HttpResponse
-from django.template.response import TemplateResponse
 from django.test import RequestFactory
 from django.test.testcases import TestCase
 from django.test.utils import override_settings
@@ -17,7 +15,8 @@ from django.views import View
 from oauth_client.models import Integration
 
 from bitrixapp.choices import SubscriptionCheckResult
-from bitrixapp.models import IntegrationSubscription, BitrixUser, Tariff
+from bitrixapp.models import BitrixUser, Tariff
+from bitrixapp.services import ensure_subscription, ensure_basic_tariff
 from bitrixapp.tasks import renew_all_integrations_subscription_task
 from bitrixapp.views.mixins import AuthMixinBase
 from bitrixapp.views.subscription import SubscriptionAddView
@@ -34,12 +33,9 @@ class TestSubscriptionsBitrixapp(TestCase):
         # (необязательно сама касса)
         self.integration = Integration.objects.create(endpoint='test')
         # базовый тариф создаётся автоматически в миграциях и при установке
-        self.basic_tariff, _ = Tariff.objects.get_or_create(
-            is_basic=True, defaults={'name': 'Базовый', 'validity': 1200,
-                                     'amount': Decimal(0), 'scopes': {}})
+        self.basic_tariff = ensure_basic_tariff()
         # пустая подписка создаётся автоматически при установке
-        self.subscription = IntegrationSubscription.objects.create(
-            integration=self.integration, tariff=self.basic_tariff)
+        self.subscription = ensure_subscription(self.integration)
 
         self.bitrix_user = BitrixUser.objects.create(
             integration=self.integration)
@@ -180,17 +176,22 @@ class TestSubscriptionsBitrixapp(TestCase):
             endpoint='integration_renew',
             install_start=now - timedelta(days=1, minutes=1),
             install_finish=now - timedelta(days=1))
-        subscription_renew = IntegrationSubscription.objects.create(
-            integration=integration_renew,
-            tariff=self.tariff1, auto_renewal=True, subscription_end=now)
+
+        subscription_renew = ensure_subscription(
+            integration_renew, self.tariff1)
+        subscription_renew.subscription_end = now
+        subscription_renew.auto_renewal = True
+        subscription_renew.save()
 
         integration_trial = Integration.objects.create(
             endpoint='integration_trial',
             install_start=now - timedelta(days=1, minutes=1),
             install_finish=now - timedelta(days=1))
-        subscription_trial = IntegrationSubscription.objects.create(
-            integration=integration_trial,
-            tariff=self.tariff2, is_trial=True, subscription_end=now)
+        subscription_trial = ensure_subscription(
+            integration_trial, self.tariff2)
+        subscription_trial.subscription_end = now
+        subscription_trial.is_trial = True
+        subscription_trial.save()
 
         renew_all_integrations_subscription_task()
 
@@ -211,14 +212,17 @@ class TestSubscriptionsBitrixapp(TestCase):
             delta=timedelta(seconds=1))
 
     def test_webhook_subscription_success(self):
+        now = timezone.now()
         url = reverse('bitrixapp:webhook-subscription-success')
 
         isub = self.integration.subscription
+        isub.subscription_start = now
+        isub.subscription_end = now
+        isub.save()
+
         isub.refresh_from_db()
         self.assertEqual(isub.tariff, self.basic_tariff)
         self.assertEqual(isub.auto_renewal, False)
-        self.assertEqual(isub.subscription_start, None)
-        self.assertEqual(isub.subscription_end, None)
 
         data = {
             'token': dumps({
@@ -229,7 +233,6 @@ class TestSubscriptionsBitrixapp(TestCase):
         response = self.client.post(url, data=data)
         self.assertEqual(response.status_code, 200)
 
-        now = timezone.now()
         isub.refresh_from_db()
         self.assertEqual(isub.tariff, self.tariff1)
         self.assertEqual(isub.auto_renewal, True)
@@ -255,43 +258,59 @@ class TestSubscriptionsBitrixapp(TestCase):
             def get(self, request, *args, **kwargs):
                 return HttpResponse('ok2')
 
-        factory = RequestFactory()
+        with override_settings(
+                GET_INTEGRATION_FROM_REQUEST='bitrixapp.auth_utils._get_integration_from_settings',
+                GET_BITRIX_USER_FROM_REQUEST='bitrixapp.auth_utils._get_bitrix_user_from_settings',
+                INTEGRATION_ID=self.integration.id,
+                BITRIX_USER_ID=self.bitrix_user.id,
+        ):
+            factory = RequestFactory()
 
-        request = factory.get('/test')
-        request.user = self.admin
+            # открытая вьюха ==================================================
 
-        # открытая вьюха ======================================================
+            request = factory.get('/test')
+            request.user = self.admin
+            response = ExampleView1.as_view()(request)
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.content, b'ok1')
 
-        response = ExampleView1.as_view()(request)
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.content, b'ok1')
+            # закрытая вьюха с истёкшей подпиской =============================
 
-        # закрытая вьюха с истёкшей подпиской =================================
+            self.subscription.subscription_end = timezone.now() - timedelta(days=1)
+            self.subscription.save()
+            self.assertFalse(self.subscription.is_active)
 
-        response = ExampleView2.as_view()(request)
-        self.assertEqual(response.status_code, 302)
-        redirected = self.client.get(response.url)
-        self.assertEqual(redirected.context_data['check_result'],
-                         SubscriptionCheckResult.EXPIRED)
-        self.assertQuerysetEqual(redirected.context_data['object_list'], [])
+            request = factory.get('/test')
+            request.user = self.admin
+            response = ExampleView2.as_view()(request)
+            self.assertEqual(response.status_code, 302)
+            redirected = self.client.get(response.url)
+            self.assertEqual(redirected.context_data['check_result'],
+                             SubscriptionCheckResult.EXPIRED)
+            self.assertQuerysetEqual(redirected.context_data['object_list'], [])
 
-        # закрытая вьюха с активной подпиской и недостаточным тарифом =========
+            # закрытая вьюха с активной подпиской и недостаточным тарифом =====
 
-        self.subscription.subscription_end = timezone.now() + timedelta(days=1)
-        self.subscription.save()
+            self.subscription.subscription_end = timezone.now() + timedelta(days=1)
+            self.subscription.save()
+            self.assertTrue(self.subscription.is_active)
 
-        response = ExampleView2.as_view()(request)
-        self.assertEqual(response.status_code, 302)
-        redirected = self.client.get(response.url)
-        self.assertEqual(redirected.context_data['check_result'],
-                         SubscriptionCheckResult.UNAVAILABLE)
-        self.assertQuerysetEqual(redirected.context_data['object_list'], [])
+            request = factory.get('/test')
+            request.user = self.admin
+            response = ExampleView2.as_view()(request)
+            self.assertEqual(response.status_code, 302)
+            redirected = self.client.get(response.url)
+            self.assertEqual(redirected.context_data['check_result'],
+                             SubscriptionCheckResult.UNAVAILABLE)
+            self.assertQuerysetEqual(redirected.context_data['object_list'], [])
 
-        # закрытая вьюха с активной подпиской и достаточным тарифом =========== 
+            # закрытая вьюха с активной подпиской и достаточным тарифом =======
 
-        self.basic_tariff.scopes['func'] = True
-        self.basic_tariff.save()
+            self.basic_tariff.scopes['func'] = True
+            self.basic_tariff.save()
 
-        response = ExampleView2.as_view()(request)
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.content, b'ok2')
+            request = factory.get('/test')
+            request.user = self.admin
+            response = ExampleView2.as_view()(request)
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.content, b'ok2')

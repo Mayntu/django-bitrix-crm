@@ -38,26 +38,36 @@ class Tariff(models.Model):
         return f'{self.name}'
 
 
-# TODO возможно стоит убрать blank=True, null=True из subscription_start и
-#  subscription_end т.к. тариф теперь обязателен
 class IntegrationSubscription(models.Model):
+    """
+    Тариф автопродления введён для случаев, когда подписка оплачивается по
+    младшему тарифу, а работает по старшему (в рекламных целях например).
+    При получении вебхука об успешном платеже проверка должна делаться именно
+    по нему, если тариф автопродления изменился, то это новая подписка, если
+    нет, то это продление старой.
+    Автопродление подписки включается после каждого успешного платежа.
+    """
     integration = models.OneToOneField(
         'oauth_client.Integration', on_delete=models.CASCADE,
         related_name='subscription', verbose_name='Интеграция')
+
     tariff =  models.ForeignKey(
         'bitrixapp.Tariff', on_delete=models.PROTECT,
         related_name='subscriptions', verbose_name='Тариф')
+
     auto_renewal = models.BooleanField(
-        verbose_name='Автоматическое продление подписки', default=False,
-        help_text='Должно включаться автоматически после успешного платежа')
+        verbose_name='Автопродление подписки', default=False)
+    auto_renewal_tariff = models.ForeignKey(
+        'bitrixapp.Tariff', on_delete=models.PROTECT,
+        related_name='+', verbose_name='Тариф автопродления')
+
     is_trial = models.BooleanField(
         verbose_name='Пробный период', default=False)
+
     subscription_start = models.DateTimeField(
-        verbose_name='Дата начала подписки на тариф',
-        blank=True, null=True)
+        verbose_name='Дата и время начала подписки')
     subscription_end = models.DateTimeField(
-        verbose_name='Дата окончания действия тарифа',
-        blank=True, null=True)
+        verbose_name='Дата и время окончания подписки')
 
     class Meta:
         verbose_name = 'Подписка интеграции'
