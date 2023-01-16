@@ -26,9 +26,11 @@
           и их значений.
         </p>
       {% endblock %}
-      {% for bitrix_type in object_list %}
-        <p><a href="{% url view.field_binding_url_name bitrix_type.pk %}">{{ bitrix_type.title }}</a></p>
-      {% endfor %}
+      {% if view.field_binding_url_name %}
+        {% for bitrix_type in object_list %}
+          <p><a href="{% url view.field_binding_url_name bitrix_type.pk %}">{{ bitrix_type.title }}</a></p>
+        {% endfor %}
+      {% endif %}
     </div>
   </div>
 {% endblock %}

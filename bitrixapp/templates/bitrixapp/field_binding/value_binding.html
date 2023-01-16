@@ -84,7 +84,7 @@
                   {{ form.errors.local_value.as_text }}
                 </td>
                 <td>
-                  {% if form.instance.pk %}
+                  {% if view.value_binding_delete_url_name and form.instance.pk %}
                     <a class="btn p-0" href="{% url view.value_binding_delete_url_name form.instance.pk %}" data-bs-toggle="tooltip" data-bs-placement="top" title="Удалить">
                       <span class="text-500 fas fa-trash-alt"></span>
                     </a>
@@ -99,7 +99,9 @@
         </p>
         <p>
           <button type="submit" class="btn btn-primary">Сохранить</button>
-          <a class="btn btn-secondary" href="{% url view.field_binding_url_name view.field_binding.bitrix_field.bitrix_type.pk %}">Отмена</a>
+          {% if view.field_binding_url_name %}
+            <a class="btn btn-secondary" href="{% url view.field_binding_url_name view.field_binding.bitrix_field.bitrix_type.pk %}">Отмена</a>
+          {% endif %}
         </p>
       </form>
     </div>

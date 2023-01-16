@@ -87,14 +87,16 @@
                 </td>
                 <td>
                   {% if form.instance.pk %}
-                    {% if form.instance.local_field.allow_value_binding %}
+                    {% if view.value_binding_url_name and form.instance.local_field.allow_value_binding %}
                       <a class="btn p-0" href="{% url view.value_binding_url_name form.instance.pk %}" data-bs-toggle="tooltip" data-bs-placement="top" title="Настроить">
                         <span class="text-500 fas fa-wrench"></span>
                       </a>
                     {% endif %}
-                    <a class="btn p-0" href="{% url view.field_binding_delete_url_name form.instance.pk %}" data-bs-toggle="tooltip" data-bs-placement="top" title="Удалить">
-                      <span class="text-500 fas fa-trash-alt"></span>
-                    </a>
+                    {% if view.field_binding_delete_url_name %}
+                      <a class="btn p-0" href="{% url view.field_binding_delete_url_name form.instance.pk %}" data-bs-toggle="tooltip" data-bs-placement="top" title="Удалить">
+                        <span class="text-500 fas fa-trash-alt"></span>
+                      </a>
+                    {% endif %}
                   {% endif %}
                 </td>
               </tr>
@@ -106,7 +108,9 @@
         </p>
         <p>
           <button type="submit" class="btn btn-primary">Сохранить</button>
-          <a class="btn btn-secondary" href="{% url view.type_binding_url_name %}">Отмена</a>
+          {% if view.type_binding_url_name %}
+            <a class="btn btn-secondary" href="{% url view.type_binding_url_name %}">Отмена</a>
+          {% endif %}
         </p>
       </form>
     </div>
