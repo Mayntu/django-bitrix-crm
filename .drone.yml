@@ -1,0 +1,72 @@
+kind: pipeline
+type: docker
+name: default
+
+# Секрет доступа в репу
+image_pull_secrets:
+  - docker_pull
+
+steps:
+
+  # Копируем ключ hovel-build
+  - name: keycopy
+    image: busybox
+    environment:
+      SSH_KEY:
+        from_secret: hovel-build-key
+    commands:
+      - mkdir build && echo "$SSH_KEY" > build/hovel-build && chmod 0600 build/hovel-build
+
+  # Собираем образ (и кладем в регистри)
+  - name: testimage
+    image: plugins/docker
+    settings:
+      mtu: 1200
+      username: rooter
+      password:
+        from_secret: rooter_password
+      repo: gitea.archeon.io/archeon/django-bitrixapp
+      cache_from: "gitea.archeon.io/archeon/django-bitrixapp:base"
+      registry: gitea.archeon.io
+      purge: false
+      tags:
+        - base
+
+  # Статический анализ
+  - name: code-analysis
+    image: aosapps/drone-sonar-plugin
+    settings:
+        sonar_host:
+          from_secret: sonar_host
+        sonar_token:
+          from_secret: sonar_token
+        projectKey: django-bitrixapp
+        projectName: django-bitrixapp
+
+  # Прогоняем тесты
+  - name: test
+    image: "gitea.archeon.io/archeon/django-bitrixapp:base"  # Свежесобранный образ тестовый
+    pull: always
+    commands:
+      - python example_project/manage.py test bitrixapp example_app
+
+# Требующиеся для тестов сервисы
+services:
+
+  - name: db
+    image: postgres:14
+    environment:
+      POSTGRES_PASSWORD: pass
+
+  - name: rabbitmq
+    image: rabbitmq:3.10
+    environment:
+      RABBITMQ_DEFAULT_USER: rabbitmq
+      RABBITMQ_DEFAULT_PASS: pass
+
+  - name: redis
+    image: redis:6
+    command: [ 'redis-server', '--requirepass', 'pass' ]
+
+  - name: s3
+    image: scireum/s3-ninja:7.2
