@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% load crispy_forms_tags %}
+
+{% block content %}
+  {% block content_navigation %}{% endblock %}
+  <div class="card my-3">
+    <div class="card-header d-flex flex-between-center">
+      <h3 class="mb-0">Привязка полей типа "{{ view.bitrix_type.title }}"</h3>
+    </div>
+    <div class="card-body bg-light">
+      {% block content_help %}
+        <p>
+          Выберите, какие поля Битрикс24 должны соответствовать указанным локальным полям.
+        </p>
+        {% if view.value_binding_url_name %}
+          <p>
+            При необходимости можно настроить соответствие значений, для этого сохраните привязку
+            полей и нажмите на иконку гаечного ключа в последней колонке (иконка появится после
+            сохранения привязки полей).
+          </p>
+        {% endif %}
+      {% endblock %}
+      <form method="post" autocomplete="off">
+        {% csrf_token %}
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th>Локальное поле</th>
+              <th>Поле Битрикс24</th>
+              <th>Действия</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for field in form %}
+              <tr>
+                <td>{{ field.label }}</td>
+                <td>{{ field }}</td>
+                <td>
+                  {# field.field - не ошибка, здесь ModelChoiceField находится внутри BoundField #}
+                  {% with field.field.field_binding as field_binding %}
+                    {% if field_binding.pk %}
+                      {% if view.value_binding_url_name and field_binding.local_field.allow_value_binding %}
+                        <a class="btn p-0" href="{% url view.value_binding_url_name field_binding.pk %}" data-bs-toggle="tooltip" data-bs-placement="top" title="Настроить">
+                          <span class="text-500 fas fa-wrench"></span>
+                        </a>
+                      {% endif %}
+                      {% if view.field_binding_delete_url_name %}
+                        <a class="btn p-0" href="{% url view.field_binding_delete_url_name field_binding.pk %}" data-bs-toggle="tooltip" data-bs-placement="top" title="Удалить">
+                          <span class="text-500 fas fa-trash-alt"></span>
+                        </a>
+                      {% endif %}
+                    {% endif %}
+                  {% endwith %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <p>
+          <button type="submit" class="btn btn-primary">Сохранить</button>
+          {% if view.type_binding_url_name %}
+            <a class="btn btn-secondary" href="{% url view.type_binding_url_name %}">Отмена</a>
+          {% endif %}
+        </p>
+      </form>
+    </div>
+  </div>
+{% endblock %}
