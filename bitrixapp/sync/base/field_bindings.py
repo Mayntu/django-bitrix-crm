@@ -1,13 +1,16 @@
+import json
 from typing import Iterable, Type
 
 from django.contrib.contenttypes.models import ContentType
 from django.core import exceptions as django_exceptions
+from django.db import models
 from oauth_client.models import Integration
 from rest_framework import exceptions as drf_exceptions
 from rest_framework import fields as drf_fields
 
 from bitrixapp.models import BaseFieldBinding, BitrixModel
 from bitrixapp.sync import fields as bitrixapp_fields
+from bitrixapp.sync.base.utils import get_or_sync
 
 
 class FieldBindingsMixin:
@@ -55,11 +58,13 @@ class FieldBindingsMixin:
                         continue
             else:
                 try:
-                    # TODO возможно стоит перенести в модель
                     value = self.clean_field_binding_raw_value(fb, raw_value)
                 except (django_exceptions.ValidationError,
                         drf_exceptions.ValidationError) as e:
                     continue
+
+                value = self.populate_field_binding_value(
+                    integration, fb, value)
 
             # если поле принадлежит модели, используемой в синхронизаторе,
             # то добавляем его напрямую, если нет, то используем префикс,
@@ -88,36 +93,60 @@ class FieldBindingsMixin:
             q['bitrix_field__bitrix_type__entity_type_id'] = kwargs['entity_type_id']
         field_bindings = integration.field_bindings \
             .filter(**q) \
-            .prefetch_related('bitrix_field', 'local_field', 'value_bindings')
+            .prefetch_related('bitrix_field', 'local_field__content_type',
+                              'value_bindings')
         return field_bindings
 
     def clean_field_binding_raw_value(self, field_binding, raw_value):
-        # TODO для полей типа crm надо сохранять настройки, вынимать оттуда
-        #  тип связанной сущности и get_or_sync-ать её
-        field_type = field_binding.bitrix_field.type
-        if field_type == 'integer':
+        """
+        Прогоняет сырые значения через run_validation соответствующих полей
+        DRF, превращая их в питоновские примитивы
+        """
+        bitrix_type = field_binding.bitrix_field.type
+        if bitrix_type == 'integer':
             f = drf_fields.IntegerField()
             value = f.run_validation(raw_value)
-        elif field_type == 'crm':
+        elif bitrix_type == 'crm':
             # может приходить 10, а может D_10
             f = drf_fields.IntegerField()
             value = f.run_validation(str(raw_value).split('_')[-1])
-        elif field_type == 'double':
+        elif bitrix_type == 'double':
             f = drf_fields.DecimalField(max_digits=32, decimal_places=2)
             value = f.run_validation(raw_value)
-        elif field_type == 'boolean':
+        elif bitrix_type == 'boolean':
             f = bitrixapp_fields.BooleanField()
             value = f.run_validation(raw_value)
-        elif field_type == 'datetime':
+        elif bitrix_type == 'datetime':
             f = bitrixapp_fields.DateTimeField()
             value = f.run_validation(raw_value)
-        elif field_type == 'money':
+        elif bitrix_type == 'money':
             f = bitrixapp_fields.MoneyField(max_digits=32, decimal_places=2)
             value = f.run_validation(raw_value)
-        elif field_type == 'file':
+        elif bitrix_type == 'file':
             f = drf_fields.JSONField()
+            value = f.run_validation(raw_value)
+        elif bitrix_type == 'user':
+            f = drf_fields.IntegerField()
             value = f.run_validation(raw_value)
         else:
             f = bitrixapp_fields.CharField()
             value = f.run_validation(raw_value)
+        return value
+
+    def populate_field_binding_value(self, integration, field_binding, value):
+        """
+        Превращает примитивное значение в объект (если применимо)
+        """
+        # TODO обработка полей типа crm
+        bitrix_type = field_binding.bitrix_field.type
+        if bitrix_type == 'user':
+            return get_or_sync('user', integration, value)[0]
+
+        if isinstance(value, str):
+            if isinstance(field_binding.local_field.instance, models.JSONField):
+                try:
+                    return json.loads(value)
+                except json.JSONDecodeError:
+                    pass
+
         return value
