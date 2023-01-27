@@ -8,7 +8,7 @@ from .api_mixins import CrmApiMixin
 from .base import BaseSync, BitrixModel
 from .fields import BooleanField, CharField, DateTimeField
 from ..bitrix24 import get_api
-from ..choices import OwnerType
+from ..choices import EntityType
 from ..models import Deal, DealContact, DealProductRows, BaseCrmCategory, \
     BaseDealCategory
 from ..utils import report, non_blocking_update_or_create
@@ -133,7 +133,7 @@ class SyncDeal(CrmApiMixin, BaseSync):
             return self.attach_related(
                 integration=integration, instance=deal, field_name=field_name,
                 entity='crm_category', external_id=category_external_id,
-                save=save, entity_type_id=OwnerType.DEAL)
+                save=save, entity_type_id=EntityType.DEAL)
         elif issubclass(related_model, BaseDealCategory):
             return self.attach_related(
                 integration=integration, instance=deal, field_name=field_name,

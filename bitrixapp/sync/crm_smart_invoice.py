@@ -3,7 +3,7 @@ from typing import Tuple, List
 from oauth_client.models import Integration
 from rest_framework import serializers
 
-from bitrixapp.choices import OwnerType
+from bitrixapp.choices import EntityType
 from . import sync_from_integration
 from .api_mixins import CrmItemApiMixin
 from .base import BaseSync, BitrixModel
@@ -62,7 +62,7 @@ class SyncCrmSmartInvoice(CrmItemApiMixin, BaseSync):
 
     def from_integration(self, integration: Integration,
                          **kwargs) -> List[int]:
-        entity_type_id = OwnerType.SMART_INVOICE
+        entity_type_id = EntityType.SMART_INVOICE
         return super().from_integration(
             integration, entity_type_id=entity_type_id, **kwargs)
 

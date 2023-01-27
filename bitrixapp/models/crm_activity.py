@@ -1,7 +1,7 @@
 from django.db import models
 
 from bitrixapp.choices import CrmContentType, ActivityDirection, \
-    ActivityNotifyType, OwnerType, ActivityPriority, ActivityStatus, \
+    ActivityNotifyType, EntityType, ActivityPriority, ActivityStatus, \
     ActivityType
 from bitrixapp.models.base import BaseBitrixModel
 
@@ -31,7 +31,7 @@ class BaseCrmActivity(BaseBitrixModel):
     # origin_version =
     owner_id = models.IntegerField(blank=True, null=True)
     owner_type_id = models.IntegerField(
-        choices=OwnerType.choices, blank=True, null=True)
+        choices=EntityType.choices, blank=True, null=True)
     priority = models.PositiveSmallIntegerField(
         choices=ActivityPriority.choices, default=ActivityPriority.LOW)
     # provider_data =

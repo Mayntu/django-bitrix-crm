@@ -5,7 +5,7 @@ from django.core.serializers.json import DjangoJSONEncoder
 from django.db import models
 from django.utils import timezone
 
-from bitrixapp.choices import OwnerType, EntityType
+from bitrixapp.choices import EntityType
 
 
 class WebhookLock(models.Model):
@@ -123,6 +123,6 @@ class DeletionLog(models.Model):
         разные, захардкодить всё не получится
         """
         try:
-            return OwnerType(self.entityTypeId).label
+            return EntityType(self.entityTypeId).label
         except ValueError:
             return str(self.entityTypeId)

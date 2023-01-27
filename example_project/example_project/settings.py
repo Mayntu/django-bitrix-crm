@@ -14,7 +14,7 @@ from pathlib import Path
 
 from django.utils.log import DEFAULT_LOGGING
 from django.utils.translation import gettext_lazy as _
-from bitrixapp.choices import OwnerType
+from bitrixapp.choices import EntityType
 from bitrixapp.config import BitrixappConfig, SyncConfig, PlacementConfig, \
     SignalConfig, WebhookConfig, SyncMapping
 from bitrixapp.logging import setup_bitrixapp_logging
@@ -419,15 +419,15 @@ BITRIXAPP_CONFIG = BitrixappConfig(
         WebhookConfig(
             event='onCrmDynamicItemAdd',
             sync_entity='crm_smart_invoice',
-            entity_type_id=OwnerType.SMART_INVOICE),
+            entity_type_id=EntityType.SMART_INVOICE),
         WebhookConfig(
             event='onCrmDynamicItemUpdate',
             sync_entity='crm_smart_invoice',
-            entity_type_id=OwnerType.SMART_INVOICE),
+            entity_type_id=EntityType.SMART_INVOICE),
         WebhookConfig(
             event='onCrmDynamicItemDelete',
             sync_entity='crm_smart_invoice',
-            entity_type_id=OwnerType.SMART_INVOICE),
+            entity_type_id=EntityType.SMART_INVOICE),
 
         WebhookConfig(
             event='onCrmTypeAdd',

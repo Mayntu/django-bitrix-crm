@@ -1,11 +1,11 @@
 from django.db import models
 
-from bitrixapp.choices import OwnerType
+from bitrixapp.choices import EntityType
 from bitrixapp.models.base import BaseBitrixModel
 
 
 class BaseRequisite(BaseBitrixModel):
-    EntityType = OwnerType
+    EntityType = EntityType
 
     name = models.CharField(max_length=1000, blank=True)
     entity_type = models.IntegerField(

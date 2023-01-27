@@ -7,7 +7,7 @@ from .api_mixins import CrmApiMixin
 from .base import BaseSync, BitrixModel
 from .fields import BooleanField, CharField, DateTimeField
 from ..bitrix24 import get_api
-from ..choices import OwnerType
+from ..choices import EntityType
 from ..models import CrmActivity
 
 
@@ -142,16 +142,16 @@ class SyncCrmActivity(CrmApiMixin, BaseSync):
         update_fields = []
 
         # Надо добавить другие возможные варианты овнера, например, crm_smart_invoice
-        if activity.owner_type_id == OwnerType.LEAD:
+        if activity.owner_type_id == EntityType.LEAD:
             field_name = owner_field_names[0]
             entity = 'crm.lead'
-        elif activity.owner_type_id == OwnerType.DEAL:
+        elif activity.owner_type_id == EntityType.DEAL:
             field_name = owner_field_names[1]
             entity = 'crm.deal'
-        elif activity.owner_type_id == OwnerType.CONTACT:
+        elif activity.owner_type_id == EntityType.CONTACT:
             field_name = owner_field_names[2]
             entity = 'crm.contact'
-        elif activity.owner_type_id == OwnerType.COMPANY:
+        elif activity.owner_type_id == EntityType.COMPANY:
             field_name = owner_field_names[3]
             entity = 'crm.company'
 
@@ -193,11 +193,11 @@ class SyncCrmActivity(CrmApiMixin, BaseSync):
         for communication in communications:
             entity_type_id = communication['entity_type_id']
             entity_id = communication['entity_id']
-            if entity_type_id == OwnerType.LEAD:
+            if entity_type_id == EntityType.LEAD:
                 external_lead_ids.append(entity_id)
-            elif entity_type_id == OwnerType.CONTACT:
+            elif entity_type_id == EntityType.CONTACT:
                 external_contact_ids.append(entity_id)
-            elif entity_type_id == OwnerType.COMPANY:
+            elif entity_type_id == EntityType.COMPANY:
                 external_company_ids.append(entity_id)
 
         self.attach_related_many(

@@ -8,7 +8,7 @@ from . import get_synchronizer
 from .api_mixins import CrmItemApiMixin
 from .base import BaseSync
 from ..bitrix24 import get_api
-from ..choices import OwnerType
+from ..choices import EntityType
 from ..models import CrmCategory
 
 
@@ -37,7 +37,8 @@ class SyncCrmCategory(CrmItemApiMixin, BaseSync):
             entity_type_id_qs = crm_type_model.objects \
                 .filter(integration=integration) \
                 .values_list('entityTypeId', flat=True)
-            entity_types = set(entity_type_id_qs) | set(OwnerType.values)
+            entity_types = set(entity_type_id_qs) | \
+                           set(v for v in EntityType.values if v > 0)
             for entity_type_id in entity_types:
                 self.from_integration(
                     integration, entity_type_id=entity_type_id, **kwargs)
