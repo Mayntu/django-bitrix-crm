@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 {% load static cookieless_tags %}
-<html lang="{{ LANGUAGE_CODE }}">
+<html lang="{{ LANGUAGE_CODE }}" dir="ltr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
@@ -17,9 +17,59 @@
   {% endblock %}
 
   {% block inline_css %}
+    <style>
+      .content {
+        min-height: auto;
+      }
+
+      .select2 .form-select {
+        padding: 0;
+        background-image: none;
+      }
+    </style>
   {% endblock %}
 
+  <script src="https://api.bitrix24.com/api/v1/"></script>
   {% block bx24_js %}
+    {% comment %}
+      При возникновении проблем с бесконечно увеличивающейся страницей
+      проверьте выпадающие из основных блоков margin-ы, а также убедитесь, что
+      блок с классом content один на странице и обрамляет всё её содержимое,
+      имеющее собственную высоту и отступы, либо уберите у него min-height: 100vh
+    {% endcomment %}
+    <script>
+      if (window.BX24) {
+        window.BX24.init(() => {
+          window.BX24.fitWindow();
+        })
+      }
+
+      window.addEventListener('load', function (evt) {
+        window.scrollTo(0, 0);
+        if (window.BX24) {
+          window.BX24.scrollParentWindow(0);
+          window.BX24.fitWindow();
+        }
+      })
+
+      window.addEventListener('resize', function (evt) {
+        if (window.BX24) {
+          window.BX24.fitWindow();
+        }
+      })
+
+      document.addEventListener('DOMContentLoaded', function (evt) {
+        document.querySelectorAll('.bitrix-link').forEach(function (elem) {
+          elem.addEventListener('click', function (evt) {
+            if (window.BX24) {
+              evt.preventDefault();
+              let url = new URL(this.href);
+              window.BX24.openPath(url.pathname);
+            }
+          })
+        })
+      })
+    </script>
   {% endblock %}
 </head>
 <body>

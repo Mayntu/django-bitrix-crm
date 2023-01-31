@@ -1,0 +1,26 @@
+{# для работы необходимо наличие джанговских настроек в контексте, см. bitrixapp/context_processors #}
+{# пример кнопки: <button type="button" class="support-chat-button">Чат поддержки</button> #}
+{% if settings.SUPPORT_CHAT_CODE %}
+  <script>
+    document.querySelector('.support-chat-button').addEventListener('click', function (evt) {
+      evt.preventDefault();
+      if (typeof BX24 !== 'undefined') {
+        BX24.callMethod('imopenlines.network.join', {'CODE': "{{ settings.SUPPORT_CHAT_CODE }}"}, function (result) {
+          if (result.error()) {
+            if (typeof SwalAlert !== 'undefined') {
+              SwalAlert.fire({
+                icon: 'error',
+                title: 'Чат недоступен',
+                text: 'Пожалуйста, убедитесь, что установлена последняя версия приложения'
+              });
+            } else {
+              alert('Чат недоступен. Пожалуйста, убедитесь, что установлена последняя версия приложения')
+            }
+          } else {
+            BX24.im.openMessenger(result.data());
+          }
+        });
+      }
+    })
+  </script>
+{% endif %}

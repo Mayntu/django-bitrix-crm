@@ -15,7 +15,11 @@ class Installer:
     Порядок установки:
 
     - блокировка интеграции
-    - установка или обновление полей, встроек и вебхуков
+    - конфигурация битрикс:
+        - регистрация чата поддержки
+        - добавление или обновление полей
+        - добавление или обновление встроек
+        - добавление или обновление вебхуков
     - разблокировка интеграции
     - синхронизация всех сущностей, прописанных в ``BITRIXAPP_CONFIG.sync`` и
       параметре ``sync_on_install``. Не рекомендуется добавлять сущности,
@@ -58,6 +62,12 @@ class Installer:
     def configure_bitrix(self, integration: Integration, api: Bitrix24
                          ) -> None:
         try:
+            self.register_support_chat(integration)
+        except Exception as e:
+            report(f'Не удалось подключить чат поддержки для {integration}',
+                   level='error', extra={'e': e})
+
+        try:
             api.ensure_field_set()
         except Exception as e:
             report(f'Не удалось настроить поля для {integration}',
@@ -72,6 +82,36 @@ class Installer:
         except Exception as e:
             report(f'Не удалось настроить вебхуки для {integration}',
                    level='error', extra={'e': e})
+
+    def register_support_chat(self, integration: Integration) -> None:
+        api = get_api(integration)
+
+        # регистрируемся ======================================================
+
+        code = getattr(settings, 'SUPPORT_CHAT_CODE', '')
+        if not code:
+            return
+
+        params = {'CODE': code}
+        response = api.call('imopenlines.network.join', params)
+        if 'error' in response:
+            return
+
+        # получаем id юзера и отправляем сообщение ============================
+
+        message = getattr(settings, 'SUPPORT_CHAT_MESSAGE', '')
+        if not message:
+            return
+
+        response = api.call('user.current')
+        if 'error' in response:
+            return
+
+        user_id = response['result']['ID']
+        params = {'CODE': code, 'USER_ID': user_id, 'MESSAGE': message}
+        response = api.call('imopenlines.network.message.add', params)
+        if 'error' in response:
+            return
 
     def sync_entities(self, integration: Integration) -> None:
         # sync - это SyncMapping, словарь вида {'entity': SyncConfig(order=0)}

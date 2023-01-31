@@ -91,6 +91,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'bitrixapp.context_processors.settings'
             ],
         },
     },
@@ -494,6 +495,11 @@ CELERY_TASK_ALWAYS_EAGER = True
 CELERY_TASK_EAGER_PROPAGATES = True
 
 LOGGING = setup_bitrixapp_logging(DEFAULT_LOGGING)
+
+SUPPORT_CHAT_CODE = os.environ.get('SUPPORT_CHAT_CODE', '')
+SUPPORT_CHAT_MESSAGE = \
+    f'Благодарим вас за установку приложения {APPLICATION_NAME}. ' \
+    f'Если вам понадобится консультация - пожалуйста, задайте вопрос в этом чате.'
 
 try:
     from .settings_local import *
