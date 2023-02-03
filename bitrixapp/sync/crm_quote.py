@@ -207,5 +207,6 @@ class SyncCrmQuote(CrmApiMixin, BaseSync):
 
     def attach_status(self, integration, quote, status_bx_id, save):
         return self.attach_related_status(
-            integration, quote, 'status', 'crm.status', 'QUOTE_STATUS',
-            status_bx_id, save)
+            integration=integration, instance=quote, field_name='status',
+            entity='crm.status', entity_id='QUOTE_STATUS',
+            status_id=status_bx_id, save=save)

@@ -8,9 +8,12 @@ from oauth_client.models import Integration
 from rest_framework import exceptions as drf_exceptions
 from rest_framework import fields as drf_fields
 
-from bitrixapp.models import BaseFieldBinding, BitrixModel
+from bitrixapp.choices import BitrixFieldType
+from bitrixapp.models import BaseFieldBinding, BitrixModel, BaseDeal, BaseLead, \
+    BaseContact, BaseCompany
 from bitrixapp.sync import fields as bitrixapp_fields
-from bitrixapp.sync.base.utils import get_or_sync
+from bitrixapp.exceptions import SynchronizerNotConfigured
+from bitrixapp.sync.base.utils import get_synchronizer, get_or_sync
 
 
 class FieldBindingsMixin:
@@ -58,13 +61,15 @@ class FieldBindingsMixin:
                         continue
             else:
                 try:
-                    value = self.clean_field_binding_raw_value(fb, raw_value)
-                except (django_exceptions.ValidationError,
-                        drf_exceptions.ValidationError) as e:
+                    value = self.clean_field_binding_raw_value(
+                        integration, fb, raw_value)
+                    value = self.populate_field_binding_value(
+                        integration, fb, value, raw_value)
+                except (NotImplementedError,
+                        django_exceptions.ValidationError,
+                        drf_exceptions.ValidationError,
+                        SynchronizerNotConfigured) as e:
                     continue
-
-                value = self.populate_field_binding_value(
-                    integration, fb, value)
 
             # если поле принадлежит модели, используемой в синхронизаторе,
             # то добавляем его напрямую, если нет, то используем префикс,
@@ -97,35 +102,37 @@ class FieldBindingsMixin:
                               'value_bindings')
         return field_bindings
 
-    def clean_field_binding_raw_value(self, field_binding, raw_value):
+    def clean_field_binding_raw_value(self, integration, field_binding,
+                                      raw_value, **kwargs):
         """
         Прогоняет сырые значения через run_validation соответствующих полей
         DRF, превращая их в питоновские примитивы
         """
+        T = BitrixFieldType
         bitrix_type = field_binding.bitrix_field.type
-        if bitrix_type == 'integer':
+        if bitrix_type == T.INTEGER:
             f = drf_fields.IntegerField()
             value = f.run_validation(raw_value)
-        elif bitrix_type == 'crm':
+        elif bitrix_type == T.CRM:
             # может приходить 10, а может D_10
             f = drf_fields.IntegerField()
             value = f.run_validation(str(raw_value).split('_')[-1])
-        elif bitrix_type == 'double':
+        elif bitrix_type == T.DOUBLE:
             f = drf_fields.DecimalField(max_digits=32, decimal_places=2)
             value = f.run_validation(raw_value)
-        elif bitrix_type == 'boolean':
+        elif bitrix_type in [T.CHAR, T.BOOLEAN]:
             f = bitrixapp_fields.BooleanField()
             value = f.run_validation(raw_value)
-        elif bitrix_type == 'datetime':
+        elif bitrix_type == T.DATETIME:
             f = bitrixapp_fields.DateTimeField()
             value = f.run_validation(raw_value)
-        elif bitrix_type == 'money':
+        elif bitrix_type == T.MONEY:
             f = bitrixapp_fields.MoneyField(max_digits=32, decimal_places=2)
             value = f.run_validation(raw_value)
-        elif bitrix_type == 'file':
+        elif bitrix_type == T.FILE:
             f = drf_fields.JSONField()
             value = f.run_validation(raw_value)
-        elif bitrix_type == 'user':
+        elif bitrix_type in [T.EMPLOYEE, T.USER]:
             f = drf_fields.IntegerField()
             value = f.run_validation(raw_value)
         else:
@@ -133,21 +140,79 @@ class FieldBindingsMixin:
             value = f.run_validation(raw_value)
         return value
 
-    def populate_field_binding_value(self, integration, field_binding, value):
+    def populate_field_binding_value(self, integration, field_binding,
+                                     value, raw_value, **kwargs):
         """
         Превращает примитивное значение в объект (если применимо)
         """
-        # TODO обработка полей типа crm
-        bitrix_type = field_binding.bitrix_field.type
-        if bitrix_type == 'user':
-            return get_or_sync('user', integration, value)[0]
+        T = BitrixFieldType
+        bitrix_field = field_binding.bitrix_field
+        local_field = field_binding.local_field
 
-        if isinstance(value, str):
-            if isinstance(field_binding.local_field.instance, models.JSONField):
+        if isinstance(local_field.instance, models.ForeignKey):
+            related_model = local_field.instance.related_model
+            sync_kwargs = {'integration': integration, 'bx_id': value}
+
+            if bitrix_field.type == T.CRM:
+
+                if isinstance(raw_value, str) and '_' in raw_value:
+                    if raw_value.startswith('CO_'):
+                        sync_kwargs['entity'] = 'crm_company'
+                    elif raw_value.startswith('C_'):
+                        sync_kwargs['entity'] = 'crm_contact'
+                    elif raw_value.startswith('D_'):
+                        sync_kwargs['entity'] = 'crm_deal'
+                    elif raw_value.startswith('L_'):
+                        sync_kwargs['entity'] = 'crm_lead'
+                    else:
+                        raise NotImplementedError()
+
+                # TODO вообще это подгонка решения под ответ, надо сохранять
+                #  настройки поля и из них вынимать тип сущности, пользуясь
+                #  префиксами, если их несколько
+                elif issubclass(related_model, BaseCompany):
+                    sync_kwargs['entity'] = 'crm_company'
+                elif issubclass(related_model, BaseContact):
+                    sync_kwargs['entity'] = 'crm_contact'
+                elif issubclass(related_model, BaseDeal):
+                    sync_kwargs['entity'] = 'crm_deal'
+                elif issubclass(related_model, BaseLead):
+                    sync_kwargs['entity'] = 'crm_lead'
+                else:
+                    raise NotImplementedError()
+
+            elif bitrix_field.type == T.CRM_COMPANY:
+                sync_kwargs['entity'] = 'crm_company'
+
+            elif bitrix_field.type == T.CRM_CONTACT:
+                sync_kwargs['entity'] = 'crm_contact'
+
+            elif bitrix_field.type == T.CRM_LEAD:
+                sync_kwargs['entity'] = 'crm_lead'
+
+            elif bitrix_field.type in [T.EMPLOYEE, T.USER]:
+                sync_kwargs['entity'] = 'user'
+
+            elif bitrix_field.type == T.CRM_STATUS:
+                sync_kwargs['entity'] = 'crm_status'
+                sync_kwargs['entity_id'] = bitrix_field.status_entity_id
+                sync_kwargs['status_id'] = value
+                del sync_kwargs['bx_id']
+
+            else:
+                raise NotImplementedError()
+
+            if get_synchronizer(sync_kwargs['entity']).model == related_model:
+                return get_or_sync(**sync_kwargs)[0]
+            else:
+                raise django_exceptions.ValidationError('Wrong field type')
+
+        if isinstance(local_field.instance, models.JSONField):
+            if isinstance(value, str):
                 try:
                     return json.loads(value)
                 except json.JSONDecodeError:
-                    pass
+                    raise django_exceptions.ValidationError('Cannot load JSON')
 
         return value
 

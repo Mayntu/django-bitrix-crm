@@ -69,6 +69,7 @@ class FieldQuerysetsMixin:
                 name=k,
                 type=v['type'],
                 label=v.get('formLabel', v['title']),
+                status_entity_id=v.get('statusType', ''),
                 items=v.get('items', [])
             ) for k, v in result.items()
         ], ignore_conflicts=True)

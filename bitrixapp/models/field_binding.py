@@ -29,6 +29,8 @@ class BaseBitrixField(models.Model):
     name = models.CharField(max_length=255, help_text='UF_CRM_...')
     type = models.CharField(max_length=255, help_text='string')
     label = models.CharField(max_length=255, help_text='Моё поле')
+    status_entity_id = models.CharField(
+        max_length=255, blank=True, help_text='DEAL_STAGE')
     items = models.JSONField(blank=True, default=list)
 
     class Meta:

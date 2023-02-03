@@ -2,7 +2,7 @@ from django.contrib.contenttypes.models import ContentType
 from django.test import TestCase
 from oauth_client.models import Integration
 
-from bitrixapp.models import Deal, BitrixUser, DealCategory
+from bitrixapp.models import Deal, BitrixUser, DealCategory, Status, Company
 from bitrixapp.sync import get_synchronizer
 from example_app.models import BitrixType, BitrixField, LocalField, \
     FieldBinding, ValueBinding
@@ -117,6 +117,64 @@ class TestFieldBindings(TestCase):
         expected = {
             local_field_integer.name: bitrix_user_integer,
             local_field_enumeration.name: deal_category_enumeration,
+        }
+        result = sync_deal.handle_field_bindings(self.integration, given)
+        self.assertDictEqual(expected, result)
+
+    def test_populate_field_binding_value(self):
+        bitrix_type = BitrixType.objects.create(
+            integration=self.integration, entity='crm_deal')
+        bf_stage_id = BitrixField.objects.create(
+            integration=self.integration, bitrix_type=bitrix_type,
+            name='STAGE_ID', type='crm_status', label='STAGE_ID',
+            status_entity_id='DEAL_STAGE')
+        bf_company_id = BitrixField.objects.create(
+            integration=self.integration, bitrix_type=bitrix_type,
+            name='COMPANY_ID', type='crm_company', label='COMPANY_ID')
+        bf_assigned_by_id = BitrixField.objects.create(
+            integration=self.integration, bitrix_type=bitrix_type,
+            name='ASSIGNED_BY_ID', type='user', label='ASSIGNED_BY_ID')
+
+        content_type = ContentType.objects.get_for_model(Deal)
+        lf_stage = LocalField.objects.create(
+            content_type=content_type, name='status',  # в модели ошибка
+            label='stage')
+        lf_company = LocalField.objects.create(
+            content_type=content_type, name='company',
+            label='company')
+        lf_assigned_by = LocalField.objects.create(
+            content_type=content_type, name='assigned_by',
+            label='assigned_by')
+
+        fb_stage = FieldBinding.objects.create(
+            integration=self.integration,
+            bitrix_field=bf_stage_id, local_field=lf_stage)
+        fb_company = FieldBinding.objects.create(
+            integration=self.integration,
+            bitrix_field=bf_company_id, local_field=lf_company)
+        fb_assigned_by = FieldBinding.objects.create(
+            integration=self.integration,
+            bitrix_field=bf_assigned_by_id, local_field=lf_assigned_by)
+
+        sync_deal = get_synchronizer('crm_deal')
+
+        stage = Status.objects.create(
+            integration=self.integration, entity_id='DEAL_STAGE',
+            status_id='NEW')
+        company = Company.objects.create(
+            integration=self.integration, bx_id=1)
+        assigned_by = BitrixUser.objects.create(
+            integration=self.integration, bx_id=1)
+
+        given = {
+            bf_stage_id.name: 'NEW',  # stage.status_id
+            bf_company_id.name: '1',  # company.bx_id
+            bf_assigned_by_id.name: '1',  # assigned_by.bx_id
+        }
+        expected = {
+            lf_stage.name: stage,
+            lf_company.name: company,
+            lf_assigned_by.name: assigned_by,
         }
         result = sync_deal.handle_field_bindings(self.integration, given)
         self.assertDictEqual(expected, result)

@@ -171,7 +171,7 @@ class SyncDeal(CrmApiMixin, BaseSync):
 
         return self.attach_related_status(
             integration=integration, instance=deal, field_name='status',
-            entity='crm.status', entity_id=entity_id, status_id=status_id,
+            entity='crm_status', entity_id=entity_id, status_id=status_id,
             save=save)
 
     def attach_stage(self, integration: Integration, deal: Deal,
@@ -192,7 +192,7 @@ class SyncDeal(CrmApiMixin, BaseSync):
 
         return self.attach_related_status(
             integration=integration, instance=deal, field_name='stage',
-            entity='crm.status', entity_id=entity_id, status_id=stage_id,
+            entity='crm_status', entity_id=entity_id, status_id=stage_id,
             save=save)
 
     def attach_contacts(self, integration: Integration, deal: Deal) -> None:

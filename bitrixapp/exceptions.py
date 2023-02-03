@@ -1,0 +1,2 @@
+class SynchronizerNotConfigured(KeyError):
+    pass

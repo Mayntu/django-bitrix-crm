@@ -4,6 +4,7 @@ from django.conf import settings
 from django.utils.module_loading import import_string
 
 from bitrixapp.services import get_entity_id_from_webhook
+from bitrixapp.exceptions import SynchronizerNotConfigured
 from bitrixapp.utils import report
 
 if TYPE_CHECKING:
@@ -22,7 +23,10 @@ __all__ = [
 
 def get_synchronizer_config(entity: str) -> 'SyncConfig':
     entity = entity.replace('.', '_').lower()
-    syncronizer_config = settings.BITRIXAPP_CONFIG.sync[entity]
+    try:
+        syncronizer_config = settings.BITRIXAPP_CONFIG.sync[entity]
+    except KeyError as e:
+        raise SynchronizerNotConfigured from e
     return syncronizer_config
 
 
@@ -137,6 +141,15 @@ def get_or_sync_measure(entity: str, integration: 'Integration', code: int,
 def get_or_sync_status(entity: str, integration: 'Integration',
                        entity_id: str, status_id: str,
                        **kwargs) -> Tuple[Optional['BitrixModel'], Optional[bool]]:
+    """
+    :param entity: синхронизируемая сущность, всегда "crm_status"
+                   (оставлено для совместимости)
+    :param integration: интеграция
+    :param entity_id: "DEAL_STAGE", "DEAL_STAGE_5", "COMPANY_TYPE" и т.п.
+    :param status_id: "APOLOGY", "C5:APOLOGY" и т.п., это значение приходит в
+                      полях типа CRM_STATUS, например для этапа сделки это
+                      будет {'STAGE_ID': 'NEW'}
+    """
     if (entity_id == '') or (status_id == ''):
         return None, None
 

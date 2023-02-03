@@ -73,5 +73,5 @@ class SyncLead(CrmApiMixin, BaseSync):
                       status_id: str, save: bool = True) -> List[str]:
         return self.attach_related_status(
             integration=integration, instance=lead, field_name='status',
-            entity='crm.status', entity_id='STATUS', status_id=status_id,
+            entity='crm_status', entity_id='STATUS', status_id=status_id,
             save=save)
