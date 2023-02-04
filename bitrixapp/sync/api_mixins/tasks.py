@@ -21,7 +21,7 @@ class TasksApiMixin:
         params = {
             'order': {'ID': 'ASC'},
             'filter': filter_,
-            'select': self.get_fields_to_select(),
+            'select': self.get_fields_to_select(integration),
             'start': -1,
         }
         while True:
@@ -54,7 +54,7 @@ class TasksApiMixin:
         api = get_api(integration=integration)
         params = {
             'taskId': external_id,
-            'select': self.get_fields_to_select(),
+            'select': self.get_fields_to_select(integration),
         }
         response = api.call(self.api_method_get, params=params)
         raw_data = (response.get('result', {}) or {}).get('task')

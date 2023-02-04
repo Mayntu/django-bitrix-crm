@@ -41,7 +41,7 @@ class CrmItemProductRowApiMixin:
         }
         filter_.update(kwargs.pop('extra_filter', {}))
         params = {
-            'select': self.get_fields_to_select(),
+            'select': self.get_fields_to_select(integration),
             'order': {'id': 'ASC'},
             'filter': filter_,
             'start': -1,

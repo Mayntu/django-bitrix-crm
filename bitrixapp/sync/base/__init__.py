@@ -175,12 +175,13 @@ class BaseSync(DiffMixin, FieldBindingsMixin, RelationsMixin):
 
         return serializer.validated_data.copy()
 
-    def get_fields_to_select(self) -> List[str]:
+    def get_fields_to_select(self, integration: Integration) -> List[str]:
         if self.config.save_raw:
             fields_to_select = ['*', 'UF_*'] + self.multifields
         else:
-            fields_to_select = self.serializer.Meta.fields
-        return fields_to_select
+            fields_to_select = self.serializer.Meta.fields.copy()
+        return list(set(fields_to_select) |
+                    set(self.get_binded_fields_to_select(integration)))
 
     def get_unique_data(self, valid_data, pop=True):
         # у unique_together два синтаксиса: [['f1', 'f2']] и ['f1', 'f2']

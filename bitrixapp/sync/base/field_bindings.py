@@ -1,5 +1,5 @@
 import json
-from typing import Iterable, Type
+from typing import Iterable, Type, List
 
 from django.contrib.contenttypes.models import ContentType
 from django.core import exceptions as django_exceptions
@@ -150,3 +150,8 @@ class FieldBindingsMixin:
                     pass
 
         return value
+
+    def get_binded_fields_to_select(self, integration: Integration
+                                    ) -> List[str]:
+        return [fb.bitrix_field.name
+                for fb in self.get_field_bindings(integration)]

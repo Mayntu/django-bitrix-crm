@@ -37,7 +37,7 @@ class CrmItemApiMixin:
         filter_.update(kwargs.pop('extra_filter', {}))
         params = {
             'entityTypeId': kwargs['entity_type_id'],
-            'select': self.get_fields_to_select(),
+            'select': self.get_fields_to_select(integration),
             'order': {'id': 'ASC'},
             'filter': filter_,
             'start': -1,

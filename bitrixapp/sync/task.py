@@ -39,7 +39,7 @@ class SyncTask(TasksApiMixin, BaseSync):
     api_method_list = 'tasks.task.list'
     api_method_get = 'tasks.task.get'
 
-    def get_fields_to_select(self) -> List[str]:
+    def get_fields_to_select(self, integration) -> List[str]:
         # эти добрые люди поля для выбора пишут в SCREAMING_SNAKE_CASE а
         # возвращают в camelCase
         return ['*', 'UF_*'] + self.multifields

@@ -21,7 +21,7 @@ class CrmApiMixin:
         params = {
             'order': {'ID': 'ASC'},
             'filter': filter_,
-            'select': self.get_fields_to_select(),
+            'select': self.get_fields_to_select(integration),
             'start': -1,
         }
         while True:
