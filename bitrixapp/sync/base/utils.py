@@ -63,8 +63,46 @@ def sync_from_local(entity: str, integration: 'Integration', external_id: int
     return instance
 
 
-def get_or_sync(entity: str, integration: 'Integration', external_id: int,
-                **kwargs) -> Tuple[Optional['BitrixModel'], Optional[bool]]:
+def get_or_sync(entity: str, integration: 'Integration', *args, **kwargs
+                ) -> Tuple[Optional['BitrixModel'], Optional[bool]]:
+    """
+    :param entity: тип сущности (ключ SyncMapping из BitrixappConfig)
+    :param integration: интеграция
+
+    args принимаются для совместимости, лучше явно указывать имя параметра.
+
+    В kwargs должны содержаться параметры, позволяющие отфильтровать нужный
+    объект.
+
+    Для сущностей crm_* типа сделок это bx_id или его синоним external_id
+    (для совместимости bx_id автоматически переименовывается в external_id).
+
+    Для crm_category, смарт-процессов и подобных им сущностей кроме
+    bx_id/external_id должен передаваться ещё entity_type_id.
+
+    Для crm_status вместо bx_id/external_id, необходимо использовать параметры
+    entity_id (например DEAL_STAGE) и status_id (например NEW).
+
+    Для crm_measure вместо bx_id/external_id используется параметр code.
+    """
+    entity = entity.replace('.', '_').lower()
+
+    if entity == 'crm_measure':
+        return get_or_sync_measure(entity, integration, *args, **kwargs)
+
+    if entity == 'crm_status':
+        return get_or_sync_status(entity, integration, *args, **kwargs)
+
+    # раньше после интеграции передавался параметр external_id
+    if args:
+        external_id, *args = args
+        if args:
+            raise TypeError('Unexpected positional argument')
+    elif 'bx_id' in kwargs:
+        external_id = kwargs.pop('bx_id')
+    else:
+        external_id = kwargs.pop('external_id')
+
     if external_id is None:
         return None, None
 
