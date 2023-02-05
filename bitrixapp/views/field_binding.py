@@ -8,9 +8,9 @@ from django.shortcuts import get_object_or_404
 from django.urls import reverse, reverse_lazy
 from django.views.generic import ListView, DeleteView, FormView
 
-from bitrixapp.bitrix24 import get_api
 from bitrixapp.models import BaseFieldBinding, BaseValueBinding, \
     BaseBitrixType, BaseLocalField
+from bitrixapp.services import sync_bitrix_fields
 from bitrixapp.views import AuthMixinBase, ModelFormSetView
 
 
@@ -51,31 +51,7 @@ class FieldQuerysetsMixin:
                                  pk=self.kwargs['bitrix_type_pk'])
 
     def get_bitrix_field_queryset(self) -> QuerySet[BaseBitrixType]:
-        api = get_api(self.integration)
-        method = '.'.join(self.bitrix_type.entity.split('_') + ['fields'])
-        params = {}
-        if self.bitrix_type.entity_type_id:
-            params['entityTypeId'] = self.bitrix_type.entity_type_id
-        result = api.call(method, params).get('result', {})
-        # формат для старых сущностей crm отличается от формата для crm_item
-        if 'fields' in result:
-            result = result['fields']
-
-        BitrixField = self.model._meta.get_field('bitrix_field').related_model
-        BitrixField.objects.bulk_create([
-            BitrixField(
-                integration=self.integration,
-                bitrix_type=self.bitrix_type,
-                name=k,
-                type=v['type'],
-                label=v.get('formLabel', v['title']),
-                status_entity_id=v.get('statusType', ''),
-                items=v.get('items', [])
-            ) for k, v in result.items()
-        ], ignore_conflicts=True)
-
-        return BitrixField.objects.filter(integration=self.integration,
-                                          bitrix_type=self.bitrix_type)
+        return sync_bitrix_fields(self.integration, self.bitrix_type, out=True)
 
     def get_local_field_queryset(self) -> QuerySet[BaseLocalField]:
         """

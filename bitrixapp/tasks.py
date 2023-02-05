@@ -1,5 +1,4 @@
 from datetime import timedelta
-from decimal import Decimal
 from logging import getLogger
 from typing import Optional
 
@@ -16,8 +15,8 @@ from rest_framework_tracking.models import APIRequestLog
 
 import bitrixapp.services
 from bitrixapp.bitrix24 import get_api
-from bitrixapp.models import IntegrationSubscription, Logging, Tariff
-from bitrixapp.services import ensure_basic_tariff
+from bitrixapp.models import IntegrationSubscription, Logging
+from bitrixapp.services import sync_bitrix_fields
 from bitrixapp.sync import (sync_from_integration, sync_from_webhook,
                             sync_offline_webhooks)
 from bitrixapp.utils import report
@@ -165,7 +164,7 @@ def renew_all_integrations_subscription_task():
     Ежедневный запуск, продление подписок и сброс тарифов для триала.
     Выбираются все подписки с датой окончания в день запуска и ранее.
     """
-    basic_tariff = ensure_basic_tariff()
+    basic_tariff = bitrixapp.services.ensure_basic_tariff()
 
     integrations = Integration.objects \
         .filter(is_installed=True, is_enabled=True)
@@ -194,3 +193,23 @@ def clean_logs(threshold=7):
     Logging.objects.filter(datetime__lt=threshold_datetime).delete()
     APIRequestLog.objects.filter(requested_at__lt=threshold_datetime).delete()
     Session.objects.filter(expire_date__lt=threshold_datetime).delete()
+
+
+@shared_task
+def sync_bitrix_fields_task(integration_id: Optional[int] = None):
+    """
+    Синхронизирует поля из битрикса для использования в привязках. Работает
+    только для тех типов сущностей, которые уже имеют синхронизированные поля.
+    """
+    if integration_id is None:
+        for integration_id in Integration.objects \
+                .filter(is_installed=True, is_enabled=True,
+                        bitrix_fields__isnull=False) \
+                .values_list('id', flat=True):
+            sync_bitrix_fields_task.delay(integration_id=integration_id)
+        return
+
+    integration = Integration.objects.get(id=integration_id)
+    for bitrix_type in integration.bitrix_types \
+            .filter(bitrix_fields__isnull=False):
+        sync_bitrix_fields(integration, bitrix_type, out=False)

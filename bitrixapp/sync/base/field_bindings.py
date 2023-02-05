@@ -211,7 +211,7 @@ class FieldBindingsMixin:
             if isinstance(value, str):
                 try:
                     return json.loads(value)
-                except json.JSONDecodeError:
+                except (TypeError, json.JSONDecodeError):
                     raise django_exceptions.ValidationError('Cannot load JSON')
 
         return value
