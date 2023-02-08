@@ -211,5 +211,6 @@ def sync_bitrix_fields_task(integration_id: Optional[int] = None):
 
     integration = Integration.objects.get(id=integration_id)
     for bitrix_type in integration.bitrix_types \
-            .filter(bitrix_fields__isnull=False):
+            .filter(bitrix_fields__isnull=False) \
+            .distinct():
         sync_bitrix_fields(integration, bitrix_type, out=False)
