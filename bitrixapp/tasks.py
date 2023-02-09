@@ -1,6 +1,7 @@
 from datetime import timedelta
 from logging import getLogger
 from typing import Optional
+import uuid
 
 from celery import shared_task
 from django.conf import settings
@@ -10,6 +11,7 @@ from django.db.models import Q
 from django.utils import timezone
 from django.utils.module_loading import import_string
 from django.utils.timezone import localtime
+from django.urls import reverse
 from oauth_client.models import Integration
 from rest_framework_tracking.models import APIRequestLog
 
@@ -214,3 +216,19 @@ def sync_bitrix_fields_task(integration_id: Optional[int] = None):
             .filter(bitrix_fields__isnull=False) \
             .distinct():
         sync_bitrix_fields(integration, bitrix_type, out=False)
+
+
+@shared_task
+def notify_users_tasks(message: str):
+    for integration in Integration.objects.all():
+        api = get_api(integration)
+        for admin in integration.bitrix_users \
+            .filter(is_admin=True, notify=True) \
+            .values('bx_id', 'uuid'):
+
+            disable_url = integration.app_url + \
+                          reverse('bitrixapp:notification-disable', args=[admin['uuid']])
+            disable_message = f'<a href="{disable_url}">Отключить уведомления</a>'
+            api.call('im.notify.system.add',
+                     params={'USER_ID': admin['bx_id'],
+                             'MESSAGE': f'{message} \n{disable_message}'})

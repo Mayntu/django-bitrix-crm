@@ -66,7 +66,11 @@ class Installer:
         except Exception as e:
             report(f'Не удалось подключить чат поддержки для {integration}',
                    level='error', extra={'e': e})
-
+        try:
+            self.send_notify_to_admins(integration)
+        except Exception as e:
+            report(f'Не удалось отправить уведомления администраторам для {integration}',
+                   level='error', extra={'e': e})
         try:
             api.ensure_field_set()
         except Exception as e:
@@ -112,6 +116,16 @@ class Installer:
         response = api.call('imopenlines.network.message.add', params)
         if 'error' in response:
             return
+
+    def send_notify_to_admins(self, integration: Integration) -> None:
+        api = get_api(integration)
+        message = getattr(settings, 'SUPPORT_CHAT_MESSAGE', '')
+        for admin_id in integration.bitrix_users \
+                .filter(is_admin=True, notify=True) \
+                .values_list('bx_id', flat=True):
+            api.call('im.notify.system.add',
+                     params={'USER_ID': admin_id,
+                             'MESSAGE': message})
 
     def sync_entities(self, integration: Integration) -> None:
         # sync - это SyncMapping, словарь вида {'entity': SyncConfig(order=0)}

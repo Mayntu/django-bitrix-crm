@@ -22,3 +22,4 @@ from .service import *
 from .subscription import *
 from .task import *
 from .task_elapsed_item import *
+from .support_chat import *

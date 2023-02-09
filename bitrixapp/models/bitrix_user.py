@@ -1,3 +1,5 @@
+import uuid
+
 from django.conf import settings
 from django.db import models
 
@@ -36,6 +38,8 @@ class BaseBitrixUser(BaseBitrixModel):
     # поля can_* задают доступ на уровне приложения
     can_do_anything = models.BooleanField(
         verbose_name='Полный доступ', default=False)
+    notify = models.BooleanField(default=True, verbose_name='Уведомлять')
+    uuid = models.UUIDField(default=uuid.uuid4)
 
     class Meta(BaseBitrixModel.Meta):
         abstract = True

@@ -9,7 +9,7 @@ from bitrixapp.models import Company, Contact, CrmItemProductRow, \
     CrmCategory, CrmType, CrmItem, CrmItemField, TaskElapsedItem, \
     CrmActivity, CrmQuote, CrmQuoteUserField, Tariff, IntegrationSubscription, \
     DeletionLog, Currency, CompanyUserField, ContactUserField, DealProductRows, \
-    Measure, Product
+    Measure, Product, NotificationMessage
 
 try:
     from django_json_widget.widgets import JSONEditorWidget
@@ -301,3 +301,8 @@ class IntegrationSubscriptionAdmin(ModelAdmin):
                     'subscription_start', 'subscription_end']
     list_filter = ['auto_renewal', 'is_trial']
     search_fields = ['integration__endpoint', 'tariff__name']
+
+
+@admin.register(NotificationMessage)
+class NotificationMessageAdmin(ModelAdmin):
+    pass
