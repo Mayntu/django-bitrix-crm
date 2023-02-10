@@ -162,6 +162,10 @@ class SyncCrmSmartInvoice(CrmItemApiMixin, BaseSync):
                      smart_invoice: CrmSmartInvoice,
                      stage_external_id: int,
                      save: bool = True) -> List[str]:
+        crm_category = getattr(smart_invoice, 'category', None)
+        if not crm_category:
+            return []
+
         entity_id = f'SMART_INVOICE_STAGE_{smart_invoice.category.bx_id}'
         return self.attach_related_status(
             integration=integration, instance=smart_invoice,
@@ -226,6 +230,10 @@ class SyncCrmSmartInvoice(CrmItemApiMixin, BaseSync):
                      smart_invoice: CrmSmartInvoice,
                      stage_external_id: int,
                      save: bool = True) -> List[str]:
+        crm_category = getattr(smart_invoice, 'category', None)
+        if not crm_category:
+            return []
+
         entity_id = f'SMART_INVOICE_STAGE_{smart_invoice.category.bx_id}'
         return self.attach_related_status(
             integration=integration, instance=smart_invoice,
