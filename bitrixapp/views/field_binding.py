@@ -1,10 +1,10 @@
-from typing import List, Tuple
+from typing import List, Tuple, Optional
 
 from dal_select2.widgets import Select2, ModelSelect2
 from django import forms
 from django.contrib.messages.views import SuccessMessageMixin
 from django.db.models import BLANK_CHOICE_DASH, QuerySet
-from django.shortcuts import get_object_or_404
+from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
 from django.views.generic import ListView, DeleteView, FormView
 
@@ -28,6 +28,27 @@ class BaseTypeBindingView(AuthMixinBase, UrlNameMixin, ListView):
     """
     model = BaseBitrixType
     template_name = 'bitrixapp/field_binding/type_binding.html'
+
+    def dispatch(self, request, *args, **kwargs):
+        single_bitrix_type_pk = self.ensure_bitrix_types()
+        if single_bitrix_type_pk:
+            return redirect(self.field_binding_url_name,
+                            bitrix_type_pk=single_bitrix_type_pk)
+
+        return super().dispatch(request, *args, **kwargs)
+
+    def ensure_bitrix_types(self) -> Optional[int]:
+        """
+        Хук для проверки наличия и создания нужных типов. Не обязателен к
+        использованию, если типы уже точно созданы в другом месте.
+        Если используется только один тип, то можно вернуть его pk, тогда
+        вьюха сразу отредиректит на настройку полей для этого типа.
+        >>> bitrix_type, _ = BitrixType.objects.get_or_create(
+        ...     integration=self.integration,
+        ...     entity='crm_deal', title='Сделка')
+        ... return bitrix_type.pk
+        """
+        return None
 
     def get_queryset(self) -> QuerySet[BaseBitrixType]:
         return super().get_queryset().filter(integration=self.integration)
