@@ -1,11 +1,11 @@
-from typing import Tuple, List, TYPE_CHECKING
+from typing import Tuple, List
 
 from oauth_client.models import Integration
 from rest_framework import serializers
 
 from .api_mixins import CrmItemProductRowApiMixin
 from .base import BaseSync, BitrixModel
-from ..choices import EntityTypeAbbr
+from ..choices import EntityTypeAbbr, EntityType
 from ..models import CrmItemProductRow
 
 
@@ -44,9 +44,6 @@ class SyncCrmItemProductRow(CrmItemProductRowApiMixin, BaseSync):
         product_row, product_row_created = super().from_valid_data(
             integration, valid_data, **kwargs)
 
-        if TYPE_CHECKING:
-            assert isinstance(product_row, self.model)
-
         update_fields = []
         update_fields += self.attach_measure(
             integration, product_row, measure_code, save=False)
@@ -74,15 +71,18 @@ class SyncCrmItemProductRow(CrmItemProductRowApiMixin, BaseSync):
                      save: bool = True) -> List[str]:
         # Предполагаю, могут быть другие овнеры в соответствии с EntityTypeAbbr
         if product_row.ownerType == EntityTypeAbbr.SMART_INVOICE:
-            field_name = 'owner_smart_invoice'
-            entity = 'crm_smart_invoice'
+            owner_kwargs = {
+                'field_name': 'owner_smart_invoice',
+                'entity': 'crm_smart_invoice',
+                'entity_type_id': EntityType.SMART_INVOICE,
+                'external_id': product_row.ownerId,
+            }
         else:
             raise NotImplementedError()
 
         return self.attach_related(
-            integration=integration, instance=product_row,
-            field_name=field_name, entity=entity,
-            external_id=product_row.ownerId, save=save)
+            integration=integration, instance=product_row, save=save,
+            **owner_kwargs)
 
     def attach_product(self, integration: Integration,
                        product_row: CrmItemProductRow,
