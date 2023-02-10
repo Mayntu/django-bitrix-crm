@@ -114,7 +114,8 @@ class AuthMixinBase(
 
     @functools.cached_property
     def user_is_admin(self) -> bool:
-        return is_admin(self.request.user, self.integration)
+        return self.bitrix_user is not None and \
+            (self.bitrix_user.is_admin or self.bitrix_user.can_do_anything)
 
     def test_func(self) -> bool:
         return self.user_is_admin
@@ -131,8 +132,8 @@ class AuthMixin(LoginRequiredMixin, UserPassesTestMixin):
         if not hasattr(self, 'request'):
             raise Exception('Must be used after setup()')
 
-        user_is_admin = is_admin(self.request.user, self.integration)
-        return user_is_admin
+        return hasattr(self, 'bitrix_user') and self.bitrix_user is not None and \
+            (self.bitrix_user.is_admin or self.bitrix_user.can_do_anything)
 
     def setup(self, request, *args, **kwargs):
         super().setup(request, *args, **kwargs)

@@ -10,6 +10,7 @@ from .api_mixins import UserDepartmentApiMixin
 from .base import BaseSync, BitrixModel
 from .fields import BooleanField, CharField, PhoneField
 from ..models import BitrixUser, BaseBitrixUser
+from ..services import is_admin
 
 User = get_user_model()
 
@@ -75,6 +76,7 @@ class SyncBitrixUser(UserDepartmentApiMixin, BaseSync):
             super().from_valid_data(integration, valid_data, **kwargs)
         self.attach_departments(integration, bitrix_user, department_bx_ids)
         user, user_created = self.ensure_user(integration, bitrix_user)
+        self.check_admin_status(integration, user, bitrix_user)
         return bitrix_user, bitrix_user_created
 
     def attach_departments(self, integration: Integration,
@@ -122,3 +124,9 @@ class SyncBitrixUser(UserDepartmentApiMixin, BaseSync):
                      bitrix_user: BitrixModel) -> str:
         username = f'{bitrix_user.bx_id}@{integration.endpoint}'
         return username
+
+    def check_admin_status(self, integration: Integration,
+                           user: User, bitrix_user: BitrixUser):
+        if is_admin(user, integration):
+            bitrix_user.is_admin = True
+            bitrix_user.save(update_fields=['is_admin'])

@@ -38,7 +38,7 @@ class TestSubscriptionsBitrixapp(TestCase):
         self.subscription = ensure_subscription(self.integration)
 
         self.bitrix_user = BitrixUser.objects.create(
-            integration=self.integration)
+            integration=self.integration, is_admin=True)
 
         self.tariff1 = Tariff.objects.create(name='tariff1', amount=100)
         self.tariff2 = Tariff.objects.create(name='tariff2', amount=200)

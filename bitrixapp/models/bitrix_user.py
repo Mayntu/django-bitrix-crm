@@ -31,6 +31,11 @@ class BaseBitrixUser(BaseBitrixModel):
         verbose_name='Часовой пояс (сдвиг)', default=0)
     work_position = models.CharField(
         verbose_name='Должность', max_length=255, blank=True, db_index=True)
+    is_admin = models.BooleanField(
+        verbose_name='Администратор в Битрикс24', default=False)
+    # поля can_* задают доступ на уровне приложения
+    can_do_anything = models.BooleanField(
+        verbose_name='Полный доступ', default=False)
 
     class Meta(BaseBitrixModel.Meta):
         abstract = True
