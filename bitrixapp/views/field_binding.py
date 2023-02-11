@@ -5,7 +5,7 @@ from django import forms
 from django.contrib.messages.views import SuccessMessageMixin
 from django.db.models import BLANK_CHOICE_DASH, QuerySet
 from django.shortcuts import get_object_or_404, redirect
-from django.urls import reverse, reverse_lazy
+from django.urls import reverse
 from django.views.generic import ListView, DeleteView, FormView
 
 from bitrixapp.models import BaseFieldBinding, BaseValueBinding, \
@@ -123,7 +123,6 @@ class BaseFieldBindingFormView(AuthMixinBase, UrlNameMixin, FieldQuerysetsMixin,
     """
     template_name = 'bitrixapp/field_binding/field_binding_form.html'
     success_message = 'Сохранено'
-    success_url = reverse_lazy(UrlNameMixin.field_binding_url_name)
 
     def get_form_class(self):
         bitrix_fields = self.get_bitrix_field_queryset()
@@ -186,6 +185,10 @@ class BaseFieldBindingFormView(AuthMixinBase, UrlNameMixin, FieldQuerysetsMixin,
         return self.model.objects \
             .filter(integration=self.integration, local_field__in=local_fields) \
             .prefetch_related('local_field', 'bitrix_field')
+
+    def get_success_url(self):
+        # перезагружаем страницу
+        return self.request.get_full_path()
 
 
 class BaseFieldBindingDeleteView(AuthMixinBase, UrlNameMixin, DeleteView):

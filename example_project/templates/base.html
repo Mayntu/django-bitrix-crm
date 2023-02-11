@@ -29,7 +29,6 @@
     </style>
   {% endblock %}
 
-  <script src="https://api.bitrix24.com/api/v1/"></script>
   {% block bx24_js %}
     {% comment %}
       При возникновении проблем с бесконечно увеличивающейся страницей
@@ -37,40 +36,61 @@
       блок с классом content один на странице и обрамляет всё её содержимое,
       имеющее собственную высоту и отступы, либо уберите у него min-height: 100vh
     {% endcomment %}
+    <script src="https://api.bitrix24.com/api/v1/"></script>
     <script>
-      if (window.BX24) {
-        window.BX24.init(() => {
-          window.BX24.fitWindow();
-        })
+      function fitFrameWindow(scrollWindow = false) {
+        if (typeof BX24 !== 'undefined' && BX24 !== null) {
+          BX24.init(() => {
+            BX24.fitWindow(() => {
+              if (scrollWindow) {
+                BX24.scrollParentWindow(0, () => {
+                  window.scrollTo(0, 0);
+                });
+              }
+            });
+          });
+        }
       }
 
-      window.addEventListener('load', function (evt) {
-        window.scrollTo(0, 0);
-        if (window.BX24) {
-          window.BX24.scrollParentWindow(0);
-          window.BX24.fitWindow();
+      function bitrixLinkClickHandler(evt) {
+        evt.preventDefault();
+        if (typeof BX24 !== 'undefined' && BX24 !== null) {
+          let url = new URL(this.href);
+          BX24.openPath(url.pathname);
         }
-      })
+      }
 
-      window.addEventListener('resize', function (evt) {
-        if (window.BX24) {
-          window.BX24.fitWindow();
-        }
-      })
+      window.addEventListener('load', () => {
+        fitFrameWindow(true);
+      });
+      window.addEventListener('resize', () => {
+        fitFrameWindow();
+      });
 
-      document.addEventListener('DOMContentLoaded', function (evt) {
-        document.querySelectorAll('.bitrix-link').forEach(function (elem) {
-          elem.addEventListener('click', function (evt) {
-            if (window.BX24) {
-              evt.preventDefault();
-              let url = new URL(this.href);
-              window.BX24.openPath(url.pathname);
-            }
-          })
+      document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.bitrix-link').forEach(elem => {
+          elem.addEventListener('click', bitrixLinkClickHandler)
         })
       })
+
+      // для совместимости
+      function openPath(url) {
+        if (typeof BX24 !== 'undefined' && BX24 !== null) {
+          BX24.openPath(
+            url,
+            function (result) {
+              if (result.result === 'error') {
+                SwallError.fire();
+              }
+            }
+          );
+        } else {
+          SwallError.fire();
+        }
+      }
     </script>
   {% endblock %}
+
 </head>
 <body>
 
