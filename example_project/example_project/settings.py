@@ -500,6 +500,7 @@ SUPPORT_CHAT_CODE = os.environ.get('SUPPORT_CHAT_CODE', '')
 SUPPORT_CHAT_MESSAGE = \
     f'Благодарим вас за установку приложения {APPLICATION_NAME}. ' \
     f'Если вам понадобится консультация - пожалуйста, задайте вопрос в этом чате.'
+NEWSLETTER_WELCOME = f'Установлено приложение {APPLICATION_NAME}'
 
 try:
     from .settings_local import *

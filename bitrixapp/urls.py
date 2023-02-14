@@ -9,7 +9,7 @@ from .views import (BitrixEntrypointView, BitrixInstallView,
                     ProviderUpdateView, SubscriptionAddView,
                     SubscriptionView, WebhookSubscriptionSuccess,
                     BitrixWebhookView, SubscriptionDisableView,
-                    NotificationMessageView, NotificationDisableView)
+                    NewsletterMessageCreateView, NewsletterUnsubscribeView)
 
 app_name = 'bitrixapp'
 urlpatterns = [
@@ -93,11 +93,10 @@ urlpatterns = [
          WebhookSubscriptionSuccess.as_view(),
          name='webhook-subscription-success'),
 
-    path('notification-chat/',
-         NotificationMessageView.as_view(),
-         name='notification-chat'),
-    path('notification-disable/<uuid:uuid>/',
-         NotificationDisableView.as_view(),
-         name='notification-disable'),
-
+    path('newsletter/message/create/',
+         NewsletterMessageCreateView.as_view(),
+         name='newsletter-message-create'),
+    path('newsletter/unsubscribe/<uuid:token>/',
+         NewsletterUnsubscribeView.as_view(),
+         name='newsletter-unsubscribe')
 ]

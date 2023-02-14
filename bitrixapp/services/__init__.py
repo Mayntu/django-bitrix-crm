@@ -3,6 +3,7 @@ from .bizproc import *
 from .email import *
 from .field_bindings import *
 from .kassa_api import *
+from .newsletter import *
 from .sms import *
 from .subscription import *
 from .webhook import *

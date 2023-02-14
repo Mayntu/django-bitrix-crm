@@ -126,3 +126,20 @@ class DeletionLog(models.Model):
             return EntityType(self.entityTypeId).label
         except ValueError:
             return str(self.entityTypeId)
+
+
+class NewsletterMessage(models.Model):
+    text = models.TextField(
+        verbose_name='Текст',
+        help_text='HTML разрешён, но поддерживается частично: ссылки работают, '
+                  'а параграфы нет. Ссылки не обязательно писать тегами, '
+                  'работает преобразование')
+    create_datetime = models.DateTimeField(
+        auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Сообщение рассылки новостей'
+        verbose_name_plural = 'Сообщения рассылок новостей'
+
+    def __str__(self):
+        return f'{self.text[:20]} - {self.create_datetime}'

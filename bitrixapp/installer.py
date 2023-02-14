@@ -5,6 +5,8 @@ from oauth_client.models import Integration
 from oauth_client.utils import lock_integration, unlock_integration
 
 from bitrixapp.bitrix24 import get_api, Bitrix24
+from bitrixapp.services import ensure_newsletter_unsubscribe_token, \
+    add_unsubscribe_link, get_bitrix_users_for_newsletter
 from bitrixapp.sync import sync_from_integration
 from bitrixapp.tasks import setup_integration_task
 from bitrixapp.utils import report
@@ -20,6 +22,7 @@ class Installer:
         - добавление или обновление полей
         - добавление или обновление встроек
         - добавление или обновление вебхуков
+        - рассылка сообщений
     - разблокировка интеграции
     - синхронизация всех сущностей, прописанных в ``BITRIXAPP_CONFIG.sync`` и
       параметре ``sync_on_install``. Не рекомендуется добавлять сущности,
@@ -48,6 +51,10 @@ class Installer:
 
         self.sync_entities(integration)
 
+        # для отправки нужны синхронизированные юзеры, чтобы не делать
+        # синхронизацию два раза запускаем после sync_entities
+        self.send_welcome_message(integration)
+
     def retry_later(self, integration: Integration, retry: Optional[int]
                     ) -> None:
         CONFIG = settings.BITRIXAPP_CONFIG
@@ -66,11 +73,7 @@ class Installer:
         except Exception as e:
             report(f'Не удалось подключить чат поддержки для {integration}',
                    level='error', extra={'e': e})
-        try:
-            self.send_notify_to_admins(integration)
-        except Exception as e:
-            report(f'Не удалось отправить уведомления администраторам для {integration}',
-                   level='error', extra={'e': e})
+
         try:
             api.ensure_field_set()
         except Exception as e:
@@ -88,44 +91,13 @@ class Installer:
                    level='error', extra={'e': e})
 
     def register_support_chat(self, integration: Integration) -> None:
-        api = get_api(integration)
-
-        # регистрируемся ======================================================
-
         code = getattr(settings, 'SUPPORT_CHAT_CODE', '')
         if not code:
             return
 
+        api = get_api(integration)
         params = {'CODE': code}
         response = api.call('imopenlines.network.join', params)
-        if 'error' in response:
-            return
-
-        # получаем id юзера и отправляем сообщение ============================
-
-        message = getattr(settings, 'SUPPORT_CHAT_MESSAGE', '')
-        if not message:
-            return
-
-        response = api.call('user.current')
-        if 'error' in response:
-            return
-
-        user_id = response['result']['ID']
-        params = {'CODE': code, 'USER_ID': user_id, 'MESSAGE': message}
-        response = api.call('imopenlines.network.message.add', params)
-        if 'error' in response:
-            return
-
-    def send_notify_to_admins(self, integration: Integration) -> None:
-        api = get_api(integration)
-        message = getattr(settings, 'SUPPORT_CHAT_MESSAGE', '')
-        for admin_id in integration.bitrix_users \
-                .filter(is_admin=True, notify=True) \
-                .values_list('bx_id', flat=True):
-            api.call('im.notify.system.add',
-                     params={'USER_ID': admin_id,
-                             'MESSAGE': message})
 
     def sync_entities(self, integration: Integration) -> None:
         # sync - это SyncMapping, словарь вида {'entity': SyncConfig(order=0)}
@@ -134,3 +106,32 @@ class Installer:
         for entity in entities:
             if entity in self.sync_on_install:
                 sync_from_integration(entity=entity, integration=integration)
+
+    def send_welcome_message(self, integration: Integration) -> None:
+        support_chat_code = getattr(settings, 'SUPPORT_CHAT_CODE', '')
+        support_chat_message = getattr(settings, 'SUPPORT_CHAT_MESSAGE', '')
+        newsletter_welcome = getattr(settings, 'NEWSLETTER_WELCOME', '')
+
+        api = get_api(integration)
+        bitrix_users = get_bitrix_users_for_newsletter(integration)
+        for bitrix_user in bitrix_users:
+            if support_chat_code and support_chat_message:
+                try:
+                    response = api.call('imopenlines.network.message.add', {
+                        'CODE': support_chat_code,
+                        'USER_ID': bitrix_user.bx_id,
+                        'MESSAGE': support_chat_message,
+                    })
+                except Exception as e:  # TODO уточнить
+                    pass
+
+            if newsletter_welcome:
+                ensure_newsletter_unsubscribe_token(bitrix_user)
+                message = add_unsubscribe_link(newsletter_welcome, bitrix_user)
+                try:
+                    response = api.call('im.notify.system.add', {
+                        'USER_ID': bitrix_user.bx_id,
+                        'MESSAGE': message,
+                    })
+                except Exception as e:  # TODO уточнить
+                    pass

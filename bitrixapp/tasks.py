@@ -1,7 +1,6 @@
 from datetime import timedelta
 from logging import getLogger
 from typing import Optional
-import uuid
 
 from celery import shared_task
 from django.conf import settings
@@ -11,14 +10,16 @@ from django.db.models import Q
 from django.utils import timezone
 from django.utils.module_loading import import_string
 from django.utils.timezone import localtime
-from django.urls import reverse
 from oauth_client.models import Integration
 from rest_framework_tracking.models import APIRequestLog
 
 import bitrixapp.services
 from bitrixapp.bitrix24 import get_api
-from bitrixapp.models import IntegrationSubscription, Logging
-from bitrixapp.services import sync_bitrix_fields
+from bitrixapp.models import IntegrationSubscription, Logging, \
+    NewsletterMessage
+from bitrixapp.services import sync_bitrix_fields, \
+    ensure_newsletter_unsubscribe_token, add_unsubscribe_link, \
+    get_bitrix_users_for_newsletter
 from bitrixapp.sync import (sync_from_integration, sync_from_webhook,
                             sync_offline_webhooks)
 from bitrixapp.utils import report
@@ -219,16 +220,26 @@ def sync_bitrix_fields_task(integration_id: Optional[int] = None):
 
 
 @shared_task
-def notify_users_tasks(message: str):
-    for integration in Integration.objects.all():
-        api = get_api(integration)
-        for admin in integration.bitrix_users \
-            .filter(is_admin=True, notify=True) \
-            .values('bx_id', 'uuid'):
+def send_newsletter_message_task(message_id: int,
+                                 integration_id: Optional[int] = None):
+    """
+    Рассылает новостные/рекламные сообщения. Рассылка делается только для
+    пользователей, являющихся админами в битриксе и уже находящихся в базе
+    """
+    if integration_id is None:
+        for integration_id in Integration.objects \
+                .filter(is_installed=True, is_enabled=True) \
+                .values_list('id', flat=True):
+            send_newsletter_message_task.delay(message_id=message_id,
+                                               integration_id=integration_id)
+        return
 
-            disable_url = integration.app_url + \
-                          reverse('bitrixapp:notification-disable', args=[admin['uuid']])
-            disable_message = f'<a href="{disable_url}">Отключить уведомления</a>'
-            api.call('im.notify.system.add',
-                     params={'USER_ID': admin['bx_id'],
-                             'MESSAGE': f'{message} \n{disable_message}'})
+    message = NewsletterMessage.objects.get(id=message_id)
+    integration = Integration.objects.get(id=integration_id)
+    api = get_api(integration)
+    bitrix_users = get_bitrix_users_for_newsletter(integration)
+    for bitrix_user in bitrix_users:
+        ensure_newsletter_unsubscribe_token(bitrix_user)
+        text = add_unsubscribe_link(message.text, bitrix_user)
+        params = {'USER_ID': bitrix_user.bx_id, 'MESSAGE': text}
+        api.call('im.notify.system.add', params)

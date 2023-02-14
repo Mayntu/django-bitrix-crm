@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% load crispy_forms_tags %}
+
+{% block content %}
+  <div class="card">
+    <div class="card-body">
+      <form action="" method="post" autocomplete="off">
+        {% csrf_token %}
+        {{ form|crispy }}
+        <p class="text-danger">Внимание, рассылка запускается при каждом сохранении!</p>
+        <button class="btn btn-primary">Сохранить</button>
+      </form>
+      <div class="mt-3">
+        <h4>Предыдущие сообщения</h4>
+        <dl>
+          {% for previous_message in previous_messages %}
+            <dt>{{ previous_message.create_datetime }}</dt>
+            <dd>{{ previous_message.text|linebreaksbr }}</dd>
+          {% endfor %}
+        </dl>
+      </div>
+    </div>
+  </div>
+{% endblock %}

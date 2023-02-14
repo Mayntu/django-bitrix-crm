@@ -9,7 +9,7 @@ from bitrixapp.models import Company, Contact, CrmItemProductRow, \
     CrmCategory, CrmType, CrmItem, CrmItemField, TaskElapsedItem, \
     CrmActivity, CrmQuote, CrmQuoteUserField, Tariff, IntegrationSubscription, \
     DeletionLog, Currency, CompanyUserField, ContactUserField, DealProductRows, \
-    Measure, Product, NotificationMessage
+    Measure, Product, NewsletterMessage
 
 try:
     from django_json_widget.widgets import JSONEditorWidget
@@ -287,6 +287,12 @@ class DeletionLogAdmin(ModelAdmin):
     search_fields = ['integration__endpoint', 'bx_id']
 
 
+@admin.register(NewsletterMessage)
+class NewsletterMessageAdmin(ModelAdmin):
+    search_fields = ['text']
+    ordering = ['-create_datetime']
+
+
 @admin.register(Tariff)
 class TariffAdmin(ModelAdmin):
     search_fields = ['name']
@@ -301,8 +307,3 @@ class IntegrationSubscriptionAdmin(ModelAdmin):
                     'subscription_start', 'subscription_end']
     list_filter = ['auto_renewal', 'is_trial']
     search_fields = ['integration__endpoint', 'tariff__name']
-
-
-@admin.register(NotificationMessage)
-class NotificationMessageAdmin(ModelAdmin):
-    pass

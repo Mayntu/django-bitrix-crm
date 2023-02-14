@@ -4,7 +4,7 @@
   <script>
     document.querySelector('.support-chat-button').addEventListener('click', function (evt) {
       evt.preventDefault();
-      if (typeof BX24 !== 'undefined') {
+      if (typeof BX24 !== 'undefined' && BX24 !== null) {
         BX24.callMethod('imopenlines.network.join', {'CODE': "{{ settings.SUPPORT_CHAT_CODE }}"}, function (result) {
           if (result.error()) {
             if (typeof SwalAlert !== 'undefined') {
