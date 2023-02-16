@@ -1,4 +1,4 @@
-from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.contrib.auth.mixins import PermissionRequiredMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.db import transaction
 from django.shortcuts import get_object_or_404
@@ -10,17 +10,15 @@ from bitrixapp.sync import get_synchronizer
 from bitrixapp.tasks import send_newsletter_message_task
 
 
-class NewsletterMessageCreateView(LoginRequiredMixin, UserPassesTestMixin,
-                                  SuccessMessageMixin, CreateView):
+class NewsletterMessageCreateView(PermissionRequiredMixin, SuccessMessageMixin,
+                                  CreateView):
     model = NewsletterMessage
     fields = ['text']
     template_name = 'bitrixapp/newsletter_message_create.html'
     success_url = reverse_lazy('bitrixapp:newsletter-message-create')
     # первые 100 символов сообщения
     success_message = 'Сообщение "%(text).100s..." разослано'
-
-    def test_func(self):
-        return self.request.user.is_staff
+    permission_required = 'bitrixapp.add_newslettermessage'
 
     def form_valid(self, form):
         response = super().form_valid(form)
