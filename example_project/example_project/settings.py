@@ -497,10 +497,14 @@ CELERY_TASK_EAGER_PROPAGATES = True
 LOGGING = setup_bitrixapp_logging(DEFAULT_LOGGING)
 
 SUPPORT_CHAT_CODE = os.environ.get('SUPPORT_CHAT_CODE', '')
-SUPPORT_CHAT_MESSAGE = \
+# отправляется в открытую линию
+SUPPORT_CHAT_WELCOME = \
     f'Благодарим вас за установку приложения {APPLICATION_NAME}. ' \
     f'Если вам понадобится консультация - пожалуйста, задайте вопрос в этом чате.'
-NEWSLETTER_WELCOME = f'Установлено приложение {APPLICATION_NAME}'
+# отправляется в системные уведомления если открытая линия недоступна
+SYSTEM_NOTIFY_WELCOME = \
+    f'Благодарим вас за установку приложения {APPLICATION_NAME}. ' \
+    f'Если вам понадобится консультация - пожалуйста, задайте вопрос в чате поддержки.'
 
 try:
     from .settings_local import *

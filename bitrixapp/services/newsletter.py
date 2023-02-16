@@ -12,7 +12,8 @@ def get_bitrix_users_for_newsletter(integration: Integration
 
     BitrixUser = get_synchronizer('user').model
     bitrix_users = BitrixUser.objects \
-        .filter(integration=integration, is_admin=True, newsletter=True) \
+        .filter(integration=integration, active=True, is_admin=True,
+                newsletter=True) \
         .prefetch_related('integration')
     return bitrix_users
 

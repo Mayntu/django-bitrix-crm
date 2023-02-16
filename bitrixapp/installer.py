@@ -5,8 +5,7 @@ from oauth_client.models import Integration
 from oauth_client.utils import lock_integration, unlock_integration
 
 from bitrixapp.bitrix24 import get_api, Bitrix24
-from bitrixapp.services import ensure_newsletter_unsubscribe_token, \
-    add_unsubscribe_link, get_bitrix_users_for_newsletter
+from bitrixapp.services import get_bitrix_users_for_newsletter
 from bitrixapp.sync import sync_from_integration
 from bitrixapp.tasks import setup_integration_task
 from bitrixapp.utils import report
@@ -109,29 +108,34 @@ class Installer:
 
     def send_welcome_message(self, integration: Integration) -> None:
         support_chat_code = getattr(settings, 'SUPPORT_CHAT_CODE', '')
-        support_chat_message = getattr(settings, 'SUPPORT_CHAT_MESSAGE', '')
-        newsletter_welcome = getattr(settings, 'NEWSLETTER_WELCOME', '')
+        support_chat_welcome = getattr(settings, 'SUPPORT_CHAT_WELCOME', '')
+        system_notify_welcome = getattr(settings, 'SYSTEM_NOTIFY_WELCOME', '')
 
         api = get_api(integration)
         bitrix_users = get_bitrix_users_for_newsletter(integration)
         for bitrix_user in bitrix_users:
-            if support_chat_code and support_chat_message:
+            chat_used = False
+
+            if support_chat_code and support_chat_welcome:
                 try:
                     response = api.call('imopenlines.network.message.add', {
                         'CODE': support_chat_code,
                         'USER_ID': bitrix_user.bx_id,
-                        'MESSAGE': support_chat_message,
+                        'MESSAGE': support_chat_welcome,
                     })
-                except Exception as e:  # TODO уточнить
+                    chat_used = response.get('result', False)
+                # может упасть обновление токена, если прав не будет
+                # TODO уточнить класс исключения
+                except Exception as e:
                     pass
 
-            if newsletter_welcome:
-                ensure_newsletter_unsubscribe_token(bitrix_user)
-                message = add_unsubscribe_link(newsletter_welcome, bitrix_user)
+            if not chat_used and system_notify_welcome:
                 try:
                     response = api.call('im.notify.system.add', {
                         'USER_ID': bitrix_user.bx_id,
-                        'MESSAGE': message,
+                        'MESSAGE': system_notify_welcome,
                     })
-                except Exception as e:  # TODO уточнить
+                # может упасть обновление токена, если прав не будет
+                # TODO уточнить класс исключения
+                except Exception as e:
                     pass

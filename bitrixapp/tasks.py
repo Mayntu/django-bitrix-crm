@@ -234,12 +234,36 @@ def send_newsletter_message_task(message_id: int,
                                                integration_id=integration_id)
         return
 
+    support_chat_code = getattr(settings, 'SUPPORT_CHAT_CODE', '')
     message = NewsletterMessage.objects.get(id=message_id)
     integration = Integration.objects.get(id=integration_id)
     api = get_api(integration)
     bitrix_users = get_bitrix_users_for_newsletter(integration)
     for bitrix_user in bitrix_users:
         ensure_newsletter_unsubscribe_token(bitrix_user)
-        text = add_unsubscribe_link(message.text, bitrix_user)
-        params = {'USER_ID': bitrix_user.bx_id, 'MESSAGE': text}
-        api.call('im.notify.system.add', params)
+        message_text = add_unsubscribe_link(message.text, bitrix_user)
+        chat_used = False
+
+        if support_chat_code:
+            try:
+                response = api.call('imopenlines.network.message.add', {
+                    'CODE': support_chat_code,
+                    'USER_ID': bitrix_user.bx_id,
+                    'MESSAGE': message_text,
+                })
+                chat_used = response.get('result', False)
+            # может упасть обновление токена, если прав не будет
+            # TODO уточнить класс исключения
+            except Exception as e:
+                pass
+
+        if not chat_used:
+            try:
+                response = api.call('im.notify.system.add', {
+                    'USER_ID': bitrix_user.bx_id,
+                    'MESSAGE': message_text,
+                })
+            # может упасть обновление токена, если прав не будет
+            # TODO уточнить класс исключения
+            except Exception as e:
+                pass
