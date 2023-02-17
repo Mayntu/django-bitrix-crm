@@ -19,4 +19,4 @@ def is_admin(user: User, integration: Integration) -> bool:
 
     api = Bitrix24.from_user_token(user_token=user_token)
     response = api.call('user.admin')
-    return response['result']
+    return response.get('result', False)
