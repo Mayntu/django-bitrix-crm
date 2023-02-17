@@ -9,8 +9,8 @@ from rest_framework import serializers
 from .api_mixins import UserDepartmentApiMixin
 from .base import BaseSync, BitrixModel
 from .fields import BooleanField, CharField, PhoneField
+from .. import services
 from ..models import BitrixUser, BaseBitrixUser
-from ..services import is_admin
 
 User = get_user_model()
 
@@ -127,6 +127,7 @@ class SyncBitrixUser(UserDepartmentApiMixin, BaseSync):
 
     def check_admin_status(self, integration: Integration,
                            user: User, bitrix_user: BitrixUser):
-        if is_admin(user, integration):
-            bitrix_user.is_admin = True
+        is_admin = bitrix_user.active and services.is_admin(user, integration)
+        if bitrix_user.is_admin != is_admin:
+            bitrix_user.is_admin = is_admin
             bitrix_user.save(update_fields=['is_admin'])
