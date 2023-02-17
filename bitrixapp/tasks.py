@@ -99,8 +99,8 @@ def get_integration_offline_webhook(integration_id: int):
         sync_offline_webhooks(integration, result)
         lock.release()
     elif response.get('error'):
-        logger.error(f'failed to get offline webhooks for integration '
-                     f'{integration_id}: {response}')
+        logger.warning(f'failed to get offline webhooks for integration '
+                       f'{integration_id}: {response}')
         # в случае ошибки лочим ещё на час, чтоб не валило репортами
         lock.extend(3600)
 

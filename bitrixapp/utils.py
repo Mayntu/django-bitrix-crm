@@ -11,6 +11,7 @@ from django.template.response import TemplateResponse
 from oauth_client.models import Integration
 
 
+# FIXME долой этот костыль, сентри умеет подписываться на питоновские логи!
 def report(
         message: str,
         level: str = 'warning',
