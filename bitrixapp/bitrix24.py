@@ -126,16 +126,16 @@ class UserTokenMixin:
         """
         Возвращает True если найдена ошибка
         """
-        if data.get('error') == 'NOT_INSTALLED':
-            self.integration.install_start = None
-            self.integration.install_finish = None
-            self.integration.save(update_fields=['install_start',
-                                                 'install_finish'])
-            report('Integration disabled', level='warning', extra={
-                'integration': self.integration,
-                'data': data,
-            })
-            return True
+        # if data.get('error') == 'NOT_INSTALLED':
+        #     self.integration.install_start = None
+        #     self.integration.install_finish = None
+        #     self.integration.save(update_fields=['install_start',
+        #                                          'install_finish'])
+        #     report('Integration disabled', level='warning', extra={
+        #         'integration': self.integration,
+        #         'data': data,
+        #     })
+        #     return True
 
         return False
 
