@@ -19,9 +19,9 @@ from bitrixapp.models import IntegrationSubscription, Logging, \
     NewsletterMessage
 from bitrixapp.services import sync_bitrix_fields, \
     ensure_newsletter_unsubscribe_token, add_unsubscribe_link, \
-    get_bitrix_users_for_newsletter
-from bitrixapp.sync import (sync_from_integration, sync_from_webhook,
-                            sync_offline_webhooks)
+    get_bitrix_users_for_newsletter, get_entity_id_from_webhook, \
+    get_entity_type_id_from_webhook
+from bitrixapp.sync import sync_from_integration, sync_from_webhook
 from bitrixapp.utils import report
 
 logger = getLogger(__name__)
@@ -96,7 +96,18 @@ def get_integration_offline_webhook(integration_id: int):
     response = api.call('event.offline.get')
     result = response.get('result')
     if result:
-        sync_offline_webhooks(integration, result)
+        for webhook_data in result['events']:
+            # TODO по идее лучше всё-таки лочить каждый вебхук и отстреливать
+            #  задачу на него, а не делать всё в одном потоке как сейчас, но
+            #  тогда интеграция будет слишком быстро разлочиваться и пинать апи
+            try:
+                event = webhook_data['EVENT_NAME'].upper()
+                entity_id = get_entity_id_from_webhook(webhook_data)
+                entity_type_id = get_entity_type_id_from_webhook(webhook_data)
+                process_webhook_task(integration.id, event, entity_id,
+                                     entity_type_id)
+            except Exception as e:
+                logger.exception('webhook error', extra=webhook_data)
         lock.release()
     elif response.get('error'):
         logger.warning(f'failed to get offline webhooks for integration '

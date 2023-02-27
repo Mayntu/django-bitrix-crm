@@ -3,7 +3,6 @@ from typing import List, Tuple, Optional, TYPE_CHECKING
 from django.conf import settings
 from django.utils.module_loading import import_string
 
-from bitrixapp.services import get_entity_id_from_webhook
 from bitrixapp.exceptions import SynchronizerNotConfigured
 from bitrixapp.utils import report
 
@@ -17,7 +16,6 @@ __all__ = [
     'get_synchronizer_config', 'get_synchronizer', 'sync_from_integration',
     'sync_from_webhook', 'sync_from_external_id', 'sync_from_local',
     'get_or_sync', 'get_or_sync_measure', 'get_or_sync_status',
-    'sync_offline_webhooks',
 ]
 
 
@@ -187,20 +185,3 @@ def get_or_sync_status(entity: str, integration: 'Integration',
         return None, None
 
     return status_qs.first(), False
-
-
-def sync_offline_webhooks(integration: 'Integration', data):
-    webhooks = {}
-    for webhook_data in data['events']:
-        entity_id = get_entity_id_from_webhook(webhook_data)
-        webhook_ids = webhooks.setdefault(webhook_data['EVENT_NAME'], [])
-        webhook_ids.append(entity_id)
-    for webhook_config in settings.BITRIXAPP_CONFIG.webhooks:
-        external_ids = webhooks.get(webhook_config.event.upper())
-        if external_ids:
-            extra_filter = {'ID': external_ids}
-            sync_from_integration(
-                entity=webhook_config.sync_entity,
-                integration=integration,
-                extra_filter=extra_filter
-            )
