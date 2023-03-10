@@ -106,13 +106,12 @@ WSGI_APPLICATION = 'example_project.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'postgres',
-        'USER': 'postgres',
-        'PASSWORD': 'pass',
-        'HOST': 'db',
-        'PORT': '5432',
-        'ATOMIC_REQUESTS': True,
-    }
+        'NAME': os.environ.get('DB_NAME', 'postgres'),
+        'HOST': os.environ.get('DB_HOST', 'db'),
+        'PORT': os.environ.get('DB_PORT', '5432'),
+        'USER': os.environ.get('DB_USER', 'postgres'),
+        'PASSWORD': os.environ.get('DB_PASSWORD', 'pass'),
+    },
 }
 
 
@@ -170,6 +169,8 @@ CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap5"
 CRISPY_TEMPLATE_PACK = "bootstrap5"
 
 SIGNAL_EXAMPLE_NAME = 'example_signal'
+
+USE_OFFLINE_WEBHOOKS = os.environ.get('USE_OFFLINE_WEBHOOKS', False)
 
 BITRIXAPP_CONFIG = BitrixappConfig(
     sync=SyncMapping(
@@ -237,220 +238,278 @@ BITRIXAPP_CONFIG = BitrixappConfig(
     webhooks=[
         WebhookConfig(
             event='onUserAdd',
-            sync_entity='user'),
+            sync_entity='user',
+            offline=USE_OFFLINE_WEBHOOKS),
 
         WebhookConfig(
             event='onCrmActivityAdd',
-            sync_entity='crm_activity'),
+            sync_entity='crm_activity',
+            offline=USE_OFFLINE_WEBHOOKS),
         WebhookConfig(
             event='onCrmActivityUpdate',
-            sync_entity='crm_activity'),
+            sync_entity='crm_activity',
+            offline=USE_OFFLINE_WEBHOOKS),
         WebhookConfig(
             event='onCrmActivityDelete',
-            sync_entity='crm_activity'),
+            sync_entity='crm_activity',
+            offline=USE_OFFLINE_WEBHOOKS),
 
         WebhookConfig(
             event='onCrmCompanyAdd',
-            sync_entity='crm_company'),
+            sync_entity='crm_company',
+            offline=USE_OFFLINE_WEBHOOKS),
         WebhookConfig(
             event='onCrmCompanyUpdate',
             sync_entity='crm_company',
-            offline=True),
+            offline=USE_OFFLINE_WEBHOOKS),
         WebhookConfig(
             event='onCrmCompanyDelete',
-            sync_entity='crm_company'),
+            sync_entity='crm_company',
+            offline=USE_OFFLINE_WEBHOOKS),
 
         WebhookConfig(
             event='onCrmCompanyUserFieldAdd',
-            sync_entity='crm_company_userfield'),
+            sync_entity='crm_company_userfield',
+            offline=USE_OFFLINE_WEBHOOKS),
         WebhookConfig(
             event='onCrmCompanyUserFieldSetEnumValues',
-            sync_entity='crm_company_userfield'),
+            sync_entity='crm_company_userfield',
+            offline=USE_OFFLINE_WEBHOOKS),
         WebhookConfig(
             event='onCrmCompanyUserFieldUpdate',
-            sync_entity='crm_company_userfield'),
+            sync_entity='crm_company_userfield',
+            offline=USE_OFFLINE_WEBHOOKS),
         WebhookConfig(
             event='onCrmCompanyUserFieldDelete',
-            sync_entity='crm_company_userfield'),
+            sync_entity='crm_company_userfield',
+            offline=USE_OFFLINE_WEBHOOKS),
 
         WebhookConfig(
             event='onCrmContactAdd',
-            sync_entity='crm_contact'),
+            sync_entity='crm_contact',
+            offline=USE_OFFLINE_WEBHOOKS),
         WebhookConfig(
             event='onCrmContactUpdate',
             sync_entity='crm_contact',
-            offline=True),
+            offline=USE_OFFLINE_WEBHOOKS),
         WebhookConfig(
             event='onCrmContactDelete',
-            sync_entity='crm_contact'),
+            sync_entity='crm_contact',
+            offline=USE_OFFLINE_WEBHOOKS),
 
         WebhookConfig(
             event='onCrmContactUserFieldAdd',
-            sync_entity='crm_contact_userfield'),
+            sync_entity='crm_contact_userfield',
+            offline=USE_OFFLINE_WEBHOOKS),
         WebhookConfig(
             event='onCrmContactUserFieldSetEnumValues',
-            sync_entity='crm_contact_userfield'),
+            sync_entity='crm_contact_userfield',
+            offline=USE_OFFLINE_WEBHOOKS),
         WebhookConfig(
             event='onCrmContactUserFieldUpdate',
-            sync_entity='crm_contact_userfield'),
+            sync_entity='crm_contact_userfield',
+            offline=USE_OFFLINE_WEBHOOKS),
         WebhookConfig(
             event='onCrmContactUserFieldDelete',
-            sync_entity='crm_contact_userfield'),
+            sync_entity='crm_contact_userfield',
+            offline=USE_OFFLINE_WEBHOOKS),
 
         WebhookConfig(
             event='onCrmCurrencyAdd',
-            sync_entity='crm_currency'),
+            sync_entity='crm_currency',
+            offline=USE_OFFLINE_WEBHOOKS),
         WebhookConfig(
             event='onCrmCurrencyUpdate',
-            sync_entity='crm_currency'),
+            sync_entity='crm_currency',
+            offline=USE_OFFLINE_WEBHOOKS),
         WebhookConfig(
             event='onCrmCurrencyDelete',
-            sync_entity='crm_currency'),
+            sync_entity='crm_currency',
+            offline=USE_OFFLINE_WEBHOOKS),
 
         WebhookConfig(
             event='onCrmDealAdd',
-            sync_entity='crm_deal'),
+            sync_entity='crm_deal',
+            offline=USE_OFFLINE_WEBHOOKS),
         WebhookConfig(
             event='onCrmDealUpdate',
             sync_entity='crm_deal',
-            offline=True),
+            offline=USE_OFFLINE_WEBHOOKS),
         WebhookConfig(
             event='onCrmDealDelete',
-            sync_entity='crm_deal'),
+            sync_entity='crm_deal',
+            offline=USE_OFFLINE_WEBHOOKS),
 
         WebhookConfig(
             event='onCrmDealUserFieldAdd',
-            sync_entity='crm_deal_userfield'),
+            sync_entity='crm_deal_userfield',
+            offline=USE_OFFLINE_WEBHOOKS),
         WebhookConfig(
             event='onCrmDealUserFieldSetEnumValues',
-            sync_entity='crm_deal_userfield'),
+            sync_entity='crm_deal_userfield',
+            offline=USE_OFFLINE_WEBHOOKS),
         WebhookConfig(
             event='onCrmDealUserFieldUpdate',
-            sync_entity='crm_deal_userfield'),
+            sync_entity='crm_deal_userfield',
+            offline=USE_OFFLINE_WEBHOOKS),
         WebhookConfig(
             event='onCrmDealUserFieldDelete',
-            sync_entity='crm_deal_userfield'),
+            sync_entity='crm_deal_userfield',
+            offline=USE_OFFLINE_WEBHOOKS),
 
         WebhookConfig(
             event='onCrmDynamicItemAdd',
-            sync_entity='crm_item'),
+            sync_entity='crm_item',
+            offline=USE_OFFLINE_WEBHOOKS),
         WebhookConfig(
             event='onCrmDynamicItemUpdate',
-            sync_entity='crm_item'),
+            sync_entity='crm_item',
+            offline=USE_OFFLINE_WEBHOOKS),
         WebhookConfig(
             event='onCrmDynamicItemDelete',
-            sync_entity='crm_item'),
+            sync_entity='crm_item',
+            offline=USE_OFFLINE_WEBHOOKS),
 
         WebhookConfig(
             event='onCrmLeadAdd',
-            sync_entity='crm_lead'),
+            sync_entity='crm_lead',
+            offline=USE_OFFLINE_WEBHOOKS),
         WebhookConfig(
             event='onCrmLeadUpdate',
             sync_entity='crm_lead',
-            offline=True),
+            offline=USE_OFFLINE_WEBHOOKS),
         WebhookConfig(
             event='onCrmLeadDelete',
-            sync_entity='crm_lead'),
+            sync_entity='crm_lead',
+            offline=USE_OFFLINE_WEBHOOKS),
 
         WebhookConfig(
             event='onCrmLeadUserFieldAdd',
-            sync_entity='crm_lead_userfield'),
+            sync_entity='crm_lead_userfield',
+            offline=USE_OFFLINE_WEBHOOKS),
         WebhookConfig(
             event='onCrmLeadUserFieldSetEnumValues',
-            sync_entity='crm_lead_userfield'),
+            sync_entity='crm_lead_userfield',
+            offline=USE_OFFLINE_WEBHOOKS),
         WebhookConfig(
             event='onCrmLeadUserFieldUpdate',
-            sync_entity='crm_lead_userfield'),
+            sync_entity='crm_lead_userfield',
+            offline=USE_OFFLINE_WEBHOOKS),
         WebhookConfig(
             event='onCrmLeadUserFieldDelete',
-            sync_entity='crm_lead_userfield'),
+            sync_entity='crm_lead_userfield',
+            offline=USE_OFFLINE_WEBHOOKS),
 
         WebhookConfig(
             event='onCrmMeasureAdd',
-            sync_entity='crm_measure'),
+            sync_entity='crm_measure',
+            offline=USE_OFFLINE_WEBHOOKS),
         WebhookConfig(
             event='onCrmMeasureUpdate',
-            sync_entity='crm_measure'),
+            sync_entity='crm_measure',
+            offline=USE_OFFLINE_WEBHOOKS),
         WebhookConfig(
             event='onCrmMeasureDelete',
-            sync_entity='crm_measure'),
+            sync_entity='crm_measure',
+            offline=USE_OFFLINE_WEBHOOKS),
 
         WebhookConfig(
             event='onCrmProductAdd',
-            sync_entity='crm_product'),
+            sync_entity='crm_product',
+            offline=USE_OFFLINE_WEBHOOKS),
         WebhookConfig(
             event='onCrmProductUpdate',
-            sync_entity='crm_product'),
+            sync_entity='crm_product',
+            offline=USE_OFFLINE_WEBHOOKS),
         WebhookConfig(
             event='onCrmProductDelete',
-            sync_entity='crm_product'),
+            sync_entity='crm_product',
+            offline=USE_OFFLINE_WEBHOOKS),
 
         WebhookConfig(
             event='onCrmQuoteAdd',
-            sync_entity='crm_quote'),
+            sync_entity='crm_quote',
+            offline=USE_OFFLINE_WEBHOOKS),
         WebhookConfig(
             event='onCrmQuoteUpdate',
-            sync_entity='crm_quote'),
+            sync_entity='crm_quote',
+            offline=USE_OFFLINE_WEBHOOKS),
         WebhookConfig(
             event='onCrmQuoteDelete',
-            sync_entity='crm_quote'),
+            sync_entity='crm_quote',
+            offline=USE_OFFLINE_WEBHOOKS),
 
         WebhookConfig(
             event='onCrmQuoteUserFieldAdd',
-            sync_entity='crm_quote_userfield'),
+            sync_entity='crm_quote_userfield',
+            offline=USE_OFFLINE_WEBHOOKS),
         WebhookConfig(
             event='onCrmQuoteUserFieldSetEnumValues',
-            sync_entity='crm_quote_userfield'),
+            sync_entity='crm_quote_userfield',
+            offline=USE_OFFLINE_WEBHOOKS),
         WebhookConfig(
             event='onCrmQuoteUserFieldUpdate',
-            sync_entity='crm_quote_userfield'),
+            sync_entity='crm_quote_userfield',
+            offline=USE_OFFLINE_WEBHOOKS),
         WebhookConfig(
             event='onCrmQuoteUserFieldDelete',
-            sync_entity='crm_quote_userfield'),
+            sync_entity='crm_quote_userfield',
+            offline=USE_OFFLINE_WEBHOOKS),
 
         WebhookConfig(
             event='onCrmRequisiteAdd',
-            sync_entity='crm_requisite'),
+            sync_entity='crm_requisite',
+            offline=USE_OFFLINE_WEBHOOKS),
         WebhookConfig(
             event='onCrmRequisiteUpdate',
-            sync_entity='crm_requisite'),
+            sync_entity='crm_requisite',
+            offline=USE_OFFLINE_WEBHOOKS),
         WebhookConfig(
             event='onCrmRequisiteDelete',
-            sync_entity='crm_requisite'),
+            sync_entity='crm_requisite',
+            offline=USE_OFFLINE_WEBHOOKS),
 
         WebhookConfig(
             event='onCrmDynamicItemAdd',
             sync_entity='crm_smart_invoice',
-            entity_type_id=EntityType.SMART_INVOICE),
+            entity_type_id=EntityType.SMART_INVOICE,
+            offline=USE_OFFLINE_WEBHOOKS),
         WebhookConfig(
             event='onCrmDynamicItemUpdate',
             sync_entity='crm_smart_invoice',
-            entity_type_id=EntityType.SMART_INVOICE),
+            entity_type_id=EntityType.SMART_INVOICE,
+            offline=USE_OFFLINE_WEBHOOKS),
         WebhookConfig(
             event='onCrmDynamicItemDelete',
             sync_entity='crm_smart_invoice',
-            entity_type_id=EntityType.SMART_INVOICE),
+            entity_type_id=EntityType.SMART_INVOICE,
+            offline=USE_OFFLINE_WEBHOOKS),
 
         WebhookConfig(
             event='onCrmTypeAdd',
-            sync_entity='crm_type'),
+            sync_entity='crm_type',
+            offline=USE_OFFLINE_WEBHOOKS),
         WebhookConfig(
             event='onCrmTypeUpdate',
-            sync_entity='crm_type'),
+            sync_entity='crm_type',
+            offline=USE_OFFLINE_WEBHOOKS),
         WebhookConfig(
             event='onCrmTypeDelete',
-            sync_entity='crm_type'),
+            sync_entity='crm_type',
+            offline=USE_OFFLINE_WEBHOOKS),
 
         WebhookConfig(
             event='onTaskAdd',
-            sync_entity='task'),
+            sync_entity='task',
+            offline=USE_OFFLINE_WEBHOOKS),
         WebhookConfig(
             event='onTaskUpdate',
             sync_entity='task',
-            offline=True),
+            offline=USE_OFFLINE_WEBHOOKS),
         WebhookConfig(
             event='onTaskDelete',
-            sync_entity='task'),
+            sync_entity='task',
+            offline=USE_OFFLINE_WEBHOOKS),
     ],
     signals=[
         SignalConfig(
@@ -512,8 +571,23 @@ try:
 except ImportError as e:
     pass
 
+if os.environ.get('DEBUG_TOOLBAR'):
+    INSTALLED_APPS.insert(0, 'debug_toolbar')
+    MIDDLEWARE.insert(0, 'debug_toolbar.middleware.DebugToolbarMiddleware')
+    DEBUG_TOOLBAR_CONFIG = {
+        'RESULTS_CACHE_SIZE': 500,
+        'SHOW_TOOLBAR_CALLBACK': lambda request: DEBUG,
+    }
+
 if os.environ.get('PRODUCTION'):
     DEBUG = False
+
+    SENTRY_SDK_DSN = os.environ.get('SENTRY_SDK_DSN')
+    if SENTRY_SDK_DSN:
+        import sentry_sdk
+        import sentry_sdk.integrations.django
+        sentry_sdk.init(dsn=SENTRY_SDK_DSN, integrations=[
+            sentry_sdk.integrations.django.DjangoIntegration()])
 
     CELERY_TASK_ALWAYS_EAGER = False
     CELERY_TASK_EAGER_PROPAGATES = False

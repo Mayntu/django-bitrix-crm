@@ -23,6 +23,11 @@ app.conf.beat_schedule = {
         'schedule': crontab(minute=15, hour='*/2'),
         'args': ('user',),
     },
+    # только для проектов с привязками полей
+    # 'sync_bitrix_fields': {
+    #     'task': 'bitrixapp.tasks.sync_bitrix_fields_task',
+    #     'schedule': crontab(minute=40, hour='*/4'),
+    # },
 }
 if os.environ.get('USE_OFFLINE_WEBHOOKS', False):
     app.conf.beat_schedule['bitrixapp.tasks.start_sync_offline_webhooks'] = {
