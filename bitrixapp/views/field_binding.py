@@ -1,4 +1,4 @@
-from typing import List, Tuple, Optional
+from typing import List, Tuple
 
 from dal_select2.widgets import Select2, ModelSelect2
 from django import forms
@@ -24,34 +24,50 @@ class UrlNameMixin:
 
 class BaseTypeBindingView(AuthMixinBase, UrlNameMixin, ListView):
     """
-    Выводит список типов для настройки маппинга
+    Выводит список типов для настройки привязок полей.
+
+    Схема работы: вызывается хук `ensure_bitrix_types`, в котором должно
+    обеспечиваться существование необходимых типов. Хук должен вернуть их
+    идентификатры в виде списка.
+
+    Если в списке будет несколько идентификаторов, то соответствующие типы
+    будут отображены на сранице для выбора.
+
+    Если будет возвращен только один идентификатор, то вместо отображения
+    выполнится редирект на вьюху настройки привязок полей.
+
+    Внимание, при возврате пустого списка будут показаны все доступные типы!
     """
     model = BaseBitrixType
     template_name = 'bitrixapp/field_binding/type_binding.html'
 
     def dispatch(self, request, *args, **kwargs):
-        single_bitrix_type_pk = self.ensure_bitrix_types()
-        if single_bitrix_type_pk:
+        self.bitrix_type_id_list = self.ensure_bitrix_types()
+        # для совместимости (раньше возвращался int)
+        if isinstance(self.bitrix_type_id_list, int):
+            self.bitrix_type_id_list = [self.bitrix_type_id_list]
+
+        if len(self.bitrix_type_id_list) == 1:
             return redirect(self.field_binding_url_name,
-                            bitrix_type_pk=single_bitrix_type_pk)
+                            bitrix_type_pk=self.bitrix_type_id_list[0])
 
         return super().dispatch(request, *args, **kwargs)
 
-    def ensure_bitrix_types(self) -> Optional[int]:
+    def ensure_bitrix_types(self) -> List[int]:
         """
-        Хук для проверки наличия и создания нужных типов. Не обязателен к
-        использованию, если типы уже точно созданы в другом месте.
-        Если используется только один тип, то можно вернуть его pk, тогда
-        вьюха сразу отредиректит на настройку полей для этого типа.
+        Хук для проверки наличия и создания нужных типов.
         >>> bitrix_type, _ = BitrixType.objects.get_or_create(
         ...     integration=self.integration,
         ...     entity='crm_deal', title='Сделка')
-        ... return bitrix_type.pk
+        ... return [bitrix_type.pk]
         """
-        return None
+        return []
 
     def get_queryset(self) -> QuerySet[BaseBitrixType]:
-        return super().get_queryset().filter(integration=self.integration)
+        filter_kwargs = {'integration': self.integration}
+        if self.bitrix_type_id_list:
+            filter_kwargs['id__in'] = self.bitrix_type_id_list
+        return super().get_queryset().filter(**filter_kwargs)
 
 
 class FieldQuerysetsMixin:
