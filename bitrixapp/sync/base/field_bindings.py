@@ -113,7 +113,7 @@ class FieldBindingsMixin:
         if bitrix_type == T.INTEGER:
             f = drf_fields.IntegerField()
             value = f.run_validation(raw_value)
-        elif bitrix_type == T.CRM:
+        elif bitrix_type in [T.CRM, T.CRM_ENTITY]:
             # может приходить 10, а может D_10
             f = drf_fields.IntegerField()
             value = f.run_validation(str(raw_value).split('_')[-1])
@@ -153,7 +153,7 @@ class FieldBindingsMixin:
             related_model = local_field.instance.related_model
             sync_kwargs = {'integration': integration, 'bx_id': value}
 
-            if bitrix_field.type == T.CRM:
+            if bitrix_field.type in [T.CRM, T.CRM_ENTITY]:
 
                 if isinstance(raw_value, str) and '_' in raw_value:
                     if raw_value.startswith('CO_'):
