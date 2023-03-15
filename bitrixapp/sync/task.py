@@ -100,7 +100,12 @@ class SyncTask(TasksApiMixin, BaseSync):
         leads = []
 
         for crm_relation in crm_relations:
-            entity_codename, external_id = crm_relation.split('_')
+            # некоторые порталы отправляют ["'576617'","'D_576617'"]
+            try:
+                entity_codename, external_id = crm_relation.split('_')
+            except ValueError:
+                continue
+
             if entity_codename == 'CO':
                 companies.append(external_id)
             elif entity_codename == 'C':
