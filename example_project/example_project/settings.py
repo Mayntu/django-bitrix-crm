@@ -60,6 +60,7 @@ else:
 INSTALLED_APPS += [
     'bitrixapp',
     'crispy_forms',
+    'crispy_bootstrap5',
     'oauth_client',
     'rest_framework_tracking',
 
