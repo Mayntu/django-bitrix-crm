@@ -7,7 +7,7 @@ from .views import (BitrixEntrypointView, BitrixInstallView,
                     LoggedOAuth2CallbackView, Oauth2SimplifiedView,
                     ProviderCreateView, ProviderDeleteView, ProviderListView,
                     ProviderUpdateView, SubscriptionAddView,
-                    SubscriptionView, WebhookSubscriptionSuccess,
+                    SubscriptionView, WebhookSubscriptionSuccessView,
                     BitrixWebhookView, SubscriptionDisableView,
                     NewsletterMessageCreateView, NewsletterUnsubscribeView)
 
@@ -90,7 +90,7 @@ urlpatterns = [
          SubscriptionDisableView.as_view(),
          name='subscription-disable'),
     path('webhook/subscription/success/',
-         WebhookSubscriptionSuccess.as_view(),
+         WebhookSubscriptionSuccessView.as_view(),
          name='webhook-subscription-success'),
 
     path('newsletter/message/create/',

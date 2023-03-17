@@ -540,7 +540,11 @@ SUBSCRIPTION_RECEIVER_ENDPOINT = \
 SUBSCRIPTION_RECEIVER_DEAL_CATEGORY = \
     os.environ.get('SUBSCRIPTION_RECEIVER_DEAL_CATEGORY', '0')
 
+# обязательные параметры, должны быть уникальными у каждого приложения,
+# работающего с подписками (APPLICATION_NAME используется ещё в чате поддержки)
 APPLICATION_NAME = os.environ.get('APPLICATION_NAME', 'Приложение для Битрикс24')
+# по uuid находится подписка (название приложения менять можно, а uuid нет)
+APPLICATION_UUID = os.environ.get('APPLICATION_UUID', 'change-me-!!!-748ed144-0760-4173-89c4-282f4ff5c8f5-change-me-!!!')
 
 KASSA_BASE_URL = os.environ.get('KASSA_BASE_URL', 'https://kassa.archeon.io/')
 KASSA_AUTH_TOKEN = os.environ.get('KASSA_AUTH_TOKEN', 'test')

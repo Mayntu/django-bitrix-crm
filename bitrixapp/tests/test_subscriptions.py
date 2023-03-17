@@ -2,6 +2,7 @@ from datetime import timedelta
 from unittest import mock
 
 from dateutil.relativedelta import relativedelta
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.signing import dumps
 from django.http import HttpResponse
@@ -226,7 +227,8 @@ class TestSubscriptionsBitrixapp(TestCase):
 
         data = {
             'token': dumps({
-                'integration_endpoint': str(self.integration.endpoint),
+                'application_uuid': str(settings.APPLICATION_UUID),
+                'payer_endpoint': str(self.integration.endpoint),
                 'tariff_uuid': str(self.tariff1.uuid),
             }),
         }

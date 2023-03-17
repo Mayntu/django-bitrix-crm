@@ -1,6 +1,8 @@
+import logging
+
 from django.conf import settings
 from django.contrib import messages
-from django.core.signing import dumps, loads, BadSignature
+from django.core.signing import dumps, loads, BadSignature, SignatureExpired
 from django.http import Http404
 from django.shortcuts import redirect, get_object_or_404
 from django.views import View
@@ -17,12 +19,14 @@ from bitrixapp.models import Tariff, IntegrationSubscription
 from bitrixapp.services import apply_tariff
 from bitrixapp.views import AuthMixinBase
 
+logger = logging.getLogger(__name__)
+
 
 class SubscriptionView(AuthMixinBase, ListView):
     template_name = 'bitrixapp/subscription.html'
     model = Tariff
     ordering = ['amount', 'id']
-    kassa_method = 'api/v1/subscription/status/'
+    kassa_method = 'api/v2/subscription/status/'
 
     def dispatch(self, request, *args, **kwargs):
         self.q = request.GET.get('q')
@@ -76,8 +80,8 @@ class SubscriptionView(AuthMixinBase, ListView):
         if s.auto_renewal and s.auto_renewal_tariff.amount:
             data = {
                 'receiver_endpoint': settings.SUBSCRIPTION_RECEIVER_ENDPOINT,
+                'application_uuid': settings.APPLICATION_UUID,
                 'payer_endpoint': self.integration.endpoint,
-                'tariff_uuid': s.auto_renewal_tariff.uuid
             }
             r = bitrixapp.services.kassa_api_request(self.kassa_method, data)
             return r.get('date_create'), r.get('status')
@@ -91,7 +95,7 @@ class SubscriptionAddView(AuthMixinBase, FormView):
     """
     template_name = 'bitrixapp/subscription-error.html'
     form_class = TariffPayerForm
-    kassa_method = 'api/v1/subscription/create/'
+    kassa_method = 'api/v2/subscription/create/'
     error_msg = 'Ошибка оплаты. Обратитесь к менеджеру.'
 
     def dispatch(self, request, *args, **kwargs):
@@ -110,15 +114,11 @@ class SubscriptionAddView(AuthMixinBase, FormView):
         return super().post(request, *args, **kwargs)
 
     def form_valid(self, form):
-        # токен для WebhookSubscriptionSuccess
-        success_webhook_token = dumps({
-            'integration_endpoint': str(self.integration.endpoint),
-            'tariff_uuid': str(self.tariff.uuid),
-        })
         data = {
             'receiver_endpoint': settings.SUBSCRIPTION_RECEIVER_ENDPOINT,
             'receiver_deal_category': settings.SUBSCRIPTION_RECEIVER_DEAL_CATEGORY,
             'application_name': settings.APPLICATION_NAME,
+            'application_uuid': settings.APPLICATION_UUID,
             'payer_endpoint': self.integration.endpoint,
             'payer_name': form.cleaned_data['payer_name'],
             'payer_phone': form.cleaned_data['payer_phone'],
@@ -127,8 +127,13 @@ class SubscriptionAddView(AuthMixinBase, FormView):
             'tariff_uuid': self.tariff.uuid,
             'tariff_validity': self.tariff.validity,
             'tariff_amount': self.tariff.amount,
+            # см. WebhookSubscriptionSuccessView
             'success_webhook_base_url': self.integration.app_url,
-            'success_webhook_token': success_webhook_token,
+            'success_webhook_token': dumps({
+                'application_uuid': str(settings.APPLICATION_UUID),
+                'payer_endpoint': str(self.integration.endpoint),
+                'tariff_uuid': str(self.tariff.uuid),
+            }),
         }
         self.kassa_response = bitrixapp.services.kassa_api_request(
             self.kassa_method, data)
@@ -164,30 +169,37 @@ class SubscriptionDisableView(AuthMixinBase, View):
         return redirect('bitrixapp:subscription')
 
 
-class WebhookSubscriptionSuccess(LoggingMixin, APIView):
+class WebhookSubscriptionSuccessView(LoggingMixin, APIView):
     """
-    Обработка хука от Финансов+(bitrix_kassa)
-    об успешном выполнении платежа.
-
-    При продлении подписки в течение действия тарифа,
-    увеличиваем subscription_end дату на кол-во месяцев validity
-    Если подписка просрочена, то subscription_start дата - это текущая дата,
-    а дата окочания рассчитывается как:
-    текущая дата увеличенная на кол-во месяцев validity
+    Обработка хука от Финансов+ (bitrix_kassa) об успешном выполнении платежа.
+    Данные для отправки задаём сами в виде success_webhook_token, чтобы не
+    сильно запариваться с верификацией (токен должен представлять собой
+    словарь и быть подписан стандартными джановскими средствами).
     """
     http_method_names = ['post']
 
     def post(self, request, *args, **kwargs):
         token = request.POST.get('token', '')
         try:
+            # на всякий случай не принимаем токены старше недели (возможно
+            # таймаут стоит радикально понизить, зависит от скорости
+            # синхронизации транзакций в кассе)
             # TODO по идее надо бы ещё уникальность контролировать (на случай
             #  если касса повторит вебхук, хотя она не должна этого делать)
-            data = loads(token)
+            data = loads(token, max_age=60 * 60 * 24 * 7)
+        except SignatureExpired:
+            logger.error('Токен подписки просрочен', extra={'token': token})
+            return Response({'status': 'ok'})
         except BadSignature:
+            logger.error('Токен подписки не распознан', extra={'token': token})
             return Response({'status': 'ok'})
 
-        integration = Integration.objects \
-            .get(endpoint=data['integration_endpoint'])
+        if str(data['application_uuid']) != str(settings.APPLICATION_UUID):
+            logger.error('Токен подписки относится к другому приложению',
+                         extra={'data': data})
+            return Response({'status': 'ok'})
+
+        integration = Integration.objects.get(endpoint=data['payer_endpoint'])
         tariff = Tariff.objects.get(uuid=data['tariff_uuid'])
 
         apply_tariff(integration, tariff, auto_renewal=True)

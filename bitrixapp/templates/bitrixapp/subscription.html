@@ -44,7 +44,7 @@
                     {% endif %}
                   </li>
                 </ul>
-                {% if subscription.tariff.uuid == tariff.uuid and subscription.is_active %}
+                {% if subscription.tariff.uuid == tariff.uuid and subscription.is_active and not subscription.is_trial %}
                   <button class="btn btn-primary form-control" disabled="disabled">
                     Активен
                   </button>
@@ -87,19 +87,23 @@
       {% else %}
         <p><b>{% trans 'Дата окончания подписки' %}: {{ subscription.subscription_end.date }}</b></p>
       {% endif %}
-      {% if last_payment_date_create %}
+      {% if last_payment_date_create and last_payment_status %}
         <p><b>{% trans 'Статус последнего платежа' %}: {{ last_payment_date_create }} {{ last_payment_status }}</b></p>
       {% endif %}
-      {% comment %} <p><b>{% trans 'Для изменения тарифа свяжитесь с нами по телефону +79163193828' %}</b></p> {% endcomment %}
       <style>
         .payer-form-collapse[aria-expanded=true] {
           display: none;
         }
       </style>
       <script>
-        document.querySelector('form').addEventListener('submit', function (evt) {
-          document.querySelector('form [type="submit"]').disabled;
-        })
+        document.querySelectorAll('[type="submit"], button:not([type])').forEach(elem => {
+          elem.closest('form').addEventListener('submit', evt => {
+            elem.classList.add('disabled');
+            setTimeout(() => {
+              elem.classList.remove('disabled');
+            }, 2000)
+          });
+        });
       </script>
     </div>
   </div>

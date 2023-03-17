@@ -6,6 +6,7 @@ from celery import shared_task
 from django.conf import settings
 from django.contrib.sessions.models import Session
 from django.core.cache import cache
+from django.core.signing import dumps
 from django.db.models import Q
 from django.utils import timezone
 from django.utils.module_loading import import_string
@@ -159,16 +160,28 @@ def start_bizproc_task(integration_id: int, template_bx_id: int,
 
 @shared_task
 def renew_integration_subscription_task(integration_id: int):
-    integration = Integration.objects.get(id=integration_id)
-    auto_renewal_tariff = integration.subscription.auto_renewal_tariff
     # TODO подумать что делать в случае обновления цен
-    kassa_method = 'api/v1/subscription/renew/'
+    integration = Integration.objects.get(id=integration_id)
+    tariff = integration.subscription.auto_renewal_tariff
     data = {
         'receiver_endpoint': settings.SUBSCRIPTION_RECEIVER_ENDPOINT,
+        'application_name': settings.APPLICATION_NAME,
+        'application_uuid': settings.APPLICATION_UUID,
         'payer_endpoint': integration.endpoint,
-        'tariff_uuid': auto_renewal_tariff.uuid,
+        'tariff_name': tariff.name,
+        'tariff_uuid': tariff.uuid,
+        'tariff_validity': tariff.validity,
+        'tariff_amount': tariff.amount,
+        # см. WebhookSubscriptionSuccessView
+        'success_webhook_base_url': integration.app_url,
+        'success_webhook_token': dumps({
+            'application_uuid': str(settings.APPLICATION_UUID),
+            'payer_endpoint': str(integration.endpoint),
+            'tariff_uuid': str(tariff.uuid),
+        }),
     }
-    response = bitrixapp.services.kassa_api_request(kassa_method, data)
+    response = bitrixapp.services.kassa_api_request(
+        'api/v2/subscription/renew/', data)
     # если оплата прошла, придёт хук от кассы
 
 
