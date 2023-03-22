@@ -9,10 +9,9 @@ from rest_framework import exceptions as drf_exceptions
 from rest_framework import fields as drf_fields
 
 from bitrixapp.choices import BitrixFieldType
-from bitrixapp.models import BaseFieldBinding, BitrixModel, BaseDeal, BaseLead, \
-    BaseContact, BaseCompany
-from bitrixapp.sync import fields as bitrixapp_fields
 from bitrixapp.exceptions import SynchronizerNotConfigured
+from bitrixapp.models import BaseFieldBinding, BitrixModel
+from bitrixapp.sync import fields as bitrixapp_fields
 from bitrixapp.sync.base.utils import get_synchronizer, get_or_sync
 
 
@@ -143,18 +142,20 @@ class FieldBindingsMixin:
     def populate_field_binding_value(self, integration, field_binding,
                                      value, raw_value, **kwargs):
         """
-        Превращает примитивное значение в объект (если применимо)
+        Для fk, o2o и виртуальных полей пробует превратить примитивное
+        значение (число/строку) в объект.
+        Для json полей пробует распарсить строку.
         """
         T = BitrixFieldType
         bitrix_field = field_binding.bitrix_field
         local_field = field_binding.local_field
 
-        if isinstance(local_field.instance, models.ForeignKey):
-            related_model = local_field.instance.related_model
+        if isinstance(local_field.instance, (models.ForeignKey, type(None))):
             sync_kwargs = {'integration': integration, 'bx_id': value}
 
             if bitrix_field.type in [T.CRM, T.CRM_ENTITY]:
 
+                # ориентируемся прежде всего на значение
                 if isinstance(raw_value, str) and '_' in raw_value:
                     if raw_value.startswith('CO_'):
                         sync_kwargs['entity'] = 'crm_company'
@@ -167,18 +168,20 @@ class FieldBindingsMixin:
                     else:
                         raise NotImplementedError()
 
-                # TODO вообще это подгонка решения под ответ, надо сохранять
-                #  настройки поля и из них вынимать тип сущности, пользуясь
-                #  префиксами, если их несколько
-                elif issubclass(related_model, BaseCompany):
-                    sync_kwargs['entity'] = 'crm_company'
-                elif issubclass(related_model, BaseContact):
-                    sync_kwargs['entity'] = 'crm_contact'
-                elif issubclass(related_model, BaseDeal):
-                    sync_kwargs['entity'] = 'crm_deal'
-                elif issubclass(related_model, BaseLead):
-                    sync_kwargs['entity'] = 'crm_lead'
+                # а потом уже на настройки (если пришло значение без префикса,
+                # то скорее всего поле в Битриксе поддерживает только один тип
+                # сущности, пробуем определить его)
+                entity_types = [
+                    f'crm_{k.lower()}'
+                    for k, v in bitrix_field.settings.items()
+                    if k in ['LEAD', 'CONTACT', 'COMPANY', 'DEAL'] and v == 'Y'
+                ]
+                if len(entity_types) == 1:
+                    sync_kwargs['entity'] = entity_types[0]
                 else:
+                    # иногда бывает, что поддерживается несколько типов, но
+                    # значение приходит без префикса, поэтому невозможно
+                    # понять, что это
                     raise NotImplementedError()
 
             elif bitrix_field.type == T.CRM_COMPANY:
@@ -202,10 +205,14 @@ class FieldBindingsMixin:
             else:
                 raise NotImplementedError()
 
-            if get_synchronizer(sync_kwargs['entity']).model == related_model:
-                return get_or_sync(**sync_kwargs)[0]
-            else:
-                raise django_exceptions.ValidationError('Wrong field type')
+            # для fk можем убедиться, что определили тип правильно
+            if isinstance(local_field.instance, models.ForeignKey):
+                expectation = local_field.instance.related_model
+                reality = get_synchronizer(sync_kwargs['entity']).model
+                if expectation != reality:
+                    raise django_exceptions.ValidationError('Wrong field type')
+
+            return get_or_sync(**sync_kwargs)[0]
 
         if isinstance(local_field.instance, models.JSONField):
             if isinstance(value, str):

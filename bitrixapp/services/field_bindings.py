@@ -29,9 +29,11 @@ def sync_bitrix_fields(integration, bitrix_type, out=True
             bitrix_type=bitrix_type,
             name=k,
             type=v['type'],
+            is_multiple=v['isMultiple'],
             label=v.get('formLabel', v['title']),
             status_entity_id=v.get('statusType', ''),
-            items=v.get('items', [])
+            items=v.get('items', []),
+            settings=v.get('settings', {})
         ) for k, v in result.items()
     ], ignore_conflicts=True)
 
