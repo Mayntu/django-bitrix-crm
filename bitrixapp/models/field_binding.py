@@ -1,5 +1,6 @@
-from typing import Union
+from typing import Union, Optional
 
+from django.core.exceptions import FieldDoesNotExist
 from django.db import models
 
 
@@ -42,6 +43,16 @@ class BaseBitrixField(models.Model):
 
 
 class BaseLocalField(models.Model):
+    """
+    Поле в локальной модели. В большинстве случаев должно соответствовать
+    реальному полю, однако может быть и виртуальным. В этом случае
+    content_type всё равно указывает на нужную модель, а name задаётся
+    произвольно. При этом в синхронизаторе должна быть явно прописана
+    обработка для такого поля. Важно понимать, что виртуальные поля - это не
+    страховка от опечаток, а вынужденная мера для случаев, когда, например,
+    поле в Битриксе имеет тип "crm" и может содержать в себе компании,
+    контакты и прочие сущности одновременно.
+    """
     content_type = models.ForeignKey(
         'contenttypes.ContentType', on_delete=models.CASCADE,
         related_name='local_fields')
@@ -58,11 +69,14 @@ class BaseLocalField(models.Model):
         return f'{self.label}'
 
     @property
-    def instance(self) -> models.Field:
+    def instance(self) -> Optional[models.Field]:
         """
         Возвращает инстанс поля модели, на который указывает это BaseLocalField
         """
-        return self.content_type.model_class()._meta.get_field(self.name)
+        try:
+            return self.content_type.model_class()._meta.get_field(self.name)
+        except FieldDoesNotExist:
+            return None  # только для виртуальных полей
 
 
 class BaseFieldBinding(models.Model):
@@ -108,9 +122,9 @@ class BaseFieldBinding(models.Model):
         возвращать инстанс Department-а. Если поле не является ForeignKey,
         то значение возвращается как есть.
         """
-        related_model = self.local_field.instance.related_model
-        if related_model:
-            return related_model.objects \
+        model = getattr(self.local_field.instance, 'related_model', None)
+        if model:
+            return model.objects \
                 .filter(integration=self.integration, id=local_value) \
                 .first()
         return local_value
@@ -126,11 +140,11 @@ class BaseFieldBinding(models.Model):
         Код метода написан больше в качестве иллюстрации и подразумевает
         переопределение и адаптацию.
         """
-        related_model = self.local_field.instance.related_model
-        if related_model:
+        model = getattr(self.local_field.instance, 'related_model', None)
+        if model:
             for item in self.bitrix_field.items:
                 if str(raw_value) == str(item['ID']):
-                    local_value, created = related_model.objects.get_or_create(
+                    local_value, created = model.objects.get_or_create(
                         integration=self.integration,
                         bitrix_field=self.bitrix_field,
                         bx_id=item['ID'],
