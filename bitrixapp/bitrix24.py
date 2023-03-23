@@ -17,6 +17,7 @@ from django.db.models import Q
 from django.urls import reverse
 from django.utils import timezone
 from oauth_client.models import UserToken, Integration
+from pybitrix24.exceptions import PBx24RequestError
 from pybitrix24.requester import request as pybitrix24_request
 
 from bitrixapp.models import Logging
@@ -198,20 +199,28 @@ class LoggingMixin:
 
 class RetryMixin:
 
-    def call_with_retry(self, method, params=None):
+    def call_with_retry(self, method, params=None, retry_count=2):
         """
         Sleep 5 seconds and retry. Useful for box setup. Hook recieved earlier
         than you actually can get required object
         """
-        response = self.call(method, params)
-        errors = [
-            not response,
-            'result' not in response,
-            not response.get('result'),
-        ]
-        if any(errors):
-            sleep(5)
-            response = self.call(method, params)
+        while retry_count > 0:
+            retry_count -= 1
+            try:
+                response = self.call(method, params)
+            except PBx24RequestError as e:
+                if retry_count > 0:
+                    sleep(5)
+                    continue
+                raise e
+            errors = [
+                not response,
+                'result' not in response,
+            ]
+            if any(errors):
+                sleep(5)
+            else:
+                break
         return response
 
 
