@@ -1,4 +1,5 @@
 import html
+import logging
 from typing import Optional
 
 import lxml.etree
@@ -6,14 +7,16 @@ import lxml.html
 from django.conf import settings
 from django.contrib.sessions.middleware import SessionMiddleware
 from django.core.exceptions import ImproperlyConfigured
-from django.http import HttpResponseRedirect, HttpRequest
+from django.http import HttpResponseRedirect, HttpRequest, HttpResponse
 from django.urls import resolve, Resolver404
-from rest_framework.views import APIView
 
 from bitrixapp.utils import update_query_params
 
+COOKIE_NAME = settings.SESSION_COOKIE_NAME
 DOCTYPE = '<!DOCTYPE html>'
 FORM_INPUT_TAG = "<input type='hidden' name='{}' value='{}'/>"
+
+logger = logging.getLogger(__name__)
 
 
 class CookielessMiddleware(SessionMiddleware):
@@ -35,101 +38,89 @@ class CookielessMiddleware(SessionMiddleware):
         if not settings.CSRF_USE_SESSIONS:
             raise ImproperlyConfigured('CSRF_USE_SESSIONS must be True')
 
-        # для api вьюх от кукилеса больше вреда чем пользы, возможна ошибка
-        # You cannot access body after reading from request's data stream
-        self.force_default = False
-        try:
-            if issubclass(resolve(request.path).func.view_class, APIView):
-                self.force_default = True
-        except (Resolver404, AttributeError) as e:
-            pass
-
         session_key = self.get_session_key(request)
         request.session = self.SessionStore(session_key)
 
     def get_session_key(self, request: HttpRequest) -> Optional[str]:
-        cookie = settings.SESSION_COOKIE_NAME
-        session_key = request.COOKIES.get(settings.SESSION_COOKIE_NAME)
-        if not session_key and not self.force_default:
-            session_key = request.META.get('HTTP_X_SESSIONID') or \
-                          request.GET.get(cookie) or \
-                          request.POST.get(cookie)
+        session_key = request.COOKIES.get(COOKIE_NAME) or \
+                      request.META.get('HTTP_X_SESSIONID') or \
+                      request.GET.get(COOKIE_NAME)
         return session_key
 
     def process_response(self, request, response):
         """
         If cookies are used:
-        - use standart cookie-based process_response function
+        - use standard cookie-based process_response function
         Else:
         - set X-SessionID header, patch Location header or all links and forms
         """
         response = super().process_response(request, response)
 
-        if not request.COOKIES and not self.force_default:
-            response['X-SessionID'] = request.session.session_key
+        if request.COOKIES:
+            return response
 
-            session_params = {
-                settings.SESSION_COOKIE_NAME: request.session.session_key
-            }
+        session_key = request.session.session_key
 
-            if isinstance(response, HttpResponseRedirect):
-                location = response['Location']
-                response['Location'] = update_query_params(
-                    location, **session_params)
-                return response
+        response['X-SessionID'] = session_key
 
-            if 'html' in response['Content-Type']:
-                content_decoded = response.content.decode('utf-8')
-                response.content = self.patch_urls_and_forms(
-                    content_decoded, session_params)
-                response['Content-Length'] = len(response.content)
+        if isinstance(response, HttpResponseRedirect):
+            response['Location'] = self.link_repl(
+                response['Location'], session_key)
+        elif 'html' in response['Content-Type']:
+            response = self.patch_urls_and_forms(request, response)
+            response['Content-Length'] = len(response.content)
 
         return response
 
     @classmethod
-    def patch_urls_and_forms(cls, content_decoded, session_params):
+    def patch_urls_and_forms(cls, request: HttpRequest,
+                             response: HttpResponse) -> HttpResponse:
+        session_key = request.session.session_key
+
         # Rewrites all the links in html doc using replacement function.
         try:
-            response_html = lxml.html.fromstring(content_decoded)
+            response_html = lxml.html.fromstring(
+                response.content.decode('utf-8'))
             response_html.rewrite_links(
-                lambda link: cls.link_repl(link, session_params))
-            response_content = lxml.html.tostring(
+                lambda link: cls.link_repl(link, session_key))
+            response.content = lxml.html.tostring(
                 response_html, encoding='utf-8', doctype=DOCTYPE)
-        except Exception:
-            # TODO report error
-            response_content = b''
+        except Exception as e:
+            logger.exception('Link replacing failed')
 
         # Add input tag with session id into form.
         etree_parser = lxml.etree.HTMLParser(encoding='utf-8')
         try:
-            tree = lxml.etree.fromstring(response_content, parser=etree_parser)
+            tree = lxml.etree.fromstring(response.content, parser=etree_parser)
             forms = tree.findall('.//form')
-            if forms:
-                session_cookie = settings.SESSION_COOKIE_NAME
-                session_key = session_params[session_cookie]
-                for form in forms:
-                    input_tag = FORM_INPUT_TAG.format(
-                        session_cookie, session_key)
+            for form in forms:
+                if form.attrib['method'].lower() == 'get':
+                    input_tag = FORM_INPUT_TAG.format(COOKIE_NAME, session_key)
                     form.append(lxml.etree.XML(input_tag))
-                    response_content = lxml.etree.tostring(
-                        tree, encoding='utf-8', method='html', doctype=DOCTYPE)
+                else:
+                    action = form.attrib.get('action') or ''
+                    form.attrib['action'] = cls.link_repl(action, session_key)
+            response.content = lxml.etree.tostring(
+                tree, encoding='utf-8', method='html', doctype=DOCTYPE)
             # Change &amp; to &
-            response_content = html.unescape(response_content.decode('utf-8'))
-        except Exception:
-            # TODO report error
-            pass
+            response.content = html.unescape(response.content.decode('utf-8'))
+        except Exception as e:
+            logger.exception('Forms patching failed')
 
-        return response_content
+        return response
 
     @classmethod
-    def link_repl(cls, link, session_params):
+    def link_repl(cls, link, session_key):
         if  link.startswith(('/static/', '#')):
             return link
 
-        try:
-            resolve(link)
-        except Resolver404:
-            return link
+        # TODO надо чёнить поумнее, домен сверять для абсолютных ссылок и т.п.
+        # проверка ссылки на пустоту сделана для поддержки action=""
+        if link:
+            try:
+                resolve(link)
+            except Resolver404:
+                return link
 
-        new_link = update_query_params(link, **session_params)
+        new_link = update_query_params(link, **{COOKIE_NAME: session_key})
         return new_link
