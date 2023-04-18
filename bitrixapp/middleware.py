@@ -7,7 +7,8 @@ import lxml.html
 from django.conf import settings
 from django.contrib.sessions.middleware import SessionMiddleware
 from django.core.exceptions import ImproperlyConfigured
-from django.http import HttpResponseRedirect, HttpRequest, HttpResponse
+from django.http import HttpRequest, HttpResponse
+from django.http.response import HttpResponseRedirectBase
 from django.urls import resolve, Resolver404
 
 from bitrixapp.utils import update_query_params
@@ -63,7 +64,7 @@ class CookielessMiddleware(SessionMiddleware):
 
         response['X-SessionID'] = session_key
 
-        if isinstance(response, HttpResponseRedirect):
+        if isinstance(response, HttpResponseRedirectBase):
             response['Location'] = self.link_repl(
                 response['Location'], session_key)
         elif 'html' in response['Content-Type']:
