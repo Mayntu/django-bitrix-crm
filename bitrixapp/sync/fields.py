@@ -1,3 +1,4 @@
+import logging
 from datetime import datetime, date
 
 import pytz
@@ -13,6 +14,8 @@ try:
     E164 = phonenumbers.PhoneNumberFormat.E164
 except ImportError:
     use_phonenumbers = False
+
+logger = logging.getLogger(__name__)
 
 
 class MultiFieldMixin:
@@ -103,6 +106,7 @@ class DateField(DateTimeField):
     """
     Похоже, что в битриксе могут быть только datetime поля
     """
+
     def to_internal_value(self, value):
         value = super().to_internal_value(value)
         if isinstance(value, datetime):
@@ -120,6 +124,7 @@ class MoneyField(serializers.DecimalField):
     """
     Приходит в виде "111|RUB"
     """
+
     def to_internal_value(self, data):
         divider = '|'
         if isinstance(data, str) and divider in data:
@@ -133,27 +138,36 @@ class PhoneField(CharField):
     """
 
     def to_internal_value(self, data):
+        """
+        Пробуем три способа нормализации, чтобы распознать телефон из строки.
+        Способы применяются последовательно, т.е. каждый следующий принимает
+        значение, уже обработанное предыдущим.
+        """
+        normalizers = [
+            lambda x: x,
+            lambda x: x.replace('+8', '+7', 1).replace('\t', ''),
+            lambda x: ''.join(y for y in x if y == '+' or y.isdigit()),
+        ]
+
         value = super().to_internal_value(data)
+
         if value and use_phonenumbers:
-            try:
-                # TODO Возможно, имеет смысл в настройках интеграции указывать
-                #  основной языковой код и включать соответствующий язык при
-                #  обработке. Код можно будет получить через
-                #  django.utils.translation.get_language. Это, конечно, не
-                #  готовый регион, но хоть что-то.
-                numobj = phonenumbers.parse(value, 'RU')
-                value = phonenumbers.format_number(numobj, E164)
-            except phonenumbers.NumberParseException as e:
-                # господи, прости идиотов...
+            for i, normalizer in enumerate(normalizers, start=1):
+                value = normalizer(value)
                 try:
-                    value_fixed = value \
-                        .replace('+8', '+7', 1) \
-                        .replace('\t', '')
-                    numobj = phonenumbers.parse(value_fixed, 'RU')
+                    # TODO Возможно, имеет смысл в настройках интеграции
+                    #  указывать основной языковой код и включать
+                    #  соответствующий язык при обработке. Код можно будет
+                    #  получить через django.utils.translation.get_language.
+                    #  Это, конечно, не готовый регион, но хоть что-то.
+                    numobj = phonenumbers.parse(value, 'RU')
                     value = phonenumbers.format_number(numobj, E164)
-                except phonenumbers.NumberParseException as e2:
-                    msg = f'Failed to parse phone number "{value}"'
-                    report(message=msg)
+                except phonenumbers.NumberParseException as e:
+                    if i == len(normalizers):
+                        logger.debug(f'Failed to parse phone number "{data}"')
+                else:
+                    break
+
         return value
 
 
