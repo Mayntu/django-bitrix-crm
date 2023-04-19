@@ -84,9 +84,9 @@ class BaseSync(DiffMixin, FieldBindingsMixin, RelationsMixin):
 
         valid_data['integration'] = integration
 
-        binded_data = self.handle_field_bindings(
+        bound_data = self.handle_field_bindings(
             integration=integration, raw_data=raw_data, **kwargs)
-        valid_data.update(binded_data)
+        valid_data.update(bound_data)
 
         old_instance = None
         if self.is_save_diff_enabled(integration):

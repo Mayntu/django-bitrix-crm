@@ -1,5 +1,5 @@
 import json
-from typing import Iterable, Type, List
+from typing import Iterable, Type, List, Any
 
 from django.contrib.contenttypes.models import ContentType
 from django.core import exceptions as django_exceptions
@@ -26,7 +26,7 @@ class FieldBindingsMixin:
 
     def handle_field_bindings(self, integration: Integration, raw_data: dict,
                               **kwargs) -> dict:
-        binded_data = {}
+        bound_data = {}
 
         field_bindings = self.get_field_bindings(integration, **kwargs)
         for fb in field_bindings:
@@ -70,20 +70,10 @@ class FieldBindingsMixin:
                         SynchronizerNotConfigured) as e:
                     continue
 
-            # если поле принадлежит модели, используемой в синхронизаторе,
-            # то добавляем его напрямую, если нет, то используем префикс,
-            # чтобы не было пересечений; предполагается, что потом в
-            # from_valid_data эти данные будут убраны из valid_data и
-            # обработаны отдельно
-            if fb.local_field.content_type == self.content_type:
-                binded_data[fb.local_field.name] = value
-            else:
-                # в данном случае key будет кортежем вида ('myapp', 'mymodel')
-                key = fb.local_field.content_type.natural_key()
-                binded_data.setdefault(key, {})
-                binded_data[key][fb.local_field.name] = value
+            bound_data = self.add_field_binding_value_to_bound_data(
+                integration, bound_data, fb, value)
 
-        return binded_data
+        return bound_data
 
     def get_field_bindings(self, integration: Integration, **kwargs
                            ) -> Iterable[BaseFieldBinding]:
@@ -222,6 +212,33 @@ class FieldBindingsMixin:
                     raise django_exceptions.ValidationError('Cannot load JSON')
 
         return value
+
+    def add_field_binding_value_to_bound_data(self,
+                                              integration: Integration,
+                                              bound_data: dict,
+                                              field_binding: BaseFieldBinding,
+                                              value: Any) -> dict:
+        """
+        Если поле принадлежит модели, используемой в этом синхронизаторе, то
+        добавляем его напрямую, если нет, то используем префикс, чтобы не было
+        пересечений (предполагается, что потом в методе from_valid_data такие
+        данные будут убраны из valid_data и обработаны отдельно).
+
+        На момент написания комментария привязки не проверяются на
+        уникальность, т.е. возможна привязка нескольких битриксовских полей к
+        одному локальному полю (и наоборот, но здесь это роли не играет).
+        В случае дублирования привязок в итоговый словарь попадёт только
+        значение битриксовского поля, обработанного последним. Переопределите
+        метод, если это поведение вам не подходит.
+        """
+        if field_binding.local_field.content_type == self.content_type:
+            bound_data[field_binding.local_field.name] = value
+        else:
+            # в данном случае prefix будет кортежем вида ('myapp', 'mymodel')
+            prefix = field_binding.local_field.content_type.natural_key()
+            bound_data.setdefault(prefix, {})
+            bound_data[prefix][field_binding.local_field.name] = value
+        return bound_data
 
     def get_binded_fields_to_select(self, integration: Integration
                                     ) -> List[str]:
