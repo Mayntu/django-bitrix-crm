@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/3.2/ref/settings/
 import os
 from pathlib import Path
 
+from django.contrib import messages
 from django.utils.log import DEFAULT_LOGGING
 from django.utils.translation import gettext_lazy as _
 from bitrixapp.choices import EntityType
@@ -163,6 +164,15 @@ STATIC_URL = '/static/'
 # https://docs.djangoproject.com/en/3.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+MESSAGE_TAGS = {
+    messages.constants.DEBUG: 'alert alert-light',
+    messages.constants.INFO: 'alert alert-info',
+    messages.constants.SUCCESS: 'alert alert-success',
+    messages.constants.WARNING: 'alert alert-warning',
+    messages.constants.ERROR: 'alert alert-danger',
+}
+MESSAGE_STORAGE = "django.contrib.messages.storage.session.SessionStorage"
 
 OAUTH_REGISTER_NEW = True
 
