@@ -9,7 +9,7 @@ from django.urls import reverse
 from django.views.generic import ListView, DeleteView, FormView
 
 from bitrixapp.models import BaseFieldBinding, BaseValueBinding, \
-    BaseBitrixType, BaseLocalField
+    BaseBitrixType, BaseBitrixField, BaseLocalField
 from bitrixapp.services import sync_bitrix_fields
 from bitrixapp.views import AuthMixinBase, ModelFormSetView
 
@@ -87,7 +87,7 @@ class FieldQuerysetsMixin:
         return get_object_or_404(BitrixType, integration=self.integration,
                                  pk=self.kwargs['bitrix_type_pk'])
 
-    def get_bitrix_field_queryset(self) -> QuerySet[BaseBitrixType]:
+    def get_bitrix_field_queryset(self) -> QuerySet[BaseBitrixField]:
         return sync_bitrix_fields(self.integration, self.bitrix_type, out=True)
 
     def get_local_field_queryset(self) -> QuerySet[BaseLocalField]:

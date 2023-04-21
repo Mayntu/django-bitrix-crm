@@ -3,10 +3,11 @@ from typing import Optional
 from django.db.models import QuerySet
 
 from bitrixapp.bitrix24 import get_api
+from bitrixapp.models import BaseBitrixField
 
 
 def sync_bitrix_fields(integration, bitrix_type, out=True
-                       ) -> Optional[QuerySet]:
+                       ) -> Optional[QuerySet[BaseBitrixField]]:
     """
     :param out: Возвращать или нет кверисет с полями
     """
