@@ -2,6 +2,7 @@ from .auth import *
 from .bizproc import *
 from .email import *
 from .field_bindings import *
+from .installer import *
 from .kassa_api import *
 from .newsletter import *
 from .sms import *
