@@ -95,12 +95,13 @@ class CookielessMiddleware(SessionMiddleware):
             tree = lxml.etree.fromstring(response.content, parser=etree_parser)
             forms = tree.findall('.//form')
             for form in forms:
-                if form.attrib['method'].lower() == 'get':
+                if form.attrib['method'].lower() == 'post':
+                    action = form.attrib.get('action', '') or \
+                             request.get_full_path()
+                    form.attrib['action'] = cls.link_repl(action, session_key)
+                else:  # "get" - дефолтный метод, может быть не указан
                     input_tag = FORM_INPUT_TAG.format(COOKIE_NAME, session_key)
                     form.append(lxml.etree.XML(input_tag))
-                else:
-                    action = form.attrib.get('action') or ''
-                    form.attrib['action'] = cls.link_repl(action, session_key)
             response.content = lxml.etree.tostring(
                 tree, encoding='utf-8', method='html', doctype=DOCTYPE)
             # Change &amp; to &
