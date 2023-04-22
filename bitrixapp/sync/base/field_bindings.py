@@ -161,18 +161,21 @@ class FieldBindingsMixin:
                 # а потом уже на настройки (если пришло значение без префикса,
                 # то скорее всего поле в Битриксе поддерживает только один тип
                 # сущности, пробуем определить его)
-                entity_types = [
-                    f'crm_{k.lower()}'
-                    for k, v in bitrix_field.settings.items()
-                    if k in ['LEAD', 'CONTACT', 'COMPANY', 'DEAL'] and v == 'Y'
-                ]
-                if len(entity_types) == 1:
-                    sync_kwargs['entity'] = entity_types[0]
                 else:
-                    # иногда бывает, что поддерживается несколько типов, но
-                    # значение приходит без префикса, поэтому невозможно
-                    # понять, что это
-                    raise NotImplementedError()
+                    entity_types = [
+                        f'crm_{k.lower()}'
+                        for k, v in bitrix_field.settings.items()
+                        if k in [
+                            'LEAD', 'CONTACT', 'COMPANY', 'DEAL'
+                        ] and v == 'Y'
+                    ]
+                    if len(entity_types) == 1:
+                        sync_kwargs['entity'] = entity_types[0]
+                    else:
+                        # иногда бывает, что поддерживается несколько типов, но
+                        # значение приходит без префикса, поэтому невозможно
+                        # понять, что это
+                        raise NotImplementedError()
 
             elif bitrix_field.type == T.CRM_COMPANY:
                 sync_kwargs['entity'] = 'crm_company'
