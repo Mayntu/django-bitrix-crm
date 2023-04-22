@@ -5,8 +5,6 @@ import pytz
 from rest_framework import serializers
 from rest_framework.fields import EmailField
 
-from bitrixapp.utils import report
-
 try:
     import phonenumbers
 

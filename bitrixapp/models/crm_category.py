@@ -5,7 +5,7 @@ from bitrixapp.models.base import BaseBitrixModel
 
 class BaseCrmCategory(BaseBitrixModel):
     entityTypeId = models.PositiveSmallIntegerField(db_index=True)
-    name = models.CharField(max_length=255)
+    name = models.CharField(max_length=255, blank=True)
     sort = models.IntegerField(blank=True, null=True)
     isDefault = models.BooleanField(default=False)
 

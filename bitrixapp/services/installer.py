@@ -4,7 +4,7 @@ from bitrixapp.bitrix24 import get_api
 
 
 def set_entity_card(integrartion: Integration, entity: str, *, params: dict,
-                    default_card: dict, field_name: str,
+                    default_card: list, field_name: str,
                     after_field: str) -> None:
     entity = entity.replace('_', '.')
     assert entity in ['crm.company', 'crm.contact', 'crm.deal', 'crm.lead']
