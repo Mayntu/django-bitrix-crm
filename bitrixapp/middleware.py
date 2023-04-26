@@ -50,15 +50,12 @@ class CookielessMiddleware(SessionMiddleware):
 
     def process_response(self, request, response):
         """
-        If cookies are used:
-        - use standard cookie-based process_response function
-        Else:
-        - set X-SessionID header, patch Location header or all links and forms
+        Всегда добавляем сессию в виде заголовка.
+        Для редиректов обновляем ссылку, даже если есть куки (не скажу за все,
+        но в инкогнито в лисе при открытии встроек кука может стоять).
+        Если кук нет и отдаётся хтмл - патчим ссыки и формы.
         """
         response = super().process_response(request, response)
-
-        if request.COOKIES:
-            return response
 
         session_key = request.session.session_key
 
@@ -67,7 +64,8 @@ class CookielessMiddleware(SessionMiddleware):
         if isinstance(response, HttpResponseRedirectBase):
             response['Location'] = self.link_repl(
                 response['Location'], session_key)
-        elif 'html' in response['Content-Type']:
+
+        elif not request.COOKIES and 'html' in response['Content-Type']:
             response = self.patch_urls_and_forms(request, response)
             response['Content-Length'] = len(response.content)
 
