@@ -1,6 +1,7 @@
 import html
 import logging
 from typing import Optional
+from urllib.parse import urljoin, urlsplit
 
 import lxml.etree
 import lxml.html
@@ -120,7 +121,11 @@ class CookielessMiddleware(SessionMiddleware):
             try:
                 resolve(link)
             except Resolver404:
-                return link
+                # пробуем ещё раз, без квери параметров
+                try:
+                    resolve(urljoin(link, urlsplit(link).path))
+                except Resolver404:
+                    return link
 
         new_link = update_query_params(link, **{COOKIE_NAME: session_key})
         return new_link
