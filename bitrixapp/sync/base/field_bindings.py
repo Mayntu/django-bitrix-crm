@@ -158,6 +158,16 @@ class FieldBindingsMixin:
                     else:
                         raise NotImplementedError()
 
+                # дефолтные поля смарт процессов
+                elif bitrix_field.name.startswith('parentId'):
+                    parent_id = bitrix_field.name.removeprefix('parentId')
+                    if parent_id == '1':
+                        sync_kwargs['entity'] = 'crm_lead'
+                    elif parent_id == '2':
+                        sync_kwargs['entity'] = 'crm_deal'
+                    else:
+                        raise NotImplementedError()
+
                 # а потом уже на настройки (если пришло значение без префикса,
                 # то скорее всего поле в Битриксе поддерживает только один тип
                 # сущности, пробуем определить его)
