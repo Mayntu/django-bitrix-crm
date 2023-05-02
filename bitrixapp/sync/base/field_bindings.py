@@ -165,6 +165,10 @@ class FieldBindingsMixin:
                         sync_kwargs['entity'] = 'crm_lead'
                     elif parent_id == '2':
                         sync_kwargs['entity'] = 'crm_deal'
+                    elif parent_id == '3':
+                        sync_kwargs['entity'] = 'crm_contact'
+                    elif parent_id == '4':
+                        sync_kwargs['entity'] = 'crm_company'
                     else:
                         raise NotImplementedError()
 
