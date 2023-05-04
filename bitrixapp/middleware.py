@@ -76,6 +76,9 @@ class CookielessMiddleware(SessionMiddleware):
     @classmethod
     def patch_urls_and_forms(cls, request: HttpRequest,
                              response: HttpResponse) -> HttpResponse:
+        if not response.content:
+            return response
+
         session_key = request.session.session_key
 
         # Rewrites all the links in html doc using replacement function.
