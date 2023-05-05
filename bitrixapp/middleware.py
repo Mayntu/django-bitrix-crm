@@ -67,7 +67,8 @@ class CookielessMiddleware(SessionMiddleware):
         if isinstance(response, HttpResponseRedirectBase):
             response['Location'] = self.link_repl(
                 response['Location'], session_key)
-        elif 'html' in response['Content-Type']:
+        # у rest_framework.response.Response может не быть Content-Type
+        elif 'html' in response.get('Content-Type', ''):
             response = self.patch_urls_and_forms(request, response)
             response['Content-Length'] = len(response.content)
 
