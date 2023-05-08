@@ -1,6 +1,8 @@
+import functools
 import json
 from typing import Iterable, Type, List, Any
 
+from django.conf import settings
 from django.contrib.contenttypes.models import ContentType
 from django.core import exceptions as django_exceptions
 from django.db import models
@@ -16,9 +18,18 @@ from bitrixapp.sync.base.utils import get_synchronizer, get_or_sync
 
 
 class FieldBindingsMixin:
-    #: обрабатываемый тип (ключ SyncMapping): crm_deal, crm_item, task и т.п.
-    entity: str
     model: Type[BitrixModel]
+
+    @functools.cached_property
+    def entity(self):
+        """
+        Обрабатываемый тип (ключ SyncMapping): crm_deal, crm_item, task и т.п.
+        """
+        ref = f'{self.__class__.__module__}.{self.__class__.__qualname__}'
+        for k, v in settings.BITRIXAPP_CONFIG.sync.items():
+            if v.synchronizer == ref:
+                return k
+        return ''
 
     @property
     def content_type(self):
@@ -78,8 +89,7 @@ class FieldBindingsMixin:
     def get_field_bindings(self, integration: Integration, **kwargs
                            ) -> Iterable[BaseFieldBinding]:
         # для проектов, где модели биндингов только абстрактные
-        if not hasattr(self, 'entity') or \
-                not hasattr(integration, 'field_bindings'):
+        if not self.entity or not hasattr(integration, 'field_bindings'):
             return []
 
         q = {'bitrix_field__bitrix_type__entity': self.entity}
