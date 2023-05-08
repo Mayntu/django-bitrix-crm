@@ -125,7 +125,9 @@ class BaseFieldBindingView(AuthMixinBase, UrlNameMixin, FieldQuerysetsMixin,
         return FieldBindingForm
 
     def get_queryset(self) -> QuerySet[BaseFieldBinding]:
-        return super().get_queryset().filter(integration=self.integration)
+        return super().get_queryset() \
+            .filter(integration=self.integration,
+                    bitrix_field__bitrix_type=self.bitrix_type)
 
 
 class BaseFieldBindingFormView(AuthMixinBase, UrlNameMixin, FieldQuerysetsMixin,
@@ -199,7 +201,9 @@ class BaseFieldBindingFormView(AuthMixinBase, UrlNameMixin, FieldQuerysetsMixin,
 
     def get_field_bindings(self, local_fields):
         return self.model.objects \
-            .filter(integration=self.integration, local_field__in=local_fields) \
+            .filter(integration=self.integration,
+                    bitrix_field__bitrix_type=self.bitrix_type,
+                    local_field__in=local_fields) \
             .prefetch_related('local_field', 'bitrix_field')
 
     def get_success_url(self):

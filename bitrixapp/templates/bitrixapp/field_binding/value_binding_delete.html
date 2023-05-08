@@ -3,9 +3,15 @@
 {% block content %}
   {% block content_navigation %}{% endblock %}
   <div class="card my-3">
-    <div class="card-header d-flex flex-between-center">
-      <h3 class="mb-0">Удаление привязки значений</h3>
-    </div>
+    {% block content_header %}
+      <div class="card-header d-flex flex-between-center">
+        <h3 class="mb-0">
+          {% block content_header_text %}
+            Удаление привязки значений
+          {% endblock %}
+        </h3>
+      </div>
+    {% endblock %}
     <div class="card-body bg-light">
       <p>Вы точно хотите удалить эту привязку значений?</p>
       <form method="post" autocomplete="off">

@@ -5,9 +5,15 @@
 {% block content %}
   {% block content_navigation %}{% endblock %}
   <div class="card my-3">
-    <div class="card-header d-flex flex-between-center">
-      <h3 class="mb-0">Привязка полей типа "{{ view.bitrix_type.title }}"</h3>
-    </div>
+    {% block content_header %}
+      <div class="card-header d-flex flex-between-center">
+        <h3 class="mb-0">
+          {% block content_header_text %}
+            Привязка полей типа "{{ view.bitrix_type.title }}"
+          {% endblock %}
+        </h3>
+      </div>
+    {% endblock %}
     <div class="card-body bg-light">
       {% block content_help %}
         <p>
@@ -24,13 +30,15 @@
       <form method="post" autocomplete="off">
         {% csrf_token %}
         <table class="table table-hover">
-          <thead>
-            <tr>
-              <th>Локальное поле</th>
-              <th>Поле Битрикс24</th>
-              <th>Действия</th>
-            </tr>
-          </thead>
+          {% block table_header %}
+            <thead>
+              <tr>
+                <th>Локальное поле</th>
+                <th>Поле Битрикс24</th>
+                <th>Действия</th>
+              </tr>
+            </thead>
+          {% endblock %}
           <tbody>
             {% for field in form %}
               <tr>

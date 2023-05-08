@@ -3,9 +3,15 @@
 {% block content %}
   {% block content_navigation %}{% endblock %}
   <div class="card my-3">
-    <div class="card-header d-flex flex-between-center">
-      <h3 class="mb-0">Выбор типа</h3>
-    </div>
+    {% block content_header %}
+      <div class="card-header d-flex flex-between-center">
+        <h3 class="mb-0">
+          {% block content_header_text %}
+            Выбор типа
+          {% endblock %}
+        </h3>
+      </div>
+    {% endblock %}
     <div class="card-body bg-light">
       {% block content_help %}
         <p>
