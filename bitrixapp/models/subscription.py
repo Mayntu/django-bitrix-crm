@@ -85,3 +85,10 @@ class IntegrationSubscription(models.Model):
     def subscription_active(self):
         warnings.warn('Deprecated, use is_active', DeprecationWarning)
         return self.is_active
+
+    @property
+    def is_active_and_paid(self):
+        """
+        Является ли подписка платной и действующей в данный момент
+        """
+        return self.is_active and not self.tariff.is_basic
