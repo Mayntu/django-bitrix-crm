@@ -15,6 +15,17 @@ class SyncConfig:
 
 
 @dataclass
+class FieldTypeConfig:
+    # {
+    # 'USER_TYPE_ID': 'MY_TYPE',
+    # 'HANDLER': 'url_name',
+    # 'TITLE': settings.APPLICATION_NAME,
+    # 'DESCRIPTION': settings.APPLICATION_NAME,
+    # }
+    field_type_info: dict
+
+
+@dataclass
 class FieldConfig:
     # bitrix entity like crm.deal
     entity: str
@@ -100,6 +111,7 @@ class SyncMapping(TypedDict, total=False):
 class BitrixappConfig:
     installer: str = 'bitrixapp.installer.Installer'
     sync: SyncMapping = field(default_factory=SyncMapping)
+    field_types: List[FieldTypeConfig] = field(default_factory=list)
     fields: List[FieldConfig] = field(default_factory=list)
     # TODO поддержка конфигураций карточек
     placements: List[PlacementConfig] = field(default_factory=list)

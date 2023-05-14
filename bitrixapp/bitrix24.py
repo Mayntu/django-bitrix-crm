@@ -305,6 +305,43 @@ class WebhookMixin:
             response = self.call('event.bind', params=params)
 
 
+class UserFieldTypeMixin:
+    integration: Optional[Integration] = None
+    user_token: Optional[UserToken] = None
+
+    def ensure_field_types(self):
+        for field_type in settings.BITRIXAPP_CONFIG.field_types:
+            self.create_or_update_field_type(
+                field_type_info=field_type.field_type_info)
+
+    def create_or_update_field_type(self, field_type_info):
+        handler_relative = reverse(field_type_info['HANDLER'], kwargs={
+            'provider_id': self.user_token.provider.id})
+        handler_absolute = urljoin(self.integration.app_url, handler_relative)
+
+        # конфиг мутабельный, пересоздаём, чтобы не портить оригинал заменой
+        # handler-а; можно через copy, но тогда не очевидно какие поля внутри
+        field_type_info = {
+            'USER_TYPE_ID': field_type_info['USER_TYPE_ID'],
+            'HANDLER': handler_absolute,
+            'TITLE': field_type_info['TITLE'],
+            'DESCRIPTION': field_type_info['DESCRIPTION'],
+        }
+
+        present_types = self.call('userfieldtype.list').get('result', [])
+        # ищем по идентификатору, если нашли - при необходимости обновляем и
+        # выходим, если не нашли - создаём новый
+        for present_type in present_types:
+            if present_type['USER_TYPE_ID'] == field_type_info['USER_TYPE_ID']:
+                if present_type != field_type_info:
+                    # TODO проверить работоспособность, возможно стоит удалять
+                    #  и создавать заново
+                    self.call('userfieldtype.update', params=field_type_info)
+                break
+        else:
+            self.call('userfieldtype.add', params=field_type_info)
+
+
 class UserFieldMixin:
 
     def ensure_field_set(self):
@@ -345,8 +382,8 @@ class UserFieldMixin:
 
 
 class Bitrix24(UserTokenMixin, ThrottleMixin, RetryMixin,
-               PlacementMixin, ReadOnlyMixin, WebhookMixin, UserFieldMixin,
-               LoggingMixin, pybitrix24.Bitrix24):
+               PlacementMixin, ReadOnlyMixin, WebhookMixin, UserFieldTypeMixin,
+               UserFieldMixin, LoggingMixin, pybitrix24.Bitrix24):
     _call_url_template_second_try = '{url}{method}'
 
     def _call(self, url, method, query, params):
@@ -369,7 +406,7 @@ class Bitrix24(UserTokenMixin, ThrottleMixin, RetryMixin,
 
 # FIXME с PlacementMixin работать не будет, т.к. нужен токен
 class Bitrix24RestHook(RetryMixin, PlacementMixin, ReadOnlyMixin, WebhookMixin,
-                       UserFieldMixin):
+                       UserFieldTypeMixin, UserFieldMixin):
 
     def call(self, method, params=None):
         """
