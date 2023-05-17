@@ -1,3 +1,4 @@
+import logging
 from typing import Optional
 
 from django.conf import settings
@@ -8,7 +9,8 @@ from bitrixapp.bitrix24 import get_api, Bitrix24
 from bitrixapp.services import get_bitrix_users_for_newsletter
 from bitrixapp.sync import sync_from_integration
 from bitrixapp.tasks import setup_integration_task
-from bitrixapp.utils import report
+
+logger = logging.getLogger(__name__)
 
 
 class Installer:
@@ -70,24 +72,32 @@ class Installer:
         try:
             self.register_support_chat(integration)
         except Exception as e:
-            report(f'Не удалось подключить чат поддержки для {integration}',
-                   level='error', extra={'e': e})
+            logger.error(f'Не удалось подключить чат поддержки для {integration}',
+                         extra={'e': e, 'integration': integration})
+
+        try:
+            api.ensure_field_types()
+        except Exception as e:
+            logger.error(f'Не удалось настроить типы полей для {integration}',
+                         extra={'e': e, 'integration': integration})
 
         try:
             api.ensure_field_set()
         except Exception as e:
-            report(f'Не удалось настроить поля для {integration}',
-                   level='error', extra={'e': e})
+            logger.error(f'Не удалось настроить поля для {integration}',
+                         extra={'e': e, 'integration': integration})
+
         try:
             api.ensure_placement_set()
         except Exception as e:
-            report(f'Не удалось настроить встройки для {integration}',
-                   level='error', extra={'e': e})
+            logger.error(f'Не удалось настроить встройки для {integration}',
+                         extra={'e': e, 'integration': integration})
+
         try:
             api.ensure_webhook_set()
         except Exception as e:
-            report(f'Не удалось настроить вебхуки для {integration}',
-                   level='error', extra={'e': e})
+            logger.error(f'Не удалось настроить вебхуки для {integration}',
+                         extra={'e': e, 'integration': integration})
 
     def register_support_chat(self, integration: Integration) -> None:
         code = getattr(settings, 'SUPPORT_CHAT_CODE', '')
