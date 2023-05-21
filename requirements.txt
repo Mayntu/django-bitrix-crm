@@ -9,7 +9,8 @@ drf-api-tracking
 querystring-parser
 requests>=2.28.1
 lxml
--e git+https://github.com/hovel/django-oauth-client.git@c574a96861409f74cfd211c2fb33eb480c1311cb#egg=oauth-client
+oauthlib
+requests-oauthlib
 -e git+https://github.com/hovel/pybitrix24.git#egg=pybitrix24
 
 # optional
