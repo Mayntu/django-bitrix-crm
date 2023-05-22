@@ -49,15 +49,6 @@ def get_authorization_url(codename: str, request: HttpRequest = None) -> str:
     return url
 
 
-def get_token(user: User, provider: str) -> UserToken:
-    # FIXME оставлено для совместимости
-    user_token = UserToken.objects.get(user=user, provider__preset=provider)
-    threshold = timezone.now() + timedelta(days=1)
-    if user_token.expires_at < threshold:
-        user_token.refresh()
-    return user_token
-
-
 def lock_integration(integration: Integration) -> bool:
     ready = Q(install_start__isnull=True,
               install_finish__isnull=True)
