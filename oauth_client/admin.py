@@ -13,4 +13,4 @@ class IntegrationAdmin(admin.ModelAdmin):
     list_display = ['endpoint', 'admin', 'install_start', 'install_finish',
                     'is_enabled']
     raw_id_fields = ['admin']
-    search_fields = ['id', 'endpoint']
+    search_fields = ['id', 'endpoint', 'member_id']

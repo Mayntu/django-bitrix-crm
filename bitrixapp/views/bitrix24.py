@@ -1,3 +1,4 @@
+import logging
 import os
 from datetime import timedelta, datetime
 from logging import getLogger
@@ -9,7 +10,8 @@ from django.contrib.auth import logout, login, get_user_model
 from django.core.cache import cache
 from django.core.exceptions import ValidationError, ImproperlyConfigured
 from django.core.signing import Signer
-from django.db import transaction
+from django.db import transaction, IntegrityError
+from django.db.models import Q
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import render, get_object_or_404, redirect
 from django.template.response import TemplateResponse
@@ -120,15 +122,59 @@ class BaseEntrypointView(View):
         return request_data
 
     def get_integration(self) -> Integration:
+        """
+        Код немножко избыточный, т.к. обработка member_id появилась сильно
+        позже обработки домена. Изначально member_id будет пустым, а для
+        порталов, переименованных после установки приложения, будет по две
+        интеграции, причем member_id можно записать только в одну, т.к. он
+        должен быть уникальным. Интеграции при этом надо будет мерджить вручную
+        """
+        member_id = self.request_data['member_id']
         endpoint = self.request_data['DOMAIN']
+
         # in case of proxy https
         scheme = self.request.headers.get('X-Forwarded-Proto',
                                           self.request.scheme)
         netloc = self.request.get_host()
         app_url = urlunsplit((scheme, netloc, '', '', ''))
-        defaults = {'app_url': app_url, 'read_only': self.provider.read_only}
-        integration, _ = non_blocking_update_or_create(
-            Integration.objects, defaults=defaults, endpoint=endpoint)
+
+        read_only = self.provider.read_only
+
+        try:
+            integration = Integration.objects.get(member_id=member_id)
+        except Integration.DoesNotExist:
+            try:
+                with transaction.atomic():
+                    integration = Integration.objects \
+                        .create(member_id=member_id, endpoint=endpoint,
+                                app_url=app_url, read_only=read_only)
+            except IntegrityError:  # гонка или endpoint существует
+                try:
+                    integration = Integration.objects.get(member_id=member_id)
+                except Integration.DoesNotExist:
+                    integration = Integration.objects.get(endpoint=endpoint)
+                    try:
+                        with transaction.atomic():
+                            Integration.objects \
+                                .filter(id=integration.id) \
+                                .update(member_id=member_id)
+                        integration.member_id = member_id
+                    except IntegrityError:
+                        l = logging.getLogger(__name__)
+                        l.error(f'Не удалось задать member_id для {endpoint}',
+                                extra={'request_data': self.request_data})
+
+        if (integration.endpoint != endpoint) or \
+                (integration.app_url != app_url) or \
+                (integration.read_only != read_only):
+            Integration.objects \
+                .filter(id=integration.id) \
+                .exclude(endpoint=endpoint, app_url=app_url, read_only=read_only) \
+                .update(endpoin=endpoint, app_url=app_url, read_only=read_only)
+            integration.endpoint = endpoint
+            integration.app_url = app_url
+            integration.read_only = read_only
+
         return integration
 
     def ensure_subscription(self):

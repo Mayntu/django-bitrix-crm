@@ -16,11 +16,23 @@ def forward(apps, schema_editor):
         defaults={'name': 'Базовый', 'validity': 1200})
 
     now = timezone.now()
+
     IntegrationSubscription.objects \
         .filter(tariff__isnull=True) \
         .update(tariff=tariff,
                 subscription_start=now,
                 subscription_end=now + relativedelta(months=tariff.validity))
+
+    for integration_subscription in IntegrationSubscription.objects \
+            .exclude(subscription_start__isnull=False,
+                     subscription_end__isnull=False) \
+            .select_for_update():
+        if integration_subscription.subscription_start is None:
+            integration_subscription.subscription_start = now
+        if integration_subscription.subscription_end is None:
+            integration_subscription.subscription_end = \
+                now + relativedelta(months=integration_subscription.tariff.validity)
+        integration_subscription.save(update_fields=['subscription_start', 'subscription_end'])
 
 
 def backward(apps, schema_editor):

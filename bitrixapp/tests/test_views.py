@@ -41,7 +41,7 @@ class ViewsTest(CeleryAlwaysEagerMixin, TransactionTestCase):
             'AUTH_ID': 'test',
             'AUTH_EXPIRES': 3600,
             'REFRESH_ID': 'test',
-            'member_id': 'test',
+            'member_id': '6f61b5484aff6f8aa3fef768153d0226',
             'status': 'L',
             'PLACEMENT': 'DEFAULT',
         }
@@ -67,7 +67,7 @@ class ViewsTest(CeleryAlwaysEagerMixin, TransactionTestCase):
             'AUTH_ID': 'test',
             'AUTH_EXPIRES': 3600,
             'REFRESH_ID': 'test',
-            'member_id': 'test',
+            'member_id': '6f61b5484aff6f8aa3fef768153d0226',
             'status': 'L',
             'PLACEMENT': 'DEFAULT',
             'PLACEMENT_OPTIONS': '{"install_finished": "Y"}',

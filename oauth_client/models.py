@@ -54,6 +54,7 @@ class IntegrationManager(models.Manager):
 
 
 class Integration(models.Model):
+    member_id = models.UUIDField(unique=True, null=True)
     endpoint = models.CharField(max_length=255, unique=True)
     admin = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
