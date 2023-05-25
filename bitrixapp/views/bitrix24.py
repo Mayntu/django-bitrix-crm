@@ -170,7 +170,7 @@ class BaseEntrypointView(View):
             Integration.objects \
                 .filter(id=integration.id) \
                 .exclude(endpoint=endpoint, app_url=app_url, read_only=read_only) \
-                .update(endpoin=endpoint, app_url=app_url, read_only=read_only)
+                .update(endpoint=endpoint, app_url=app_url, read_only=read_only)
             integration.endpoint = endpoint
             integration.app_url = app_url
             integration.read_only = read_only
