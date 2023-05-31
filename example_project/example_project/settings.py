@@ -540,7 +540,12 @@ GET_BITRIX_USER_FROM_REQUEST: str = \
 
 CSRF_USE_SESSIONS = True
 
-WEBHOOK_LOCK_TIMEOUT = 6
+WEBHOOK_LOCK_TIMEOUT = int(os.environ.get('WEBHOOK_LOCK_TIMEOUT', '6'))
+
+B24_ALLOW_RETRY = os.environ.get('B24_ALLOW_RETRY', 'True').lower() == 'true'
+B24_RETRY_BASE_DELAY = float(os.environ.get('B24_RETRY_BASE_DELAY', '1.0'))
+B24_RETRY_COUNT = int(os.environ.get('B24_RETRY_COUNT', '3'))
+B24_RETRY_ADD_DELAY = float(os.environ.get('B24_RETRY_ADD_DELAY', '1.0'))
 
 # endpoint портала с установленной кассой, к сделкам которого будут
 # привязываться платежи по подпискам
@@ -586,7 +591,7 @@ try:
 except ImportError as e:
     pass
 
-if os.environ.get('DEBUG_TOOLBAR'):
+if os.environ.get('DEBUG_TOOLBAR', 'False').lower() == 'true':
     INSTALLED_APPS.insert(0, 'debug_toolbar')
     MIDDLEWARE.insert(0, 'debug_toolbar.middleware.DebugToolbarMiddleware')
     DEBUG_TOOLBAR_CONFIG = {
@@ -594,15 +599,16 @@ if os.environ.get('DEBUG_TOOLBAR'):
         'SHOW_TOOLBAR_CALLBACK': lambda request: DEBUG,
     }
 
-if os.environ.get('PRODUCTION'):
-    DEBUG = False
+SENTRY_SDK_DSN = os.environ.get('SENTRY_SDK_DSN')
+if SENTRY_SDK_DSN:
+    import sentry_sdk
+    import sentry_sdk.integrations.django
 
-    SENTRY_SDK_DSN = os.environ.get('SENTRY_SDK_DSN')
-    if SENTRY_SDK_DSN:
-        import sentry_sdk
-        import sentry_sdk.integrations.django
-        sentry_sdk.init(dsn=SENTRY_SDK_DSN, integrations=[
-            sentry_sdk.integrations.django.DjangoIntegration()])
+    sentry_sdk.init(dsn=SENTRY_SDK_DSN, integrations=[
+        sentry_sdk.integrations.django.DjangoIntegration()])
+
+if os.environ.get('PRODUCTION', 'False').lower() == 'true':
+    DEBUG = False
 
     CELERY_TASK_ALWAYS_EAGER = False
     CELERY_TASK_EAGER_PROPAGATES = False

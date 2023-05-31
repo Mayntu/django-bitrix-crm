@@ -2,7 +2,6 @@ import datetime
 import os
 from copy import copy
 from datetime import timedelta
-from json import JSONDecodeError
 from logging import getLogger
 from time import sleep
 from typing import Optional, Union
@@ -16,12 +15,9 @@ from django.core.signing import Signer
 from django.db.models import Q
 from django.urls import reverse
 from django.utils import timezone
-from oauth_client.models import UserToken, Integration
-from pybitrix24.exceptions import PBx24RequestError
-from pybitrix24.requester import request as pybitrix24_request
 
 from bitrixapp.models import Logging
-from bitrixapp.utils import report
+from oauth_client.models import UserToken, Integration
 
 logger = getLogger(__name__)
 
@@ -141,33 +137,6 @@ class UserTokenMixin:
         return False
 
 
-class ThrottleMixin:
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.called_queries = 0
-        self.last_query_time = timezone.now()
-
-    def call(self, method, params=None):
-        half_second_ago = timezone.now() - timedelta(seconds=0.5)
-        if (self.called_queries > 45) and (self.last_query_time > half_second_ago):
-            sleep(0.5)
-
-        for attempt in range(5):
-            response = super().call(method=method, params=params)
-            error = str(response.get('error', ''))
-            if error.casefold() == 'QUERY_LIMIT_EXCEEDED'.casefold():
-                sleep(0.5 * attempt)
-                continue
-            else:
-                break
-
-        self.called_queries += 1
-        self.last_query_time = timezone.now()
-
-        return response
-
-
 class LoggingMixin:
     integration: Optional[Integration] = None
 
@@ -199,29 +168,36 @@ class LoggingMixin:
 
 class RetryMixin:
 
+    def _call(self, url, method, query, params, **kwargs):
+        allow_retry = settings.B24_ALLOW_RETRY
+        retry_base_delay = settings.B24_RETRY_BASE_DELAY
+        retry_count = settings.B24_RETRY_COUNT
+        retry_add_delay = settings.B24_RETRY_ADD_DELAY
+
+        attempt = kwargs.pop('attempt', 0)
+
+        try:
+            response = super()._call(url, method, query, params)
+        except Exception as e:
+            if allow_retry and attempt < retry_count:
+                sleep(retry_base_delay + retry_add_delay * attempt)
+                return self._call(url, method, query, params,
+                                  attempt=attempt + 1, **kwargs)
+            raise e
+
+        if not response or response.get('error') == 'QUERY_LIMIT_EXCEEDED':
+            if allow_retry and attempt < retry_count:
+                sleep(retry_base_delay + retry_add_delay * attempt)
+                return self._call(url, method, query, params,
+                                  attempt=attempt + 1, **kwargs)
+        return response
+
     def call_with_retry(self, method, params=None, retry_count=2):
         """
-        Sleep 5 seconds and retry. Useful for box setup. Hook recieved earlier
-        than you actually can get required object
+        Устаревший метод. Повторы настраиваются через переменные окружения и
+        обрабатываются в _call
         """
-        while retry_count > 0:
-            retry_count -= 1
-            try:
-                response = self.call(method, params)
-            except PBx24RequestError as e:
-                if retry_count > 0:
-                    sleep(5)
-                    continue
-                raise e
-            errors = [
-                not response,
-                'result' not in response,
-            ]
-            if any(errors):
-                sleep(5)
-            else:
-                break
-        return response
+        return self.call(method, params)
 
 
 class PlacementMixin:
@@ -381,19 +357,9 @@ class UserFieldMixin:
                     f'crm.{scope}.userfield.update', params=params)
 
 
-class Bitrix24(UserTokenMixin, ThrottleMixin, RetryMixin,
-               PlacementMixin, ReadOnlyMixin, WebhookMixin, UserFieldTypeMixin,
-               UserFieldMixin, LoggingMixin, pybitrix24.Bitrix24):
-    _call_url_template_second_try = '{url}{method}'
-
-    def _call(self, url, method, query, params):
-        try:
-            data = super()._call(url, method, query, params)
-        except JSONDecodeError:
-            url = self._call_url_template_second_try \
-                .format(url=url, method=method)
-            data = pybitrix24_request(url, query, params)
-        return data
+class Bitrix24(UserTokenMixin, RetryMixin, PlacementMixin, ReadOnlyMixin,
+               WebhookMixin, UserFieldTypeMixin, UserFieldMixin, LoggingMixin,
+               pybitrix24.Bitrix24):
 
     def call_method(self, method, params=None):
         return self.call(method, params)
@@ -404,6 +370,7 @@ class Bitrix24(UserTokenMixin, ThrottleMixin, RetryMixin,
         return super()._build_oauth_url(action=action, query=query)
 
 
+# TODO похоже что пора это выпилить или перевести на pybitrix24
 # FIXME с PlacementMixin работать не будет, т.к. нужен токен
 class Bitrix24RestHook(RetryMixin, PlacementMixin, ReadOnlyMixin, WebhookMixin,
                        UserFieldTypeMixin, UserFieldMixin):
