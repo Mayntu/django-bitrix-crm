@@ -11,8 +11,11 @@ from oauth_client.models import Integration
 
 class Bitrix24Test(TransactionTestCase):
 
-    @override_settings(BITRIXAPP_CONFIG=BitrixappConfig())
-    @patch('pybitrix24.bitrix24.Bitrix24.call')
+    @override_settings(BITRIXAPP_CONFIG=BitrixappConfig(),
+                       B24_RETRY_BASE_DELAY=0.01,
+                       B24_RETRY_COUNT=4,
+                       B24_RETRY_ADD_DELAY=0.01)
+    @patch('pybitrix24.bitrix24.Bitrix24._call')
     def test_query_limit_exceeded(self, call_mock):
         api = Bitrix24(hostname='hostname', client_id='client_id',
                        client_secret='client_secret')
@@ -23,47 +26,47 @@ class Bitrix24Test(TransactionTestCase):
         # нормальное поведение ================================================
 
         call_mock.side_effect = [
-            {},
+            {'result': []},
         ]
         response = api.call(method='test', params={})
         call_mock.assert_has_calls([
-            call(method='test', params={}),
+            call('https://hostname/rest/', 'test', {'auth': None}, {}),
         ])
-        self.assertEqual(response, {})
+        self.assertEqual(response, {'result': []})
         call_mock.reset_mock(return_value=True, side_effect=True)
 
         # одна повторная попытка и снова нормально ============================
 
         call_mock.side_effect = [
-            {'error': 'query_limit_exceeded'},
-            {},
+            {'error': 'QUERY_LIMIT_EXCEEDED'},
+            {'result': []},
         ]
         response = api.call(method='test', params={})
         call_mock.assert_has_calls([
-            call(method='test', params={}),
-            call(method='test', params={}),
+            call('https://hostname/rest/', 'test', {'auth': None}, {}),
+            call('https://hostname/rest/', 'test', {'auth': None}, {}),
         ])
-        self.assertEqual(response, {})
+        self.assertEqual(response, {'result': []})
         call_mock.reset_mock(return_value=True, side_effect=True)
 
         # пять безуспешных попыток и возврат ошибки ===========================
 
         call_mock.side_effect = [
-            {'error': 'query_limit_exceeded'},
-            {'error': 'query_limit_exceeded'},
-            {'error': 'query_limit_exceeded'},
-            {'error': 'query_limit_exceeded'},
-            {'error': 'query_limit_exceeded'},
+            {'error': 'QUERY_LIMIT_EXCEEDED'},
+            {'error': 'QUERY_LIMIT_EXCEEDED'},
+            {'error': 'QUERY_LIMIT_EXCEEDED'},
+            {'error': 'QUERY_LIMIT_EXCEEDED'},
+            {'error': 'QUERY_LIMIT_EXCEEDED'},
         ]
         response = api.call(method='test', params={})
         call_mock.assert_has_calls([
-            call(method='test', params={}),
-            call(method='test', params={}),
-            call(method='test', params={}),
-            call(method='test', params={}),
-            call(method='test', params={}),
+            call('https://hostname/rest/', 'test', {'auth': None}, {}),
+            call('https://hostname/rest/', 'test', {'auth': None}, {}),
+            call('https://hostname/rest/', 'test', {'auth': None}, {}),
+            call('https://hostname/rest/', 'test', {'auth': None}, {}),
+            call('https://hostname/rest/', 'test', {'auth': None}, {}),
         ])
-        self.assertEqual(response, {'error': 'query_limit_exceeded'})
+        self.assertEqual(response, {'error': 'QUERY_LIMIT_EXCEEDED'})
         call_mock.reset_mock(return_value=True, side_effect=True)
 
     @override_settings(BITRIXAPP_CONFIG=BitrixappConfig())
