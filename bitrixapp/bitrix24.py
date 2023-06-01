@@ -17,6 +17,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from bitrixapp.models import Logging
+from bitrixapp.utils import report  # noqa
 from oauth_client.models import UserToken, Integration
 
 logger = getLogger(__name__)
