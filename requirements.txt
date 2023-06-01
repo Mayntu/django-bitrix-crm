@@ -11,7 +11,7 @@ requests>=2.28.1
 lxml
 oauthlib
 requests-oauthlib
--e git+https://github.com/hovel/pybitrix24.git#egg=pybitrix24
+-e git+ssh://git@gitea.archeon.io/archeon/pybitrix24.git#egg=pybitrix24
 
 # optional
 phonenumberslite
