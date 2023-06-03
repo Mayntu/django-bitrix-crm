@@ -170,10 +170,10 @@ class LoggingMixin:
 class RetryMixin:
 
     def _call(self, url, method, query, params, **kwargs):
-        allow_retry = settings.B24_ALLOW_RETRY
-        retry_base_delay = settings.B24_RETRY_BASE_DELAY
-        retry_count = settings.B24_RETRY_COUNT
-        retry_add_delay = settings.B24_RETRY_ADD_DELAY
+        allow_retry = getattr(settings, 'B24_ALLOW_RETRY', False)
+        retry_base_delay = getattr(settings, 'B24_RETRY_BASE_DELAY', 0)
+        retry_count = getattr(settings, 'B24_RETRY_COUNT', 0)
+        retry_add_delay = getattr(settings, 'B24_RETRY_ADD_DELAY', 0)
 
         attempt = kwargs.pop('attempt', 0)
 
