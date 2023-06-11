@@ -26,6 +26,10 @@ class Deal(BaseDeal):
     assigned_by = models.ForeignKey(
         'bitrixapp.BitrixUser', on_delete=models.SET_NULL,
         related_name='+', blank=True, null=True)
+    # для новых проектов использовать
+    # category = models.ForeignKey(
+    #     'bitrixapp.CrmCategory', on_delete=models.SET_NULL, related_name='+',
+    #     blank=True, null=True)
     category = models.ForeignKey(
         'bitrixapp.DealCategory', on_delete=models.SET_NULL, blank=True,
         null=True)
@@ -37,6 +41,11 @@ class Deal(BaseDeal):
     products = models.ManyToManyField(
         'bitrixapp.Product', related_name='deals',
         through='bitrixapp.DealProductRows', blank=True)
+    # для новых проектов использовать вместо status:
+    # stage = models.ForeignKey(
+    #     'bitrixapp.Status', on_delete=models.SET_NULL, related_name='+',
+    #     limit_choices_to={'entity_id__startswith': 'DEAL_STAGE'},
+    #     blank=True, null=True)
     status = models.ForeignKey(
         'bitrixapp.Status', on_delete=models.SET_NULL, blank=True, null=True)
     currency = models.ForeignKey(

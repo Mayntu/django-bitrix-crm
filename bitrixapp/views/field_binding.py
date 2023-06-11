@@ -1,3 +1,5 @@
+import functools
+import logging
 from typing import List, Tuple
 
 from dal_select2.widgets import Select2, ModelSelect2
@@ -12,6 +14,8 @@ from bitrixapp.models import BaseFieldBinding, BaseValueBinding, \
     BaseBitrixType, BaseBitrixField, BaseLocalField
 from bitrixapp.services import sync_bitrix_fields
 from bitrixapp.views import AuthMixinBase, ModelFormSetView
+
+logger = logging.getLogger(__name__)
 
 
 class UrlNameMixin:
@@ -77,25 +81,48 @@ class FieldQuerysetsMixin:
     model = BaseFieldBinding
     bitrix_type = None
 
+    @functools.cached_property
+    def bitrix_type_model(self):
+        BitrixField = self.bitrix_field_model
+        return BitrixField._meta.get_field('bitrix_type').related_model
+
+    @functools.cached_property
+    def bitrix_field_model(self):
+        FieldBinding = self.model
+        return FieldBinding._meta.get_field('bitrix_field').related_model
+
+    @functools.cached_property
+    def local_field_model(self):
+        FieldBinding = self.model
+        return FieldBinding._meta.get_field('local_field').related_model
+
     def dispatch(self, request, *args, **kwargs):
         self.bitrix_type = self.get_bitrix_type()
         return super().dispatch(request, *args, **kwargs)
 
     def get_bitrix_type(self) -> BaseBitrixType:
-        BitrixField = self.model._meta.get_field('bitrix_field').related_model
-        BitrixType = BitrixField._meta.get_field('bitrix_type').related_model
+        BitrixType = self.bitrix_type_model
         return get_object_or_404(BitrixType, integration=self.integration,
                                  pk=self.kwargs['bitrix_type_pk'])
 
     def get_bitrix_field_queryset(self) -> QuerySet[BaseBitrixField]:
-        return sync_bitrix_fields(self.integration, self.bitrix_type, out=True)
+        BitrixField = self.bitrix_field_model
+        try:
+            qs = sync_bitrix_fields(self.integration, self.bitrix_type,
+                                    out=True)
+        except Exception:
+            logger.exception('Не удалось получить поля из Битрикс24',
+                             extra={'integration': self.integration})
+            qs = BitrixField.objects.filter(integration=self.integration,
+                                            bitrix_type=self.bitrix_type)
+        return qs
 
     def get_local_field_queryset(self) -> QuerySet[BaseLocalField]:
         """
         Необходимо добавлять фильтрацию по content_type в зависимости от
         self.bitrix_type, чтобы нельзя было забиндить сделку на компанию и т.д.
         """
-        LocalField = self.model._meta.get_field('local_field').related_model
+        LocalField = self.local_field_model
         return LocalField.objects.all()
 
 
