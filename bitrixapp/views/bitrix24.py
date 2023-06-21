@@ -11,7 +11,6 @@ from django.core.cache import cache
 from django.core.exceptions import ValidationError, ImproperlyConfigured
 from django.core.signing import Signer
 from django.db import transaction, IntegrityError
-from django.db.models import Q
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import render, get_object_or_404, redirect
 from django.template.response import TemplateResponse
@@ -19,8 +18,6 @@ from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
-from oauth_client import views as oauth_client_views
-from oauth_client.models import Provider, Integration, UserToken
 from querystring_parser import parser
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
@@ -36,6 +33,8 @@ from bitrixapp.services import get_entity_id_from_webhook, \
 from bitrixapp.sync import sync_from_external_id
 from bitrixapp.tasks import setup_integration_task, process_webhook_task
 from bitrixapp.utils import report, non_blocking_update_or_create
+from oauth_client import views as oauth_client_views
+from oauth_client.models import Provider, Integration, UserToken
 
 logger = getLogger('integrations')
 
@@ -323,6 +322,41 @@ class BitrixInstallView(BaseEntrypointView):
 
 class BitrixEntrypointView(BaseEntrypointView):
     pass
+
+
+class BaseActivityHandlerView(LoggingMixin, APIView):
+    authentication_classes = []
+    permission_classes = []
+    log_this_request = True
+
+    @transaction.non_atomic_requests
+    def dispatch(self, request, *args, **kwargs):
+        return super().dispatch(request, *args, **kwargs)
+
+    def initial(self, request, *args, **kwargs):
+        super().initial(request, *args, **kwargs)
+        signed_integration_id = self.kwargs['signed_integration_id']
+        integration_id = Signer().unsign(signed_integration_id)
+        self.integration = Integration.objects \
+            .get(id=integration_id, is_enabled=True, is_installed=True)
+
+    def handle_exception(self, exc):
+        if isinstance(exc, Integration.DoesNotExist):
+            # TODO возможно стоит отправлять 403 или 404, но не будет ли
+            #  битрикс повторять запросы?
+            self.log_this_request = False
+            return Response({'status': 'ok'})
+        return super().handle_exception(exc)
+
+    def parse_request_data(self):
+        return parser.parse(self.request.POST.urlencode())
+
+    def throttled(self, request, wait):
+        self.log_this_request = False
+        return super().throttled(request, wait)
+
+    def should_log(self, request, response):
+        return self.log_this_request
 
 
 class LoggedOAuth2CallbackView(LoggingMixin,

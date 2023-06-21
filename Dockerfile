@@ -11,18 +11,20 @@ ENV LC_ALL=ru_RU.UTF-8 LANG=ru_RU.UTF-8 LANGUAGE=ru_RU:ru
 
 RUN apt -y install gettext
 
-# Add github
-RUN mkdir -p /root/.ssh && ssh-keyscan -t rsa github.com > /root/.ssh/known_hosts
+# add github and gitea
+RUN mkdir -p /root/.ssh && ssh-keyscan -t rsa github.com gitea.archeon.io > /root/.ssh/known_hosts
 
 ADD requirements.txt /app/src/
 
 # use cache
-RUN python3 -m pip install -r /app/src/requirements.txt -U
+RUN python3 -m pip install -r /app/src/requirements.txt -U --exists-action w
 
 ADD . /app/src/
 
 # don't use cache
-RUN python3 -m pip install -r /app/src/requirements.txt -U
+RUN python3 -m pip install -r /app/src/requirements.txt -U --exists-action w
+
+RUN rm /root/.ssh/id_rsa
 
 WORKDIR /app/src
 

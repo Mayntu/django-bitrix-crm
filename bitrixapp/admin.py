@@ -302,7 +302,7 @@ class TariffAdmin(ModelAdmin):
 
 @admin.register(IntegrationSubscription)
 class IntegrationSubscriptionAdmin(ModelAdmin):
-    autocomplete_fields = ['integration', 'tariff']
+    autocomplete_fields = ['integration', 'tariff', 'auto_renewal_tariff']
     list_display = ['__str__', 'auto_renewal', 'is_trial',
                     'subscription_start', 'subscription_end']
     list_filter = ['auto_renewal', 'is_trial']
