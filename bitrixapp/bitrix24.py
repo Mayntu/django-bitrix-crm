@@ -63,9 +63,13 @@ class UserTokenMixin:
         return instance
 
     def call(self, method, params=None):
-        if (self.user_token is not None) and self.user_token.is_expired:
-            self.refresh_tokens()
         data = super().call(method, params)
+
+        if data.get('error', '') == 'expired_token':
+            tokens = self.refresh_tokens()
+            if tokens.get('access_token'):  # токен обновился, пробуем ещё
+                data = super().call(method, params)
+
         self.handle_common_errors(data)
         return data
 
@@ -73,52 +77,56 @@ class UserTokenMixin:
         if self.user_token is None:
             return super().refresh_tokens(**kwargs)
 
-        free = Q(refresh_lock_datetime=None)
-        threshold = timezone.now() - timedelta(minutes=1)
-        locked_too_long = Q(refresh_lock_datetime__lt=threshold)
-        locked = UserToken.objects \
-            .filter(free | locked_too_long, id=self.user_token.id) \
-            .update(refresh_lock_datetime=timezone.now())
-        if locked:
-            data = self.refresh_and_unlock_user_token(**kwargs)
-        else:
-            data = self.wait_for_user_token()
-        return data
+        if self.lock_user_token():
+            data = super().refresh_tokens(**kwargs)
+            self.update_user_token(data)
+            self.unlock_user_token()
+            return data
 
-    def refresh_and_unlock_user_token(self, **kwargs) -> dict:
-        data = super().refresh_tokens(**kwargs)
-        self.handle_common_errors(data)
+        return self.wait_for_user_token()
+
+    def lock_user_token(self) -> bool:
+        now = timezone.now()
+        free = Q(refresh_lock_datetime=None)
+        stale = Q(refresh_lock_datetime__lt=now - timedelta(minutes=1))
+        locked = UserToken.objects \
+            .filter(free | stale, id=self.user_token.id) \
+            .update(refresh_lock_datetime=now)
+        return locked
+
+    def update_user_token(self, data: dict) -> bool:
         if data.get('access_token') and data.get('refresh_token'):
             self.user_token.access_token = data['access_token']
             self.user_token.refresh_token = data['refresh_token']
             self.user_token.expires_in = data['expires_in']
-            now = timezone.now()
-            expires_at = now + timedelta(seconds=data['expires_in'])
-            self.user_token.expires_at = expires_at
-        else:
-            logger.warning(f'Failed to refresh token '
-                           f'{self.user_token.id}: {data}')
+            self.user_token.expires_at = \
+                timezone.now() + timedelta(seconds=data['expires_in'])
+            self.user_token.save()
+            return True
+
+        logger.debug(f'Failed to refresh token {self.user_token.id}: {data}')
+        return False
+
+    def unlock_user_token(self) -> None:
         self.user_token.refresh_lock_datetime = None
-        self.user_token.save()
-        return data
+        self.user_token.save(update_fields=['refresh_lock_datetime'])
 
     def wait_for_user_token(self) -> dict:
-        for attempt in range(5):
-            try:
-                self.user_token = UserToken.objects \
-                    .get(refresh_lock_datetime=None, id=self.user_token.id)
-            except UserToken.DoesNotExist:
-                sleep(1)
-                continue
-            else:
+        # рассчитываем на обновление в параллельном процессе
+        for i in range(1, 11):
+            sleep(1)
+            self.user_token.refresh_from_db()
+            if self.user_token.refresh_lock_datetime is None:
+                # разлочился, но не обновился, дальше нет смысла пытаться
+                if self.user_token.is_expired:
+                    return {}
+
                 self._access_token = self.user_token.access_token
                 self._refresh_token = self.user_token.refresh_token
-                return {
-                    'access_token': self.user_token.access_token,
-                    'refresh_token': self.user_token.refresh_token,
-                }
-        else:
-            raise Exception(f'Failed to wait for token {self.user_token.id}')
+                return {'access_token': self.user_token.access_token,
+                        'refresh_token': self.user_token.refresh_token}
+
+        return {}
 
     def handle_common_errors(self, data: dict) -> bool:
         """
@@ -154,11 +162,13 @@ class LoggingMixin:
                 response=response,
                 error=error)
         else:
+            integration_id = getattr(self.integration, 'id')
+            integration_endpoint = getattr(self.integration, 'endpoint')
             pybitrix_logger = getLogger('pybitrix')
             pybitrix_logger.debug(
                 f'pybitrix request;'
                 f' datetime: {datetime.datetime.now().isoformat()};'
-                f' integration: #{self.integration.id} {self.integration.endpoint};'
+                f' integration: #{integration_id} {integration_endpoint};'
                 f' method: {method};'
                 f' params: {params};'
                 f' response: {response};'
@@ -241,7 +251,7 @@ class ReadOnlyMixin:
     ]
 
     def call(self, method, params=None):
-        if self.integration.read_only and \
+        if self.integration is not None and self.integration.read_only and \
                 method.split('.')[-1] in self.write_methods:
             raise ReadOnlyException()
         return super().call(method, params)
