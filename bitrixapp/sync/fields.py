@@ -143,6 +143,7 @@ class PhoneField(CharField):
         """
         normalizers = [
             lambda x: x,
+            lambda x: x.split('#')[0],
             lambda x: x.replace('+8', '+7', 1).replace('\t', ''),
             lambda x: ''.join(y for y in x if y == '+' or y.isdigit()),
         ]
