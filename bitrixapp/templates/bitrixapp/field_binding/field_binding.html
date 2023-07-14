@@ -63,9 +63,11 @@
               {{ formset.empty_form.id }}
               {{ formset.empty_form.bitrix_field }}
             </td>
-            <td>
-              {{ formset.empty_form.local_field }}
-            </td>
+            {% if formset.empty_form.local_field %}
+              <td>
+                {{ formset.empty_form.local_field }}
+              </td>
+            {% endif %}
             <td></td>
           </tr>
         </template>
@@ -76,7 +78,10 @@
             <thead>
               <tr>
                 <th>Поле Битрикс24</th>
-                <th>Локальное поле</th>
+                {% if formset.empty_form.local_field %}
+                  <th>Локальное поле</th>
+                {% endif %}
+
                 <th>Действия</th>
               </tr>
             </thead>
@@ -91,10 +96,12 @@
                   {{ form.bitrix_field }}
                   {{ form.errors.bitrix_field.as_text }}
                 </td>
-                <td>
-                  {{ form.local_field }}
-                  {{ form.errors.local_field.as_text }}
-                </td>
+                {% if formset.empty_form.local_field %}
+                  <td>
+                    {{ form.local_field }}
+                    {{ form.errors.local_field.as_text }}
+                  </td>
+                {% endif %}
                 <td>
                   {% if form.instance.pk %}
                     {% if view.value_binding_url_name and form.instance.local_field.allow_value_binding %}
@@ -118,9 +125,11 @@
         </p>
         <p>
           <button type="submit" class="btn btn-primary">Сохранить</button>
-          {% if view.type_binding_url_name %}
-            <a class="btn btn-secondary" href="{% url view.type_binding_url_name %}">Отмена</a>
-          {% endif %}
+          {% block cancel_button %}
+            {% if view.type_binding_url_name %}
+              <a class="btn btn-secondary" href="{% url view.type_binding_url_name %}">Отмена</a>
+            {% endif %}
+          {% endblock %}
         </p>
       </form>
     </div>
