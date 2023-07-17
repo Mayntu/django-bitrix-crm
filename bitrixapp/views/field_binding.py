@@ -128,6 +128,7 @@ class FieldQuerysetsMixin:
 
 class BaseFieldBindingView(AuthMixinBase, UrlNameMixin, FieldQuerysetsMixin,
                            ModelFormSetView):
+    field_binding_type = 'common'
     template_name = 'bitrixapp/field_binding/field_binding.html'
 
     def get_form_class(self):
@@ -148,6 +149,7 @@ class BaseFieldBindingView(AuthMixinBase, UrlNameMixin, FieldQuerysetsMixin,
             def __init__(self, *args, **kwargs):
                 super().__init__(*args, **kwargs)
                 self.instance.integration = view.integration
+                self.instance.type = view.field_binding_type
 
         return FieldBindingForm
 
@@ -166,6 +168,7 @@ class BaseFieldBindingFormView(AuthMixinBase, UrlNameMixin, FieldQuerysetsMixin,
     использовать одну форму с несколькими ModelChoiceField, где название поля
     в форме будет соответствовать названию LocalField.
     """
+    field_binding_type = 'common'
     template_name = 'bitrixapp/field_binding/field_binding_form.html'
     success_message = 'Сохранено'
 
@@ -219,7 +222,7 @@ class BaseFieldBindingFormView(AuthMixinBase, UrlNameMixin, FieldQuerysetsMixin,
             elif not field_binding and bitrix_field:
                 self.model.objects.create(
                     integration=self.integration, local_field=local_field,
-                    bitrix_field=bitrix_field)
+                    bitrix_field=bitrix_field, type=self.field_binding_type)
             elif field_binding and field_binding.bitrix_field != bitrix_field:
                 field_binding.bitrix_field = bitrix_field
                 field_binding.save(update_fields=['bitrix_field'])
@@ -227,11 +230,13 @@ class BaseFieldBindingFormView(AuthMixinBase, UrlNameMixin, FieldQuerysetsMixin,
         return super().form_valid(form)
 
     def get_field_bindings(self, local_fields):
-        return self.model.objects \
+        qs = self.model.objects \
             .filter(integration=self.integration,
                     bitrix_field__bitrix_type=self.bitrix_type,
-                    local_field__in=local_fields) \
-            .prefetch_related('local_field', 'bitrix_field')
+                    local_field__in=local_fields)
+        if self.field_binding_type != 'common':
+            qs = qs.filter(type=self.field_binding_type)
+        return qs.prefetch_related('local_field', 'bitrix_field')
 
     def get_success_url(self):
         # перезагружаем страницу

@@ -91,6 +91,7 @@ class BaseFieldBinding(models.Model):
     local_field = models.ForeignKey(
         'bitrixapp.BaseLocalField', on_delete=models.CASCADE,
         related_name='field_bindings')
+    type = models.CharField(max_length=64, default='common')
 
     class Meta:
         abstract = True
