@@ -26,6 +26,9 @@ class CrmItem(BaseCrmItem):
     assignedBy = models.ForeignKey(
         'bitrixapp.BitrixUser', on_delete=models.SET_NULL,
         related_name='crm_items', blank=True, null=True)
+    parent_deal = models.ForeignKey(
+        'bitrixapp.Deal', on_delete=models.SET_NULL,
+        related_name='crm_items', blank=True, null=True)
 
 
 class BaseCrmItemField(BaseBitrixModel):

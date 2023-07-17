@@ -14,11 +14,13 @@ class SyncCrmItemSerializer(serializers.ModelSerializer):
     stageId = serializers.CharField(source='stage.status_id',
                                     allow_blank=True, allow_null=True)
     assignedById = serializers.IntegerField(source='assignedBy.bx_id')
+    parentId2 = serializers.IntegerField(source='parent_deal.bx_id',
+                                         allow_null=True, required=False)
 
     class Meta:
         model = CrmItem
         fields = ['id', 'entityTypeId', 'title', 'categoryId', 'stageId',
-                  'assignedById']
+                  'assignedById', 'parentId2']
 
 
 class SyncCrmItem(CrmItemApiMixin, BaseSync):
@@ -31,20 +33,23 @@ class SyncCrmItem(CrmItemApiMixin, BaseSync):
 
     def from_valid_data(self, integration: Integration, valid_data: dict,
                         **kwargs) -> Tuple[BitrixModel, bool]:
-        assigned_by_external_id = valid_data.pop('assignedBy', {}).get('bx_id')
-        category_external_id = valid_data.pop('category', {}).get('bx_id')
-        stage_external_id = valid_data.pop('stage', {}).get('status_id')
+        assigned_by__bx_id = valid_data.pop('assignedBy', {}).get('bx_id')
+        category__bx_id = valid_data.pop('category', {}).get('bx_id')
+        parent_deal__bx_id = valid_data.pop('parent_deal', {}).get('bx_id')
+        stage__status_id = valid_data.pop('stage', {}).get('status_id')
 
         crm_item, crm_item_created = super().from_valid_data(
             integration, valid_data, **kwargs)
 
         update_fields = []
         update_fields += self.attach_assigned_by(
-            integration, crm_item, assigned_by_external_id, save=False)
+            integration, crm_item, assigned_by__bx_id, save=False)
         update_fields += self.attach_category(
-            integration, crm_item, category_external_id, save=False)
+            integration, crm_item, category__bx_id, save=False)
+        update_fields += self.attach_parent_deal(
+            integration, crm_item, parent_deal__bx_id, save=False)
         update_fields += self.attach_stage(
-            integration, crm_item, stage_external_id, save=False)
+            integration, crm_item, stage__status_id, save=False)
         if update_fields:
             crm_item.save(update_fields=update_fields)
 
@@ -66,6 +71,14 @@ class SyncCrmItem(CrmItemApiMixin, BaseSync):
             field_name='category', entity='crm_category',
             entity_type_id=crm_item.entityTypeId,
             external_id=category_external_id, save=save)
+
+    def attach_parent_deal(self, integration: Integration, crm_item: CrmItem,
+                           crm_deal_external_id: int,
+                           save: bool = True) -> List[str]:
+        return self.attach_related(
+            integration=integration, instance=crm_item,
+            field_name='parent_deal', entity='crm_deal',
+            external_id=crm_deal_external_id, save=save)
 
     def attach_stage(self, integration: Integration, crm_item: CrmItem,
                      stage_external_id: int,
