@@ -153,6 +153,13 @@ class BaseFieldBindingView(AuthMixinBase, UrlNameMixin, FieldQuerysetsMixin,
 
         return FieldBindingForm
 
+    def construct_formset(self):
+        formset = super().construct_formset()
+        for form in formset:
+            assert form.instance.integration == self.integration
+            assert form.instance.type == self.field_binding_type
+        return formset
+
     def get_queryset(self) -> QuerySet[BaseFieldBinding]:
         return super().get_queryset() \
             .filter(integration=self.integration,
@@ -201,6 +208,9 @@ class BaseFieldBindingFormView(AuthMixinBase, UrlNameMixin, FieldQuerysetsMixin,
             form_kwargs['initial'][fb.local_field.name] = fb.bitrix_field.id
 
         form = form_class(**form_kwargs)
+
+        assert form.instance.integration == self.integration
+        assert form.instance.type == self.field_binding_type
 
         for fb in field_bindings:
             form.fields[fb.local_field.name].field_binding = fb
