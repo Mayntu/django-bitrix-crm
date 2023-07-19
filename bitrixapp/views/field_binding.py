@@ -157,6 +157,10 @@ class BaseFieldBindingView(AuthMixinBase, UrlNameMixin, FieldQuerysetsMixin,
         return FieldBindingForm
 
     def construct_formset(self):
+        """
+        На случай переопределения формы проверяем, правильно ли указана
+        интеграция и тип привязки
+        """
         formset = super().construct_formset()
         for form in formset:
             assert form.instance.integration == self.integration
@@ -164,9 +168,16 @@ class BaseFieldBindingView(AuthMixinBase, UrlNameMixin, FieldQuerysetsMixin,
         return formset
 
     def get_queryset(self) -> QuerySet[BaseFieldBinding]:
-        return super().get_queryset() \
-            .filter(integration=self.integration,
-                    bitrix_field__bitrix_type=self.bitrix_type)
+        """
+        Должно соответствовать BaseFieldBindingFormView.get_field_bindings
+        """
+        qs = super().get_queryset().filter(integration=self.integration)
+        if self.field_binding_type == 'common':
+            qs = qs.filter(bitrix_field__bitrix_type=self.bitrix_type,
+                           local_field__in=self.get_local_field_queryset())
+        else:
+            qs = qs.filter(type=self.field_binding_type)
+        return qs
 
     def formset_valid(self, formset):
         response = super().formset_valid(formset)
@@ -218,9 +229,6 @@ class BaseFieldBindingFormView(AuthMixinBase, UrlNameMixin, FieldQuerysetsMixin,
 
         form = form_class(**form_kwargs)
 
-        assert form.instance.integration == self.integration
-        assert form.instance.type == self.field_binding_type
-
         for fb in field_bindings:
             form.fields[fb.local_field.name].field_binding = fb
 
@@ -249,11 +257,14 @@ class BaseFieldBindingFormView(AuthMixinBase, UrlNameMixin, FieldQuerysetsMixin,
         return super().form_valid(form)
 
     def get_field_bindings(self, local_fields):
-        qs = self.model.objects \
-            .filter(integration=self.integration,
-                    bitrix_field__bitrix_type=self.bitrix_type,
-                    local_field__in=local_fields)
-        if self.field_binding_type != 'common':
+        """
+        Должно соответствовать BaseFieldBindingView.get_queryset
+        """
+        qs = self.model.objects.filter(integration=self.integration)
+        if self.field_binding_type == 'common':
+            qs = qs.filter(bitrix_field__bitrix_type=self.bitrix_type,
+                           local_field__in=local_fields)
+        else:
             qs = qs.filter(type=self.field_binding_type)
         return qs.prefetch_related('local_field', 'bitrix_field')
 
@@ -317,6 +328,17 @@ class BaseValueBindingView(AuthMixinBase, UrlNameMixin, ModelFormSetView):
     def get_local_value_choices(self) -> List[Tuple[str, str]]:
         local_field = self.field_binding.local_field
         return getattr(local_field.instance, 'choices', None) or []
+
+    def construct_formset(self):
+        """
+        На случай переопределения формы проверяем, правильно ли указана
+        интеграция и привязка полей
+        """
+        formset = super().construct_formset()
+        for form in formset:
+            assert form.instance.integration == self.integration
+            assert form.instance.field_binding == self.field_binding
+        return formset
 
     def get_queryset(self) -> QuerySet[BaseValueBinding]:
         return super().get_queryset().filter(integration=self.integration,
