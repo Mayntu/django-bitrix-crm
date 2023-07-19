@@ -32,10 +32,10 @@ class BaseTypeBindingView(AuthMixinBase, UrlNameMixin, ListView):
 
     Схема работы: вызывается хук `ensure_bitrix_types`, в котором должно
     обеспечиваться существование необходимых типов. Хук должен вернуть их
-    идентификатры в виде списка.
+    идентификаторы в виде списка.
 
     Если в списке будет несколько идентификаторов, то соответствующие типы
-    будут отображены на сранице для выбора.
+    будут отображены на странице для выбора.
 
     Если будет возвращен только один идентификатор, то вместо отображения
     выполнится редирект на вьюху настройки привязок полей.
@@ -44,6 +44,7 @@ class BaseTypeBindingView(AuthMixinBase, UrlNameMixin, ListView):
     """
     model = BaseBitrixType
     template_name = 'bitrixapp/field_binding/type_binding.html'
+    skip_if_single = True
 
     def dispatch(self, request, *args, **kwargs):
         self.bitrix_type_id_list = self.ensure_bitrix_types()
@@ -51,7 +52,7 @@ class BaseTypeBindingView(AuthMixinBase, UrlNameMixin, ListView):
         if isinstance(self.bitrix_type_id_list, int):
             self.bitrix_type_id_list = [self.bitrix_type_id_list]
 
-        if len(self.bitrix_type_id_list) == 1:
+        if self.skip_if_single and len(self.bitrix_type_id_list) == 1:
             return redirect(self.field_binding_url_name,
                             bitrix_type_pk=self.bitrix_type_id_list[0])
 
