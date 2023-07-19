@@ -40,6 +40,14 @@
             Привязка значений поля "{{ view.field_binding.bitrix_field.label }}" типа "{{ view.field_binding.bitrix_field.bitrix_type.title }}"
           {% endblock %}
         </h3>
+        {% block content_header_go_back %}
+          {% if view.field_binding_url_name %}
+            <a class="btn btn-outline-secondary" href="{% url view.field_binding_url_name view.field_binding.bitrix_field.bitrix_type.pk %}">
+              <span class="fas fa-arrow-left"></span>
+              Назад
+            </a>
+          {% endif %}
+        {% endblock %}
       </div>
     {% endblock %}
     <div class="card-body bg-light">
@@ -107,9 +115,11 @@
         </p>
         <p>
           <button type="submit" class="btn btn-primary">Сохранить</button>
-          {% if view.field_binding_url_name %}
-            <a class="btn btn-secondary" href="{% url view.field_binding_url_name view.field_binding.bitrix_field.bitrix_type.pk %}">Отмена</a>
-          {% endif %}
+          {% block cancel_button %}
+            {% if view.field_binding_url_name %}
+              <a class="btn btn-secondary" href="{% url view.field_binding_url_name view.field_binding.bitrix_field.bitrix_type.pk %}">Отмена</a>
+            {% endif %}
+          {% endblock %}
         </p>
       </form>
     </div>

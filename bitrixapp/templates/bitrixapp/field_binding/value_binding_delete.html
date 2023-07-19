@@ -10,6 +10,14 @@
             Удаление привязки значений
           {% endblock %}
         </h3>
+        {% block content_header_go_back %}
+          {% if view.value_binding_url_name %}
+            <a class="btn btn-outline-secondary" href="{% url view.value_binding_url_name object.field_binding.pk %}">
+              <span class="fas fa-arrow-left"></span>
+              Назад
+            </a>
+          {% endif %}
+        {% endblock %}
       </div>
     {% endblock %}
     <div class="card-body bg-light">
@@ -18,9 +26,11 @@
         {% csrf_token %}
         <p>
           <button type="submit" class="btn btn-danger">Удалить</button>
-          {% if view.value_binding_url_name %}
-            <a class="btn btn-secondary" href="{% url view.value_binding_url_name object.field_binding.pk %}">Отмена</a>
-          {% endif %}
+          {% block cancel_button %}
+            {% if view.value_binding_url_name %}
+              <a class="btn btn-secondary" href="{% url view.value_binding_url_name object.field_binding.pk %}">Отмена</a>
+            {% endif %}
+          {% endblock %}
         </p>
       </form>
     </div>

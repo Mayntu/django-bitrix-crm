@@ -10,6 +10,14 @@
             Выбор типа
           {% endblock %}
         </h3>
+        {% block content_header_go_back %}
+          {% if view.go_back_url %}
+            <a class="btn btn-outline-secondary" href="{{ view.go_back_url }}">
+              <span class="fas fa-arrow-left"></span>
+              Назад
+            </a>
+          {% endif %}
+        {% endblock %}
       </div>
     {% endblock %}
     <div class="card-body bg-light">

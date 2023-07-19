@@ -46,6 +46,7 @@ class BaseTypeBindingView(AuthMixinBase, UrlNameMixin, ListView):
     model = BaseBitrixType
     template_name = 'bitrixapp/field_binding/type_binding.html'
     skip_if_single = True
+    go_back_url = ''
 
     def dispatch(self, request, *args, **kwargs):
         self.bitrix_type_id_list = self.ensure_bitrix_types()

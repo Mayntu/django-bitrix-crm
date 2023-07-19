@@ -40,6 +40,14 @@
             Привязка полей типа "{{ view.bitrix_type.title }}"
           {% endblock %}
         </h3>
+        {% block content_header_go_back %}
+          {% if view.type_binding_url_name %}
+            <a class="btn btn-outline-secondary" href="{% url view.type_binding_url_name %}">
+              <span class="fas fa-arrow-left"></span>
+              Назад
+            </a>
+          {% endif %}
+        {% endblock %}
       </div>
     {% endblock %}
     <div class="card-body bg-light">
