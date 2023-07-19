@@ -4,6 +4,7 @@ from typing import List, Tuple
 
 from dal_select2.widgets import Select2, ModelSelect2
 from django import forms
+from django.contrib import messages
 from django.contrib.messages.views import SuccessMessageMixin
 from django.db.models import BLANK_CHOICE_DASH, QuerySet
 from django.shortcuts import get_object_or_404, redirect
@@ -131,6 +132,7 @@ class BaseFieldBindingView(AuthMixinBase, UrlNameMixin, FieldQuerysetsMixin,
                            ModelFormSetView):
     field_binding_type = 'common'
     template_name = 'bitrixapp/field_binding/field_binding.html'
+    success_message = 'Сохранено'
 
     def get_form_class(self):
         view = self
@@ -165,6 +167,12 @@ class BaseFieldBindingView(AuthMixinBase, UrlNameMixin, FieldQuerysetsMixin,
         return super().get_queryset() \
             .filter(integration=self.integration,
                     bitrix_field__bitrix_type=self.bitrix_type)
+
+    def formset_valid(self, formset):
+        response = super().formset_valid(formset)
+        if self.success_message:
+            messages.success(self.request, self.success_message)
+        return response
 
 
 class BaseFieldBindingFormView(AuthMixinBase, UrlNameMixin, FieldQuerysetsMixin,
@@ -269,6 +277,7 @@ class BaseFieldBindingDeleteView(AuthMixinBase, UrlNameMixin, DeleteView):
 class BaseValueBindingView(AuthMixinBase, UrlNameMixin, ModelFormSetView):
     model = BaseValueBinding
     template_name = 'bitrixapp/field_binding/value_binding.html'
+    success_message = 'Сохранено'
 
     def dispatch(self, request, *args, **kwargs):
         self.field_binding = self.get_field_binding()
@@ -312,6 +321,12 @@ class BaseValueBindingView(AuthMixinBase, UrlNameMixin, ModelFormSetView):
     def get_queryset(self) -> QuerySet[BaseValueBinding]:
         return super().get_queryset().filter(integration=self.integration,
                                              field_binding=self.field_binding)
+
+    def formset_valid(self, formset):
+        response = super().formset_valid(formset)
+        if self.success_message:
+            messages.success(self.request, self.success_message)
+        return response
 
 
 class BaseValueBindingDeleteView(AuthMixinBase, UrlNameMixin, DeleteView):
