@@ -4,6 +4,7 @@ from typing import Optional
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin, \
     AccessMixin
 from django.core.signing import dumps
+from django.http.response import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.functional import cached_property
@@ -85,19 +86,47 @@ class IntegrationSubscriptionMixin(AccessMixin):
         return redirect(f"{reverse('bitrixapp:subscription')}?q={q}")
 
 
+class InitializationMixin(AccessMixin):
+    """
+    Миксин сделан для решения проблемы с наследованием при переопределении
+    метода dispatch.
+    Допустим, есть два класса - родитель и потомок. Если у родителя
+    переопределён dispatch, то расширить это переопределение в потомке не
+    всегда можно, приходится копировать весь код из dispatch родителя.
+    Если копирование не делать, то добавлять можно только код, который будет
+    работать до вызова родительского dispatch или уже после этого вызова, т.е.
+    в самом конце, когда вернётся уже готовый response.
+    Хук initialize и все его потомки будут запущены внутри dispatch но перед
+    методами-обработчиками типа get, post и т.д., что позволяет расширять его
+    сколько необходимо.
+    По умолчанию хук не должен ничего возвращать, однако при необходимости из
+    него можно вернуть response, например, с какой-то заглушкой или редиректом.
+    """
+
+    def dispatch(self, request, *args, **kwargs):
+        response = self.initialize(request, *args, **kwargs)
+        if response is not None:
+            return response
+        return super().dispatch(request, *args, **kwargs)
+
+    def initialize(self, request, *args, **kwargs) -> Optional[HttpResponse]:
+        return None
+
+
 class AuthMixinBase(
     LoginRequiredMixin,
     IntegrationStateMixin,
     UserPassesTestMixin,
-    IntegrationSubscriptionMixin
+    IntegrationSubscriptionMixin,
+    InitializationMixin,
 ):
     """
-    В отличие от предыдущего AuthMixin не опирается на self.setup(), что
-    делает проверку более гибкой. За счёт наследования от 4 предков позволяет:
+    За счёт наследования от 5 предков позволяет:
     - выяснить, что пользователь залогинен;
     - определить, включена ли интеграция, и отредиректить на заглушку если нет;
     - уточнить, имеет ли он доступ к функционалу;
     - проверить, доступен ли этот функционал в действующей подписке;
+    - запустить дополнительные действия в хуке initialize (см. описание)
     """
 
     @functools.cached_property
