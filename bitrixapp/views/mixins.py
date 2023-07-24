@@ -116,17 +116,17 @@ class InitializationMixin(AccessMixin):
 class AuthMixinBase(
     LoginRequiredMixin,
     IntegrationStateMixin,
+    InitializationMixin,
     UserPassesTestMixin,
     IntegrationSubscriptionMixin,
-    InitializationMixin,
 ):
     """
     За счёт наследования от 5 предков позволяет:
     - выяснить, что пользователь залогинен;
     - определить, включена ли интеграция, и отредиректить на заглушку если нет;
+    - запустить дополнительные действия в хуке initialize (см. описание)
     - уточнить, имеет ли он доступ к функционалу;
     - проверить, доступен ли этот функционал в действующей подписке;
-    - запустить дополнительные действия в хуке initialize (см. описание)
     """
 
     @functools.cached_property
