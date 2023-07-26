@@ -68,6 +68,7 @@ class ListenSignalDeleteView(ListenSignalMixin, DeleteView):
         obj = super().get_object(queryset)
         if obj.integration != self.integration:
             raise PermissionDenied()
+        return obj
 
 
 class ListenSignalListView(ListenSignalMixin, ListView):
