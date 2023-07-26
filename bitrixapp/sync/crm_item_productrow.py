@@ -37,8 +37,7 @@ class SyncCrmItemProductRow(CrmItemProductRowApiMixin, BaseSync):
     def from_valid_data(self, integration: Integration, valid_data: dict,
                         **kwargs) -> Tuple[BitrixModel, bool]:
         measure_code = valid_data.pop('measure', {}).get('code')
-        # функционал по этой переменной отключен, но саму её не удаляем, т.к.
-        # valid_data не должна содержать product
+        # внимание, это ID не самого продукта, а его вариации из каталога
         product_external_id = valid_data.pop('product', {}).get('bx_id')
 
         product_row, product_row_created = super().from_valid_data(
@@ -49,10 +48,8 @@ class SyncCrmItemProductRow(CrmItemProductRowApiMixin, BaseSync):
             integration, product_row, measure_code, save=False)
         update_fields += self.attach_owner(
             integration, product_row, save=False)
-        
-        # вместо bx_id продукта, приходит id вариации продукта
-        # update_fields += self.attach_product(
-        #     integration, product_row, product_external_id, save=False)
+        update_fields += self.attach_product(
+            integration, product_row, product_external_id, save=False)
 
         if update_fields:
             product_row.save(update_fields=update_fields)
@@ -88,7 +85,12 @@ class SyncCrmItemProductRow(CrmItemProductRowApiMixin, BaseSync):
                        product_row: CrmItemProductRow,
                        product_external_id: int,
                        save: bool = True) -> List[str]:
-        return self.attach_related(
-            integration=integration, instance=product_row,
-            field_name='product', entity='crm_product',
-            external_id=product_external_id, save=save)
+        """
+        product_external_id - это ID не самого товара, а его вариации из
+        каталога, поэтому функционал пока отключен
+        """
+        # return self.attach_related(
+        #     integration=integration, instance=product_row,
+        #     field_name='product', entity='crm_product',
+        #     external_id=product_external_id, save=save)
+        return []
