@@ -291,3 +291,37 @@ def send_newsletter_message_task(message_id: int,
             # TODO уточнить класс исключения
             except Exception as e:
                 pass
+
+
+@shared_task
+def update_crm_item(integration_id, entity_type_id, bx_id, fields):
+    """
+    Обновляет элемент смарт процесса по заданным полям
+    """
+    integration = Integration.objects.get(id=integration_id)
+    response = get_api(integration).call(
+        'crm.item.update',
+        params={'entityTypeId': entity_type_id,
+                'id': bx_id,
+                'fields': fields})
+    if 'error' in response:
+        msg = f'Не удалось обновить элемент смарт процесса ' \
+              f'{entity_type_id}_{bx_id}: {response["error"]}'
+        raise Exception(msg)
+
+
+@shared_task
+def delete_crm_item(integration_id, entity_type_id, bx_id):
+    """
+    Удаляет элемент смарт процесса
+    """
+    integration = Integration.objects.get(id=integration_id)
+    response = get_api(integration).call(
+        'crm.item.delete',
+        params={'entityTypeId': entity_type_id,
+                'id': bx_id})
+
+    if 'error' in response:
+        msg = f'Не удалось удалить элемент смарт процесса ' \
+              f'{entity_type_id}_{bx_id}: {response["error"]}'
+        raise Exception(msg)
