@@ -122,6 +122,9 @@ class FieldBindingsMixin:
         elif bitrix_type in [T.CHAR, T.BOOLEAN]:
             f = bitrixapp_fields.BooleanField()
             value = f.run_validation(raw_value)
+        elif bitrix_type == T.DATE:
+            f = bitrixapp_fields.DateField()
+            value = f.run_validation(raw_value)
         elif bitrix_type == T.DATETIME:
             f = bitrixapp_fields.DateTimeField()
             value = f.run_validation(raw_value)
