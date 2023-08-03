@@ -63,7 +63,6 @@ class FieldBindingsMixin:
                     # предназначено
                     if fb.local_field.allow_value_autogeneration:
                         try:
-                            # TODO возможно стоит перенести в синхронизатор
                             value = fb.get_or_create_local_value(raw_value)
                         except NotImplementedError as e:
                             continue

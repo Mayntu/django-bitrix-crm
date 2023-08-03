@@ -3,6 +3,7 @@ from typing import Optional
 from django.db.models import QuerySet
 
 from bitrixapp.bitrix24 import get_api
+from bitrixapp.choices import BitrixFieldType
 from bitrixapp.models import BaseBitrixField
 
 __all__ = ['sync_bitrix_fields']
@@ -13,6 +14,7 @@ def sync_bitrix_fields(integration, bitrix_type, out=True
     """
     :param out: Возвращать или нет кверисет с полями
     """
+    FieldBinding = integration.field_bindings.model
     BitrixField = integration.bitrix_fields.model
 
     exist = {
@@ -48,6 +50,17 @@ def sync_bitrix_fields(integration, bitrix_type, out=True
 
     BitrixField.objects.bulk_update(update, fields=model_fields_for_update)
     BitrixField.objects.bulk_create(create, ignore_conflicts=True)
+
+    field_bindings_with_value_autogeneration = FieldBinding.objects \
+        .filter(bitrix_field__type=BitrixFieldType.ENUMERATION,
+                local_field__allow_value_autogeneration=True) \
+        .prefetch_related('bitrix_field', 'local_field')
+    for field_binding in field_bindings_with_value_autogeneration:
+        for item in field_binding.bitrix_field.items:
+            try:
+                field_binding.get_or_create_local_value(item['ID'])
+            except NotImplementedError:
+                continue
 
     if out:
         return BitrixField.objects.filter(integration=integration,
