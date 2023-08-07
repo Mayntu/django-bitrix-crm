@@ -81,7 +81,7 @@ class CrmDealUserFieldAutocompleteView(AutocompleteMixin):
 
 
 class CrmDealCategoryAutocompleteView(AutocompleteMixin):
-    entity = 'crm_deal_category'
+    entity = 'crm_dealcategory'
     search_fields = ['bx_id', 'name']
 
 
