@@ -48,6 +48,7 @@ class CrmActivityAdmin(ModelAdmin):
 class CrmCategoryAdmin(ModelAdmin):
     autocomplete_fields = ['integration']
     search_fields = ['integration__endpoint', 'entityTypeId']
+    list_display = ['name', 'entityTypeId', 'isDefault']
 
 
 @admin.register(Company)

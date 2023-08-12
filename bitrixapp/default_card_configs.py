@@ -113,8 +113,54 @@ CRM_DEAL_DEFAULT_CARD = [
     }
 ]
 
+CRM_LEAD_DEFAULT_CARD = [
+    {
+        'name': 'main',
+        'title': 'О лиде',
+        'type': 'section',
+        'elements': [
+            {'name': 'TITLE', 'optionFlags': '0'},
+            {'name': 'STATUS_ID', 'optionFlags': '0'},
+            {'name': 'OPPORTUNITY_WITH_CURRENCY', 'optionFlags': '0'},
+            {'name': 'CLIENT', 'optionFlags': '1', 'options': {'defaultCountry': 'RU'}},
+            {'name': 'HONORIFIC', 'optionFlags': '0'},
+            {'name': 'LAST_NAME', 'optionFlags': '0'},
+            {'name': 'NAME', 'optionFlags': '0'},
+            {'name': 'SECOND_NAME', 'optionFlags': '0'},
+            {'name': 'BIRTHDATE', 'optionFlags': '0'},
+            {'name': 'POST', 'optionFlags': '0'},
+            {'name': 'COMPANY_TITLE', 'optionFlags': '0'},
+            {'name': 'PHONE', 'optionFlags': '0', 'options': {'defaultCountry': 'RU'}},
+            {'name': 'EMAIL', 'optionFlags': '0'},
+            {'name': 'WEB', 'optionFlags': '0'},
+            {'name': 'IM', 'optionFlags': '0'},
+        ]
+    }, {
+        'name': 'additional',
+        'title': 'Дополнительно',
+        'type': 'section',
+        'elements': [
+            {'name': 'SOURCE_DESCRIPTION', 'optionFlags': '0'},
+            {'name': 'OPENED', 'optionFlags': '0'},
+            {'name': 'ASSIGNED_BY_ID', 'optionFlags': '0'},
+            {'name': 'OBSERVER', 'optionFlags': '0'},
+            {'name': 'COMMENTS', 'optionFlags': '0'},
+            {'name': 'ADDRESS', 'optionFlags': '0'},
+            {'name': 'UTM', 'optionFlags': '0'},
+        ]
+    }, {
+        'name': 'products',
+        'title': 'Товары',
+        'type': 'section',
+        'elements': [
+            {'name': 'PRODUCT_ROW_SUMMARY', 'optionFlags': '0'}
+        ]
+    }
+]
+
 DEFAULT_CARD_CONFIGS = {
     'crm_company': CRM_COMPANY_DEFAULT_CARD,
     'crm_contact': CRM_CONTACT_DEFAULT_CARD,
     'crm_deal': CRM_DEAL_DEFAULT_CARD,
+    'crm_lead': CRM_LEAD_DEFAULT_CARD,
 }
