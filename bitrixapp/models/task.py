@@ -39,6 +39,8 @@ class Task(BaseTask):
         'bitrixapp.Deal', related_name='tasks', blank=True)
     leads = models.ManyToManyField(
         'bitrixapp.Lead', related_name='tasks', blank=True)
+    crm_items = models.ManyToManyField(
+        'bitrixapp.CrmItem', related_name='tasks', blank=True)
 
     def __str__(self):
         return f'{self.integration} {self.bx_id} {self.title}'

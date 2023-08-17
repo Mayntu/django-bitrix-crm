@@ -60,16 +60,21 @@ class RelationsMixin:
 
     def attach_related_many(self, integration: Integration,
                             instance: BitrixModel, field_name: str,
-                            entity: str, external_ids: List[int]) -> None:
+                            entity: str, external_ids: List[int], 
+                            **kwargs) -> None:
         related_model = self.get_related_model(field_name)
         if not related_model:
             return
 
         related_objects = []
         for external_id in external_ids:
+            if isinstance(external_id, str):
+                if '_' in external_id:
+                    entity_type_id, external_id = external_id.split('_')
+                    kwargs['entity_type_id'] = entity_type_id
             related_object, _ = get_or_sync(
                 entity=entity, integration=integration,
-                external_id=external_id)
+                external_id=external_id, **kwargs)
             if related_object is not None:
                 related_objects.append(related_object)
         getattr(instance, field_name).set(related_objects)

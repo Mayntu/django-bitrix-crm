@@ -98,6 +98,7 @@ class SyncTask(TasksApiMixin, BaseSync):
         contacts = []
         deals = []
         leads = []
+        crm_items = []
 
         for crm_relation in crm_relations:
             # некоторые порталы отправляют ["'576617'","'D_576617'"]
@@ -114,6 +115,9 @@ class SyncTask(TasksApiMixin, BaseSync):
                 deals.append(external_id)
             elif entity_codename == 'L':
                 leads.append(external_id)
+            elif entity_codename.startswith('T'):
+                entity_type_id = int(entity_codename.removeprefix('T'), 16)
+                crm_items.append(f'{entity_type_id}_{external_id}')
 
         self.attach_related_many(
             integration=integration, instance=task, field_name='companies',
@@ -130,3 +134,7 @@ class SyncTask(TasksApiMixin, BaseSync):
         self.attach_related_many(
             integration=integration, instance=task, field_name='leads',
             entity='crm_lead', external_ids=leads)
+
+        self.attach_related_many(
+            integration=integration, instance=task, field_name='crm_items',
+            entity='crm_item', external_ids=crm_items)
