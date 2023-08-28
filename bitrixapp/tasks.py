@@ -232,7 +232,8 @@ def sync_bitrix_fields_task(integration_id: Optional[int] = None):
         for integration_id in Integration.objects \
                 .filter(is_installed=True, is_enabled=True,
                         bitrix_fields__isnull=False) \
-                .values_list('id', flat=True):
+                .values_list('id', flat=True) \
+                .distinct():
             sync_bitrix_fields_task.delay(integration_id=integration_id)
         return
 
