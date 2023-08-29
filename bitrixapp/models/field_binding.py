@@ -3,6 +3,8 @@ from typing import Union, Optional
 from django.core.exceptions import FieldDoesNotExist
 from django.db import models
 
+from bitrixapp.utils import non_blocking_update_or_create
+
 
 class BaseBitrixType(models.Model):
     integration = models.ForeignKey(
@@ -147,11 +149,11 @@ class BaseFieldBinding(models.Model):
         if model:
             for item in self.bitrix_field.items:
                 if str(raw_value) == str(item['ID']):
-                    local_value, created = model.objects.get_or_create(
+                    local_value, created = non_blocking_update_or_create(
+                        model.objects, defaults={'bx_value': item['VALUE']},
                         integration=self.integration,
                         bitrix_field=self.bitrix_field,
-                        bx_id=item['ID'],
-                        defaults={'bx_value': item['VALUE']})
+                        bx_id=item['ID'])
                     return local_value
 
         raise NotImplementedError()
