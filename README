@@ -5,7 +5,7 @@
 Установите CELERY_TASK_DEFAULT_PRIORITY = 5
 
 
-Шаблоны ошибок наследуются от base_error.html, который наследуюется от base_anonymous.html
+Шаблоны ошибок наследуются от base_error.html, который наследуется от base_anonymous.html
 Если в вашем проекте нет base_anonymous.html и нужно отнаследовать ошибки от base.html,
 то необходимо положить в папку с шаблонами вашего проекта папку bitrixapp, в неё папку errors,
 а в неё копию base_error.html с необходимыми изменениями.

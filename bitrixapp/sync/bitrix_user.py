@@ -8,7 +8,7 @@ from rest_framework import serializers
 
 from .api_mixins import UserDepartmentApiMixin
 from .base import BaseSync, BitrixModel
-from .fields import BooleanField, CharField, PhoneField
+from .fields import BooleanField, CharField, PhoneField, DateTimeField
 from .. import services
 from ..models import BitrixUser, BaseBitrixUser
 
@@ -18,48 +18,85 @@ User = get_user_model()
 class SyncBitrixUserSerializer(serializers.ModelSerializer):
     ID = serializers.IntegerField(
         source='bx_id')
+
     ACTIVE = BooleanField(
         source='active', required=False)
-    EMAIL = CharField(
-        source='email', allow_blank=True, required=False)
+
     NAME = CharField(
         source='name', allow_blank=True, required=False)
     LAST_NAME = CharField(
         source='last_name', allow_blank=True, required=False)
     SECOND_NAME = CharField(
         source='second_name', allow_blank=True, required=False)
-    PERSONAL_PHONE = PhoneField(
-        source='personal_phone', allow_blank=True, required=False)
-    PERSONAL_MOBILE = CharField(
-        source='personal_mobile', allow_blank=True, required=False)
+
+    EMAIL = CharField(
+        source='email', allow_blank=True, required=False)
+
+    TIME_ZONE = CharField(
+        source='time_zone', allow_blank=True, required=False)
     # TODO моделька требует уточнения, поэтому синхронизацию пока отключаю;
     #  возможно, понадобится кастомное поле, т.к. None в качестве значения не
     #  хотелось бы иметь
     # TIME_ZONE_OFFSET = serializers.IntegerField(
     #     source='time_zone_offset', allow_null=True, required=False)
+
+    PERSONAL_BIRTHDAY = DateTimeField(
+        source='personal_birthday', allow_null=True, required=False)
+    PERSONAL_PHONE = PhoneField(
+        source='personal_phone', allow_blank=True, required=False)
+    PERSONAL_MOBILE = PhoneField(
+        source='personal_mobile', allow_blank=True, required=False)
+    PERSONAL_CITY = CharField(
+        source='personal_city', allow_blank=True, required=False)
+    PERSONAL_STATE = CharField(
+        source='personal_state', allow_blank=True, required=False)
+    PERSONAL_COUNTRY = CharField(
+        source='personal_country', allow_blank=True, required=False)
+
+    WORK_COMPANY = CharField(
+        source='work_company', allow_blank=True, required=False)
+    WORK_DEPARTMENT = CharField(
+        source='work_department', allow_blank=True, required=False)
     WORK_POSITION = CharField(
         source='work_position', allow_blank=True, required=False)
+    WORK_PHONE = PhoneField(
+        source='work_phone', allow_blank=True, required=False)
+    WORK_CITY = CharField(
+        source='work_city', allow_blank=True, required=False)
+    WORK_STATE = CharField(
+        source='work_state', allow_blank=True, required=False)
+    WORK_COUNTRY = CharField(
+        source='work_country', allow_blank=True, required=False)
+
     UF_DEPARTMENT = serializers.ListField(
         child=serializers.IntegerField(), source='departments',
         required=False)
-    TIME_ZONE = CharField(
-        source='time_zone', allow_blank=True, required=False)
 
     class Meta:
         model = BitrixUser
         fields = [
             'ID',
             'ACTIVE',
-            'EMAIL',
             'NAME',
             'LAST_NAME',
             'SECOND_NAME',
+            'EMAIL',
+            'TIME_ZONE',
+            # 'TIME_ZONE_OFFSET',
+            'PERSONAL_BIRTHDAY',
             'PERSONAL_PHONE',
             'PERSONAL_MOBILE',
-            # 'TIME_ZONE_OFFSET',
+            'PERSONAL_CITY',
+            'PERSONAL_STATE',
+            'PERSONAL_COUNTRY',
+            'WORK_COMPANY',
+            'WORK_DEPARTMENT',
             'WORK_POSITION',
+            'WORK_PHONE',
+            'WORK_CITY',
+            'WORK_STATE',
+            'WORK_COUNTRY',
             'UF_DEPARTMENT',
-            'TIME_ZONE',
         ]
 
 
