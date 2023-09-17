@@ -1,6 +1,5 @@
 from django import forms
 from django.conf import settings
-from django.core.exceptions import PermissionDenied
 from django.http import HttpResponse
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, UpdateView, DeleteView, ListView
@@ -15,6 +14,9 @@ class ListenSignalMixin(AuthMixinBase):
 
     def test_func(self):
         return self.user_is_admin
+
+    def get_queryset(self):
+        return super().get_queryset().filter(integration=self.integration)
 
 
 class ListenSignalFormMixin(ListenSignalMixin):
@@ -42,8 +44,7 @@ class ListenSignalFormMixin(ListenSignalMixin):
     def form_valid(self, form) -> HttpResponse:
         self.object = form.save(commit=False)
         self.object.integration = self.integration
-        for bizproc_id, label \
-                in form.base_fields['bizproc_template_id'].choices:
+        for bizproc_id, label in form.fields['bizproc_template_id'].choices:
             if bizproc_id == self.object.bizproc_template_id:
                 self.object.bizproc_template_label = label
         self.object.save()
@@ -55,26 +56,12 @@ class ListenSignalCreateView(ListenSignalFormMixin, CreateView):
 
 
 class ListenSignalUpdateView(ListenSignalFormMixin, UpdateView):
-
-    def get_queryset(self):
-        return super().get_queryset().filter(integration=self.integration)
+    pass
 
 
 class ListenSignalDeleteView(ListenSignalMixin, DeleteView):
     template_name = 'bitrixapp/listen_signal_delete.html'
-    success_url = reverse_lazy('bitrixapp:listen-signal-list')
-
-    def get_object(self, queryset=None):
-        obj = super().get_object(queryset)
-        if obj.integration != self.integration:
-            raise PermissionDenied()
-        return obj
 
 
 class ListenSignalListView(ListenSignalMixin, ListView):
     template_name = 'bitrixapp/listen_signal_list.html'
-
-    def get_queryset(self):
-        self.qs = super().get_queryset() \
-            .filter(integration=self.integration)
-        return self.qs

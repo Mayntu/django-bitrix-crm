@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" >
+<head>
+  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Сигналы для запуска бизнес-процессов &mdash; документация BitrixApp -</title>
+      <link rel="stylesheet" href="_static/pygments.css" type="text/css" />
+      <link rel="stylesheet" href="_static/css/theme.css" type="text/css" />
+  <!--[if lt IE 9]>
+    <script src="_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="_static/jquery.js?v=5d32c60e"></script>
+        <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="_static/documentation_options.js?v=df64ae9a"></script>
+        <script src="_static/doctools.js?v=888ff710"></script>
+        <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="_static/translations.js?v=29b1f277"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="genindex.html" />
+    <link rel="search" title="Поиск" href="search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            BitrixApp
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="bitrixapp.html">bitrixapp package</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">BitrixApp</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Сигналы для запуска бизнес-процессов</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/bitrixapp.signals.rst.txt" rel="nofollow"> Просмотреть исходный код страницы</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="id1">
+<h1>Сигналы для запуска бизнес-процессов<a class="headerlink" href="#id1" title="Link to this heading"></a></h1>
+<p>Построены на основе джанговских сигналов. Сначала создаётся и отправляется
+сигнал:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">mysignal</span> <span class="o">=</span> <span class="n">BizProcSignal</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s1">&#39;mysignal&#39;</span><span class="p">)</span>
+<span class="n">mysignal</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">integration_id</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">entity_type</span><span class="o">=</span><span class="s1">&#39;crm_deal&#39;</span><span class="p">,</span> <span class="n">entity_bx_id</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Затем запускается обработчик
+<a class="reference internal" href="#bitrixapp.signals.bizproc_signals_receiver" title="bitrixapp.signals.bizproc_signals_receiver"><code class="xref py py-func docutils literal notranslate"><span class="pre">bitrixapp.signals.bizproc_signals_receiver()</span></code></a>, который проверяет
+наличие подписки на данный сигнал для данной интеграции и отстреливает Celery
+задачу <a class="reference internal" href="#bitrixapp.tasks.start_bizproc_task" title="bitrixapp.tasks.start_bizproc_task"><code class="xref py py-func docutils literal notranslate"><span class="pre">bitrixapp.tasks.start_bizproc_task()</span></code></a>, которая и запускает
+нужный бизнес-процесс.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.signals.BizProcSignal">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.signals.</span></span><span class="sig-name descname"><span class="pre">BizProcSignal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_caching</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.signals.BizProcSignal" title="Link to this definition"></a></dt>
+<dd><p>Расширенная версия <code class="docutils literal notranslate"><span class="pre">Signal</span></code>, отличается явным указанием имени сигнала.
+Сигналы создаются и вызываются аналогично джанговским, но используются для
+запуска бизнес-процессов.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="bitrixapp.signals.bizproc_signals_receiver">
+<span class="sig-prename descclassname"><span class="pre">bitrixapp.signals.</span></span><span class="sig-name descname"><span class="pre">bizproc_signals_receiver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sender</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">signal</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#bitrixapp.signals.BizProcSignal" title="bitrixapp.signals.BizProcSignal"><span class="pre">BizProcSignal</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">integration_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">entity_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">entity_bx_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#bitrixapp.signals.bizproc_signals_receiver" title="Link to this definition"></a></dt>
+<dd><p>Автоматически регистрируется в качестве получателя всех BizProcSignal,
+указанных в <code class="docutils literal notranslate"><span class="pre">BITRIXAPP_CONFIG.signals</span></code>. При наличии подписки на сигнал
+(объект модели <code class="docutils literal notranslate"><span class="pre">ListenSignal</span></code>) запускает шаблон бизнес-процесса для
+сущности Битрикс24, параметры которой были переданы при отправке сигнала.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">mysignal</span> <span class="o">=</span> <span class="n">BizProcSignal</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s1">&#39;mysignal&#39;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">mysignal</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">integration_id</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">entity_type</span><span class="o">=</span><span class="s1">&#39;crm_deal&#39;</span><span class="p">,</span> <span class="n">entity_bx_id</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="bitrixapp.tasks.start_bizproc_task">
+<span class="sig-prename descclassname"><span class="pre">bitrixapp.tasks.</span></span><span class="sig-name descname"><span class="pre">start_bizproc_task</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">integration_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">template_bx_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">entity_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">entity_bx_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.tasks.start_bizproc_task" title="Link to this definition"></a></dt>
+<dd><p>Запускает шаблон бизнес-процесса на сущности Битрикс24, параметры которой
+переданы в аргументах. Внимание, <code class="docutils literal notranslate"><span class="pre">entity_type</span></code> это не числовой
+идентификатор типа сущности, а строка вида „crm_deal“.</p>
+</dd></dl>
+
+<p>Для управления подписками на сигналы используется модель
+<a class="reference internal" href="#bitrixapp.models.ListenSignal" title="bitrixapp.models.ListenSignal"><code class="xref py py-class docutils literal notranslate"><span class="pre">bitrixapp.models.ListenSignal</span></code></a> и группа вьюх <code class="docutils literal notranslate"><span class="pre">ListenSignal*View</span></code>.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.models.ListenSignal">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.models.</span></span><span class="sig-name descname"><span class="pre">ListenSignal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.models.ListenSignal" title="Link to this definition"></a></dt>
+<dd><p>Connect bizproc to signals</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.views.signal.ListenSignalCreateView">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.views.signal.</span></span><span class="sig-name descname"><span class="pre">ListenSignalCreateView</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.views.signal.ListenSignalCreateView" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.views.signal.ListenSignalUpdateView">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.views.signal.</span></span><span class="sig-name descname"><span class="pre">ListenSignalUpdateView</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.views.signal.ListenSignalUpdateView" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.views.signal.ListenSignalDeleteView">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.views.signal.</span></span><span class="sig-name descname"><span class="pre">ListenSignalDeleteView</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.views.signal.ListenSignalDeleteView" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.views.signal.ListenSignalListView">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.views.signal.</span></span><span class="sig-name descname"><span class="pre">ListenSignalListView</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.views.signal.ListenSignalListView" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Авторские права 2021, -. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

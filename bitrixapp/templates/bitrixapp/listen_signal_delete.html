@@ -1,15 +1,16 @@
-{% extends "bitrixapp/listen_signal_base.html" %}
+{% extends "base.html" %}
+
 {% load i18n %}
 
 {% block content %}
 
-    <h1 class="h2 mt-3 mb-3 font-weight-normal">
-        {% blocktrans %}Удаление {{ object }}{% endblocktrans %}
-    </h1>
-    <form method="post">
-        {% csrf_token %}
-        <p>{% blocktrans %}Вы точно хотите удалить «{{ object }}»?{% endblocktrans %}</p>
-        <input class="btn btn-danger" type="submit" value="{% trans 'Подтверждаю' %}">
-    </form>
+  <h1 class="h2 mt-3 mb-3 font-weight-normal">
+    {% blocktrans %}Удаление {{ object }}{% endblocktrans %}
+  </h1>
+  <form method="post" autocomplete="off">
+    {% csrf_token %}
+    <p>{% blocktrans %}Вы точно хотите удалить «{{ object }}»?{% endblocktrans %}</p>
+    <button class="btn btn-danger" type="submit">{% trans 'Подтверждаю' %}</button>
+  </form>
 
 {% endblock %}

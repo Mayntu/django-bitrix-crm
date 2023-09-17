@@ -17,9 +17,9 @@ class Migration(migrations.Migration):
             fields=[
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
                 ('signal_name', models.CharField(max_length=257, verbose_name='Название события')),
-                ('bizproc_template_label', models.CharField(max_length=257, verbose_name='Название бизнес-процесса')),
-                ('bizproc_template_id', models.CharField(max_length=10)),
-                ('integration', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='+', to='oauth_client.integration')),
+                ('bizproc_template_label', models.CharField(max_length=257, verbose_name='Название шаблона бизнес-процесса')),
+                ('bizproc_template_id', models.CharField(max_length=10, verbose_name='Идентификатор шаблона бизнес-процесса')),
+                ('integration', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='+', to='oauth_client.integration', verbose_name='Интеграция')),
             ],
         ),
     ]

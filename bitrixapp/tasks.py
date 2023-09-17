@@ -11,7 +11,6 @@ from django.db.models import Q
 from django.utils import timezone
 from django.utils.module_loading import import_string
 from django.utils.timezone import localtime
-from oauth_client.models import Integration
 from rest_framework_tracking.models import APIRequestLog
 
 import bitrixapp.services
@@ -23,7 +22,7 @@ from bitrixapp.services import sync_bitrix_fields, \
     get_bitrix_users_for_newsletter, get_entity_id_from_webhook, \
     get_entity_type_id_from_webhook
 from bitrixapp.sync import sync_from_integration, sync_from_webhook
-from bitrixapp.utils import report
+from oauth_client.models import Integration
 
 logger = getLogger(__name__)
 
@@ -134,6 +133,12 @@ def start_sync_offline_webhooks():
 @shared_task
 def start_bizproc_task(integration_id: int, template_bx_id: int,
                        entity_type: str, entity_bx_id: int, **kwargs):
+    """
+    Запускает шаблон бизнес-процесса на сущности Битрикс24, параметры которой
+    переданы в аргументах. Внимание, ``entity_type`` это не числовой
+    идентификатор типа сущности, а строка вида 'crm_deal'.
+    """
+    entity_type = entity_type.replace('crm_', '')
     params = kwargs.get('params', {})
     entity_types = {
         'deal': 'CCrmDocumentDeal',
@@ -142,20 +147,16 @@ def start_bizproc_task(integration_id: int, template_bx_id: int,
         'company': 'CCrmDocumentCompany',
     }
     if entity_type not in entity_types:
-        return
+        raise NotImplementedError(f'entity_type {entity_type} is not supported')
+
     integration = Integration.objects.get(id=integration_id)
     api = get_api(integration)
     params['TEMPLATE_ID'] = template_bx_id
-    params['DOCUMENT_ID'] = [
-        'crm', entity_types.get(entity_type), entity_bx_id]
+    params['DOCUMENT_ID'] = ['crm', entity_types[entity_type], entity_bx_id]
     response = api.call('bizproc.workflow.start', params=params)
     if not response.get('result'):
-        msg = 'Failed to start bizproc'
-        extra = {
-            'params': params,
-            'response': response
-        }
-        report(message=msg, level='warning', extra=extra)
+        logger.warning('Failed to start bizproc', extra={'params': params,
+                                                         'response': response})
 
 
 @shared_task

@@ -9,6 +9,7 @@ class BitrixappConfig(AppConfig):
 
     def ready(self):
         super().ready()
+
         from .checks import import_paths_check  # noqa
         from .signals import bizproc_signals_receiver
 

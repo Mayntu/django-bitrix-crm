@@ -13,6 +13,9 @@ RUN apt -y install gettext
 
 # add github and gitea
 RUN mkdir -p /root/.ssh && ssh-keyscan -t rsa github.com gitea.archeon.io > /root/.ssh/known_hosts
+# add ssh key for private repos
+ADD build/hovel-build /root/.ssh/id_rsa
+RUN chmod 600 /root/.ssh/id_rsa
 
 ADD requirements.txt /app/src/
 

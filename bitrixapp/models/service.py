@@ -84,11 +84,13 @@ class ListenSignal(models.Model):
     """
     integration = models.ForeignKey(
         'oauth_client.Integration', on_delete=models.CASCADE,
-        related_name='+')
-    signal_name = models.CharField('Название события', max_length=257)
+        related_name='+', verbose_name='Интеграция')
+    signal_name = models.CharField(
+        verbose_name='Название события', max_length=257)
     bizproc_template_label = models.CharField(
-        'Название бизнес-процесса', max_length=257)
-    bizproc_template_id = models.CharField(max_length=10)
+        verbose_name='Название шаблона бизнес-процесса', max_length=257)
+    bizproc_template_id = models.CharField(
+        verbose_name='Идентификатор шаблона бизнес-процесса', max_length=10)
 
     def __str__(self):
         return f'{self.integration} {self.signal_name}'
