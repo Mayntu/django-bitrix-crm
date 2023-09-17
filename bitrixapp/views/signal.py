@@ -10,6 +10,11 @@ from bitrixapp.views.mixins import AuthMixinBase
 
 
 class ListenSignalMixin(AuthMixinBase):
+    create_url_name = 'bitrixapp:listen-signal-create'
+    update_url_name = 'bitrixapp:listen-signal-update'
+    delete_url_name = 'bitrixapp:listen-signal-delete'
+    list_url_name = 'bitrixapp:listen-signal-list'
+
     model = ListenSignal
 
     def test_func(self):
@@ -22,7 +27,7 @@ class ListenSignalMixin(AuthMixinBase):
 class ListenSignalFormMixin(ListenSignalMixin):
     template_name = 'bitrixapp/listen_signal_form.html'
     fields = ['signal_name', 'bizproc_template_id']
-    success_url = reverse_lazy('bitrixapp:listen-signal-list')
+    success_url = reverse_lazy(ListenSignalMixin.list_url_name)
 
     def get_form_class(self):
         form_class = super().get_form_class()

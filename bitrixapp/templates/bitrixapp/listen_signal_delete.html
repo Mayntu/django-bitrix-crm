@@ -1,16 +1,22 @@
 {% extends "base.html" %}
 
-{% load i18n %}
-
 {% block content %}
-
-  <h1 class="h2 mt-3 mb-3 font-weight-normal">
-    {% blocktrans %}Удаление {{ object }}{% endblocktrans %}
-  </h1>
-  <form method="post" autocomplete="off">
-    {% csrf_token %}
-    <p>{% blocktrans %}Вы точно хотите удалить «{{ object }}»?{% endblocktrans %}</p>
-    <button class="btn btn-danger" type="submit">{% trans 'Подтверждаю' %}</button>
-  </form>
-
+  {% block content_navigation %}{% endblock %}
+  <div class="card my-3">
+    <div class="card-header">
+      <h3 class="mb-0">Удаление подписки на событие</h3>
+    </div>
+    <div class="card-body">
+      <p>Вы точно хотите удалить запуск бизнес-процесса «{{ object.bizproc_template_label }}» по сигналу «{{ object.signal_name|get_signal_label }}»?</p>
+      <form method="post" autocomplete="off">
+        {% csrf_token %}
+        <p>
+          <button class="btn btn-danger" type="submit">Удалить</button>
+          {% block cancel_button %}
+            <a class="btn btn-secondary" href="{% url view.list_url_name %}">Отмена</a>
+          {% endblock %}
+        </p>
+      </form>
+    </div>
+  </div>
 {% endblock %}

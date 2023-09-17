@@ -3,20 +3,46 @@
 {% load i18n bitrixapp_tags %}
 
 {% block content %}
-
-  <h1 class="h2 mt-3 mb-3 font-weight-normal">{% trans 'Запуск бизнес-процессов по событиям' %}</h1>
-  <p>
-    <a class="btn btn-primary btn-sm" href="{% url 'bitrixapp:listen-signal-create' %}">{% trans '+ добавить' %}</a>
-  </p>
-  <ul>
-    {% for listen_signal in object_list %}
-      <li>
-        <a href="{% url 'bitrixapp:listen-signal-update' pk=listen_signal.pk %}">
-          {{ listen_signal.signal_name|get_signal_label }} -> {{ listen_signal.bizproc_template_label }}
-        </a>
-        <a href="{% url 'bitrixapp:listen-signal-delete' pk=listen_signal.pk %}" class="text-danger">&times;</a>
-      </li>
-    {% endfor %}
-  </ul>
-
+  {% block content_navigation %}{% endblock %}
+  <div class="card my-3">
+    <div class="card-header">
+      <h3 class="mb-0">Запуск бизнес-процессов по событиям</h3>
+    </div>
+    <div class="card-body">
+      <p>
+        <a class="btn btn-primary" href="{% url view.create_url_name %}">Добавить</a>
+      </p>
+      {% if object_list %}
+        <div class="table-responsive">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Событие</th>
+                <th>Бизнес-процесс</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for listen_signal in object_list %}
+                <tr>
+                  <td>{{ listen_signal.signal_name|get_signal_label }}</td>
+                  <td>{{ listen_signal.bizproc_template_label }}</td>
+                  <td class="text-end">
+                    <div class="d-flex">
+                      <a class="btn p-0" href="{% url view.update_url_name pk=listen_signal.pk %}" data-bs-toggle="tooltip" data-bs-placement="top" title="Изменить">
+                        <span class="text-500 fas fa-edit"></span>
+                      </a>
+                      <a class="btn p-0 ms-2 text-danger" href="{% url view.delete_url_name pk=listen_signal.pk %}" data-bs-toggle="tooltip" data-bs-placement="top" title="Удалить">
+                        <span class="text-500 fas fa-trash-alt"></span>
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% endif %}
+    </div>
+  </div>
 {% endblock %}
