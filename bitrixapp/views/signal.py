@@ -1,3 +1,5 @@
+import functools
+
 from django import forms
 from django.conf import settings
 from django.http import HttpResponse
@@ -29,6 +31,16 @@ class ListenSignalFormMixin(ListenSignalMixin):
     fields = ['signal_name', 'bizproc_template_id']
     success_url = reverse_lazy(ListenSignalMixin.list_url_name)
 
+    @functools.cached_property
+    def bizproc_templates(self) -> dict:
+        data = {}
+        for t in get_bizproc_templates(self.integration):
+            data[t['ID']] = {
+                'name': t['NAME'],
+                'params': t.get('PARAMETERS') or []
+            }
+        return data
+
     def get_form_class(self):
         form_class = super().get_form_class()
 
@@ -39,8 +51,8 @@ class ListenSignalFormMixin(ListenSignalMixin):
             choices=signal_choices, label='Событие')
 
         bizproc_choices = [
-            (raw_data['ID'], raw_data['NAME'])
-            for raw_data in get_bizproc_templates(self.integration)]
+            (bizproc_id, bizproc_data['name'])
+            for bizproc_id, bizproc_data in self.bizproc_templates.items()]
         form_class.base_fields['bizproc_template_id'] = forms.ChoiceField(
             choices=bizproc_choices, label='Бизнес-процесс')
 
@@ -49,9 +61,9 @@ class ListenSignalFormMixin(ListenSignalMixin):
     def form_valid(self, form) -> HttpResponse:
         self.object = form.save(commit=False)
         self.object.integration = self.integration
-        for bizproc_id, label in form.fields['bizproc_template_id'].choices:
-            if bizproc_id == self.object.bizproc_template_id:
-                self.object.bizproc_template_label = label
+        bizproc_data = self.bizproc_templates[self.object.bizproc_template_id]
+        self.object.bizproc_template_label = bizproc_data['name']
+        self.object.bizproc_template_params = bizproc_data['params']
         self.object.save()
         return super().form_valid(form)
 

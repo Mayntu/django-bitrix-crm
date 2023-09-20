@@ -80,7 +80,10 @@ class Logging(models.Model):
 
 class ListenSignal(models.Model):
     """
-    Connect bizproc to signals
+    Привязывает сигналы к шаблонам бизнес-процессов. Сохраняет идентификатор,
+    название и параметры бизнес-процесса (все данные обновляются при каждом
+    сохранении в :class:`bitrixapp.views.signal.ListenSignalCreateView` и
+    :class:`bitrixapp.views.signal.ListenSignalUpdateView`).
     """
     integration = models.ForeignKey(
         'oauth_client.Integration', on_delete=models.CASCADE,
@@ -91,6 +94,8 @@ class ListenSignal(models.Model):
         verbose_name='Название шаблона бизнес-процесса', max_length=257)
     bizproc_template_id = models.CharField(
         verbose_name='Идентификатор шаблона бизнес-процесса', max_length=10)
+    bizproc_template_params = models.JSONField(
+        verbose_name='Параметры бизнес-процесса', blank=True, default=dict)
 
     def __str__(self):
         return f'{self.integration} {self.signal_name}'
