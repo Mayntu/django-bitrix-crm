@@ -3,7 +3,7 @@ import functools
 from django import forms
 from django.conf import settings
 from django.http import HttpResponse
-from django.urls import reverse_lazy
+from django.urls import reverse
 from django.views.generic import CreateView, UpdateView, DeleteView, ListView
 
 from bitrixapp.models import ListenSignal
@@ -29,7 +29,6 @@ class ListenSignalMixin(AuthMixinBase):
 class ListenSignalFormMixin(ListenSignalMixin):
     template_name = 'bitrixapp/listen_signal_form.html'
     fields = ['signal_name', 'bizproc_template_id']
-    success_url = reverse_lazy(ListenSignalMixin.list_url_name)
 
     @functools.cached_property
     def bizproc_templates(self) -> dict:
@@ -67,6 +66,9 @@ class ListenSignalFormMixin(ListenSignalMixin):
         self.object.save()
         return super().form_valid(form)
 
+    def get_success_url(self):
+        return reverse(self.list_url_name)
+
 
 class ListenSignalCreateView(ListenSignalFormMixin, CreateView):
     pass
@@ -78,6 +80,9 @@ class ListenSignalUpdateView(ListenSignalFormMixin, UpdateView):
 
 class ListenSignalDeleteView(ListenSignalMixin, DeleteView):
     template_name = 'bitrixapp/listen_signal_delete.html'
+
+    def get_success_url(self):
+        return reverse(self.list_url_name)
 
 
 class ListenSignalListView(ListenSignalMixin, ListView):
