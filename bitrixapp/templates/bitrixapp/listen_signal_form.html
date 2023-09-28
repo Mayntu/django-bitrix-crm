@@ -2,6 +2,16 @@
 
 {% load crispy_forms_tags %}
 
+{% block extra_css %}
+  {{ block.super }}
+  {{ form.media.css }}
+{% endblock %}
+
+{% block extra_js %}
+  {{ block.super }}
+  {{ form.media.js }}
+{% endblock %}
+
 {% block content %}
   {% block content_navigation %}{% endblock %}
   <div class="card my-3">

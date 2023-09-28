@@ -1,5 +1,6 @@
 import functools
 
+from dal_select2.widgets import ListSelect2
 from django import forms
 from django.conf import settings
 from django.http import HttpResponse
@@ -28,7 +29,6 @@ class ListenSignalMixin(AuthMixinBase):
 
 class ListenSignalFormMixin(ListenSignalMixin):
     template_name = 'bitrixapp/listen_signal_form.html'
-    fields = ['signal_name', 'bizproc_template_id']
 
     @functools.cached_property
     def bizproc_templates(self) -> dict:
@@ -41,21 +41,29 @@ class ListenSignalFormMixin(ListenSignalMixin):
         return data
 
     def get_form_class(self):
-        form_class = super().get_form_class()
+        view = self
 
         signal_choices = [
             (signal_config.name, signal_config.label)
             for signal_config in settings.BITRIXAPP_CONFIG.signals]
-        form_class.base_fields['signal_name'] = forms.ChoiceField(
-            choices=signal_choices, label='Событие')
 
         bizproc_choices = [
             (bizproc_id, bizproc_data['name'])
             for bizproc_id, bizproc_data in self.bizproc_templates.items()]
-        form_class.base_fields['bizproc_template_id'] = forms.ChoiceField(
-            choices=bizproc_choices, label='Бизнес-процесс')
 
-        return form_class
+        class ListenSignalForm(forms.ModelForm):
+            signal_name = forms.ChoiceField(
+                choices=signal_choices, label='Событие',
+                widget=ListSelect2())
+            bizproc_template_id = forms.ChoiceField(
+                choices=bizproc_choices, label='Бизнес-процесс',
+                widget=ListSelect2())
+
+            class Meta:
+                model = view.model
+                fields = ['signal_name', 'bizproc_template_id']
+
+        return ListenSignalForm
 
     def form_valid(self, form) -> HttpResponse:
         self.object = form.save(commit=False)
