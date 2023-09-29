@@ -11,9 +11,13 @@ class CrmSimpleApiMixin:
     def from_integration(self, integration: Integration,
                          **kwargs) -> List[int]:
         """Пагинация, выбор полей и фильтрация не поддерживается"""
-        id_list = list(self.model.objects
-                       .filter(integration=integration)
-                       .values_list('id', flat=True))
+        return_synced_ids = kwargs.pop('return_synced_ids', False)
+        if return_synced_ids:
+            id_list = []
+        else:
+            id_list = list(self.model.objects
+                           .filter(integration=integration)
+                           .values_list('id', flat=True))
 
         api = get_api(integration=integration)
         params = {
@@ -24,7 +28,10 @@ class CrmSimpleApiMixin:
         for raw_data in result:
             instance, created = self.from_raw_data(integration, raw_data, **kwargs)
             with suppress(ValueError, AttributeError):
-                id_list.remove(instance.id)
+                if return_synced_ids:
+                    id_list.append(instance.id)
+                else:
+                    id_list.remove(instance.id)
 
         return id_list
 

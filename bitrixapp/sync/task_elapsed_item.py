@@ -72,9 +72,13 @@ class SyncTaskElapsedItem(BaseSync):
 
     def from_integration(self, integration: Integration,
                          **kwargs) -> List[int]:
-        id_list = list(self.model.objects
-                       .filter(integration=integration)
-                       .values_list('id', flat=True))
+        return_synced_ids = kwargs.pop('return_synced_ids', False)
+        if return_synced_ids:
+            id_list = []
+        else:
+            id_list = list(self.model.objects
+                           .filter(integration=integration)
+                           .values_list('id', flat=True))
 
         api = get_api(integration)
         filter_ = {}
@@ -96,7 +100,10 @@ class SyncTaskElapsedItem(BaseSync):
             for raw_data in result:
                 instance, created = self.from_raw_data(integration, raw_data, **kwargs)
                 with suppress(ValueError, AttributeError):
-                    id_list.remove(instance.id)
+                    if return_synced_ids:
+                        id_list.append(instance.id)
+                    else:
+                        id_list.remove(instance.id)
             if 'next' in response:
                 params['PARAMS']['NAV_PARAMS']['iNumPage'] += 1
             else:

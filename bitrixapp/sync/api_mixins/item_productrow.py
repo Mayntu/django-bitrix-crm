@@ -28,10 +28,14 @@ class CrmItemProductRowApiMixin:
                 self.from_integration(integration, owner_id=owner_id, **kwargs)
             return []
 
-        id_list = list(self.model.objects
-                       .filter(integration=integration,
-                               ownerId=kwargs['owner_id'])
-                       .values_list('id', flat=True))
+        return_synced_ids = kwargs.pop('return_synced_ids', False)
+        if return_synced_ids:
+            id_list = []
+        else:
+            id_list = list(self.model.objects
+                           .filter(integration=integration,
+                                   ownerId=kwargs['owner_id'])
+                           .values_list('id', flat=True))
 
         api = get_api(integration=integration)
         filter_ = {
@@ -53,7 +57,10 @@ class CrmItemProductRowApiMixin:
             for raw_data in raw_data_list:
                 instance, created = self.from_raw_data(integration, raw_data, **kwargs)
                 with suppress(ValueError, AttributeError):
-                    id_list.remove(instance.id)
+                    if return_synced_ids:
+                        id_list.append(instance.id)
+                    else:
+                        id_list.remove(instance.id)
             if raw_data_list:
                 if params['filter']['>id'] != raw_data_list[-1]['id']:
                     params['filter']['>id'] = raw_data_list[-1]['id']

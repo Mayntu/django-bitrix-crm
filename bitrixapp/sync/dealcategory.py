@@ -38,6 +38,8 @@ class SyncDealCategory(CrmApiMixin, BaseSync):
 
     def from_integration(self, integration: Integration,
                          **kwargs) -> List[int]:
+        return_synced_ids = kwargs.pop('return_synced_ids', False)
+
         api = get_api(integration=integration)
         response = api.call('crm.dealcategory.default.get')
         raw_data = response.get('result')
@@ -47,10 +49,14 @@ class SyncDealCategory(CrmApiMixin, BaseSync):
                 integration=integration, raw_data=raw_data, **kwargs)
             instance_id = instance.id if instance else None
 
-        id_list = super().from_integration(integration, **kwargs)
+        id_list = super().from_integration(
+            integration, return_synced_ids=return_synced_ids, **kwargs)
 
         with suppress(ValueError, AttributeError):
-            id_list.remove(instance_id)
+            if return_synced_ids:
+                id_list.append(instance_id)
+            else:
+                id_list.remove(instance_id)
 
         return id_list
 
