@@ -1,10 +1,10 @@
+import logging
 from typing import List, Tuple, Optional, TYPE_CHECKING
 
 from django.conf import settings
 from django.utils.module_loading import import_string
 
 from bitrixapp.exceptions import SynchronizerNotConfigured
-from bitrixapp.utils import report
 
 if TYPE_CHECKING:
     from bitrixapp.sync.base import BaseSync
@@ -17,6 +17,8 @@ __all__ = [
     'sync_from_webhook', 'sync_from_external_id', 'sync_from_local',
     'get_or_sync', 'get_or_sync_measure', 'get_or_sync_status',
 ]
+
+logger = logging.getLogger(__name__)
 
 
 def get_synchronizer_config(entity: str) -> 'SyncConfig':
@@ -176,12 +178,10 @@ def get_or_sync_status(entity: str, integration: 'Integration',
         status_qs = status_model.objects.filter(**filter_kwargs).order_by('id')
 
     if len(status_qs) != 1:
-        report('Cannot attach status', level='warning', extra={
+        logger.debug('Cannot attach status', extra={
             'status_id': status_id,
             'entity_id': entity_id,
-            'statuses': list(
-                status_qs.values_list('id', flat=True)),
-        })
+            'statuses': list(status_qs.values_list('id', flat=True))})
         return None, None
 
     return status_qs.first(), False
