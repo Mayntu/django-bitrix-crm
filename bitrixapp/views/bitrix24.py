@@ -338,7 +338,7 @@ class BaseActivityHandlerView(LoggingMixin, APIView):
         signed_integration_id = self.kwargs['signed_integration_id']
         integration_id = Signer().unsign(signed_integration_id)
         self.integration = Integration.objects \
-            .get(id=integration_id, is_enabled=True, is_installed=True)
+            .get(id=integration_id, is_enabled=True)
 
     def handle_exception(self, exc):
         if isinstance(exc, Integration.DoesNotExist):
@@ -397,8 +397,7 @@ class BitrixWebhookView(LoggingMixin, APIView):
         self.integration_id = signer.unsign(signed_integration_id)
 
         if not Integration.objects \
-                .filter(id=self.integration_id,
-                        is_enabled=True, is_installed=True) \
+                .filter(id=self.integration_id, is_enabled=True) \
                 .exists():
             raise Integration.DoesNotExist()
 

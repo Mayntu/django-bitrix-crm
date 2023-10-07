@@ -44,7 +44,7 @@ def sync_from_integration_task(entity: str, integration_id: int,
 
 @shared_task
 def sync_from_all_integrations_task(entity: str, **kwargs) -> None:
-    for integration in Integration.objects.filter(is_installed=True):
+    for integration in Integration.objects.filter(is_enabled=True):
         sync_from_integration_task.delay(
             entity=entity, integration_id=integration.id, **kwargs)
 
@@ -122,7 +122,7 @@ def start_sync_offline_webhooks():
     Запуск синхронизации по крону, раз в 2 сек.
     """
     integration_ids = Integration.objects \
-        .filter(is_installed=True, is_enabled=True) \
+        .filter(is_enabled=True) \
         .values_list('id', flat=True)
     for integration_id in integration_ids:
         lock = cache.lock(f'offline_webhook_{integration_id}', timeout=600)
@@ -194,8 +194,7 @@ def renew_all_integrations_subscription_task():
     """
     basic_tariff = bitrixapp.services.ensure_basic_tariff()
 
-    integrations = Integration.objects \
-        .filter(is_installed=True, is_enabled=True)
+    integrations = Integration.objects.filter(is_enabled=True)
     today = localtime(timezone.now()).date()
     subscriptions = IntegrationSubscription.objects \
         .filter(Q(auto_renewal=True) | Q(is_trial=True),
@@ -231,8 +230,7 @@ def sync_bitrix_fields_task(integration_id: Optional[int] = None):
     """
     if integration_id is None:
         for integration_id in Integration.objects \
-                .filter(is_installed=True, is_enabled=True,
-                        bitrix_fields__isnull=False) \
+                .filter(is_enabled=True, bitrix_fields__isnull=False) \
                 .values_list('id', flat=True) \
                 .distinct():
             sync_bitrix_fields_task.delay(integration_id=integration_id)
@@ -254,7 +252,7 @@ def send_newsletter_message_task(message_id: int,
     """
     if integration_id is None:
         for integration_id in Integration.objects \
-                .filter(is_installed=True, is_enabled=True) \
+                .filter(is_enabled=True) \
                 .values_list('id', flat=True):
             send_newsletter_message_task.delay(message_id=message_id,
                                                integration_id=integration_id)
