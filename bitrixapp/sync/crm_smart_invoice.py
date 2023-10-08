@@ -245,6 +245,7 @@ class SyncCrmSmartInvoice(CrmItemApiMixin, BaseSync):
         """
         Дергаем синхронизацию товарных позиций по номеру счета
         """
+        # FIXME а старые зачистить?
         sync_from_integration(
             entity='crm_item_productrow', integration=integration,
             owner_id=smart_invoice.bx_id)

@@ -1,3 +1,6 @@
+.. _bitrixapp.tests:
+
+
 bitrixapp.tests package
 =======================
 

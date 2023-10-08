@@ -41,10 +41,21 @@
   </form>
 </div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
-              <ul>
-<li class="toctree-l1"><a class="reference internal" href="bitrixapp.html">bitrixapp package</a></li>
+              <!-- Local TOC -->
+              <div class="local-toc"><ul>
+<li><a class="reference internal" href="#">Сигналы для запуска бизнес-процессов</a><ul>
+<li><a class="reference internal" href="#bitrixapp.signals.BizProcSignal"><code class="docutils literal notranslate"><span class="pre">BizProcSignal</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.signals.bizproc_signals_receiver"><code class="docutils literal notranslate"><span class="pre">bizproc_signals_receiver()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.tasks.start_bizproc_task"><code class="docutils literal notranslate"><span class="pre">start_bizproc_task()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.models.ListenSignal"><code class="docutils literal notranslate"><span class="pre">ListenSignal</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.views.signal.ListenSignalCreateView"><code class="docutils literal notranslate"><span class="pre">ListenSignalCreateView</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.views.signal.ListenSignalUpdateView"><code class="docutils literal notranslate"><span class="pre">ListenSignalUpdateView</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.views.signal.ListenSignalDeleteView"><code class="docutils literal notranslate"><span class="pre">ListenSignalDeleteView</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.views.signal.ListenSignalListView"><code class="docutils literal notranslate"><span class="pre">ListenSignalListView</span></code></a></li>
 </ul>
-
+</li>
+</ul>
+</div>
         </div>
       </div>
     </nav>
@@ -69,8 +80,8 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section id="id1">
-<h1>Сигналы для запуска бизнес-процессов<a class="headerlink" href="#id1" title="Link to this heading"></a></h1>
+  <section id="bitrixapp-signals">
+<span id="id1"></span><h1>Сигналы для запуска бизнес-процессов<a class="headerlink" href="#bitrixapp-signals" title="Link to this heading"></a></h1>
 <p>Построены на основе джанговских сигналов. Сначала создаётся и отправляется
 сигнал:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">mysignal</span> <span class="o">=</span> <span class="n">BizProcSignal</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s1">&#39;mysignal&#39;</span><span class="p">)</span>

@@ -1,3 +1,6 @@
+.. _bitrixapp:
+
+
 bitrixapp package
 =================
 
@@ -7,6 +10,7 @@ Subpackages
 .. toctree::
    :maxdepth: 2
 
+   bitrixapp.signals
    bitrixapp.sync
    bitrixapp.tests
 

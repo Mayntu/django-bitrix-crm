@@ -19,8 +19,7 @@
         <script src="_static/translations.js?v=29b1f277"></script>
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Алфавитный указатель" href="genindex.html" />
-    <link rel="search" title="Поиск" href="search.html" />
-    <link rel="prev" title="bitrixapp.sync package" href="bitrixapp.sync.html" /> 
+    <link rel="search" title="Поиск" href="search.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -42,37 +41,47 @@
   </form>
 </div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
-              <ul class="current">
-<li class="toctree-l1 current"><a class="reference internal" href="bitrixapp.html">bitrixapp package</a><ul class="current">
-<li class="toctree-l2 current"><a class="reference internal" href="bitrixapp.html#subpackages">Subpackages</a><ul class="current">
-<li class="toctree-l3"><a class="reference internal" href="bitrixapp.sync.html">bitrixapp.sync package</a></li>
-<li class="toctree-l3 current"><a class="current reference internal" href="#">bitrixapp.tests package</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#submodules">Submodules</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#module-bitrixapp.tests.mixins">bitrixapp.tests.mixins module</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#module-bitrixapp.tests.test_sync">bitrixapp.tests.test_sync module</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#module-bitrixapp.tests.test_views">bitrixapp.tests.test_views module</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#module-bitrixapp.tests">Module contents</a></li>
+              <!-- Local TOC -->
+              <div class="local-toc"><ul>
+<li><a class="reference internal" href="#">bitrixapp.tests package</a><ul>
+<li><a class="reference internal" href="#submodules">Submodules</a></li>
+<li><a class="reference internal" href="#module-bitrixapp.tests.mixins">bitrixapp.tests.mixins module</a><ul>
+<li><a class="reference internal" href="#bitrixapp.tests.mixins.CeleryAlwaysEagerMixin"><code class="docutils literal notranslate"><span class="pre">CeleryAlwaysEagerMixin</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.tests.mixins.CeleryAlwaysEagerMixin.setUpClass"><code class="docutils literal notranslate"><span class="pre">CeleryAlwaysEagerMixin.setUpClass()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.tests.mixins.CeleryAlwaysEagerMixin.tearDownClass"><code class="docutils literal notranslate"><span class="pre">CeleryAlwaysEagerMixin.tearDownClass()</span></code></a></li>
 </ul>
 </li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="bitrixapp.html#submodules">Submodules</a></li>
-<li class="toctree-l2"><a class="reference internal" href="bitrixapp.html#module-bitrixapp.admin">bitrixapp.admin module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="bitrixapp.html#module-bitrixapp.apps">bitrixapp.apps module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="bitrixapp.html#module-bitrixapp.bitrix24">bitrixapp.bitrix24 module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="bitrixapp.html#module-bitrixapp.checks">bitrixapp.checks module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="bitrixapp.html#module-bitrixapp.config">bitrixapp.config module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="bitrixapp.html#module-bitrixapp.forms">bitrixapp.forms module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="bitrixapp.html#module-bitrixapp.models">bitrixapp.models module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="bitrixapp.html#module-bitrixapp.services">bitrixapp.services module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="bitrixapp.html#module-bitrixapp.tasks">bitrixapp.tasks module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="bitrixapp.html#module-bitrixapp.urls">bitrixapp.urls module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="bitrixapp.html#module-bitrixapp.views">bitrixapp.views module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="bitrixapp.html#module-bitrixapp">Module contents</a></li>
+<li><a class="reference internal" href="#module-bitrixapp.tests.test_sync">bitrixapp.tests.test_sync module</a><ul>
+<li><a class="reference internal" href="#bitrixapp.tests.test_sync.BitrixappSyncTestCase"><code class="docutils literal notranslate"><span class="pre">BitrixappSyncTestCase</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.tests.test_sync.BitrixappSyncTestCase.maxDiff"><code class="docutils literal notranslate"><span class="pre">BitrixappSyncTestCase.maxDiff</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.tests.test_sync.BitrixappSyncTestCase.setUp"><code class="docutils literal notranslate"><span class="pre">BitrixappSyncTestCase.setUp()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.tests.test_sync.BitrixappSyncTestCase.test_boolean_field"><code class="docutils literal notranslate"><span class="pre">BitrixappSyncTestCase.test_boolean_field()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.tests.test_sync.BitrixappSyncTestCase.test_crm_contact_diff"><code class="docutils literal notranslate"><span class="pre">BitrixappSyncTestCase.test_crm_contact_diff()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.tests.test_sync.BitrixappSyncTestCase.test_crm_deal_diff"><code class="docutils literal notranslate"><span class="pre">BitrixappSyncTestCase.test_crm_deal_diff()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.tests.test_sync.BitrixappSyncTestCase.test_money_field"><code class="docutils literal notranslate"><span class="pre">BitrixappSyncTestCase.test_money_field()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.tests.test_sync.BitrixappSyncTestCase.test_sync_contact"><code class="docutils literal notranslate"><span class="pre">BitrixappSyncTestCase.test_sync_contact()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.tests.test_sync.BitrixappSyncTestCase.test_sync_deal"><code class="docutils literal notranslate"><span class="pre">BitrixappSyncTestCase.test_sync_deal()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.tests.test_sync.BitrixappSyncTestCase.test_sync_department"><code class="docutils literal notranslate"><span class="pre">BitrixappSyncTestCase.test_sync_department()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.tests.test_sync.BitrixappSyncTestCase.test_sync_requisite"><code class="docutils literal notranslate"><span class="pre">BitrixappSyncTestCase.test_sync_requisite()</span></code></a></li>
 </ul>
 </li>
 </ul>
-
+</li>
+<li><a class="reference internal" href="#module-bitrixapp.tests.test_views">bitrixapp.tests.test_views module</a><ul>
+<li><a class="reference internal" href="#bitrixapp.tests.test_views.ViewsTest"><code class="docutils literal notranslate"><span class="pre">ViewsTest</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.tests.test_views.ViewsTest.maxDiff"><code class="docutils literal notranslate"><span class="pre">ViewsTest.maxDiff</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.tests.test_views.ViewsTest.test_bitrix_views"><code class="docutils literal notranslate"><span class="pre">ViewsTest.test_bitrix_views()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#module-bitrixapp.tests">Module contents</a></li>
+</ul>
+</li>
+</ul>
+</div>
         </div>
       </div>
     </nav>
@@ -87,7 +96,6 @@
           <div role="navigation" aria-label="Навигация по страницам">
   <ul class="wy-breadcrumbs">
       <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
-          <li class="breadcrumb-item"><a href="bitrixapp.html">bitrixapp package</a></li>
       <li class="breadcrumb-item active">bitrixapp.tests package</li>
       <li class="wy-breadcrumbs-aside">
             <a href="_sources/bitrixapp.tests.rst.txt" rel="nofollow"> Просмотреть исходный код страницы</a>
@@ -99,7 +107,7 @@
            <div itemprop="articleBody">
              
   <section id="bitrixapp-tests-package">
-<h1>bitrixapp.tests package<a class="headerlink" href="#bitrixapp-tests-package" title="Link to this heading"></a></h1>
+<span id="bitrixapp-tests"></span><h1>bitrixapp.tests package<a class="headerlink" href="#bitrixapp-tests-package" title="Link to this heading"></a></h1>
 <section id="submodules">
 <h2>Submodules<a class="headerlink" href="#submodules" title="Link to this heading"></a></h2>
 </section>
@@ -209,9 +217,7 @@
 
            </div>
           </div>
-          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
-        <a href="bitrixapp.sync.html" class="btn btn-neutral float-left" title="bitrixapp.sync package" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
-    </div>
+          <footer>
 
   <hr/>
 

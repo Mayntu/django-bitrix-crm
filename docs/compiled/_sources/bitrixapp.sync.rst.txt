@@ -1,5 +1,8 @@
-bitrixapp.sync package
-======================
+.. _bitrixapp.sync:
+
+
+bitrixapp.sync
+==============
 
 Submodules
 ----------

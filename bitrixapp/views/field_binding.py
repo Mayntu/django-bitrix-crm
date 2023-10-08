@@ -54,6 +54,9 @@ class BaseTypeBindingView(AuthMixinBase, UrlNameMixin, ListView):
         if isinstance(self.bitrix_type_id_list, int):
             self.bitrix_type_id_list = [self.bitrix_type_id_list]
 
+        # TODO подумать над указанием необходимости редиректа в явном виде,
+        #  иначе при возврате с вьюхи выбора полей оказываемся в ловушке
+        #  ("назад" перекидывает сюда, а редирект обратно)
         if self.skip_if_single and len(self.bitrix_type_id_list) == 1:
             return redirect(self.field_binding_url_name,
                             bitrix_type_pk=self.bitrix_type_id_list[0])

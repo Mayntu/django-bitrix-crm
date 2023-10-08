@@ -4,7 +4,7 @@
   <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Welcome to BitrixApp’s documentation! &mdash; документация BitrixApp -</title>
+  <title>BitrixApp &mdash; документация BitrixApp -</title>
       <link rel="stylesheet" href="_static/pygments.css" type="text/css" />
       <link rel="stylesheet" href="_static/css/theme.css" type="text/css" />
   <!--[if lt IE 9]>
@@ -19,8 +19,7 @@
         <script src="_static/translations.js?v=29b1f277"></script>
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Алфавитный указатель" href="genindex.html" />
-    <link rel="search" title="Поиск" href="search.html" />
-    <link rel="next" title="bitrixapp package" href="bitrixapp.html" /> 
+    <link rel="search" title="Поиск" href="search.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -42,10 +41,18 @@
   </form>
 </div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
-              <ul>
-<li class="toctree-l1"><a class="reference internal" href="bitrixapp.html">bitrixapp package</a></li>
+              <!-- Local TOC -->
+              <div class="local-toc"><ul>
+<li><a class="reference internal" href="#">BitrixApp</a><ul>
+<li><a class="reference internal" href="#id1"><span class="xref std std-ref">Модели</span></a></li>
+<li><a class="reference internal" href="#id2"><span class="xref std std-ref">Синхронизаторы</span></a></li>
+<li><a class="reference internal" href="#bitrixappconfig"><span class="xref std std-ref">BitrixappConfig</span></a></li>
+<li><a class="reference internal" href="#id3"><span class="xref std std-ref">Вьюхи</span></a></li>
+<li><a class="reference internal" href="#id4">Прочий функционал</a></li>
 </ul>
-
+</li>
+</ul>
+</div>
         </div>
       </div>
     </nav>
@@ -60,7 +67,7 @@
           <div role="navigation" aria-label="Навигация по страницам">
   <ul class="wy-breadcrumbs">
       <li><a href="#" class="icon icon-home" aria-label="Home"></a></li>
-      <li class="breadcrumb-item active">Welcome to BitrixApp’s documentation!</li>
+      <li class="breadcrumb-item active">BitrixApp</li>
       <li class="wy-breadcrumbs-aside">
             <a href="_sources/index.rst.txt" rel="nofollow"> Просмотреть исходный код страницы</a>
       </li>
@@ -70,52 +77,76 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section id="welcome-to-bitrixapp-s-documentation">
-<h1>Welcome to BitrixApp’s documentation!<a class="headerlink" href="#welcome-to-bitrixapp-s-documentation" title="Link to this heading"></a></h1>
+  <section id="bitrixapp">
+<h1>BitrixApp<a class="headerlink" href="#bitrixapp" title="Link to this heading"></a></h1>
+<p><strong>Приложение содержит базовый функционал для построения расширений для Битрикс24.</strong></p>
 <section id="id1">
-<h2>Приложение содержит базовый функционал для построения расширений для Битрикс24<a class="headerlink" href="#id1" title="Link to this heading"></a></h2>
-<dl class="simple">
-<dt>Модели (<a class="reference internal" href="bitrixapp.html#module-bitrixapp.models"><span class="std std-ref">bitrixapp.models module</span></a>)</dt><dd><p>абстрактные и реальные, используются для сохранения данных, получаемых при
-использовании синхронизаторов</p>
-</dd>
-<dt>Синхронизаторы (<a class="reference internal" href="bitrixapp.sync.html#bitrixapp-sync-package"><span class="std std-ref">bitrixapp.sync package</span></a>)</dt><dd><p>для удобного получения информации из Битрикс24</p>
-</dd>
-<dt>Вьюхи (<a class="reference internal" href="bitrixapp.html#module-bitrixapp.views"><span class="std std-ref">bitrixapp.views module</span></a>)</dt><dd><p>для создания страниц входа и установки приложения, работы с провайдерами и
-обработки вебхуков</p>
-</dd>
-<dt>Задачи (<a class="reference internal" href="bitrixapp.html#module-bitrixapp.tasks"><span class="std std-ref">bitrixapp.tasks module</span></a>)</dt><dd><p>для установки приложения с запуском начальной синхронизации, для явной
-синхронизации и для обработки вебхуков</p>
-</dd>
-<dt>Конфиги (<a class="reference internal" href="bitrixapp.html#module-bitrixapp.config"><span class="std std-ref">bitrixapp.config module</span></a>)</dt><dd><p>на основе которых настраивается приложение. Пример конфигурации можно найти
-в настройках тестового проекта</p>
-</dd>
-</dl>
-<p><a class="reference internal" href="bitrixapp.signals.html#id1"><span class="std std-ref">Сигналы для запуска бизнес-процессов</span></a></p>
+<h2><a class="reference internal" href="bitrixapp.html#module-bitrixapp.models"><span class="std std-ref">Модели</span></a><a class="headerlink" href="#id1" title="Link to this heading"></a></h2>
+<p>Основа приложения - модели. Битриксапп содержит модели почти для всех
+сущностей CRM в Битрикс, для задач и другие. Эти модели всегда разделены на
+абстрактные (для наследования в проектах) и реальные (для примера и тестов
+самого Битриксаппа). Кроме того, имеются служебные модели, предназначенные для
+обслуживания подписки на приложение, привязок полей и других нужд.
+<a class="reference internal" href="bitrixapp.html#module-bitrixapp.models"><span class="std std-ref">Подробнее…</span></a></p>
 </section>
 <section id="id2">
-<h2>Подробное описание<a class="headerlink" href="#id2" title="Link to this heading"></a></h2>
-<div class="toctree-wrapper compound">
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="bitrixapp.html">bitrixapp package</a></li>
-</ul>
-</div>
+<h2><a class="reference internal" href="bitrixapp.sync.html#bitrixapp-sync"><span class="std std-ref">Синхронизаторы</span></a><a class="headerlink" href="#id2" title="Link to this heading"></a></h2>
+<p>Синхронизаторы - это специальные классы, предназначены для удобного
+сохранения информации из Битрикс в модели приложения. Для обеспечения
+гибкости, синхронизаторы, как и модели, должны наследоваться от базовых
+синхронизаторов из Битриксапп. Синхронизаторы имеют иерархию наследования
+и классы расширения функциональности, например, для обработки привязок полей.
+<a class="reference internal" href="bitrixapp.sync.html#bitrixapp-sync"><span class="std std-ref">Подробнее…</span></a></p>
 </section>
+<section id="bitrixappconfig">
+<h2><a class="reference internal" href="bitrixapp.config.html#bitrixapp-config"><span class="std std-ref">BitrixappConfig</span></a><a class="headerlink" href="#bitrixappconfig" title="Link to this heading"></a></h2>
+<p>Основные настройки Битриксапп, касающиеся синхронизации, вебхуков, встроек,
+пользовательских полей и многого другого, конфигурируются через создание в
+настройках Джанго объекта <span class="xref std std-ref">BitrixappConfig</span>.
+Конфигурация построена на основе датаклассов, довольно обширный пример можно
+найти в <span class="xref std std-ref">тестовом проекте</span>.</p>
 </section>
-<section id="indices-and-tables">
-<h1>Indices and tables<a class="headerlink" href="#indices-and-tables" title="Link to this heading"></a></h1>
+<section id="id3">
+<h2><a class="reference internal" href="bitrixapp.html#module-bitrixapp.views"><span class="std std-ref">Вьюхи</span></a><a class="headerlink" href="#id3" title="Link to this heading"></a></h2>
+<p>Наиболее важные находятся в модуле <span class="xref std std-ref">bitrixapp.views.bitrix24</span>. Они
+реализуют функционал, необходимый для установки и входа в приложение, а также
+обеспечивают работу вебхуков и активити (аналог вебхука, отправлемый
+бизнес-процессом). Обычно, вьюхи, ответственные за вход и установку,
+наследуются. Например, для того, чтобы указать адрес страницы, на которую
+должен быть перенаправлен пользователь. Вьюхи вебхуков и активити как правило
+не наследуются, т.к. уже имеют весь необходимый функционал и не завязаны на
+конкретные модели (кроме служебных, в том числе из самого Битриксаппа).</p>
+<p>Остальные вьюхи реализуют базовый функционал для назначения привязок полей
+(все наследуются), проверки доступа, конфигурации провайдеров для удобного
+сохранения ключей доступа в Битрикс, назначения обработчиков для сигналов,
+для обеспечения работы подписок.
+<a class="reference internal" href="bitrixapp.html#module-bitrixapp.views"><span class="std std-ref">Подробнее…</span></a></p>
+</section>
+<section id="id4">
+<h2>Прочий функционал<a class="headerlink" href="#id4" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p><a class="reference internal" href="genindex.html"><span class="std std-ref">Алфавитный указатель</span></a></p></li>
-<li><p><a class="reference internal" href="py-modindex.html"><span class="std std-ref">Состав модуля</span></a></p></li>
-<li><p><a class="reference internal" href="search.html"><span class="std std-ref">Поиск</span></a></p></li>
+<li><p><span class="xref std std-ref">&lt;bitrixapp.autocomplete&gt;</span></p></li>
+<li><p><span class="xref std std-ref">&lt;bitrixapp.services&gt;</span></p></li>
+<li><p><span class="xref std std-ref">&lt;bitrixapp.templatetags&gt;</span></p></li>
+<li><p><span class="xref std std-ref">&lt;bitrixapp.admin&gt;</span></p></li>
+<li><p><span class="xref std std-ref">&lt;bitrixapp.auth_utils&gt;</span></p></li>
+<li><p><span class="xref std std-ref">&lt;bitrixapp.bitrix24&gt;</span></p></li>
+<li><p><span class="xref std std-ref">&lt;bitrixapp.checks&gt;</span></p></li>
+<li><p><span class="xref std std-ref">&lt;bitrixapp.choices&gt;</span></p></li>
+<li><p><span class="xref std std-ref">&lt;bitrixapp.installer&gt;</span></p></li>
+<li><p><span class="xref std std-ref">&lt;bitrixapp.logging&gt;</span></p></li>
+<li><p><span class="xref std std-ref">&lt;bitrixapp.middleware&gt;</span></p></li>
+<li><p><a class="reference internal" href="bitrixapp.signals.html#bitrixapp-signals"><span class="std std-ref">Сигналы для запуска бизнес-процессов</span></a></p></li>
+<li><p><span class="xref std std-ref">&lt;bitrixapp.tasks&gt;</span></p></li>
+<li><p><span class="xref std std-ref">&lt;bitrixapp.utils&gt;</span></p></li>
 </ul>
+</section>
 </section>
 
 
            </div>
           </div>
-          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
-        <a href="bitrixapp.html" class="btn btn-neutral float-right" title="bitrixapp package" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
-    </div>
+          <footer>
 
   <hr/>
 

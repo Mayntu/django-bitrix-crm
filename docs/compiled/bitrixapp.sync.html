@@ -4,7 +4,7 @@
   <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>bitrixapp.sync package &mdash; документация BitrixApp -</title>
+  <title>bitrixapp.sync &mdash; документация BitrixApp -</title>
       <link rel="stylesheet" href="_static/pygments.css" type="text/css" />
       <link rel="stylesheet" href="_static/css/theme.css" type="text/css" />
   <!--[if lt IE 9]>
@@ -19,9 +19,7 @@
         <script src="_static/translations.js?v=29b1f277"></script>
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Алфавитный указатель" href="genindex.html" />
-    <link rel="search" title="Поиск" href="search.html" />
-    <link rel="next" title="bitrixapp.tests package" href="bitrixapp.tests.html" />
-    <link rel="prev" title="bitrixapp package" href="bitrixapp.html" /> 
+    <link rel="search" title="Поиск" href="search.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -43,42 +41,230 @@
   </form>
 </div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
-              <ul class="current">
-<li class="toctree-l1 current"><a class="reference internal" href="bitrixapp.html">bitrixapp package</a><ul class="current">
-<li class="toctree-l2 current"><a class="reference internal" href="bitrixapp.html#subpackages">Subpackages</a><ul class="current">
-<li class="toctree-l3 current"><a class="current reference internal" href="#">bitrixapp.sync package</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#submodules">Submodules</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#module-bitrixapp.sync.base">bitrixapp.sync.base module</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#module-bitrixapp.sync.company">bitrixapp.sync.company module</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#module-bitrixapp.sync.contact">bitrixapp.sync.contact module</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#module-bitrixapp.sync.deal">bitrixapp.sync.deal module</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#module-bitrixapp.sync.deal_userfield">bitrixapp.sync.deal_userfield module</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#module-bitrixapp.sync.dealcategory">bitrixapp.sync.dealcategory module</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#module-bitrixapp.sync.fields">bitrixapp.sync.fields module</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#module-bitrixapp.sync.status">bitrixapp.sync.status module</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#module-bitrixapp.sync">Module contents</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="bitrixapp.tests.html">bitrixapp.tests package</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="bitrixapp.html#submodules">Submodules</a></li>
-<li class="toctree-l2"><a class="reference internal" href="bitrixapp.html#module-bitrixapp.admin">bitrixapp.admin module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="bitrixapp.html#module-bitrixapp.apps">bitrixapp.apps module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="bitrixapp.html#module-bitrixapp.bitrix24">bitrixapp.bitrix24 module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="bitrixapp.html#module-bitrixapp.checks">bitrixapp.checks module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="bitrixapp.html#module-bitrixapp.config">bitrixapp.config module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="bitrixapp.html#module-bitrixapp.forms">bitrixapp.forms module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="bitrixapp.html#module-bitrixapp.models">bitrixapp.models module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="bitrixapp.html#module-bitrixapp.services">bitrixapp.services module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="bitrixapp.html#module-bitrixapp.tasks">bitrixapp.tasks module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="bitrixapp.html#module-bitrixapp.urls">bitrixapp.urls module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="bitrixapp.html#module-bitrixapp.views">bitrixapp.views module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="bitrixapp.html#module-bitrixapp">Module contents</a></li>
+              <!-- Local TOC -->
+              <div class="local-toc"><ul>
+<li><a class="reference internal" href="#">bitrixapp.sync</a><ul>
+<li><a class="reference internal" href="#submodules">Submodules</a></li>
+<li><a class="reference internal" href="#module-bitrixapp.sync.base">bitrixapp.sync.base module</a><ul>
+<li><a class="reference internal" href="#bitrixapp.sync.base.BaseSync"><code class="docutils literal notranslate"><span class="pre">BaseSync</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.sync.base.BaseSync.api_method_get"><code class="docutils literal notranslate"><span class="pre">BaseSync.api_method_get</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.base.BaseSync.api_method_list"><code class="docutils literal notranslate"><span class="pre">BaseSync.api_method_list</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.base.BaseSync.clean_raw_data"><code class="docutils literal notranslate"><span class="pre">BaseSync.clean_raw_data()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.base.BaseSync.config"><code class="docutils literal notranslate"><span class="pre">BaseSync.config</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.base.BaseSync.deletion_webhook"><code class="docutils literal notranslate"><span class="pre">BaseSync.deletion_webhook</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.base.BaseSync.from_external_id"><code class="docutils literal notranslate"><span class="pre">BaseSync.from_external_id()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.base.BaseSync.from_integration"><code class="docutils literal notranslate"><span class="pre">BaseSync.from_integration()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.base.BaseSync.from_local"><code class="docutils literal notranslate"><span class="pre">BaseSync.from_local()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.base.BaseSync.from_raw_data"><code class="docutils literal notranslate"><span class="pre">BaseSync.from_raw_data()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.base.BaseSync.from_valid_data"><code class="docutils literal notranslate"><span class="pre">BaseSync.from_valid_data()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.base.BaseSync.from_webhook"><code class="docutils literal notranslate"><span class="pre">BaseSync.from_webhook()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.base.BaseSync.get_fields_to_select"><code class="docutils literal notranslate"><span class="pre">BaseSync.get_fields_to_select()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.base.BaseSync.get_unique_data"><code class="docutils literal notranslate"><span class="pre">BaseSync.get_unique_data()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.base.BaseSync.handle_deletion"><code class="docutils literal notranslate"><span class="pre">BaseSync.handle_deletion()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.base.BaseSync.multifields"><code class="docutils literal notranslate"><span class="pre">BaseSync.multifields</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.base.BaseSync.serializer"><code class="docutils literal notranslate"><span class="pre">BaseSync.serializer</span></code></a></li>
 </ul>
 </li>
 </ul>
-
+</li>
+<li><a class="reference internal" href="#module-bitrixapp.sync.company">bitrixapp.sync.company module</a><ul>
+<li><a class="reference internal" href="#bitrixapp.sync.company.SyncCompany"><code class="docutils literal notranslate"><span class="pre">SyncCompany</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.sync.company.SyncCompany.api_method_get"><code class="docutils literal notranslate"><span class="pre">SyncCompany.api_method_get</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.company.SyncCompany.api_method_list"><code class="docutils literal notranslate"><span class="pre">SyncCompany.api_method_list</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.company.SyncCompany.attach_assigned_by"><code class="docutils literal notranslate"><span class="pre">SyncCompany.attach_assigned_by()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.company.SyncCompany.config"><code class="docutils literal notranslate"><span class="pre">SyncCompany.config</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.company.SyncCompany.from_valid_data"><code class="docutils literal notranslate"><span class="pre">SyncCompany.from_valid_data()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.company.SyncCompany.model"><code class="docutils literal notranslate"><span class="pre">SyncCompany.model</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.company.SyncCompany.multifields"><code class="docutils literal notranslate"><span class="pre">SyncCompany.multifields</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.company.SyncCompany.serializer"><code class="docutils literal notranslate"><span class="pre">SyncCompany.serializer</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#bitrixapp.sync.company.SyncCompanySerializer"><code class="docutils literal notranslate"><span class="pre">SyncCompanySerializer</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.sync.company.SyncCompanySerializer.Meta"><code class="docutils literal notranslate"><span class="pre">SyncCompanySerializer.Meta</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.sync.company.SyncCompanySerializer.Meta.fields"><code class="docutils literal notranslate"><span class="pre">SyncCompanySerializer.Meta.fields</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.company.SyncCompanySerializer.Meta.model"><code class="docutils literal notranslate"><span class="pre">SyncCompanySerializer.Meta.model</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#module-bitrixapp.sync.contact">bitrixapp.sync.contact module</a><ul>
+<li><a class="reference internal" href="#bitrixapp.sync.contact.SyncContact"><code class="docutils literal notranslate"><span class="pre">SyncContact</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.sync.contact.SyncContact.api_method_get"><code class="docutils literal notranslate"><span class="pre">SyncContact.api_method_get</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.contact.SyncContact.api_method_list"><code class="docutils literal notranslate"><span class="pre">SyncContact.api_method_list</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.contact.SyncContact.attach_assigned_by"><code class="docutils literal notranslate"><span class="pre">SyncContact.attach_assigned_by()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.contact.SyncContact.config"><code class="docutils literal notranslate"><span class="pre">SyncContact.config</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.contact.SyncContact.from_valid_data"><code class="docutils literal notranslate"><span class="pre">SyncContact.from_valid_data()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.contact.SyncContact.model"><code class="docutils literal notranslate"><span class="pre">SyncContact.model</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.contact.SyncContact.multifields"><code class="docutils literal notranslate"><span class="pre">SyncContact.multifields</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.contact.SyncContact.serializer"><code class="docutils literal notranslate"><span class="pre">SyncContact.serializer</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#bitrixapp.sync.contact.SyncContactSerializer"><code class="docutils literal notranslate"><span class="pre">SyncContactSerializer</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.sync.contact.SyncContactSerializer.Meta"><code class="docutils literal notranslate"><span class="pre">SyncContactSerializer.Meta</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.sync.contact.SyncContactSerializer.Meta.fields"><code class="docutils literal notranslate"><span class="pre">SyncContactSerializer.Meta.fields</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.contact.SyncContactSerializer.Meta.model"><code class="docutils literal notranslate"><span class="pre">SyncContactSerializer.Meta.model</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#module-bitrixapp.sync.deal">bitrixapp.sync.deal module</a><ul>
+<li><a class="reference internal" href="#bitrixapp.sync.deal.SyncDeal"><code class="docutils literal notranslate"><span class="pre">SyncDeal</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.sync.deal.SyncDeal.api_method_get"><code class="docutils literal notranslate"><span class="pre">SyncDeal.api_method_get</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.deal.SyncDeal.api_method_list"><code class="docutils literal notranslate"><span class="pre">SyncDeal.api_method_list</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.deal.SyncDeal.attach_assigned_by"><code class="docutils literal notranslate"><span class="pre">SyncDeal.attach_assigned_by()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.deal.SyncDeal.attach_category"><code class="docutils literal notranslate"><span class="pre">SyncDeal.attach_category()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.deal.SyncDeal.attach_company"><code class="docutils literal notranslate"><span class="pre">SyncDeal.attach_company()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.deal.SyncDeal.attach_contacts"><code class="docutils literal notranslate"><span class="pre">SyncDeal.attach_contacts()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.deal.SyncDeal.attach_currency"><code class="docutils literal notranslate"><span class="pre">SyncDeal.attach_currency()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.deal.SyncDeal.attach_products"><code class="docutils literal notranslate"><span class="pre">SyncDeal.attach_products()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.deal.SyncDeal.attach_stage"><code class="docutils literal notranslate"><span class="pre">SyncDeal.attach_stage()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.deal.SyncDeal.attach_status"><code class="docutils literal notranslate"><span class="pre">SyncDeal.attach_status()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.deal.SyncDeal.config"><code class="docutils literal notranslate"><span class="pre">SyncDeal.config</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.deal.SyncDeal.entity"><code class="docutils literal notranslate"><span class="pre">SyncDeal.entity</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.deal.SyncDeal.from_valid_data"><code class="docutils literal notranslate"><span class="pre">SyncDeal.from_valid_data()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.deal.SyncDeal.model"><code class="docutils literal notranslate"><span class="pre">SyncDeal.model</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.deal.SyncDeal.serializer"><code class="docutils literal notranslate"><span class="pre">SyncDeal.serializer</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#bitrixapp.sync.deal.SyncDealContactSerializer"><code class="docutils literal notranslate"><span class="pre">SyncDealContactSerializer</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.sync.deal.SyncDealContactSerializer.Meta"><code class="docutils literal notranslate"><span class="pre">SyncDealContactSerializer.Meta</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.sync.deal.SyncDealContactSerializer.Meta.fields"><code class="docutils literal notranslate"><span class="pre">SyncDealContactSerializer.Meta.fields</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.deal.SyncDealContactSerializer.Meta.model"><code class="docutils literal notranslate"><span class="pre">SyncDealContactSerializer.Meta.model</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#bitrixapp.sync.deal.SyncDealProductRowsSerializer"><code class="docutils literal notranslate"><span class="pre">SyncDealProductRowsSerializer</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.sync.deal.SyncDealProductRowsSerializer.Meta"><code class="docutils literal notranslate"><span class="pre">SyncDealProductRowsSerializer.Meta</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.sync.deal.SyncDealProductRowsSerializer.Meta.fields"><code class="docutils literal notranslate"><span class="pre">SyncDealProductRowsSerializer.Meta.fields</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.deal.SyncDealProductRowsSerializer.Meta.model"><code class="docutils literal notranslate"><span class="pre">SyncDealProductRowsSerializer.Meta.model</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#bitrixapp.sync.deal.SyncDealSerializer"><code class="docutils literal notranslate"><span class="pre">SyncDealSerializer</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.sync.deal.SyncDealSerializer.Meta"><code class="docutils literal notranslate"><span class="pre">SyncDealSerializer.Meta</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.sync.deal.SyncDealSerializer.Meta.fields"><code class="docutils literal notranslate"><span class="pre">SyncDealSerializer.Meta.fields</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.deal.SyncDealSerializer.Meta.model"><code class="docutils literal notranslate"><span class="pre">SyncDealSerializer.Meta.model</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#module-bitrixapp.sync.deal_userfield">bitrixapp.sync.deal_userfield module</a><ul>
+<li><a class="reference internal" href="#bitrixapp.sync.deal_userfield.SyncDealUserField"><code class="docutils literal notranslate"><span class="pre">SyncDealUserField</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.sync.deal_userfield.SyncDealUserField.api_method_get"><code class="docutils literal notranslate"><span class="pre">SyncDealUserField.api_method_get</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.deal_userfield.SyncDealUserField.api_method_list"><code class="docutils literal notranslate"><span class="pre">SyncDealUserField.api_method_list</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.deal_userfield.SyncDealUserField.config"><code class="docutils literal notranslate"><span class="pre">SyncDealUserField.config</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.deal_userfield.SyncDealUserField.model"><code class="docutils literal notranslate"><span class="pre">SyncDealUserField.model</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.deal_userfield.SyncDealUserField.serializer"><code class="docutils literal notranslate"><span class="pre">SyncDealUserField.serializer</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#bitrixapp.sync.deal_userfield.SyncDealUserFieldSerializer"><code class="docutils literal notranslate"><span class="pre">SyncDealUserFieldSerializer</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.sync.deal_userfield.SyncDealUserFieldSerializer.Meta"><code class="docutils literal notranslate"><span class="pre">SyncDealUserFieldSerializer.Meta</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.sync.deal_userfield.SyncDealUserFieldSerializer.Meta.fields"><code class="docutils literal notranslate"><span class="pre">SyncDealUserFieldSerializer.Meta.fields</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.deal_userfield.SyncDealUserFieldSerializer.Meta.model"><code class="docutils literal notranslate"><span class="pre">SyncDealUserFieldSerializer.Meta.model</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#module-bitrixapp.sync.dealcategory">bitrixapp.sync.dealcategory module</a><ul>
+<li><a class="reference internal" href="#bitrixapp.sync.dealcategory.SyncDealCategory"><code class="docutils literal notranslate"><span class="pre">SyncDealCategory</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.sync.dealcategory.SyncDealCategory.api_method_get"><code class="docutils literal notranslate"><span class="pre">SyncDealCategory.api_method_get</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.dealcategory.SyncDealCategory.api_method_list"><code class="docutils literal notranslate"><span class="pre">SyncDealCategory.api_method_list</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.dealcategory.SyncDealCategory.config"><code class="docutils literal notranslate"><span class="pre">SyncDealCategory.config</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.dealcategory.SyncDealCategory.from_external_id"><code class="docutils literal notranslate"><span class="pre">SyncDealCategory.from_external_id()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.dealcategory.SyncDealCategory.from_integration"><code class="docutils literal notranslate"><span class="pre">SyncDealCategory.from_integration()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.dealcategory.SyncDealCategory.from_valid_data"><code class="docutils literal notranslate"><span class="pre">SyncDealCategory.from_valid_data()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.dealcategory.SyncDealCategory.model"><code class="docutils literal notranslate"><span class="pre">SyncDealCategory.model</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.dealcategory.SyncDealCategory.serializer"><code class="docutils literal notranslate"><span class="pre">SyncDealCategory.serializer</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.dealcategory.SyncDealCategory.set_status_entity_id"><code class="docutils literal notranslate"><span class="pre">SyncDealCategory.set_status_entity_id()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#bitrixapp.sync.dealcategory.SyncDealCategorySerializer"><code class="docutils literal notranslate"><span class="pre">SyncDealCategorySerializer</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.sync.dealcategory.SyncDealCategorySerializer.Meta"><code class="docutils literal notranslate"><span class="pre">SyncDealCategorySerializer.Meta</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.sync.dealcategory.SyncDealCategorySerializer.Meta.fields"><code class="docutils literal notranslate"><span class="pre">SyncDealCategorySerializer.Meta.fields</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.dealcategory.SyncDealCategorySerializer.Meta.model"><code class="docutils literal notranslate"><span class="pre">SyncDealCategorySerializer.Meta.model</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#module-bitrixapp.sync.fields">bitrixapp.sync.fields module</a><ul>
+<li><a class="reference internal" href="#bitrixapp.sync.fields.BooleanField"><code class="docutils literal notranslate"><span class="pre">BooleanField</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.sync.fields.BooleanField.run_validation"><code class="docutils literal notranslate"><span class="pre">BooleanField.run_validation()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#bitrixapp.sync.fields.CharField"><code class="docutils literal notranslate"><span class="pre">CharField</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.sync.fields.CharField.run_validation"><code class="docutils literal notranslate"><span class="pre">CharField.run_validation()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#bitrixapp.sync.fields.CharMultiField"><code class="docutils literal notranslate"><span class="pre">CharMultiField</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.fields.DateField"><code class="docutils literal notranslate"><span class="pre">DateField</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.sync.fields.DateField.to_internal_value"><code class="docutils literal notranslate"><span class="pre">DateField.to_internal_value()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.fields.DateField.to_representation"><code class="docutils literal notranslate"><span class="pre">DateField.to_representation()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#bitrixapp.sync.fields.DateTimeField"><code class="docutils literal notranslate"><span class="pre">DateTimeField</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.sync.fields.DateTimeField.run_validation"><code class="docutils literal notranslate"><span class="pre">DateTimeField.run_validation()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#bitrixapp.sync.fields.DownloadFileField"><code class="docutils literal notranslate"><span class="pre">DownloadFileField</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.sync.fields.DownloadFileField.default_error_messages"><code class="docutils literal notranslate"><span class="pre">DownloadFileField.default_error_messages</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.fields.DownloadFileField.to_internal_value"><code class="docutils literal notranslate"><span class="pre">DownloadFileField.to_internal_value()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.fields.DownloadFileField.to_representation"><code class="docutils literal notranslate"><span class="pre">DownloadFileField.to_representation()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#bitrixapp.sync.fields.EmailMultiField"><code class="docutils literal notranslate"><span class="pre">EmailMultiField</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.fields.MoneyField"><code class="docutils literal notranslate"><span class="pre">MoneyField</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.sync.fields.MoneyField.to_internal_value"><code class="docutils literal notranslate"><span class="pre">MoneyField.to_internal_value()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#bitrixapp.sync.fields.MultiFieldMixin"><code class="docutils literal notranslate"><span class="pre">MultiFieldMixin</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.sync.fields.MultiFieldMixin.default_error_messages"><code class="docutils literal notranslate"><span class="pre">MultiFieldMixin.default_error_messages</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.fields.MultiFieldMixin.to_internal_value"><code class="docutils literal notranslate"><span class="pre">MultiFieldMixin.to_internal_value()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.fields.MultiFieldMixin.to_representation"><code class="docutils literal notranslate"><span class="pre">MultiFieldMixin.to_representation()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#bitrixapp.sync.fields.PhoneField"><code class="docutils literal notranslate"><span class="pre">PhoneField</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.sync.fields.PhoneField.to_internal_value"><code class="docutils literal notranslate"><span class="pre">PhoneField.to_internal_value()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#bitrixapp.sync.fields.PhoneMultiField"><code class="docutils literal notranslate"><span class="pre">PhoneMultiField</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#module-bitrixapp.sync.status">bitrixapp.sync.status module</a><ul>
+<li><a class="reference internal" href="#bitrixapp.sync.status.SyncStatus"><code class="docutils literal notranslate"><span class="pre">SyncStatus</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.sync.status.SyncStatus.api_method_get"><code class="docutils literal notranslate"><span class="pre">SyncStatus.api_method_get</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.status.SyncStatus.api_method_list"><code class="docutils literal notranslate"><span class="pre">SyncStatus.api_method_list</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.status.SyncStatus.config"><code class="docutils literal notranslate"><span class="pre">SyncStatus.config</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.status.SyncStatus.model"><code class="docutils literal notranslate"><span class="pre">SyncStatus.model</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.status.SyncStatus.serializer"><code class="docutils literal notranslate"><span class="pre">SyncStatus.serializer</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#bitrixapp.sync.status.SyncStatusSerializer"><code class="docutils literal notranslate"><span class="pre">SyncStatusSerializer</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.sync.status.SyncStatusSerializer.Meta"><code class="docutils literal notranslate"><span class="pre">SyncStatusSerializer.Meta</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.sync.status.SyncStatusSerializer.Meta.fields"><code class="docutils literal notranslate"><span class="pre">SyncStatusSerializer.Meta.fields</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.sync.status.SyncStatusSerializer.Meta.model"><code class="docutils literal notranslate"><span class="pre">SyncStatusSerializer.Meta.model</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#module-bitrixapp.sync">Module contents</a></li>
+</ul>
+</li>
+</ul>
+</div>
         </div>
       </div>
     </nav>
@@ -93,8 +279,7 @@
           <div role="navigation" aria-label="Навигация по страницам">
   <ul class="wy-breadcrumbs">
       <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
-          <li class="breadcrumb-item"><a href="bitrixapp.html">bitrixapp package</a></li>
-      <li class="breadcrumb-item active">bitrixapp.sync package</li>
+      <li class="breadcrumb-item active">bitrixapp.sync</li>
       <li class="wy-breadcrumbs-aside">
             <a href="_sources/bitrixapp.sync.rst.txt" rel="nofollow"> Просмотреть исходный код страницы</a>
       </li>
@@ -104,8 +289,8 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section id="bitrixapp-sync-package">
-<h1>bitrixapp.sync package<a class="headerlink" href="#bitrixapp-sync-package" title="Link to this heading"></a></h1>
+  <section id="bitrixapp-sync">
+<span id="id1"></span><h1>bitrixapp.sync<a class="headerlink" href="#bitrixapp-sync" title="Link to this heading"></a></h1>
 <section id="submodules">
 <h2>Submodules<a class="headerlink" href="#submodules" title="Link to this heading"></a></h2>
 </section>
@@ -113,7 +298,7 @@
 <span id="bitrixapp-sync-base-module"></span><h2>bitrixapp.sync.base module<a class="headerlink" href="#module-bitrixapp.sync.base" title="Link to this heading"></a></h2>
 <dl class="py class">
 <dt class="sig sig-object py" id="bitrixapp.sync.base.BaseSync">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.sync.base.</span></span><span class="sig-name descname"><span class="pre">BaseSync</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="bitrixapp.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.sync.base.BaseSync" title="Link to this definition"></a></dt>
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.sync.base.</span></span><span class="sig-name descname"><span class="pre">BaseSync</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.sync.base.BaseSync" title="Link to this definition"></a></dt>
 <dd><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">DiffMixin</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">FieldBindingsMixin</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">RelationsMixin</span></code></p>
 <p>Суть ниженаписанного в разделении процесса синхронизации на этапы.
 Когда необходимо подтянуть все данные с нового портала, запускается метод
@@ -142,7 +327,7 @@
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.sync.base.BaseSync.config">
-<span class="sig-name descname"><span class="pre">config</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="bitrixapp.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.sync.base.BaseSync.config" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">config</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.sync.base.BaseSync.config" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
@@ -164,11 +349,14 @@
 определяется в настройках синхронизатора (model и api_method_list).
 Потомки базового синхронизатора могут добавлять возможность
 дополнительной фильтрации запроса к апи через параметр extra_filter
-(передаётся в <a href="#id1"><span class="problematic" id="id2">**</span></a>kwargs)
+(передаётся в <a href="#id2"><span class="problematic" id="id3">**</span></a>kwargs)
 Должен возвратить список id объектов, которые существовали в базе на
 момент запуска синхронизатора, но не были получены по апи. Внимание,
 возвращаемый список можно использовать для очистки только в том случае,
-если синхронизация выполнялась без фильтрации!</p>
+если синхронизация выполнялась без фильтрации!
+При указании опции return_synced_ids должен возвратить список id
+синхронизированных объектов (без опции, как описано выше, возвращается
+список id несинхронизированных объектов).</p>
 </dd></dl>
 
 <dl class="py method">
@@ -227,7 +415,7 @@
 <span id="bitrixapp-sync-company-module"></span><h2>bitrixapp.sync.company module<a class="headerlink" href="#module-bitrixapp.sync.company" title="Link to this heading"></a></h2>
 <dl class="py class">
 <dt class="sig sig-object py" id="bitrixapp.sync.company.SyncCompany">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.sync.company.</span></span><span class="sig-name descname"><span class="pre">SyncCompany</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="bitrixapp.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.sync.company.SyncCompany" title="Link to this definition"></a></dt>
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.sync.company.</span></span><span class="sig-name descname"><span class="pre">SyncCompany</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.sync.company.SyncCompany" title="Link to this definition"></a></dt>
 <dd><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">CrmApiMixin</span></code>, <a class="reference internal" href="#bitrixapp.sync.base.BaseSync" title="bitrixapp.sync.base.BaseSync"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseSync</span></code></a></p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.sync.company.SyncCompany.api_method_get">
@@ -248,7 +436,7 @@
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.sync.company.SyncCompany.config">
-<span class="sig-name descname"><span class="pre">config</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="bitrixapp.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.sync.company.SyncCompany.config" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">config</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.sync.company.SyncCompany.config" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py method">
@@ -305,7 +493,7 @@
 <span id="bitrixapp-sync-contact-module"></span><h2>bitrixapp.sync.contact module<a class="headerlink" href="#module-bitrixapp.sync.contact" title="Link to this heading"></a></h2>
 <dl class="py class">
 <dt class="sig sig-object py" id="bitrixapp.sync.contact.SyncContact">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.sync.contact.</span></span><span class="sig-name descname"><span class="pre">SyncContact</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="bitrixapp.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.sync.contact.SyncContact" title="Link to this definition"></a></dt>
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.sync.contact.</span></span><span class="sig-name descname"><span class="pre">SyncContact</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.sync.contact.SyncContact" title="Link to this definition"></a></dt>
 <dd><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">CrmApiMixin</span></code>, <a class="reference internal" href="#bitrixapp.sync.base.BaseSync" title="bitrixapp.sync.base.BaseSync"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseSync</span></code></a></p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.sync.contact.SyncContact.api_method_get">
@@ -326,7 +514,7 @@
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.sync.contact.SyncContact.config">
-<span class="sig-name descname"><span class="pre">config</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="bitrixapp.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.sync.contact.SyncContact.config" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">config</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.sync.contact.SyncContact.config" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py method">
@@ -383,7 +571,7 @@
 <span id="bitrixapp-sync-deal-module"></span><h2>bitrixapp.sync.deal module<a class="headerlink" href="#module-bitrixapp.sync.deal" title="Link to this heading"></a></h2>
 <dl class="py class">
 <dt class="sig sig-object py" id="bitrixapp.sync.deal.SyncDeal">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.sync.deal.</span></span><span class="sig-name descname"><span class="pre">SyncDeal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="bitrixapp.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.sync.deal.SyncDeal" title="Link to this definition"></a></dt>
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.sync.deal.</span></span><span class="sig-name descname"><span class="pre">SyncDeal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.sync.deal.SyncDeal" title="Link to this definition"></a></dt>
 <dd><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">CrmApiMixin</span></code>, <a class="reference internal" href="#bitrixapp.sync.base.BaseSync" title="bitrixapp.sync.base.BaseSync"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseSync</span></code></a></p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.sync.deal.SyncDeal.api_method_get">
@@ -440,7 +628,7 @@
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.sync.deal.SyncDeal.config">
-<span class="sig-name descname"><span class="pre">config</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="bitrixapp.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.sync.deal.SyncDeal.config" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">config</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.sync.deal.SyncDeal.config" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
@@ -542,7 +730,7 @@
 <span id="bitrixapp-sync-deal-userfield-module"></span><h2>bitrixapp.sync.deal_userfield module<a class="headerlink" href="#module-bitrixapp.sync.deal_userfield" title="Link to this heading"></a></h2>
 <dl class="py class">
 <dt class="sig sig-object py" id="bitrixapp.sync.deal_userfield.SyncDealUserField">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.sync.deal_userfield.</span></span><span class="sig-name descname"><span class="pre">SyncDealUserField</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="bitrixapp.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.sync.deal_userfield.SyncDealUserField" title="Link to this definition"></a></dt>
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.sync.deal_userfield.</span></span><span class="sig-name descname"><span class="pre">SyncDealUserField</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.sync.deal_userfield.SyncDealUserField" title="Link to this definition"></a></dt>
 <dd><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">CrmSimpleApiMixin</span></code>, <a class="reference internal" href="#bitrixapp.sync.base.BaseSync" title="bitrixapp.sync.base.BaseSync"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseSync</span></code></a></p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.sync.deal_userfield.SyncDealUserField.api_method_get">
@@ -558,7 +746,7 @@
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.sync.deal_userfield.SyncDealUserField.config">
-<span class="sig-name descname"><span class="pre">config</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="bitrixapp.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.sync.deal_userfield.SyncDealUserField.config" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">config</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.sync.deal_userfield.SyncDealUserField.config" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
@@ -603,7 +791,7 @@
 <span id="bitrixapp-sync-dealcategory-module"></span><h2>bitrixapp.sync.dealcategory module<a class="headerlink" href="#module-bitrixapp.sync.dealcategory" title="Link to this heading"></a></h2>
 <dl class="py class">
 <dt class="sig sig-object py" id="bitrixapp.sync.dealcategory.SyncDealCategory">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.sync.dealcategory.</span></span><span class="sig-name descname"><span class="pre">SyncDealCategory</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="bitrixapp.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.sync.dealcategory.SyncDealCategory" title="Link to this definition"></a></dt>
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.sync.dealcategory.</span></span><span class="sig-name descname"><span class="pre">SyncDealCategory</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.sync.dealcategory.SyncDealCategory" title="Link to this definition"></a></dt>
 <dd><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">CrmApiMixin</span></code>, <a class="reference internal" href="#bitrixapp.sync.base.BaseSync" title="bitrixapp.sync.base.BaseSync"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseSync</span></code></a></p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.sync.dealcategory.SyncDealCategory.api_method_get">
@@ -619,7 +807,7 @@
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.sync.dealcategory.SyncDealCategory.config">
-<span class="sig-name descname"><span class="pre">config</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="bitrixapp.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.sync.dealcategory.SyncDealCategory.config" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">config</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.sync.dealcategory.SyncDealCategory.config" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py method">
@@ -635,11 +823,14 @@
 определяется в настройках синхронизатора (model и api_method_list).
 Потомки базового синхронизатора могут добавлять возможность
 дополнительной фильтрации запроса к апи через параметр extra_filter
-(передаётся в <a href="#id3"><span class="problematic" id="id4">**</span></a>kwargs)
+(передаётся в <a href="#id4"><span class="problematic" id="id5">**</span></a>kwargs)
 Должен возвратить список id объектов, которые существовали в базе на
 момент запуска синхронизатора, но не были получены по апи. Внимание,
 возвращаемый список можно использовать для очистки только в том случае,
-если синхронизация выполнялась без фильтрации!</p>
+если синхронизация выполнялась без фильтрации!
+При указании опции return_synced_ids должен возвратить список id
+синхронизированных объектов (без опции, как описано выше, возвращается
+список id несинхронизированных объектов).</p>
 </dd></dl>
 
 <dl class="py method">
@@ -881,7 +1072,7 @@ instance.</p>
 <span id="bitrixapp-sync-status-module"></span><h2>bitrixapp.sync.status module<a class="headerlink" href="#module-bitrixapp.sync.status" title="Link to this heading"></a></h2>
 <dl class="py class">
 <dt class="sig sig-object py" id="bitrixapp.sync.status.SyncStatus">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.sync.status.</span></span><span class="sig-name descname"><span class="pre">SyncStatus</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="bitrixapp.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.sync.status.SyncStatus" title="Link to this definition"></a></dt>
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.sync.status.</span></span><span class="sig-name descname"><span class="pre">SyncStatus</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.sync.status.SyncStatus" title="Link to this definition"></a></dt>
 <dd><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">CrmSimpleApiMixin</span></code>, <a class="reference internal" href="#bitrixapp.sync.base.BaseSync" title="bitrixapp.sync.base.BaseSync"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseSync</span></code></a></p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.sync.status.SyncStatus.api_method_get">
@@ -897,7 +1088,7 @@ instance.</p>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.sync.status.SyncStatus.config">
-<span class="sig-name descname"><span class="pre">config</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="bitrixapp.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.sync.status.SyncStatus.config" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">config</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.sync.status.SyncStatus.config" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
@@ -946,10 +1137,7 @@ instance.</p>
 
            </div>
           </div>
-          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
-        <a href="bitrixapp.html" class="btn btn-neutral float-left" title="bitrixapp package" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
-        <a href="bitrixapp.tests.html" class="btn btn-neutral float-right" title="bitrixapp.tests package" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
-    </div>
+          <footer>
 
   <hr/>
 

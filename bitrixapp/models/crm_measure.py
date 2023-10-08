@@ -17,6 +17,9 @@ class BaseMeasure(BaseBitrixModel):
             ['integration', 'code'],
         ]
 
+    def __str__(self):
+        return f'{self.integration} {self.title}'
+
 
 class Measure(BaseMeasure):
     pass
