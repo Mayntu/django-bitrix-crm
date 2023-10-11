@@ -1,7 +1,6 @@
 from rest_framework import serializers
 
-from .api_mixins import CrmSimpleApiMixin
-from .base import BaseSync
+from .api_mixins import CrmSimpleApiMixin as CrmSimpleBaseSync
 from .fields import CharField
 from ..models import DealUserField
 
@@ -24,7 +23,7 @@ class SyncDealUserFieldSerializer(serializers.ModelSerializer):
                   'EDIT_FORM_LABEL', 'LIST_COLUMN_LABEL', 'LIST_FILTER_LABEL']
 
 
-class SyncDealUserField(CrmSimpleApiMixin, BaseSync):
+class SyncDealUserField(CrmSimpleBaseSync):
     model = DealUserField
     serializer = SyncDealUserFieldSerializer
     api_method_list = 'crm.deal.userfield.list'

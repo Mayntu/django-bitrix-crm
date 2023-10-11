@@ -6,8 +6,8 @@ from django.contrib.auth.models import AbstractUser
 from oauth_client.models import Integration
 from rest_framework import serializers
 
-from .api_mixins import UserDepartmentApiMixin
-from .base import BaseSync, BitrixModel
+from .api_mixins import UserDepartmentApiMixin as UserDepartmentBaseSync
+from .base import BitrixModel
 from .fields import BooleanField, CharField, PhoneField, DateTimeField
 from .. import services
 from ..models import BitrixUser, BaseBitrixUser
@@ -100,7 +100,7 @@ class SyncBitrixUserSerializer(serializers.ModelSerializer):
         ]
 
 
-class SyncBitrixUser(UserDepartmentApiMixin, BaseSync):
+class SyncBitrixUser(UserDepartmentBaseSync):
     model = BitrixUser
     serializer = SyncBitrixUserSerializer
     api_method_list = 'user.get'

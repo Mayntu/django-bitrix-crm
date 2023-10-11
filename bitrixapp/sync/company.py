@@ -1,8 +1,8 @@
 from oauth_client.models import Integration
 from rest_framework import serializers
 
-from .api_mixins import CrmApiMixin
-from .base import BaseSync, BitrixModel
+from .api_mixins import CrmApiMixin as CrmBaseSync
+from .base import BitrixModel
 from .fields import CharField, PhoneMultiField, EmailMultiField
 from ..models import Company
 
@@ -25,7 +25,7 @@ class SyncCompanySerializer(serializers.ModelSerializer):
         ]
 
 
-class SyncCompany(CrmApiMixin, BaseSync):
+class SyncCompany(CrmBaseSync):
     model = Company
     serializer = SyncCompanySerializer
     api_method_list = 'crm.company.list'

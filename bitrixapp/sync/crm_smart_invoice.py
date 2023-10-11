@@ -5,8 +5,8 @@ from rest_framework import serializers
 
 from bitrixapp.choices import EntityType
 from . import sync_from_integration
-from .api_mixins import CrmItemApiMixin
-from .base import BaseSync, BitrixModel
+from .api_mixins import CrmItemApiMixin as CrmItemBaseSync
+from .base import BitrixModel
 from .fields import CharField
 from ..models import CrmSmartInvoice
 
@@ -51,7 +51,7 @@ class SyncCrmSmartInvoiceSerializer(serializers.ModelSerializer):
                   'sourceDescription', 'isManualOpportunity']
 
 
-class SyncCrmSmartInvoice(CrmItemApiMixin, BaseSync):
+class SyncCrmSmartInvoice(CrmItemBaseSync):
     model = CrmSmartInvoice
     serializer = SyncCrmSmartInvoiceSerializer
     api_method_list = 'crm.item.list'

@@ -1,8 +1,8 @@
 from oauth_client.models import Integration
 from rest_framework import serializers
 
-from .api_mixins import CrmApiMixin
-from .base import BaseSync, BitrixModel
+from .api_mixins import CrmApiMixin as CrmBaseSync
+from .base import BitrixModel
 from .fields import BooleanField, CharField, DateTimeField
 from ..models import CrmQuote
 
@@ -124,7 +124,7 @@ class SyncCrmQuoteSerializer(serializers.ModelSerializer):
         ]
 
 
-class SyncCrmQuote(CrmApiMixin, BaseSync):
+class SyncCrmQuote(CrmBaseSync):
     model = CrmQuote
     serializer = SyncCrmQuoteSerializer
     api_method_list = 'crm.quote.list'

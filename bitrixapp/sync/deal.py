@@ -2,8 +2,8 @@ from oauth_client.models import Integration
 from rest_framework import serializers
 
 from . import get_or_sync
-from .api_mixins import CrmApiMixin
-from .base import BaseSync, BitrixModel
+from .api_mixins import CrmApiMixin as CrmBaseSync
+from .base import BitrixModel
 from .fields import BooleanField, CharField, DateTimeField
 from ..bitrix24 import get_api
 from ..choices import EntityType
@@ -67,7 +67,7 @@ class SyncDealProductRowsSerializer(serializers.ModelSerializer):
         ]
 
 
-class SyncDeal(CrmApiMixin, BaseSync):
+class SyncDeal(CrmBaseSync):
     entity = 'crm_deal'
     model = Deal
     serializer = SyncDealSerializer

@@ -1,8 +1,8 @@
 from oauth_client.models import Integration
 from rest_framework import serializers
 
-from .api_mixins import CrmItemApiMixin
-from .base import BaseSync, BitrixModel
+from .api_mixins import CrmItemApiMixin as CrmItemBaseSync
+from .base import BitrixModel
 from ..models import CrmItem
 
 
@@ -21,7 +21,7 @@ class SyncCrmItemSerializer(serializers.ModelSerializer):
                   'assignedById', 'parentId2']
 
 
-class SyncCrmItem(CrmItemApiMixin, BaseSync):
+class SyncCrmItem(CrmItemBaseSync):
     model = CrmItem
     serializer = SyncCrmItemSerializer
     api_method_list = 'crm.item.list'

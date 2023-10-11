@@ -3,8 +3,7 @@ from typing import Optional
 from oauth_client.models import Integration
 from rest_framework import serializers
 
-from .api_mixins import CrmSimpleApiMixin
-from .base import BaseSync
+from .api_mixins import CrmSimpleApiMixin as CrmSimpleBaseSync
 from .fields import CharField, BooleanField
 from ..models import Currency, BitrixModel
 
@@ -24,7 +23,7 @@ class SyncCurrencySerializer(serializers.ModelSerializer):
                   'FULL_NAME', 'FORMAT_STRING', 'BASE']
 
 
-class SyncCurrency(CrmSimpleApiMixin, BaseSync):
+class SyncCurrency(CrmSimpleBaseSync):
     model = Currency
     serializer = SyncCurrencySerializer
     api_method_list = 'crm.currency.list'

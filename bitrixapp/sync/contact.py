@@ -1,8 +1,8 @@
 from oauth_client.models import Integration
 from rest_framework import serializers
 
-from .api_mixins import CrmApiMixin
-from .base import BaseSync, BitrixModel
+from .api_mixins import CrmApiMixin as CrmBaseSync
+from .base import BitrixModel
 from .fields import CharField, EmailMultiField, PhoneMultiField
 from ..models import Contact
 
@@ -29,7 +29,7 @@ class SyncContactSerializer(serializers.ModelSerializer):
         ]
 
 
-class SyncContact(CrmApiMixin, BaseSync):
+class SyncContact(CrmBaseSync):
     model = Contact
     serializer = SyncContactSerializer
     api_method_list = 'crm.contact.list'

@@ -2,6 +2,7 @@ import logging
 from contextlib import suppress
 from typing import Optional
 
+from bitrixapp.sync.base import BaseSync
 from oauth_client.models import Integration
 
 from bitrixapp.bitrix24 import get_api
@@ -10,7 +11,7 @@ from bitrixapp.models import BitrixModel
 logger = logging.getLogger(__name__)
 
 
-class TasksApiMixin:
+class TasksApiMixin(BaseSync):
     def from_integration(self, integration: Integration, *,
                          extra_filter: Optional[dict] = None,
                          return_synced_ids: bool = False,

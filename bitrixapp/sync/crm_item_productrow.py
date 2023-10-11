@@ -1,8 +1,8 @@
 from oauth_client.models import Integration
 from rest_framework import serializers
 
-from .api_mixins import CrmItemProductRowApiMixin
-from .base import BaseSync, BitrixModel
+from .api_mixins import CrmItemProductRowApiMixin as CrmItemProductRowBaseSync
+from .base import BitrixModel
 from ..choices import EntityTypeAbbr, EntityType
 from ..models import CrmItemProductRow
 
@@ -24,7 +24,7 @@ class SyncCrmItemProductRowSerializer(serializers.ModelSerializer):
                   'measureCode', 'measureName', 'sort']
 
 
-class SyncCrmItemProductRow(CrmItemProductRowApiMixin, BaseSync):
+class SyncCrmItemProductRow(CrmItemProductRowBaseSync):
     model = CrmItemProductRow
     serializer = SyncCrmItemProductRowSerializer
     api_method_list = 'crm.item.productrow.list'

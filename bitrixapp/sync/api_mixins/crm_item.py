@@ -3,16 +3,18 @@ from contextlib import suppress
 from typing import Optional
 
 from django.core.exceptions import ValidationError
+
+from bitrixapp.sync.base import BaseSync
 from oauth_client.models import Integration
 
 from bitrixapp.bitrix24 import get_api
 from bitrixapp.models import BitrixModel
-from bitrixapp.sync import get_synchronizer
+from bitrixapp.sync.base.utils import get_synchronizer
 
 logger = logging.getLogger(__name__)
 
 
-class CrmItemApiMixin:
+class CrmItemApiMixin(BaseSync):
     result_key_list: str
     result_key_get: str
 

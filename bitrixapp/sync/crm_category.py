@@ -5,8 +5,7 @@ from oauth_client.models import Integration
 from rest_framework import serializers
 
 from . import get_synchronizer
-from .api_mixins import CrmItemApiMixin
-from .base import BaseSync
+from .api_mixins import CrmItemApiMixin as CrmItemBaseSync
 from ..bitrix24 import get_api
 from ..choices import EntityType
 from ..models import CrmCategory
@@ -20,7 +19,7 @@ class SyncCrmCategorySerializer(serializers.ModelSerializer):
         fields = ['id', 'entityTypeId', 'name', 'sort', 'isDefault']
 
 
-class SyncCrmCategory(CrmItemApiMixin, BaseSync):
+class SyncCrmCategory(CrmItemBaseSync):
     model = CrmCategory
     serializer = SyncCrmCategorySerializer
     api_method_list = 'crm.category.list'

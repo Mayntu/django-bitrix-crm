@@ -1,8 +1,8 @@
 from oauth_client.models import Integration
 from rest_framework import serializers
 
-from .api_mixins import CrmApiMixin
-from .base import BaseSync, BitrixModel
+from .api_mixins import CrmApiMixin as CrmBaseSync
+from .base import BitrixModel
 from .fields import BooleanField, CharField
 from ..models import Product
 
@@ -26,7 +26,7 @@ class SyncProductSerializer(serializers.ModelSerializer):
         ]
 
 
-class SyncProduct(CrmApiMixin, BaseSync):
+class SyncProduct(CrmBaseSync):
     model = Product
     serializer = SyncProductSerializer
     api_method_list = 'crm.product.list'

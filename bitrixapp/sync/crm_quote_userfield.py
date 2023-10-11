@@ -1,7 +1,6 @@
 from rest_framework import serializers
 
-from .api_mixins import CrmSimpleApiMixin
-from .base import BaseSync
+from .api_mixins import CrmSimpleApiMixin as CrmSimpleBaseSync
 from .fields import CharField
 from ..models import CrmQuoteUserField
 
@@ -24,7 +23,7 @@ class SyncCrmQuoteUserFieldSerializer(serializers.ModelSerializer):
                   'EDIT_FORM_LABEL', 'LIST_COLUMN_LABEL', 'LIST_FILTER_LABEL']
 
 
-class SyncCrmQuoteUserField(CrmSimpleApiMixin, BaseSync):
+class SyncCrmQuoteUserField(CrmSimpleBaseSync):
     model = CrmQuoteUserField
     serializer = SyncCrmQuoteUserFieldSerializer
     api_method_list = 'crm.quote.userfield.list'

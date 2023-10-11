@@ -1,13 +1,14 @@
 from contextlib import suppress
 from typing import Optional
 
+from bitrixapp.sync.base import BaseSync
 from oauth_client.models import Integration
 
 from bitrixapp.bitrix24 import get_api
 from bitrixapp.models import BitrixModel
 
 
-class CrmSimpleApiMixin:
+class CrmSimpleApiMixin(BaseSync):
     def from_integration(self, integration: Integration, *,
                          extra_filter: Optional[dict] = None,
                          return_synced_ids: bool = False,

@@ -4,8 +4,8 @@ from typing import Optional
 from oauth_client.models import Integration
 from rest_framework import serializers
 
-from .api_mixins import CrmApiMixin
-from .base import BaseSync, BitrixModel
+from .api_mixins import CrmApiMixin as CrmBaseSync
+from .base import BitrixModel
 from .fields import BooleanField, CharField
 from ..bitrix24 import get_api
 from ..models import DealCategory
@@ -22,7 +22,7 @@ class SyncDealCategorySerializer(serializers.ModelSerializer):
         fields = ['ID', 'NAME', 'IS_LOCKED']
 
 
-class SyncDealCategory(CrmApiMixin, BaseSync):
+class SyncDealCategory(CrmBaseSync):
     model = DealCategory
     serializer = SyncDealCategorySerializer
     api_method_list = 'crm.dealcategory.list'

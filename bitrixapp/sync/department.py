@@ -1,9 +1,8 @@
 from oauth_client.models import Integration
 from rest_framework import serializers
 
-from bitrixapp.sync.base import BaseSync
 from bitrixapp.sync.fields import CharField
-from .api_mixins import UserDepartmentApiMixin
+from .api_mixins import UserDepartmentApiMixin as UserDepartmentBaseSync
 from ..models import Department, BitrixModel
 
 
@@ -22,7 +21,7 @@ class SyncDepartmentSerializer(serializers.ModelSerializer):
         ]
 
 
-class SyncDepartment(UserDepartmentApiMixin, BaseSync):
+class SyncDepartment(UserDepartmentBaseSync):
     model = Department
     serializer = SyncDepartmentSerializer
     api_method_get = 'department.get'

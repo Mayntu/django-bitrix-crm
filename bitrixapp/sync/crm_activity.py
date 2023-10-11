@@ -3,8 +3,8 @@ from typing import Optional
 from oauth_client.models import Integration
 from rest_framework import serializers
 
-from .api_mixins import CrmApiMixin
-from .base import BaseSync, BitrixModel
+from .api_mixins import CrmApiMixin as CrmBaseSync
+from .base import BitrixModel
 from .fields import BooleanField, CharField, DateTimeField
 from ..bitrix24 import get_api
 from ..choices import EntityType
@@ -88,7 +88,7 @@ class SyncCrmActivitySerializer(serializers.ModelSerializer):
             'SUBJECT', 'TYPE_ID']
 
 
-class SyncCrmActivity(CrmApiMixin, BaseSync):
+class SyncCrmActivity(CrmBaseSync):
     model = CrmActivity
     serializer = SyncCrmActivitySerializer
     api_method_list = 'crm.activity.list'

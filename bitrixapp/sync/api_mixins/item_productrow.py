@@ -5,14 +5,15 @@ from typing import Optional
 from oauth_client.models import Integration
 
 from bitrixapp.bitrix24 import get_api
-from bitrixapp.sync import get_synchronizer
+from ..base import BaseSync
+from ..base.utils import get_synchronizer
 from ...choices import EntityTypeAbbr
 from ...models import BitrixModel
 
 logger = logging.getLogger(__name__)
 
 
-class CrmItemProductRowApiMixin:
+class CrmItemProductRowApiMixin(BaseSync):
     """
     Внимание, работает только со SMART_INVOICE
     """

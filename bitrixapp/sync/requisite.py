@@ -1,8 +1,8 @@
 from oauth_client.models import Integration
 from rest_framework import serializers
 
-from .api_mixins import CrmApiMixin
-from .base import BaseSync, BitrixModel
+from .api_mixins import CrmApiMixin as CrmBaseSync
+from .base import BitrixModel
 from .fields import CharField, DateTimeField
 from ..models import Requisite
 
@@ -98,7 +98,7 @@ class SyncRequisiteSerializer(serializers.ModelSerializer):
         ]
 
 
-class SyncRequisite(CrmApiMixin, BaseSync):
+class SyncRequisite(CrmBaseSync):
     model = Requisite
     serializer = SyncRequisiteSerializer
     api_method_list = 'crm.requisite.list'

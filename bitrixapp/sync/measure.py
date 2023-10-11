@@ -1,7 +1,6 @@
 from rest_framework import serializers
 
-from .api_mixins import CrmApiMixin
-from .base import BaseSync
+from .api_mixins import CrmApiMixin as CrmBaseSync
 from .fields import BooleanField, CharField
 from ..models import Measure
 
@@ -24,7 +23,7 @@ class SyncMeasureSerializer(serializers.ModelSerializer):
         ]
 
 
-class SyncMeasure(CrmApiMixin, BaseSync):
+class SyncMeasure(CrmBaseSync):
     model = Measure
     serializer = SyncMeasureSerializer
     api_method_list = 'crm.measure.list'

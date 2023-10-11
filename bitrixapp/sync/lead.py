@@ -1,8 +1,8 @@
 from oauth_client.models import Integration
 from rest_framework import serializers
 
-from .api_mixins import CrmApiMixin
-from .base import BaseSync, BitrixModel
+from .api_mixins import CrmApiMixin as CrmBaseSync
+from .base import BitrixModel
 from .fields import CharField, EmailMultiField, PhoneMultiField
 from ..models import Lead
 
@@ -35,7 +35,7 @@ class SyncLeadSerializer(serializers.ModelSerializer):
         ]
 
 
-class SyncLead(CrmApiMixin, BaseSync):
+class SyncLead(CrmBaseSync):
     model = Lead
     serializer = SyncLeadSerializer
     api_method_list = 'crm.lead.list'
