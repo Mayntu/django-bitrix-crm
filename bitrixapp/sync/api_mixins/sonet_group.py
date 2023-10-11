@@ -1,17 +1,24 @@
+import logging
 from contextlib import suppress
-from typing import Tuple, Optional, List
+from typing import Optional
 
 from oauth_client.models import Integration
 
 from bitrixapp.bitrix24 import get_api
 from bitrixapp.models import BitrixModel
-from bitrixapp.utils import report
+
+logger = logging.getLogger(__name__)
 
 
 class SonetGroupApiMixin:
-    def from_integration(self, integration: Integration,
-                         **kwargs) -> List[int]:
-        return_synced_ids = kwargs.pop('return_synced_ids', False)
+    def from_integration(self, integration: Integration, *,
+                         extra_filter: Optional[dict] = None,
+                         return_synced_ids: bool = False,
+                         fast: bool = False,
+                         **kwargs) -> list[int]:
+        if extra_filter:
+            raise NotImplementedError()
+
         if return_synced_ids:
             id_list = []
         else:
@@ -30,7 +37,8 @@ class SonetGroupApiMixin:
             response = api.call(self.api_method_list, params=params)
             result = response.get('result', [])
             for raw_data in result:
-                instance, created = self.from_raw_data(integration, raw_data, **kwargs)
+                instance, created = self.from_raw_data(
+                    integration, raw_data, fast=fast, **kwargs)
                 with suppress(ValueError, AttributeError):
                     if return_synced_ids:
                         id_list.append(instance.id)
@@ -40,7 +48,7 @@ class SonetGroupApiMixin:
                 if params['start'] != response['next']:
                     params['start'] = response['next']
                 else:
-                    report('Infinity loop', level='error', extra={
+                    logger.debug('Infinity loop', extra={
                         'integration': integration,
                         'params': params,
                         'result': result,
@@ -51,8 +59,9 @@ class SonetGroupApiMixin:
 
         return id_list
 
-    def from_external_id(self, integration: Integration, external_id: int,
-                         **kwargs) -> Tuple[Optional[BitrixModel], Optional[bool]]:
+    def from_external_id(self, integration: Integration, external_id: int, *,
+                         fast: bool = False, **kwargs
+                         ) -> tuple[Optional[BitrixModel], Optional[bool]]:
         if external_id in [0, '0']:
             return None, None
 
@@ -69,5 +78,6 @@ class SonetGroupApiMixin:
         else:
             return None, None
 
-        instance, created = self.from_raw_data(integration, raw_data, **kwargs)
+        instance, created = self.from_raw_data(
+            integration, raw_data, fast=fast, **kwargs)
         return instance, created

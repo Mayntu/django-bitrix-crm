@@ -1,12 +1,10 @@
-from typing import Dict, Tuple, TYPE_CHECKING
-
 from oauth_client.models import Integration
 from rest_framework import serializers
 
 from .api_mixins import CrmApiMixin
 from .base import BaseSync, BitrixModel
 from .fields import BooleanField, CharField, DateTimeField
-from ..models import CrmQuote, BaseCrmQuote
+from ..models import CrmQuote
 
 
 class SyncCrmQuoteSerializer(serializers.ModelSerializer):
@@ -133,39 +131,39 @@ class SyncCrmQuote(CrmApiMixin, BaseSync):
     api_method_get = 'crm.quote.get'
     deletion_webhook = 'onCrmQuoteDelete'
 
-    def from_valid_data(self, integration: Integration, valid_data: Dict,
-                        **kwargs) -> Tuple[BitrixModel, bool]:
+    def from_valid_data(self, integration: Integration, valid_data: dict, *,
+                        fast: bool = False, **kwargs
+                        ) -> tuple[BitrixModel, bool]:
         quote, quote_created = super().from_valid_data(
-            integration, valid_data, **kwargs)
+            integration, valid_data, fast=fast, **kwargs)
 
-        if TYPE_CHECKING:
-            assert isinstance(quote, BaseCrmQuote)
+        if not fast:
 
-        update_fields = []
+            update_fields = []
 
-        update_fields += self.attach_assigned_by(
-            integration, quote, quote.assigned_by_bx_id, save=False)
-        update_fields += self.attach_company(
-            integration, quote, quote.company_bx_id, save=False)
-        update_fields += self.attach_contact(
-            integration, quote, quote.contact_bx_id, save=False)
-        update_fields += self.attach_created_by(
-            integration, quote, quote.created_by_bx_id, save=False)
-        update_fields += self.attach_currency(
-            integration, quote, quote.currency_bx_id, save=False)
-        update_fields += self.attach_deal(
-            integration, quote, quote.deal_bx_id, save=False)
-        update_fields += self.attach_lead(
-            integration, quote, quote.lead_bx_id, save=False)
-        update_fields += self.attach_modify_by(
-            integration, quote, quote.modify_by_bx_id, save=False)
-        update_fields += self.attach_mycompany(
-            integration, quote, quote.mycompany_bx_id, save=False)
-        update_fields += self.attach_status(
-            integration, quote, quote.status_bx_id, save=False)
+            update_fields += self.attach_assigned_by(
+                integration, quote, quote.assigned_by_bx_id, save=False)
+            update_fields += self.attach_company(
+                integration, quote, quote.company_bx_id, save=False)
+            update_fields += self.attach_contact(
+                integration, quote, quote.contact_bx_id, save=False)
+            update_fields += self.attach_created_by(
+                integration, quote, quote.created_by_bx_id, save=False)
+            update_fields += self.attach_currency(
+                integration, quote, quote.currency_bx_id, save=False)
+            update_fields += self.attach_deal(
+                integration, quote, quote.deal_bx_id, save=False)
+            update_fields += self.attach_lead(
+                integration, quote, quote.lead_bx_id, save=False)
+            update_fields += self.attach_modify_by(
+                integration, quote, quote.modify_by_bx_id, save=False)
+            update_fields += self.attach_mycompany(
+                integration, quote, quote.mycompany_bx_id, save=False)
+            update_fields += self.attach_status(
+                integration, quote, quote.status_bx_id, save=False)
 
-        if update_fields:
-            quote.save(update_fields=update_fields)
+            if update_fields:
+                quote.save(update_fields=update_fields)
 
         return quote, quote_created
 

@@ -1,5 +1,3 @@
-from typing import Tuple, List
-
 from oauth_client.models import Integration
 from rest_framework import serializers
 
@@ -44,33 +42,35 @@ class SyncLead(CrmApiMixin, BaseSync):
     api_method_get = 'crm.lead.get'
     multifields = ['PHONE', 'EMAIL', 'WEB', 'IM']
 
-    def from_valid_data(self, integration: Integration, valid_data: dict,
-                        **kwargs) -> Tuple[BitrixModel, bool]:
+    def from_valid_data(self, integration: Integration, valid_data: dict, *,
+                        fast: bool = False, **kwargs
+                        ) -> tuple[BitrixModel, bool]:
         assigned_by_external_id = valid_data.pop('assigned_by', {}).get('bx_id')
         status_id = valid_data.pop('status', {}).get('status_id', '')
 
         lead, lead_created = super().from_valid_data(
-            integration, valid_data, **kwargs)
+            integration, valid_data, fast=fast, **kwargs)
 
-        update_fields = []
-        update_fields += self.attach_assigned_by(
-            integration, lead, assigned_by_external_id, save=False)
-        update_fields += self.attach_status(
-            integration, lead, status_id, save=False)
-        if update_fields:
-            lead.save(update_fields=update_fields)
+        if not fast:
+            update_fields = []
+            update_fields += self.attach_assigned_by(
+                integration, lead, assigned_by_external_id, save=False)
+            update_fields += self.attach_status(
+                integration, lead, status_id, save=False)
+            if update_fields:
+                lead.save(update_fields=update_fields)
 
         return lead, lead_created
 
     def attach_assigned_by(self, integration: Integration, lead: Lead,
                            assigned_by_external_id: int,
-                           save: bool = True) -> List[str]:
+                           save: bool = True) -> list[str]:
         return self.attach_related(
             integration=integration, instance=lead, field_name='assigned_by',
             entity='user', external_id=assigned_by_external_id, save=save)
 
     def attach_status(self, integration: Integration, lead: Lead,
-                      status_id: str, save: bool = True) -> List[str]:
+                      status_id: str, save: bool = True) -> list[str]:
         return self.attach_related_status(
             integration=integration, instance=lead, field_name='status',
             entity='crm_status', entity_id='STATUS', status_id=status_id,

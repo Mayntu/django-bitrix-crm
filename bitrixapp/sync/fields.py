@@ -1,7 +1,6 @@
 import logging
 from datetime import datetime, date
 
-import pytz
 from rest_framework import serializers
 from rest_framework.fields import EmailField
 
@@ -12,6 +11,16 @@ try:
     E164 = phonenumbers.PhoneNumberFormat.E164
 except ImportError:
     use_phonenumbers = False
+
+try:
+    import pytz
+
+    UTC = pytz.UTC
+except ImportError:
+    from zoneinfo import ZoneInfo
+
+    UTC = ZoneInfo('UTC')
+
 
 logger = logging.getLogger(__name__)
 
@@ -113,8 +122,7 @@ class DateField(DateTimeField):
 
     def to_representation(self, value):
         if isinstance(value, date):
-            value = datetime.combine(value, datetime.min.time(),
-                                     tzinfo=pytz.UTC)
+            value = datetime.combine(value, datetime.min.time(), tzinfo=UTC)
         return super().to_representation(value)
 
 

@@ -1,4 +1,4 @@
-from typing import Dict, Tuple, List, Optional
+from typing import Optional
 
 from oauth_client.models import Integration
 from rest_framework import serializers
@@ -94,47 +94,55 @@ class SyncCrmActivity(CrmApiMixin, BaseSync):
     api_method_list = 'crm.activity.list'
     api_method_get = 'crm.activity.get'
 
-    def from_valid_data(self, integration: Integration, valid_data: Dict,
-                        **kwargs) -> Tuple[BitrixModel, bool]:
+    def from_valid_data(self, integration: Integration, valid_data: dict, *,
+                        fast: bool = False, **kwargs
+                        ) -> tuple[BitrixModel, bool]:
+        """
+        :param fast: Не заполняются опциональные FK и M2M поля. Внимание,
+                     потомки базового синхронизатора могут добавлять другие
+                     ограничения.
+        """
         author_external_id = valid_data.pop('author', {}).get('bx_id')
         communications = valid_data.pop('communications', [])
         editor_external_id = valid_data.pop('editor', {}).get('bx_id')
         responsible_external_id = valid_data.pop('responsible', {}).get('bx_id')
 
         activity, activity_created = super().from_valid_data(
-            integration, valid_data, **kwargs)
+            integration, valid_data, fast=fast, **kwargs)
 
-        update_fields = []
-        update_fields += self.attach_author(
-            integration, activity, author_external_id, save=False)
-        update_fields += self.attach_editor(
-            integration, activity, editor_external_id, save=False)
-        update_fields += self.attach_owner(
-            integration, activity, save=False)
-        update_fields += self.attach_responsible(
-            integration, activity, responsible_external_id, save=False)
+        if not fast:
 
-        if update_fields:
-            activity.save(update_fields=update_fields)
+            update_fields = []
+            update_fields += self.attach_author(
+                integration, activity, author_external_id, save=False)
+            update_fields += self.attach_editor(
+                integration, activity, editor_external_id, save=False)
+            update_fields += self.attach_owner(
+                integration, activity, save=False)
+            update_fields += self.attach_responsible(
+                integration, activity, responsible_external_id, save=False)
 
-        self.attach_communications(integration, activity, communications)
+            if update_fields:
+                activity.save(update_fields=update_fields)
+
+            self.attach_communications(integration, activity, communications)
 
         return activity, activity_created
 
     def attach_author(self, integration: Integration, activity: CrmActivity,
-                      author_external_id: int, save: bool = True) -> List[str]:
+                      author_external_id: int, save: bool = True) -> list[str]:
         return self.attach_related(
             integration=integration, instance=activity, field_name='author',
             entity='user', external_id=author_external_id, save=save)
     
     def attach_editor(self, integration: Integration, activity: CrmActivity,
-                      editor_external_id: int, save: bool = True) -> List[str]:
+                      editor_external_id: int, save: bool = True) -> list[str]:
         return self.attach_related(
             integration=integration, instance=activity, field_name='editor',
             entity='user', external_id=editor_external_id, save=save)
 
     def attach_owner(self, integration: Integration, activity: CrmActivity,
-                     save: bool = True) -> List[str]:
+                     save: bool = True) -> list[str]:
         field_name = ''
         entity = ''
         owner_field_names = ['owner_lead', 'owner_deal',
@@ -177,7 +185,7 @@ class SyncCrmActivity(CrmApiMixin, BaseSync):
     def attach_responsible(self, integration: Integration,
                            activity: CrmActivity,
                            responsible_external_id: int,
-                           save: bool = True) -> List[str]:
+                           save: bool = True) -> list[str]:
         return self.attach_related(
             integration=integration, instance=activity,
             field_name='responsible', entity='user',
@@ -185,7 +193,7 @@ class SyncCrmActivity(CrmApiMixin, BaseSync):
 
     def attach_communications(self, integration: Integration,
                              activity: CrmActivity,
-                             communications: List[dict]) -> None:
+                             communications: list[dict]) -> None:
         external_lead_ids = []
         external_contact_ids = []
         external_company_ids = []
@@ -213,8 +221,9 @@ class SyncCrmActivity(CrmApiMixin, BaseSync):
             field_name='communication_companies', entity='crm_company',
             external_ids=external_company_ids)
 
-    def from_external_id(self, integration: Integration, external_id: int,
-                         **kwargs) -> Tuple[Optional[BitrixModel], Optional[bool]]:
+    def from_external_id(self, integration: Integration, external_id: int, *,
+                         fast: bool = False, **kwargs
+                         ) -> tuple[Optional[BitrixModel], Optional[bool]]:
         """
         По .get() не отдают COMMUNICATIONS
         """
@@ -227,6 +236,7 @@ class SyncCrmActivity(CrmApiMixin, BaseSync):
         response = api.call(self.api_method_list, params=params)
         result = response.get('result', [])
         for raw_data in result:
-            instance, created = self.from_raw_data(integration, raw_data, **kwargs)
+            instance, created = self.from_raw_data(
+                integration, raw_data, fast=fast, **kwargs)
             return instance, created
         return None, None

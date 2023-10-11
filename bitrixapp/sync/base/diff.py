@@ -1,5 +1,3 @@
-from typing import Type
-
 from oauth_client.models import Integration
 
 from bitrixapp.config import SyncConfig
@@ -8,7 +6,7 @@ from bitrixapp.models import BitrixModel, Diff
 
 class DiffMixin:
     config: SyncConfig
-    model = Type[BitrixModel]
+    model = type[BitrixModel]
 
     def is_save_diff_enabled(self, integration: Integration) -> bool:
         return self.config.save_diff

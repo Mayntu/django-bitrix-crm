@@ -1,5 +1,3 @@
-from typing import Dict, Tuple, List
-
 from oauth_client.models import Integration
 from rest_framework import serializers
 from rest_framework.fields import IntegerField
@@ -39,13 +37,14 @@ class SyncTask(TasksApiMixin, BaseSync):
     api_method_list = 'tasks.task.list'
     api_method_get = 'tasks.task.get'
 
-    def get_fields_to_select(self, integration) -> List[str]:
+    def get_fields_to_select(self, integration) -> list[str]:
         # эти добрые люди поля для выбора пишут в SCREAMING_SNAKE_CASE а
         # возвращают в camelCase
         return ['*', 'UF_*'] + self.multifields
 
-    def from_valid_data(self, integration: Integration, valid_data: Dict,
-                        **kwargs) -> Tuple[BitrixModel, bool]:
+    def from_valid_data(self, integration: Integration, valid_data: dict, *,
+                        fast: bool = False, **kwargs
+                        ) -> tuple[BitrixModel, bool]:
         parent_bx_id = valid_data.pop('parentId')
         created_by_bx_id = valid_data.pop('createdBy')
         responsible_bx_id = valid_data.pop('responsibleId')
@@ -53,37 +52,39 @@ class SyncTask(TasksApiMixin, BaseSync):
         crm_relations = valid_data.pop('crm_relations', [])
 
         task, task_created = super().from_valid_data(
-            integration, valid_data, **kwargs)
+            integration, valid_data, fast=fast, **kwargs)
 
-        update_fields = []
-        update_fields += self.attach_parent(
-            integration, task, parent_bx_id, save=False)
-        update_fields += self.attach_creator(
-            integration, task, created_by_bx_id, save=False)
-        update_fields += self.attach_responsible(
-            integration, task, responsible_bx_id, save=False)
-        if update_fields:
-            task.save()
+        if not fast:
 
-        self.attach_accomplices(integration, task, accomplices)
-        self.attach_crm_relations(integration, task, crm_relations)
+            update_fields = []
+            update_fields += self.attach_parent(
+                integration, task, parent_bx_id, save=False)
+            update_fields += self.attach_creator(
+                integration, task, created_by_bx_id, save=False)
+            update_fields += self.attach_responsible(
+                integration, task, responsible_bx_id, save=False)
+            if update_fields:
+                task.save()
+
+            self.attach_accomplices(integration, task, accomplices)
+            self.attach_crm_relations(integration, task, crm_relations)
 
         return task, task_created
 
     def attach_parent(self, integration, task, parent_id,
-                      save: bool = True) -> List[str]:
+                      save: bool = True) -> list[str]:
         return self.attach_related(
             integration=integration, instance=task, field_name='parent',
             entity='task', external_id=parent_id, save=save)
 
     def attach_creator(self, integration, task, bx_user_id,
-                       save: bool = True) -> List[str]:
+                       save: bool = True) -> list[str]:
         return self.attach_related(
             integration=integration, instance=task, field_name='created_by',
             entity='user', external_id=bx_user_id, save=save)
 
     def attach_responsible(self, integration, task, bx_user_id,
-                           save: bool = True) -> List[str]:
+                           save: bool = True) -> list[str]:
         return self.attach_related(
             integration=integration, instance=task, field_name='responsible',
             entity='user', external_id=bx_user_id, save=save)

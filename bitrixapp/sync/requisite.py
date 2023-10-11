@@ -1,5 +1,3 @@
-from typing import Dict, Tuple
-
 from oauth_client.models import Integration
 from rest_framework import serializers
 
@@ -106,16 +104,19 @@ class SyncRequisite(CrmApiMixin, BaseSync):
     api_method_list = 'crm.requisite.list'
     api_method_get = 'crm.requisite.get'
 
-    def from_valid_data(self, integration: Integration, valid_data: Dict,
-                        **kwargs) -> Tuple[BitrixModel, bool]:
+    def from_valid_data(self, integration: Integration, valid_data: dict, *,
+                        fast: bool = False, **kwargs
+                        ) -> tuple[BitrixModel, bool]:
         requisite, requisite_created = super().from_valid_data(
-            integration, valid_data, **kwargs)
+            integration, valid_data, fast=fast, **kwargs)
 
-        if requisite.entity_type == requisite.EntityType.CONTACT:
-            self.attach_contact(integration, requisite, requisite.entity_id)
+        if not fast:
 
-        if requisite.entity_type == requisite.EntityType.COMPANY:
-            self.attach_company(integration, requisite, requisite.entity_id)
+            if requisite.entity_type == requisite.EntityType.CONTACT:
+                self.attach_contact(integration, requisite, requisite.entity_id)
+
+            if requisite.entity_type == requisite.EntityType.COMPANY:
+                self.attach_company(integration, requisite, requisite.entity_id)
 
         return requisite, requisite_created
 

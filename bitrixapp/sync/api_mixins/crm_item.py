@@ -1,5 +1,6 @@
+import logging
 from contextlib import suppress
-from typing import Tuple, Optional, List
+from typing import Optional
 
 from django.core.exceptions import ValidationError
 from oauth_client.models import Integration
@@ -7,15 +8,19 @@ from oauth_client.models import Integration
 from bitrixapp.bitrix24 import get_api
 from bitrixapp.models import BitrixModel
 from bitrixapp.sync import get_synchronizer
-from bitrixapp.utils import report
+
+logger = logging.getLogger(__name__)
 
 
 class CrmItemApiMixin:
     result_key_list: str
     result_key_get: str
 
-    def from_integration(self, integration: Integration,
-                         **kwargs) -> List[int]:
+    def from_integration(self, integration: Integration, *,
+                         extra_filter: Optional[dict] = None,
+                         return_synced_ids: bool = False,
+                         fast: bool = False,
+                         **kwargs) -> list[int]:
         # если не указано, какой именно тип используется, синхронизируем все
         if 'entity_type_id' not in kwargs:
             crm_type_model = get_synchronizer('crm_type').model
@@ -24,10 +29,11 @@ class CrmItemApiMixin:
                 .values_list('entityTypeId', flat=True)
             for entity_type_id in entity_type_id_qs:
                 self.from_integration(
-                    integration, entity_type_id=entity_type_id, **kwargs)
+                    integration, extra_filter=extra_filter,
+                    return_synced_ids=return_synced_ids, fast=fast,
+                    entity_type_id=entity_type_id, **kwargs)
             return []
 
-        return_synced_ids = kwargs.pop('return_synced_ids', False)
         if return_synced_ids:
             id_list = []
         else:
@@ -38,7 +44,7 @@ class CrmItemApiMixin:
 
         api = get_api(integration=integration)
         filter_ = {'>id': 0}
-        filter_.update(kwargs.pop('extra_filter', {}))
+        filter_.update(extra_filter or {})
         params = {
             'entityTypeId': kwargs['entity_type_id'],
             'select': self.get_fields_to_select(integration),
@@ -51,7 +57,8 @@ class CrmItemApiMixin:
             result = response.get('result', {}) or {}
             raw_data_list = result.get(self.result_key_list, [])
             for raw_data in raw_data_list:
-                instance, created = self.from_raw_data(integration, raw_data, **kwargs)
+                instance, created = self.from_raw_data(
+                    integration, raw_data, fast=fast, **kwargs)
                 with suppress(ValueError, AttributeError):
                     if return_synced_ids:
                         id_list.append(instance.id)
@@ -61,7 +68,7 @@ class CrmItemApiMixin:
                 if params['filter']['>id'] != raw_data_list[-1]['id']:
                     params['filter']['>id'] = raw_data_list[-1]['id']
                 else:
-                    report('Infinity loop', level='error', extra={
+                    logger.debug('Infinity loop', extra={
                         'integration': integration,
                         'params': params,
                         'result': result,
@@ -72,8 +79,9 @@ class CrmItemApiMixin:
 
         return id_list
 
-    def from_external_id(self, integration: Integration, external_id: int,
-                         **kwargs) -> Tuple[Optional[BitrixModel], Optional[bool]]:
+    def from_external_id(self, integration: Integration, external_id: int, *,
+                         fast: bool = False, **kwargs
+                         ) -> tuple[Optional[BitrixModel], Optional[bool]]:
         # забираем из kwargs, чтобы не ломать совместимость с остальными
         # синхронизаторами
         if 'entity_type_id' not in kwargs:
@@ -93,7 +101,8 @@ class CrmItemApiMixin:
         if not raw_data:
             return None, None
 
-        instance, created = self.from_raw_data(integration, raw_data, **kwargs)
+        instance, created = self.from_raw_data(
+            integration, raw_data, fast=fast, **kwargs)
         return instance, created
 
     def from_local(self, integration: Integration, external_id: int,

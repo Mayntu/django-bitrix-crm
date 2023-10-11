@@ -1,5 +1,5 @@
 from contextlib import suppress
-from typing import Tuple, Optional, List
+from typing import Optional
 
 from oauth_client.models import Integration
 
@@ -8,10 +8,15 @@ from bitrixapp.models import BitrixModel
 
 
 class CrmSimpleApiMixin:
-    def from_integration(self, integration: Integration,
-                         **kwargs) -> List[int]:
+    def from_integration(self, integration: Integration, *,
+                         extra_filter: Optional[dict] = None,
+                         return_synced_ids: bool = False,
+                         fast: bool = False,
+                         **kwargs) -> list[int]:
         """Пагинация, выбор полей и фильтрация не поддерживается"""
-        return_synced_ids = kwargs.pop('return_synced_ids', False)
+        if extra_filter:
+            raise NotImplementedError()
+
         if return_synced_ids:
             id_list = []
         else:
@@ -26,7 +31,8 @@ class CrmSimpleApiMixin:
         response = api.call(self.api_method_list, params=params)
         result = response.get('result', [])
         for raw_data in result:
-            instance, created = self.from_raw_data(integration, raw_data, **kwargs)
+            instance, created = self.from_raw_data(
+                integration, raw_data, fast=fast, **kwargs)
             with suppress(ValueError, AttributeError):
                 if return_synced_ids:
                     id_list.append(instance.id)
@@ -35,8 +41,9 @@ class CrmSimpleApiMixin:
 
         return id_list
 
-    def from_external_id(self, integration: Integration, external_id: int,
-                         **kwargs) -> Tuple[Optional[BitrixModel], Optional[bool]]:
+    def from_external_id(self, integration: Integration, external_id: int, *,
+                         fast: bool = False, **kwargs
+                         ) -> tuple[Optional[BitrixModel], Optional[bool]]:
         if external_id in [0, '0']:
             return None, None
 
@@ -49,5 +56,6 @@ class CrmSimpleApiMixin:
         if not raw_data:
             return None, None
 
-        instance, created = self.from_raw_data(integration, raw_data, **kwargs)
+        instance, created = self.from_raw_data(
+            integration, raw_data, fast=fast, **kwargs)
         return instance, created

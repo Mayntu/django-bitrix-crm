@@ -1,5 +1,3 @@
-from typing import Tuple, List
-
 from oauth_client.models import Integration
 from rest_framework import serializers
 
@@ -34,24 +32,31 @@ class SyncCompany(CrmApiMixin, BaseSync):
     api_method_get = 'crm.company.get'
     multifields = ['PHONE', 'EMAIL', 'WEB', 'IM']
 
-    def from_valid_data(self, integration: Integration, valid_data: dict,
-                        **kwargs) -> Tuple[BitrixModel, bool]:
+    def from_valid_data(self, integration: Integration, valid_data: dict, *,
+                        fast: bool = False, **kwargs
+                        ) -> tuple[BitrixModel, bool]:
+        """
+        :param fast: Не заполняются опциональные FK и M2M поля. Внимание,
+                     потомки базового синхронизатора могут добавлять другие
+                     ограничения.
+        """
         assigned_by_external_id = valid_data.pop('assigned_by', {}).get('bx_id')
 
         company, company_created = super().from_valid_data(
-            integration, valid_data, **kwargs)
+            integration, valid_data, fast=fast, **kwargs)
 
-        update_fields = []
-        update_fields += self.attach_assigned_by(
-            integration, company, assigned_by_external_id, save=False)
-        if update_fields:
-            company.save(update_fields=update_fields)
+        if not fast:
+            update_fields = []
+            update_fields += self.attach_assigned_by(
+                integration, company, assigned_by_external_id, save=False)
+            if update_fields:
+                company.save(update_fields=update_fields)
 
         return company, company_created
 
     def attach_assigned_by(self, integration: Integration, company: Company,
                            assigned_by_external_id: int,
-                           save: bool = True) -> List[str]:
+                           save: bool = True) -> list[str]:
         return self.attach_related(
             integration=integration, instance=company,
             field_name='assigned_by', entity='user',

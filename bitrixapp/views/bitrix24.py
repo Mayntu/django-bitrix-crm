@@ -1,7 +1,6 @@
 import logging
 import os
 from datetime import timedelta, datetime
-from logging import getLogger
 from typing import Optional
 from urllib.parse import urlunsplit
 
@@ -32,11 +31,11 @@ from bitrixapp.services import get_entity_id_from_webhook, \
     get_entity_type_id_from_webhook, ensure_subscription
 from bitrixapp.sync import sync_from_external_id
 from bitrixapp.tasks import setup_integration_task, process_webhook_task
-from bitrixapp.utils import report, non_blocking_update_or_create
+from bitrixapp.utils import non_blocking_update_or_create
 from oauth_client import views as oauth_client_views
 from oauth_client.models import Provider, Integration, UserToken
 
-logger = getLogger('integrations')
+logger = logging.getLogger(__name__)
 
 User = get_user_model()
 
@@ -47,7 +46,7 @@ class LoggingMixin(BaseLoggingMixin):
         if os.environ.get('USE_DB_LOGS_FOR_DRF', False):
             APIRequestLog(**self.log).save()
         else:
-            drf_logger = getLogger('drf')
+            drf_logger = logging.getLogger('drf')
             drf_logger.debug(
                 f'drf request;'
                 f' requested_at: {self.log["requested_at"].isoformat()};'
@@ -76,8 +75,8 @@ class BaseEntrypointView(View):
         try:
             self.request_data = self.get_request_data()
         except ValidationError as e:
-            report(message='Ошибка авторизации Битрикс24', level='warning',
-                   extra={'e': e, 'GET': request.GET, 'POST': request.POST})
+            logger.debug('Ошибка авторизации Битрикс24', extra={
+                'e': e, 'GET': request.GET, 'POST': request.POST})
             return render(request, template_name='bitrixapp/errors/500_noauth.html')
         self.get_data = self.post_data = self.request_data  # compatibility
         # TODO отрефакторить всё, что ниже, должна быть удобная синхронизация
@@ -257,6 +256,8 @@ class BaseEntrypointView(View):
 class Oauth2SimplifiedView(BaseEntrypointView):
 
     def post(self, request, *args, **kwargs):
+        logger = logging.getLogger('integrations')
+
         logger.debug(f'Oauth simple view with: {kwargs}')
 
         self.provider = self.get_provider()

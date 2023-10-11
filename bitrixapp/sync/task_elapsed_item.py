@@ -1,5 +1,5 @@
 from contextlib import suppress
-from typing import Tuple, Optional, List
+from typing import Optional
 
 from oauth_client.models import Integration
 from rest_framework import serializers
@@ -36,27 +36,29 @@ class SyncTaskElapsedItem(BaseSync):
     api_method_list = 'task.elapseditem.getlist'
     api_method_get = 'task.elapseditem.get'
 
-    def from_valid_data(self, integration: Integration, valid_data: dict,
-                        **kwargs) -> Tuple[BitrixModel, bool]:
+    def from_valid_data(self, integration: Integration, valid_data: dict, *,
+                        fast: bool = False, **kwargs
+                        ) -> tuple[BitrixModel, bool]:
         task_bx_id = valid_data.pop('task', {}).get('bx_id')
         user_bx_id = valid_data.pop('user', {}).get('bx_id')
 
-        task_elapsed_item, task_elapsed_item_created = \
-            super().from_valid_data(integration, valid_data, **kwargs)
+        task_elapsed_item, task_elapsed_item_created = super().from_valid_data(
+            integration, valid_data, fast=fast, **kwargs)
 
-        update_fields = []
-        update_fields += self.attach_task(
-            integration, task_elapsed_item, task_bx_id, save=False)
-        update_fields += self.attach_user(
-            integration, task_elapsed_item, user_bx_id, save=False)
-        if update_fields:
-            task_elapsed_item.save(update_fields=update_fields)
+        if not fast:
+            update_fields = []
+            update_fields += self.attach_task(
+                integration, task_elapsed_item, task_bx_id, save=False)
+            update_fields += self.attach_user(
+                integration, task_elapsed_item, user_bx_id, save=False)
+            if update_fields:
+                task_elapsed_item.save(update_fields=update_fields)
 
         return task_elapsed_item, task_elapsed_item_created
 
     def attach_task(self, integration: Integration,
                     task_elapsed_item: TaskElapsedItem, task_bx_id: int,
-                    save: bool = True) -> List[str]:
+                    save: bool = True) -> list[str]:
         return self.attach_related(
             integration=integration, instance=task_elapsed_item,
             field_name='task', entity='task', external_id=task_bx_id,
@@ -64,15 +66,20 @@ class SyncTaskElapsedItem(BaseSync):
 
     def attach_user(self, integration: Integration,
                     task_elapsed_item: TaskElapsedItem, user_bx_id: int,
-                    save: bool = True) -> List[str]:
+                    save: bool = True) -> list[str]:
         return self.attach_related(
             integration=integration, instance=task_elapsed_item,
             field_name='user', entity='user', external_id=user_bx_id,
             save=save)
 
-    def from_integration(self, integration: Integration,
-                         **kwargs) -> List[int]:
-        return_synced_ids = kwargs.pop('return_synced_ids', False)
+    def from_integration(self, integration: Integration, *,
+                         extra_filter: Optional[dict] = None,
+                         return_synced_ids: bool = False,
+                         fast: bool = False,
+                         **kwargs) -> list[int]:
+        if extra_filter:
+            raise NotImplementedError()
+
         if return_synced_ids:
             id_list = []
         else:
@@ -82,7 +89,7 @@ class SyncTaskElapsedItem(BaseSync):
 
         api = get_api(integration)
         filter_ = {}
-        filter_.update(kwargs.pop('extra_filter', {}))
+        filter_.update(extra_filter or {})
         params = {
             'ORDER': {'ID': 'asc'},
             'FILTER': filter_,
@@ -98,7 +105,8 @@ class SyncTaskElapsedItem(BaseSync):
             response = api.call(self.api_method_list, params=params)
             result = response.get('result', [])
             for raw_data in result:
-                instance, created = self.from_raw_data(integration, raw_data, **kwargs)
+                instance, created = self.from_raw_data(
+                    integration, raw_data, fast=fast, **kwargs)
                 with suppress(ValueError, AttributeError):
                     if return_synced_ids:
                         id_list.append(instance.id)
@@ -111,6 +119,7 @@ class SyncTaskElapsedItem(BaseSync):
 
         return id_list
 
-    def from_external_id(self, integration: Integration, external_id: int,
-                         **kwargs) -> Tuple[Optional[BitrixModel], Optional[bool]]:
+    def from_external_id(self, integration: Integration, external_id: int, *,
+                         fast: bool = False, **kwargs
+                         ) -> tuple[Optional[BitrixModel], Optional[bool]]:
         raise NotImplementedError()

@@ -1,4 +1,5 @@
-from typing import Tuple, Optional, Type, List
+import logging
+from typing import Optional
 
 from django.core.exceptions import ValidationError, FieldDoesNotExist
 from django.utils import timezone
@@ -11,7 +12,9 @@ from bitrixapp.sync.base.diff import DiffMixin
 from bitrixapp.sync.base.field_bindings import FieldBindingsMixin
 from bitrixapp.sync.base.relations import RelationsMixin
 from bitrixapp.sync.base.utils import *
-from bitrixapp.utils import report, non_blocking_update_or_create
+from bitrixapp.utils import non_blocking_update_or_create
+
+logger = logging.getLogger(__name__)
 
 
 # TODO начали появляться сущности со строковым bx_id, подумать над хинтами
@@ -28,8 +31,8 @@ class BaseSync(DiffMixin, FieldBindingsMixin, RelationsMixin):
     ``from_raw_data``, дальше всё то же самое.
     """
     config: SyncConfig
-    model: Type[BitrixModel]
-    serializer: Type[serializers.ModelSerializer]
+    model: type[BitrixModel]
+    serializer: type[serializers.ModelSerializer]
     #: обрабатываемый тип (ключ SyncMapping): crm_deal, crm_item, task и т.п.
     entity: str
     #: ``'crm.contact.list'``, ``'crm.deal.list'``, etc.
@@ -38,7 +41,7 @@ class BaseSync(DiffMixin, FieldBindingsMixin, RelationsMixin):
     api_method_get: str
     #: множественные поля, такие как PHONE, EMAIL, WEB и IM, не попадают в
     #: выборку при загрузке списка объектов, если только не указать их явно
-    multifields: List = []
+    multifields: list = []
     #: при совпадении названия вебхука соответствующий объект будет удалён
     deletion_webhook: str = ''
 
@@ -46,8 +49,14 @@ class BaseSync(DiffMixin, FieldBindingsMixin, RelationsMixin):
         super().__init__()
         self.config = config
 
-    def from_valid_data(self, integration: Integration, valid_data: dict,
-                        **kwargs) -> Tuple[BitrixModel, bool]:
+    def from_valid_data(self, integration: Integration, valid_data: dict, *,
+                        fast: bool = False, **kwargs
+                        ) -> tuple[BitrixModel, bool]:
+        """
+        :param fast: Не заполняются опциональные FK и M2M поля. Внимание,
+                     потомки базового синхронизатора могут добавлять другие
+                     ограничения.
+        """
         valid_data['integration'] = integration
 
         # на всякий случай проверяем, не осталось ли данных, полученных при
@@ -70,12 +79,18 @@ class BaseSync(DiffMixin, FieldBindingsMixin, RelationsMixin):
             self.model.objects, defaults=valid_data, **unique_data)
         return instance, created
 
-    def from_raw_data(self, integration: Integration, raw_data: dict,
-                      **kwargs) -> Tuple[Optional[BitrixModel], Optional[bool]]:
+    def from_raw_data(self, integration: Integration, raw_data: dict, *,
+                      fast: bool = False, **kwargs
+                      ) -> tuple[Optional[BitrixModel], Optional[bool]]:
+        """
+        :param fast: Не заполняются опциональные FK и M2M поля. Внимание,
+                     потомки базового синхронизатора могут добавлять другие
+                     ограничения.
+        """
         try:
             valid_data = self.clean_raw_data(raw_data)
         except ValidationError as e:
-            report('Validation error', level='warning', extra={
+            logger.warning('Validation error', extra={
                 'integration': integration,
                 'raw_data': raw_data,
                 'synchronizer': self.__class__.__name__,
@@ -85,7 +100,7 @@ class BaseSync(DiffMixin, FieldBindingsMixin, RelationsMixin):
         valid_data['integration'] = integration
 
         bound_data = self.handle_field_bindings(
-            integration=integration, raw_data=raw_data, **kwargs)
+            integration=integration, raw_data=raw_data, fast=fast, **kwargs)
         valid_data.update(bound_data)
 
         old_instance = None
@@ -100,35 +115,51 @@ class BaseSync(DiffMixin, FieldBindingsMixin, RelationsMixin):
             valid_data['raw_data'] = raw_data
 
         instance, created = self.from_valid_data(
-            integration=integration, valid_data=valid_data, **kwargs)
+            integration=integration, valid_data=valid_data, fast=fast,
+            **kwargs)
 
         if self.is_save_diff_enabled(integration):
             self.save_diff(old_instance, instance)
 
         return instance, created
 
-    def from_integration(self, integration: Integration,
-                         **kwargs) -> List[int]:
+    def from_integration(self, integration: Integration, *,
+                         extra_filter: Optional[dict] = None,
+                         return_synced_ids: bool = False,
+                         fast: bool = False,
+                         **kwargs) -> list[int]:
         """
         Запрашивает из Битрикса все объекты по интеграции. Тип объектов
         определяется в настройках синхронизатора (model и api_method_list).
-        Потомки базового синхронизатора могут добавлять возможность
-        дополнительной фильтрации запроса к апи через параметр extra_filter
-        (передаётся в **kwargs)
-        Должен возвратить список id объектов, которые существовали в базе на
-        момент запуска синхронизатора, но не были получены по апи. Внимание,
-        возвращаемый список можно использовать для очистки только в том случае,
-        если синхронизация выполнялась без фильтрации!
-        При указании опции return_synced_ids должен возвратить список id
-        синхронизированных объектов (без опции, как описано выше, возвращается
-        список id несинхронизированных объектов).
+        :param integration: Интеграция.
+        :param extra_filter: Потомки базового синхронизатора могут добавлять
+                             возможность дополнительной фильтрации запроса к
+                             апи через этот параметр.
+        :param return_synced_ids: При указании этой опции метод должен
+                                  возвратить список id синхронизированных
+                                  объектов (без опции возвращается список id
+                                  несинхронизированных объектов).
+        :param fast: Не заполняются опциональные FK и M2M поля. Внимание,
+                     потомки базового синхронизатора могут добавлять другие
+                     ограничения.
+        :param kwargs: Прочие аргументы.
+        :returns: Если не указан параметр ``return_synced_ids``, то метод
+                  должен возвратить список id объектов, которые существовали
+                  в базе на момент запуска синхронизатора, но не были получены
+                  по апи. Внимание, возвращаемый список можно использовать для
+                  очистки только в том случае, если синхронизация выполнялась
+                  без фильтрации! См. ``extra_filter`` и ``return_synced_ids``.
         """
         raise NotImplementedError()
 
-    def from_external_id(self, integration: Integration, external_id: int,
-                         **kwargs) -> Tuple[Optional[BitrixModel], Optional[bool]]:
+    def from_external_id(self, integration: Integration, external_id: int, *,
+                         fast: bool = False, **kwargs
+                         ) -> tuple[Optional[BitrixModel], Optional[bool]]:
         """
-        Запрашивает из битрикса объект по интеграции и внешнему id
+        Запрашивает из битрикса объект по интеграции и внешнему id.
+        :param fast: Не заполняются опциональные FK и M2M поля. Внимание,
+                     потомки базового синхронизатора могут добавлять другие
+                     ограничения.
         """
         raise NotImplementedError()
 
@@ -178,7 +209,7 @@ class BaseSync(DiffMixin, FieldBindingsMixin, RelationsMixin):
 
         return serializer.validated_data.copy()
 
-    def get_fields_to_select(self, integration: Integration) -> List[str]:
+    def get_fields_to_select(self, integration: Integration) -> list[str]:
         if self.config.save_raw:
             fields_to_select = ['*', 'UF_*'] + self.multifields
         else:

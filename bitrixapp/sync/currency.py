@@ -1,4 +1,4 @@
-from typing import Optional, Tuple
+from typing import Optional
 
 from oauth_client.models import Integration
 from rest_framework import serializers
@@ -30,16 +30,18 @@ class SyncCurrency(CrmSimpleApiMixin, BaseSync):
     api_method_list = 'crm.currency.list'
     api_method_get = 'crm.currency.get'
 
-    def from_external_id(self, integration: Integration, external_id: int,
-                         **kwargs) -> Tuple[Optional[BitrixModel], Optional[bool]]:
+    def from_external_id(self, integration: Integration, external_id: int, *,
+                         fast: bool = False, **kwargs
+                         ) -> tuple[Optional[BitrixModel], Optional[bool]]:
         if external_id == 'base':
-            self.from_integration(integration)
+            self.from_integration(integration, fast=fast)
             return self.from_local(integration, external_id), False
         else:
-            return super().from_external_id(integration, external_id, **kwargs)
+            return super().from_external_id(
+                integration, external_id, fast=fast, **kwargs)
 
-    def from_local(self, integration: Integration, external_id: int
-                   ) -> Optional[BitrixModel]:
+    def from_local(self, integration: Integration, external_id: int,
+                   **kwargs) -> Optional[BitrixModel]:
         if external_id == 'base':
             # TODO подумать над тем, чтобы сделать base уникальным на уровне базы
             return self.model.objects \

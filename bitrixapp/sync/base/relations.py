@@ -1,4 +1,4 @@
-from typing import Optional, List, Type
+from typing import Optional, List
 
 from django.core.exceptions import FieldDoesNotExist
 from oauth_client.models import Integration
@@ -9,7 +9,7 @@ from bitrixapp.sync.base.utils import get_or_sync, get_or_sync_status, \
 
 
 class RelationsMixin:
-    model: Type[BitrixModel]
+    model: type[BitrixModel]
 
     def get_related_model(self, field_name: str) -> Optional[BitrixModel]:
         try:

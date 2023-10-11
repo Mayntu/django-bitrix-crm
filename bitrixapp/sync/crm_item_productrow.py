@@ -1,5 +1,3 @@
-from typing import Tuple, List
-
 from oauth_client.models import Integration
 from rest_framework import serializers
 
@@ -34,8 +32,9 @@ class SyncCrmItemProductRow(CrmItemProductRowApiMixin, BaseSync):
     result_key_list = 'productRows'
     result_key_get = 'productRow'
 
-    def from_valid_data(self, integration: Integration, valid_data: dict,
-                        **kwargs) -> Tuple[BitrixModel, bool]:
+    def from_valid_data(self, integration: Integration, valid_data: dict, *,
+                        fast: bool = False, **kwargs
+                        ) -> tuple[BitrixModel, bool]:
         measure_code = valid_data.pop('measure', {}).get('code')
         # внимание, это ID не самого продукта, а его вариации из каталога
         product_external_id = valid_data.pop('product', {}).get('bx_id')
@@ -43,29 +42,31 @@ class SyncCrmItemProductRow(CrmItemProductRowApiMixin, BaseSync):
         product_row, product_row_created = super().from_valid_data(
             integration, valid_data, **kwargs)
 
-        update_fields = []
-        update_fields += self.attach_measure(
-            integration, product_row, measure_code, save=False)
-        update_fields += self.attach_owner(
-            integration, product_row, save=False)
-        update_fields += self.attach_product(
-            integration, product_row, product_external_id, save=False)
+        if not fast:
 
-        if update_fields:
-            product_row.save(update_fields=update_fields)
+            update_fields = []
+            update_fields += self.attach_measure(
+                integration, product_row, measure_code, save=False)
+            update_fields += self.attach_owner(
+                integration, product_row, save=False)
+            update_fields += self.attach_product(
+                integration, product_row, product_external_id, save=False)
+
+            if update_fields:
+                product_row.save(update_fields=update_fields)
 
         return product_row, product_row_created
 
     def attach_measure(self, integration: Integration,
                        product_row: CrmItemProductRow, code: int,
-                       save: bool = True) -> List[str]:
+                       save: bool = True) -> list[str]:
         return self.attach_related_measure(
             integration=integration, instance=product_row,
             field_name='measure', entity='crm_measure', code=code, save=save)
 
     def attach_owner(self, integration: Integration,
                      product_row: CrmItemProductRow,
-                     save: bool = True) -> List[str]:
+                     save: bool = True) -> list[str]:
         # Предполагаю, могут быть другие овнеры в соответствии с EntityTypeAbbr
         if product_row.ownerType == EntityTypeAbbr.SMART_INVOICE:
             owner_kwargs = {
@@ -84,7 +85,7 @@ class SyncCrmItemProductRow(CrmItemProductRowApiMixin, BaseSync):
     def attach_product(self, integration: Integration,
                        product_row: CrmItemProductRow,
                        product_external_id: int,
-                       save: bool = True) -> List[str]:
+                       save: bool = True) -> list[str]:
         """
         product_external_id - это ID не самого товара, а его вариации из
         каталога, поэтому функционал пока отключен

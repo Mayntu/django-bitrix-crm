@@ -1,6 +1,6 @@
 import functools
 import json
-from typing import Iterable, Type, List, Any
+from typing import Iterable, Any
 
 from django.conf import settings
 from django.contrib.contenttypes.models import ContentType
@@ -18,7 +18,7 @@ from bitrixapp.sync.base.utils import get_synchronizer, get_or_sync
 
 
 class FieldBindingsMixin:
-    model: Type[BitrixModel]
+    model: type[BitrixModel]
 
     @functools.cached_property
     def entity(self):
@@ -36,7 +36,12 @@ class FieldBindingsMixin:
         return ContentType.objects.get_for_model(self.model)
 
     def handle_field_bindings(self, integration: Integration, raw_data: dict,
-                              **kwargs) -> dict:
+                              *, fast: bool = False, **kwargs) -> dict:
+        """
+        :param fast: Не заполняются опциональные FK и M2M поля. Внимание,
+                     потомки базового синхронизатора могут добавлять другие
+                     ограничения.
+        """
         bound_data = {}
 
         field_bindings = self.get_field_bindings(integration, **kwargs)
@@ -73,7 +78,7 @@ class FieldBindingsMixin:
                     value = self.clean_field_binding_raw_value(
                         integration, fb, raw_value)
                     value = self.populate_field_binding_value(
-                        integration, fb, value, raw_value)
+                        integration, fb, value, raw_value, fast=fast)
                 except (NotImplementedError,
                         django_exceptions.ValidationError,
                         drf_exceptions.ValidationError,
@@ -142,17 +147,25 @@ class FieldBindingsMixin:
         return value
 
     def populate_field_binding_value(self, integration, field_binding,
-                                     value, raw_value, **kwargs):
+                                     value, raw_value, *, fast: bool = False,
+                                     **kwargs):
         """
         Для fk, o2o и виртуальных полей пробует превратить примитивное
         значение (число/строку) в объект.
         Для json полей пробует распарсить строку.
+        :param fast: Параметр вызывает NotImplementedError, если для
+                     превращения примитива в объект требуется выполнение
+                     запросов в базу или апи. Благодаря этому обработка поля
+                     корректно пропускается (см. ``handle_field_bindings``).
         """
         T = BitrixFieldType
         bitrix_field = field_binding.bitrix_field
         local_field = field_binding.local_field
 
         if isinstance(local_field.instance, (models.ForeignKey, type(None))):
+            if fast:
+                raise NotImplementedError()
+
             sync_kwargs = {'integration': integration, 'bx_id': value}
 
             if bitrix_field.type in [T.CRM, T.CRM_ENTITY]:
@@ -270,6 +283,6 @@ class FieldBindingsMixin:
         return bound_data
 
     def get_binded_fields_to_select(self, integration: Integration
-                                    ) -> List[str]:
+                                    ) -> list[str]:
         return [fb.bitrix_field.name
                 for fb in self.get_field_bindings(integration)]

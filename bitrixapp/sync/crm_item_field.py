@@ -1,5 +1,5 @@
 from contextlib import suppress
-from typing import Tuple, Optional, List
+from typing import Optional
 
 from oauth_client.models import Integration
 from rest_framework import serializers
@@ -23,9 +23,14 @@ class SyncCrmItemField(BaseSync):
     api_method_list = 'crm.item.fields'
     api_method_get = 'crm.item.fields'
 
-    def from_integration(self, integration: Integration,
-                         **kwargs) -> List[int]:
-        return_synced_ids = kwargs.pop('return_synced_ids', False)
+    def from_integration(self, integration: Integration, *,
+                         extra_filter: Optional[dict] = None,
+                         return_synced_ids: bool = False,
+                         fast: bool = False,
+                         **kwargs) -> list[int]:
+        if extra_filter:
+            raise NotImplementedError()
+
         if return_synced_ids:
             id_list = []
         else:
@@ -52,7 +57,8 @@ class SyncCrmItemField(BaseSync):
                     'entityTypeId': entity_type_id,
                     'name': name
                 })
-                instance, created = self.from_raw_data(integration, raw_data, **kwargs)
+                instance, created = self.from_raw_data(
+                    integration, raw_data, fast=fast, **kwargs)
                 with suppress(ValueError, AttributeError):
                     if return_synced_ids:
                         id_list.append(instance.id)
@@ -61,6 +67,7 @@ class SyncCrmItemField(BaseSync):
 
         return id_list
 
-    def from_external_id(self, integration: Integration, external_id: int,
-                         **kwargs) -> Tuple[Optional[BitrixModel], Optional[bool]]:
+    def from_external_id(self, integration: Integration, external_id: int, *,
+                         fast: bool = False, **kwargs
+                         ) -> tuple[Optional[BitrixModel], Optional[bool]]:
         raise NotImplementedError()

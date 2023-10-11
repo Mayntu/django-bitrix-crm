@@ -1,5 +1,5 @@
 import logging
-from typing import List, Tuple, Optional, TYPE_CHECKING
+from typing import Optional, TYPE_CHECKING
 
 from django.conf import settings
 from django.utils.module_loading import import_string
@@ -37,7 +37,7 @@ def get_synchronizer(entity: str) -> 'BaseSync':
 
 
 def sync_from_integration(entity: str, integration: 'Integration',
-                          **kwargs) -> List[int]:
+                          **kwargs) -> list[int]:
     syncronizer = get_synchronizer(entity)
     return syncronizer.from_integration(integration=integration, **kwargs)
 
@@ -51,7 +51,7 @@ def sync_from_webhook(entity: str, integration: 'Integration', event: str,
 
 def sync_from_external_id(entity: str, integration: 'Integration',
                           external_id: int, **kwargs
-                          ) -> Tuple[Optional['BitrixModel'], Optional[bool]]:
+                          ) -> tuple[Optional['BitrixModel'], Optional[bool]]:
     syncronizer = get_synchronizer(entity)
     instance, created = syncronizer.from_external_id(integration=integration,
                                                      external_id=external_id,
@@ -68,7 +68,7 @@ def sync_from_local(entity: str, integration: 'Integration', external_id: int
 
 
 def get_or_sync(entity: str, integration: 'Integration', *args, **kwargs
-                ) -> Tuple[Optional['BitrixModel'], Optional[bool]]:
+                ) -> tuple[Optional['BitrixModel'], Optional[bool]]:
     """
     :param entity: тип сущности (ключ SyncMapping из BitrixappConfig)
     :param integration: интеграция
@@ -120,7 +120,7 @@ def get_or_sync(entity: str, integration: 'Integration', *args, **kwargs
 
 
 def get_or_sync_measure(entity: str, integration: 'Integration', code: int,
-                        **kwargs) -> Tuple[Optional['BitrixModel'], Optional[bool]]:
+                        **kwargs) -> tuple[Optional['BitrixModel'], Optional[bool]]:
     if code is None:
         return None, None
 
@@ -140,7 +140,7 @@ def get_or_sync_measure(entity: str, integration: 'Integration', code: int,
 
 def get_or_sync_status(entity: str, integration: 'Integration',
                        entity_id: str, status_id: str,
-                       **kwargs) -> Tuple[Optional['BitrixModel'], Optional[bool]]:
+                       **kwargs) -> tuple[Optional['BitrixModel'], Optional[bool]]:
     """
     :param entity: синхронизируемая сущность, всегда "crm_status"
                    (оставлено для совместимости)

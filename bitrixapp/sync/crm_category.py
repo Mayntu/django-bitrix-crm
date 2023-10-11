@@ -1,5 +1,5 @@
 from contextlib import suppress
-from typing import List
+from typing import Optional
 
 from oauth_client.models import Integration
 from rest_framework import serializers
@@ -28,8 +28,14 @@ class SyncCrmCategory(CrmItemApiMixin, BaseSync):
     result_key_list = 'categories'
     result_key_get = 'category'
 
-    def from_integration(self, integration: Integration,
-                         **kwargs) -> List[int]:
+    def from_integration(self, integration: Integration, *,
+                         extra_filter: Optional[dict] = None,
+                         return_synced_ids: bool = False,
+                         fast: bool = False,
+                         **kwargs) -> list[int]:
+        if extra_filter:
+            raise NotImplementedError()
+
         # если не указано, какой именно тип используется, синхронизируем все,
         # причём берем не только динамические, но и предустановленные значения
         if 'entity_type_id' not in kwargs:
@@ -41,10 +47,11 @@ class SyncCrmCategory(CrmItemApiMixin, BaseSync):
                            set(v for v in EntityType.values if v > 0)
             for entity_type_id in entity_types:
                 self.from_integration(
-                    integration, entity_type_id=entity_type_id, **kwargs)
+                    integration, extra_filter=extra_filter,
+                    return_synced_ids=return_synced_ids, fast=fast,
+                    entity_type_id=entity_type_id, **kwargs)
             return []
 
-        return_synced_ids = kwargs.pop('return_synced_ids', False)
         if return_synced_ids:
             id_list = []
         else:
@@ -62,7 +69,8 @@ class SyncCrmCategory(CrmItemApiMixin, BaseSync):
         result = response.get('result', {}) or {}
         raw_data_list = result.get(self.result_key_list, [])
         for raw_data in raw_data_list:
-            instance, created = self.from_raw_data(integration, raw_data, **kwargs)
+            instance, created = self.from_raw_data(
+                integration, raw_data, fast=fast, **kwargs)
             with suppress(ValueError, AttributeError):
                 if return_synced_ids:
                     id_list.append(instance.id)

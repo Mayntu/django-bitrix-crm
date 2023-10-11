@@ -1,5 +1,3 @@
-from typing import List, Tuple, TYPE_CHECKING
-
 from oauth_client.models import Integration
 from rest_framework import serializers
 
@@ -34,27 +32,25 @@ class SyncProduct(CrmApiMixin, BaseSync):
     api_method_list = 'crm.product.list'
     api_method_get = 'crm.product.get'
 
-    def from_valid_data(self, integration: Integration, valid_data: dict,
-                        **kwargs) -> Tuple[BitrixModel, bool]:
+    def from_valid_data(self, integration: Integration, valid_data: dict, *,
+                        fast: bool = False, **kwargs
+                        ) -> tuple[BitrixModel, bool]:
         measure_code = valid_data.pop('measure', {}).get('code')
 
         product, product_created = super().from_valid_data(
-            integration, valid_data, **kwargs)
+            integration, valid_data, fast=fast, **kwargs)
 
-        if TYPE_CHECKING:
-            assert isinstance(product, self.model)
-
-        update_fields = []
-        update_fields += self.attach_measure(
-            integration, product, measure_code, save=False)
-
-        if update_fields:
-            product.save(update_fields=update_fields)
+        if not fast:
+            update_fields = []
+            update_fields += self.attach_measure(
+                integration, product, measure_code, save=False)
+            if update_fields:
+                product.save(update_fields=update_fields)
 
         return product, product_created
 
     def attach_measure(self, integration: Integration, product: Product,
-                       code: int, save: bool = True) -> List[str]:
+                       code: int, save: bool = True) -> list[str]:
         return self.attach_related_measure(
             integration=integration, instance=product, field_name='measure',
             entity='crm_measure', code=code, save=save)

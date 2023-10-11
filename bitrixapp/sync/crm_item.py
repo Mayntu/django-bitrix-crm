@@ -1,5 +1,3 @@
-from typing import Tuple, List
-
 from oauth_client.models import Integration
 from rest_framework import serializers
 
@@ -31,8 +29,9 @@ class SyncCrmItem(CrmItemApiMixin, BaseSync):
     result_key_list = 'items'
     result_key_get = 'item'
 
-    def from_valid_data(self, integration: Integration, valid_data: dict,
-                        **kwargs) -> Tuple[BitrixModel, bool]:
+    def from_valid_data(self, integration: Integration, valid_data: dict, *,
+                        fast: bool = False, **kwargs
+                        ) -> tuple[BitrixModel, bool]:
         assigned_by__bx_id = valid_data.pop('assignedBy', {}).get('bx_id')
         category__bx_id = valid_data.pop('category', {}).get('bx_id')
         parent_deal__bx_id = valid_data.pop('parent_deal', {}).get('bx_id')
@@ -41,23 +40,24 @@ class SyncCrmItem(CrmItemApiMixin, BaseSync):
         crm_item, crm_item_created = super().from_valid_data(
             integration, valid_data, **kwargs)
 
-        update_fields = []
-        update_fields += self.attach_assigned_by(
-            integration, crm_item, assigned_by__bx_id, save=False)
-        update_fields += self.attach_category(
-            integration, crm_item, category__bx_id, save=False)
-        update_fields += self.attach_parent_deal(
-            integration, crm_item, parent_deal__bx_id, save=False)
-        update_fields += self.attach_stage(
-            integration, crm_item, stage__status_id, save=False)
-        if update_fields:
-            crm_item.save(update_fields=update_fields)
+        if not fast:
+            update_fields = []
+            update_fields += self.attach_assigned_by(
+                integration, crm_item, assigned_by__bx_id, save=False)
+            update_fields += self.attach_category(
+                integration, crm_item, category__bx_id, save=False)
+            update_fields += self.attach_parent_deal(
+                integration, crm_item, parent_deal__bx_id, save=False)
+            update_fields += self.attach_stage(
+                integration, crm_item, stage__status_id, save=False)
+            if update_fields:
+                crm_item.save(update_fields=update_fields)
 
         return crm_item, crm_item_created
 
     def attach_assigned_by(self, integration: Integration, crm_item: CrmItem,
                            assigned_by_external_id: int,
-                           save: bool = True) -> List[str]:
+                           save: bool = True) -> list[str]:
         return self.attach_related(
             integration=integration, instance=crm_item,
             field_name='assignedBy', entity='user',
@@ -65,7 +65,7 @@ class SyncCrmItem(CrmItemApiMixin, BaseSync):
 
     def attach_category(self, integration: Integration, crm_item: CrmItem,
                         category_external_id: int,
-                        save: bool = True) -> List[str]:
+                        save: bool = True) -> list[str]:
         return self.attach_related(
             integration=integration, instance=crm_item,
             field_name='category', entity='crm_category',
@@ -74,7 +74,7 @@ class SyncCrmItem(CrmItemApiMixin, BaseSync):
 
     def attach_parent_deal(self, integration: Integration, crm_item: CrmItem,
                            crm_deal_external_id: int,
-                           save: bool = True) -> List[str]:
+                           save: bool = True) -> list[str]:
         return self.attach_related(
             integration=integration, instance=crm_item,
             field_name='parent_deal', entity='crm_deal',
@@ -82,7 +82,7 @@ class SyncCrmItem(CrmItemApiMixin, BaseSync):
 
     def attach_stage(self, integration: Integration, crm_item: CrmItem,
                      stage_external_id: int,
-                     save: bool = True) -> List[str]:
+                     save: bool = True) -> list[str]:
         crm_category = getattr(crm_item, 'category', None)
         if not crm_category:
             return []

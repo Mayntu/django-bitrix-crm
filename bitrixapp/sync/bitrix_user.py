@@ -1,4 +1,4 @@
-from typing import Tuple, Optional
+from typing import Optional
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import make_password
@@ -106,14 +106,23 @@ class SyncBitrixUser(UserDepartmentApiMixin, BaseSync):
     api_method_list = 'user.get'
     api_method_get = 'user.get'
 
-    def from_valid_data(self, integration: Integration, valid_data: dict,
-                        **kwargs) -> Tuple[BaseBitrixUser, bool]:
+    def from_valid_data(self, integration: Integration, valid_data: dict, *,
+                        fast: bool = False, **kwargs
+                        ) -> tuple[BaseBitrixUser, bool]:
+        """
+        :param fast: Не заполняются опциональные FK и M2M поля, не проверяется
+                     наличие админских полномочий, не создаётся пользователь
+        """
         department_bx_ids = valid_data.pop('departments', [])
-        bitrix_user, bitrix_user_created = \
-            super().from_valid_data(integration, valid_data, **kwargs)
-        self.attach_departments(integration, bitrix_user, department_bx_ids)
-        user, user_created = self.ensure_user(integration, bitrix_user)
-        self.check_admin_status(integration, user, bitrix_user)
+
+        bitrix_user, bitrix_user_created = super().from_valid_data(
+            integration, valid_data, fast=fast, **kwargs)
+
+        if not fast:
+            self.attach_departments(integration, bitrix_user, department_bx_ids)
+            user, user_created = self.ensure_user(integration, bitrix_user)
+            self.check_admin_status(integration, user, bitrix_user)
+
         return bitrix_user, bitrix_user_created
 
     def attach_departments(self, integration: Integration,
@@ -125,7 +134,7 @@ class SyncBitrixUser(UserDepartmentApiMixin, BaseSync):
             external_ids=external_ids)
 
     def ensure_user(self, integration: Integration, bitrix_user: BaseBitrixUser
-                    ) -> Tuple[Optional[User], Optional[bool]]:
+                    ) -> tuple[Optional[User], Optional[bool]]:
         # проверяем наличие поля
         User: AbstractUser = self.get_related_model('user')
         if not User:

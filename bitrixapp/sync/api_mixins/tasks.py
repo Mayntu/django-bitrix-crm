@@ -1,17 +1,21 @@
+import logging
 from contextlib import suppress
-from typing import Tuple, Optional, List
+from typing import Optional
 
 from oauth_client.models import Integration
 
 from bitrixapp.bitrix24 import get_api
 from bitrixapp.models import BitrixModel
-from bitrixapp.utils import report
+
+logger = logging.getLogger(__name__)
 
 
 class TasksApiMixin:
-    def from_integration(self, integration: Integration,
-                         **kwargs) -> List[int]:
-        return_synced_ids = kwargs.pop('return_synced_ids', False)
+    def from_integration(self, integration: Integration, *,
+                         extra_filter: Optional[dict] = None,
+                         return_synced_ids: bool = False,
+                         fast: bool = False,
+                         **kwargs) -> list[int]:
         if return_synced_ids:
             id_list = []
         else:
@@ -21,7 +25,7 @@ class TasksApiMixin:
 
         api = get_api(integration=integration)
         filter_ = {'>ID': 0}
-        filter_.update(kwargs.pop('extra_filter', {}))
+        filter_.update(extra_filter or {})
         params = {
             'order': {'ID': 'ASC'},
             'filter': filter_,
@@ -32,7 +36,8 @@ class TasksApiMixin:
             response = api.call(self.api_method_list, params=params)
             result = (response.get('result', {}) or {}).get('tasks', [])
             for raw_data in result:
-                instance, created = self.from_raw_data(integration, raw_data, **kwargs)
+                instance, created = self.from_raw_data(
+                    integration, raw_data, fast=fast, **kwargs)
                 with suppress(ValueError, AttributeError):
                     if return_synced_ids:
                         id_list.append(instance.id)
@@ -42,7 +47,7 @@ class TasksApiMixin:
                 if params['filter']['>ID'] != result[-1]['id']:
                     params['filter']['>ID'] = result[-1]['id']
                 else:
-                    report('Infinity loop', level='error', extra={
+                    logger.debug('Infinity loop', extra={
                         'integration': integration,
                         'params': params,
                         'result': result,
@@ -53,8 +58,9 @@ class TasksApiMixin:
 
         return id_list
 
-    def from_external_id(self, integration: Integration, external_id: int,
-                         **kwargs) -> Tuple[Optional[BitrixModel], Optional[bool]]:
+    def from_external_id(self, integration: Integration, external_id: int, *,
+                         fast: bool = False, **kwargs
+                         ) -> tuple[Optional[BitrixModel], Optional[bool]]:
         if external_id in [0, '0']:
             return None, None
 
@@ -68,5 +74,6 @@ class TasksApiMixin:
         if not raw_data:
             return None, None
 
-        instance, created = self.from_raw_data(integration, raw_data, **kwargs)
+        instance, created = self.from_raw_data(
+            integration, raw_data, fast=fast, **kwargs)
         return instance, created

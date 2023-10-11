@@ -1,5 +1,3 @@
-from typing import Dict, Tuple, List, TYPE_CHECKING
-
 from oauth_client.models import Integration
 from rest_framework import serializers
 
@@ -76,8 +74,9 @@ class SyncDeal(CrmApiMixin, BaseSync):
     api_method_list = 'crm.deal.list'
     api_method_get = 'crm.deal.get'
 
-    def from_valid_data(self, integration: Integration, valid_data: Dict,
-                        **kwargs) -> Tuple[BitrixModel, bool]:
+    def from_valid_data(self, integration: Integration, valid_data: dict, *,
+                        fast: bool = False, **kwargs
+                        ) -> tuple[BitrixModel, bool]:
         assigned_by_external_id = valid_data.pop('assigned_by', {}).get('bx_id')
         category_external_id = valid_data.pop('category', {}).get('bx_id')
         # пустая компания приходит как 0
@@ -91,40 +90,39 @@ class SyncDeal(CrmApiMixin, BaseSync):
         deal, deal_created = super().from_valid_data(
             integration, valid_data, **kwargs)
 
-        if TYPE_CHECKING:
-            assert isinstance(deal, self.model)
+        if not fast:
 
-        update_fields = []
-        update_fields += self.attach_assigned_by(
-            integration, deal, assigned_by_external_id, save=False)
-        update_fields += self.attach_category(
-            integration, deal, category_external_id, save=False)
-        update_fields += self.attach_company(
-            integration, deal, company_external_id, save=False)
-        update_fields += self.attach_currency(
-            integration, deal, currency_external_id, save=False)
-        update_fields += self.attach_status(
-            integration, deal, status_id, save=False)
-        update_fields += self.attach_stage(
-            integration, deal, stage_id=status_id, save=False)
-        if update_fields:
-            deal.save(update_fields=update_fields)
+            update_fields = []
+            update_fields += self.attach_assigned_by(
+                integration, deal, assigned_by_external_id, save=False)
+            update_fields += self.attach_category(
+                integration, deal, category_external_id, save=False)
+            update_fields += self.attach_company(
+                integration, deal, company_external_id, save=False)
+            update_fields += self.attach_currency(
+                integration, deal, currency_external_id, save=False)
+            update_fields += self.attach_status(
+                integration, deal, status_id, save=False)
+            update_fields += self.attach_stage(
+                integration, deal, stage_id=status_id, save=False)
+            if update_fields:
+                deal.save(update_fields=update_fields)
 
-        self.attach_contacts(integration, deal)
-        self.attach_products(integration, deal)
+            self.attach_contacts(integration, deal)
+            self.attach_products(integration, deal)
 
         return deal, deal_created
 
     def attach_assigned_by(self, integration: Integration, deal: Deal,
                            assigned_by_external_id: int,
-                           save: bool = True) -> List[str]:
+                           save: bool = True) -> list[str]:
         return self.attach_related(
             integration=integration, instance=deal, field_name='assigned_by',
             entity='user', external_id=assigned_by_external_id, save=save)
 
     def attach_category(self, integration: Integration, deal: Deal,
                         category_external_id: int,
-                        save: bool = True) -> List[str]:
+                        save: bool = True) -> list[str]:
         field_name = 'category'
         related_model = self.get_related_model(field_name)
         if related_model is None:
@@ -144,20 +142,20 @@ class SyncDeal(CrmApiMixin, BaseSync):
 
     def attach_company(self, integration: Integration, deal: Deal,
                        company_external_id: int,
-                       save: bool = True) -> List[str]:
+                       save: bool = True) -> list[str]:
         return self.attach_related(
             integration=integration, instance=deal, field_name='company',
             entity='crm.company', external_id=company_external_id, save=save)
 
     def attach_currency(self, integration: Integration, deal: Deal,
                         currency_external_id: str,
-                        save: bool = True) -> List[str]:
+                        save: bool = True) -> list[str]:
         return self.attach_related(
             integration=integration, instance=deal, field_name='currency',
             entity='crm.currency', external_id=currency_external_id, save=save)
 
     def attach_status(self, integration: Integration, deal: Deal,
-                      status_id: str, save: bool = True) -> List[str]:
+                      status_id: str, save: bool = True) -> list[str]:
         category = getattr(deal, 'category', None)
         if not category:
             return []
@@ -175,7 +173,7 @@ class SyncDeal(CrmApiMixin, BaseSync):
             save=save)
 
     def attach_stage(self, integration: Integration, deal: Deal,
-                     stage_id: str, save: bool = True) -> List[str]:
+                     stage_id: str, save: bool = True) -> list[str]:
         """
         То же самое что и attach_status только поле другое, для новых проектов
         """
