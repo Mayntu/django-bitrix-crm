@@ -15,6 +15,7 @@ from rest_framework_tracking.models import APIRequestLog
 
 import bitrixapp.services
 from bitrixapp.bitrix24 import get_api
+from bitrixapp.exceptions import Bitrix24InitError
 from bitrixapp.models import IntegrationSubscription, Logging, \
     NewsletterMessage
 from bitrixapp.services import sync_bitrix_fields, \
@@ -72,14 +73,19 @@ def process_webhook_task(integration_id: int, event: str, entity_id: str,
     if entity_type_id:
         kwargs['entity_type_id'] = entity_type_id
 
-    if wcfg.handler:
-        api = get_api(integration)
-        handler = import_string(wcfg.handler)
-        handler(api, integration, event, entity_id, **kwargs)
-    elif wcfg.sync_entity:
-        sync_from_webhook(
-            entity=wcfg.sync_entity, integration=integration, event=event,
-            external_id=entity_id, **kwargs)
+    try:
+        if wcfg.handler:
+            api = get_api(integration)
+            handler = import_string(wcfg.handler)
+            handler(api, integration, event, entity_id, **kwargs)
+        elif wcfg.sync_entity:
+            sync_from_webhook(
+                entity=wcfg.sync_entity, integration=integration, event=event,
+                external_id=entity_id, **kwargs)
+    except Bitrix24InitError as e:
+        # не спамим в сентри, если вебхук убился из-за нерабочей интеграции
+        logger.debug(e, exc_info=True)
+        return
 
 
 @shared_task
@@ -92,7 +98,14 @@ def get_integration_offline_webhook(integration_id: int):
     # Подумать над переходом на усложнённую схему
     # https://dev.1c-bitrix.ru/learning/course/?COURSE_ID=99&LESSON_ID=4462&LESSON_PATH=8771.5380.2461.4462
     integration = Integration.objects.get(id=integration_id)
-    api = get_api(integration)
+
+    try:
+        api = get_api(integration)
+    except Bitrix24InitError as e:
+        # не спамим в сентри, если вебхук убился из-за нерабочей интеграции
+        logger.debug(e, exc_info=True)
+        return
+
     response = api.call('event.offline.get')
     result = response.get('result')
     if result:

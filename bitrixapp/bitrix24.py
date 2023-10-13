@@ -16,6 +16,7 @@ from django.db.models import Q
 from django.urls import reverse
 from django.utils import timezone
 
+from bitrixapp.exceptions import Bitrix24InitError
 from bitrixapp.models import Logging
 from bitrixapp.utils import report  # noqa
 from oauth_client.models import UserToken, Integration
@@ -414,7 +415,7 @@ class Bitrix24RestHook(RetryMixin, PlacementMixin, ReadOnlyMixin, WebhookMixin,
         return self.call(method, params)
 
 
-def get_api(integration: Integration) -> Union[Bitrix24RestHook, Bitrix24, None]:
+def get_api(integration: Integration) -> Union[Bitrix24RestHook, Bitrix24]:
     if hasattr(integration, 'api'):
         return integration.api
 
@@ -426,11 +427,11 @@ def get_api(integration: Integration) -> Union[Bitrix24RestHook, Bitrix24, None]
 
     user = integration.admin
     if not user:
-        return None
+        raise Bitrix24InitError('Integration has no admin')
 
     user_token = get_user_token(user=user, integration=integration)
     if not user_token:
-        return None
+        raise Bitrix24InitError('User token not found')
 
     api = Bitrix24.from_user_token(user_token=user_token)
     api.integration = integration
