@@ -90,10 +90,11 @@ class BaseSync(DiffMixin, FieldBindingsMixin, RelationsMixin):
         try:
             valid_data = self.clean_raw_data(raw_data)
         except ValidationError as e:
-            logger.warning('Validation error', extra={
+            logger.warning('Validation error', exc_info=True, extra={
                 'integration': integration,
                 'raw_data': raw_data,
                 'synchronizer': self.__class__.__name__,
+                'exception': e,
             })
             return None, None
 
