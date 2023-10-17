@@ -49,7 +49,7 @@ class BaseCrmActivity(BaseBitrixModel):
     start_time = models.DateTimeField(blank=True, null=True)
     status = models.PositiveSmallIntegerField(
         choices=ActivityStatus.choices, blank=True, null=True)
-    subject = models.CharField(max_length=200, blank=True)
+    subject = models.CharField(max_length=500, blank=True)
     type_id = models.PositiveSmallIntegerField(
         choices=ActivityType.choices,  blank=True, null=True)
     # Устарел, сохраняется для совместимости.
