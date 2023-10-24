@@ -72,19 +72,35 @@ class BaseEntrypointView(View):
 
     def post(self, request, *args, **kwargs):
         self.provider = self.get_provider()
+
         try:
             self.request_data = self.get_request_data()
         except ValidationError as e:
             logger.debug('Ошибка авторизации Битрикс24', extra={
                 'e': e, 'GET': request.GET, 'POST': request.POST})
             return render(request, template_name='bitrixapp/errors/500_noauth.html')
+
         self.get_data = self.post_data = self.request_data  # compatibility
         # TODO отрефакторить всё, что ниже, должна быть удобная синхронизация
         #  информации по пользователю и прозрачное сохранение токена
         self.integration = self.get_integration()
         self.ensure_subscription()
         self.api = self.get_api()
-        user_id = self.api.call('user.current')['result']['ID']
+
+        try:
+            user_id_response = self.api.call('user.current')
+            user_id = user_id_response['result']['ID']
+        except KeyError as e:
+            logger.debug(
+                'Ошибка получения ID пользователя',
+                exc_info=True, stack_info=True, extra={
+                    'integration': self.integration,
+                    'user_id_response': locals().get('user_id_response')})
+            return render(
+                request,
+                template_name='bitrixapp/errors/500_noauth.html',
+                context={'error_message': 'Ошибка получения ID пользователя'})
+
         user = self.get_user(self.integration, user_id)
         self.api.user_token = self.ensure_user_token(user)
         request = self.set_request_user(request, user)
