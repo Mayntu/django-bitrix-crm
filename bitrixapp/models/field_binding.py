@@ -2,6 +2,7 @@ from typing import Union, Optional
 
 from django.core.exceptions import FieldDoesNotExist
 from django.db import models
+from django.db.models import UniqueConstraint, Q
 
 from bitrixapp.utils import non_blocking_update_or_create
 
@@ -16,6 +17,18 @@ class BaseBitrixType(models.Model):
 
     class Meta:
         abstract = True
+        constraints = [
+            UniqueConstraint(
+                fields=['integration', 'entity', 'entity_type_id'],
+                name='unique_with_entity_type_id',
+                condition=Q(entity_type_id__isnull=False),
+            ),
+            UniqueConstraint(
+                fields=['integration', 'entity'],
+                name='unique_without_entity_type_id',
+                condition=Q(entity_type_id__isnull=True),
+            ),
+        ]
         unique_together = ['integration', 'entity', 'entity_type_id']
 
     def __str__(self):
