@@ -9,7 +9,8 @@ from .views import (BitrixEntrypointView, BitrixInstallView,
                     ProviderUpdateView, SubscriptionAddView,
                     SubscriptionView, WebhookSubscriptionSuccessView,
                     BitrixWebhookView, SubscriptionDisableView,
-                    NewsletterMessageCreateView, NewsletterUnsubscribeView)
+                    NewsletterMessageCreateView, NewsletterUnsubscribeView,
+                    BitrixPlacementView)
 
 app_name = 'bitrixapp'
 urlpatterns = [
@@ -40,6 +41,13 @@ urlpatterns = [
     path('bitrix_entrypoint/<path:provider_slug>/',
          BitrixEntrypointView.as_view(),
          name='bitrix_entrypoint'),
+
+    path('bitrix_placement/<int:provider_id>/',
+         BitrixPlacementView.as_view(),
+         name='bitrix_placement'),
+    path('bitrix_placement/<path:provider_slug>/',
+         BitrixPlacementView.as_view(),
+         name='bitrix_placement'),
 
     path('webhooks/bx24/<str:signed_integration_id>/',
          BitrixWebhookView.as_view(),

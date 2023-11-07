@@ -48,7 +48,7 @@ class CrmActivityAdmin(ModelAdmin):
 class CrmCategoryAdmin(ModelAdmin):
     autocomplete_fields = ['integration']
     search_fields = ['integration__endpoint', 'entityTypeId']
-    list_display = ['name', 'entityTypeId', 'isDefault']
+    list_display = ['name', 'entityTypeId', 'isDefault', 'integration']
 
 
 @admin.register(Company)
@@ -91,11 +91,11 @@ class CrmCurrencyAdmin(ModelAdmin):
 
 @admin.register(Deal)
 class CrmDealAdmin(ModelAdmin):
+    autocomplete_fields = ['integration', 'company', 'assigned_by']
     search_fields = [
         'integration__endpoint', 'bx_id', 'title',
     ]
-    raw_id_fields = ['company', 'assigned_by']
-    list_display = ['integration', 'bx_id', 'title']
+    list_display = ['title', 'bx_id', 'integration']
 
 
 @admin.register(DealContact)
@@ -127,8 +127,9 @@ class CrmDealProductRowAdmin(ModelAdmin):
 
 @admin.register(CrmItem)
 class CrmItemAdmin(ModelAdmin):
-    raw_id_fields = ['integration', 'category', 'stage', 'assignedBy']
-    search_fields = ['integration__endpoint', 'entityTypeId']
+    autocomplete_fields = ['integration', 'category', 'stage', 'assignedBy']
+    search_fields = ['integration__endpoint', 'entityTypeId', 'bx_id']
+    list_display = ['title', 'bx_id', 'integration']
 
 
 @admin.register(CrmItemField)
@@ -215,8 +216,9 @@ class CrmStatusAdmin(ModelAdmin):
 
 @admin.register(CrmType)
 class CrmTypeAdmin(ModelAdmin):
-    raw_id_fields = ['integration']
+    autocomplete_fields = ['integration']
     search_fields = ['integration__endpoint', 'entityTypeId']
+    list_display = ['title', 'bx_id', 'integration']
 
 
 @admin.register(Department)

@@ -1,3 +1,4 @@
+import functools
 import logging
 import os
 from datetime import timedelta, datetime
@@ -26,12 +27,12 @@ from rest_framework_tracking.models import APIRequestLog
 
 from bitrixapp.bitrix24 import Bitrix24
 from bitrixapp.forms import BitrixEntrypointGETForm, BitrixEntrypointPOSTForm
-from bitrixapp.models import Tariff
+from bitrixapp.models import Tariff, BitrixModel
 from bitrixapp.services import get_entity_id_from_webhook, \
     get_entity_type_id_from_webhook, ensure_subscription
-from bitrixapp.sync import sync_from_external_id
+from bitrixapp.sync import sync_from_external_id, get_or_sync
 from bitrixapp.tasks import setup_integration_task, process_webhook_task
-from bitrixapp.utils import non_blocking_update_or_create
+from bitrixapp.utils import non_blocking_update_or_create, placement404
 from oauth_client import views as oauth_client_views
 from oauth_client.models import Provider, Integration, UserToken
 
@@ -314,7 +315,9 @@ class Oauth2SimplifiedView(BaseEntrypointView):
 
 
 class BitrixInstallView(BaseEntrypointView):
-
+    """
+    Вьюха установки приложения
+    """
     def process(self):
         self.integration.admin = self.request.user
         self.integration.save(update_fields=['admin'])
@@ -338,7 +341,39 @@ class BitrixInstallView(BaseEntrypointView):
 
 
 class BitrixEntrypointView(BaseEntrypointView):
+    """
+    Вьюха входа в приложение через основное меню
+    """
     pass
+
+
+class BitrixPlacementView(BaseEntrypointView):
+    """
+    Вьюха входа в приложение через встройку (ожидается переопределение метода
+    get_success_url под нужды конкретного приложения)
+    """
+
+    @functools.cached_property
+    def placement_object(self) -> Optional[BitrixModel]:
+        """
+        Объект, для которого зарегистрирована встройка
+        """
+        # TODO поддержка смартов
+        bx_id = self.request_data['PLACEMENT_OPTIONS']['ID']
+        placement = self.request_data['PLACEMENT']
+        for entity in settings.BITRIXAPP_CONFIG.sync.keys():
+            if placement.startswith(entity.upper()):
+                return get_or_sync(entity, self.integration, bx_id=bx_id)[0]
+        return None
+
+    def process_response(self, integration: Integration) -> HttpResponse:
+        """
+        Возвращает редирект на url, собранный в get_success_url или заглушку
+        """
+        if self.placement_object:
+            return super().process_response(integration)
+
+        return placement404(self.request, self.request_data['PLACEMENT'])
 
 
 class BaseActivityHandlerView(LoggingMixin, APIView):
