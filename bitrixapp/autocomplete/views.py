@@ -25,6 +25,13 @@ class AutocompleteMixin(AuthMixinBase, Select2QuerySetView):
     def get_queryset(self):
         return super().get_queryset().filter(integration=self.integration)
 
+    def get_search_fields(self):
+        if self.search_fields and self.model:
+            model_fields = self.model._meta.get_fields()
+            return [sf for sf in self.search_fields
+                    if sf.split('__')[0] in model_fields]
+        return super().get_search_fields()
+
     def get_result_label(self, result: BitrixModel) -> str:
         return label_from_instance(result)
 
