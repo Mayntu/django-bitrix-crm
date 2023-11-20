@@ -15,8 +15,23 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
+from django.views.generic import TemplateView
+
+from example_app.views import BitrixInstallView, BitrixEntrypointView
 
 urlpatterns = [
+    path('',
+         TemplateView.as_view(template_name='example_app/index.html'),
+         name='index'),
+
     path('admin/', admin.site.urls),
+
+    path('bitrix_install/<int:provider_id>/',
+         BitrixInstallView.as_view(),
+         name='bitrix_install'),
+    path('bitrix_entrypoint/<int:provider_id>/',
+         BitrixEntrypointView.as_view(),
+         name='bitrix_entrypoint'),
+
     path('', include('bitrixapp.urls')),
 ]

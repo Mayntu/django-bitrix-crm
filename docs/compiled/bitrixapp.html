@@ -103,9 +103,9 @@
 </ul>
 </li>
 <li><a class="reference internal" href="#bitrixapp.admin.CrmDealAdmin"><code class="docutils literal notranslate"><span class="pre">CrmDealAdmin</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.admin.CrmDealAdmin.autocomplete_fields"><code class="docutils literal notranslate"><span class="pre">CrmDealAdmin.autocomplete_fields</span></code></a></li>
 <li><a class="reference internal" href="#bitrixapp.admin.CrmDealAdmin.list_display"><code class="docutils literal notranslate"><span class="pre">CrmDealAdmin.list_display</span></code></a></li>
 <li><a class="reference internal" href="#bitrixapp.admin.CrmDealAdmin.media"><code class="docutils literal notranslate"><span class="pre">CrmDealAdmin.media</span></code></a></li>
-<li><a class="reference internal" href="#bitrixapp.admin.CrmDealAdmin.raw_id_fields"><code class="docutils literal notranslate"><span class="pre">CrmDealAdmin.raw_id_fields</span></code></a></li>
 <li><a class="reference internal" href="#bitrixapp.admin.CrmDealAdmin.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmDealAdmin.search_fields</span></code></a></li>
 </ul>
 </li>
@@ -129,8 +129,9 @@
 </ul>
 </li>
 <li><a class="reference internal" href="#bitrixapp.admin.CrmItemAdmin"><code class="docutils literal notranslate"><span class="pre">CrmItemAdmin</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.admin.CrmItemAdmin.autocomplete_fields"><code class="docutils literal notranslate"><span class="pre">CrmItemAdmin.autocomplete_fields</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.admin.CrmItemAdmin.list_display"><code class="docutils literal notranslate"><span class="pre">CrmItemAdmin.list_display</span></code></a></li>
 <li><a class="reference internal" href="#bitrixapp.admin.CrmItemAdmin.media"><code class="docutils literal notranslate"><span class="pre">CrmItemAdmin.media</span></code></a></li>
-<li><a class="reference internal" href="#bitrixapp.admin.CrmItemAdmin.raw_id_fields"><code class="docutils literal notranslate"><span class="pre">CrmItemAdmin.raw_id_fields</span></code></a></li>
 <li><a class="reference internal" href="#bitrixapp.admin.CrmItemAdmin.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmItemAdmin.search_fields</span></code></a></li>
 </ul>
 </li>
@@ -206,8 +207,9 @@
 </ul>
 </li>
 <li><a class="reference internal" href="#bitrixapp.admin.CrmTypeAdmin"><code class="docutils literal notranslate"><span class="pre">CrmTypeAdmin</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.admin.CrmTypeAdmin.autocomplete_fields"><code class="docutils literal notranslate"><span class="pre">CrmTypeAdmin.autocomplete_fields</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.admin.CrmTypeAdmin.list_display"><code class="docutils literal notranslate"><span class="pre">CrmTypeAdmin.list_display</span></code></a></li>
 <li><a class="reference internal" href="#bitrixapp.admin.CrmTypeAdmin.media"><code class="docutils literal notranslate"><span class="pre">CrmTypeAdmin.media</span></code></a></li>
-<li><a class="reference internal" href="#bitrixapp.admin.CrmTypeAdmin.raw_id_fields"><code class="docutils literal notranslate"><span class="pre">CrmTypeAdmin.raw_id_fields</span></code></a></li>
 <li><a class="reference internal" href="#bitrixapp.admin.CrmTypeAdmin.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmTypeAdmin.search_fields</span></code></a></li>
 </ul>
 </li>
@@ -643,7 +645,7 @@
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.admin.CrmCategoryAdmin.list_display">
-<span class="sig-name descname"><span class="pre">list_display</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['name',</span> <span class="pre">'entityTypeId',</span> <span class="pre">'isDefault']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmCategoryAdmin.list_display" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">list_display</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['name',</span> <span class="pre">'entityTypeId',</span> <span class="pre">'isDefault',</span> <span class="pre">'integration']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmCategoryAdmin.list_display" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py property">
@@ -783,18 +785,18 @@
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">CrmDealAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.CrmDealAdmin" title="Link to this definition"></a></dt>
 <dd><p>Базовые классы: <a class="reference internal" href="#bitrixapp.admin.ModelAdmin" title="bitrixapp.admin.ModelAdmin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></a></p>
 <dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmDealAdmin.autocomplete_fields">
+<span class="sig-name descname"><span class="pre">autocomplete_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration',</span> <span class="pre">'company',</span> <span class="pre">'assigned_by']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmDealAdmin.autocomplete_fields" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.admin.CrmDealAdmin.list_display">
-<span class="sig-name descname"><span class="pre">list_display</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration',</span> <span class="pre">'bx_id',</span> <span class="pre">'title']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmDealAdmin.list_display" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">list_display</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['title',</span> <span class="pre">'bx_id',</span> <span class="pre">'integration']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmDealAdmin.list_display" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="bitrixapp.admin.CrmDealAdmin.media">
 <em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">media</span></span><a class="headerlink" href="#bitrixapp.admin.CrmDealAdmin.media" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="bitrixapp.admin.CrmDealAdmin.raw_id_fields">
-<span class="sig-name descname"><span class="pre">raw_id_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['company',</span> <span class="pre">'assigned_by']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmDealAdmin.raw_id_fields" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
@@ -876,19 +878,24 @@
 <dt class="sig sig-object py" id="bitrixapp.admin.CrmItemAdmin">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">CrmItemAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.CrmItemAdmin" title="Link to this definition"></a></dt>
 <dd><p>Базовые классы: <a class="reference internal" href="#bitrixapp.admin.ModelAdmin" title="bitrixapp.admin.ModelAdmin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></a></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmItemAdmin.autocomplete_fields">
+<span class="sig-name descname"><span class="pre">autocomplete_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration',</span> <span class="pre">'category',</span> <span class="pre">'stage',</span> <span class="pre">'assignedBy']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmItemAdmin.autocomplete_fields" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmItemAdmin.list_display">
+<span class="sig-name descname"><span class="pre">list_display</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['title',</span> <span class="pre">'bx_id',</span> <span class="pre">'integration']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmItemAdmin.list_display" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
 <dl class="py property">
 <dt class="sig sig-object py" id="bitrixapp.admin.CrmItemAdmin.media">
 <em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">media</span></span><a class="headerlink" href="#bitrixapp.admin.CrmItemAdmin.media" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
-<dt class="sig sig-object py" id="bitrixapp.admin.CrmItemAdmin.raw_id_fields">
-<span class="sig-name descname"><span class="pre">raw_id_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration',</span> <span class="pre">'category',</span> <span class="pre">'stage',</span> <span class="pre">'assignedBy']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmItemAdmin.raw_id_fields" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.admin.CrmItemAdmin.search_fields">
-<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration__endpoint',</span> <span class="pre">'entityTypeId']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmItemAdmin.search_fields" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration__endpoint',</span> <span class="pre">'entityTypeId',</span> <span class="pre">'bx_id']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmItemAdmin.search_fields" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 </dd></dl>
@@ -1153,14 +1160,19 @@
 <dt class="sig sig-object py" id="bitrixapp.admin.CrmTypeAdmin">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.admin.</span></span><span class="sig-name descname"><span class="pre">CrmTypeAdmin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">admin_site</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.admin.CrmTypeAdmin" title="Link to this definition"></a></dt>
 <dd><p>Базовые классы: <a class="reference internal" href="#bitrixapp.admin.ModelAdmin" title="bitrixapp.admin.ModelAdmin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelAdmin</span></code></a></p>
-<dl class="py property">
-<dt class="sig sig-object py" id="bitrixapp.admin.CrmTypeAdmin.media">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">media</span></span><a class="headerlink" href="#bitrixapp.admin.CrmTypeAdmin.media" title="Link to this definition"></a></dt>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmTypeAdmin.autocomplete_fields">
+<span class="sig-name descname"><span class="pre">autocomplete_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmTypeAdmin.autocomplete_fields" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
-<dt class="sig sig-object py" id="bitrixapp.admin.CrmTypeAdmin.raw_id_fields">
-<span class="sig-name descname"><span class="pre">raw_id_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['integration']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmTypeAdmin.raw_id_fields" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmTypeAdmin.list_display">
+<span class="sig-name descname"><span class="pre">list_display</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['title',</span> <span class="pre">'bx_id',</span> <span class="pre">'integration']</span></em><a class="headerlink" href="#bitrixapp.admin.CrmTypeAdmin.list_display" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="bitrixapp.admin.CrmTypeAdmin.media">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">media</span></span><a class="headerlink" href="#bitrixapp.admin.CrmTypeAdmin.media" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
@@ -1756,7 +1768,7 @@
 
 <dl class="py function">
 <dt class="sig sig-object py" id="bitrixapp.bitrix24.get_api">
-<span class="sig-prename descclassname"><span class="pre">bitrixapp.bitrix24.</span></span><span class="sig-name descname"><span class="pre">get_api</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">integration</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Integration</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#bitrixapp.bitrix24.Bitrix24RestHook" title="bitrixapp.bitrix24.Bitrix24RestHook"><span class="pre">Bitrix24RestHook</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="#bitrixapp.bitrix24.Bitrix24" title="bitrixapp.bitrix24.Bitrix24"><span class="pre">Bitrix24</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="headerlink" href="#bitrixapp.bitrix24.get_api" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">bitrixapp.bitrix24.</span></span><span class="sig-name descname"><span class="pre">get_api</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">integration</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Integration</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#bitrixapp.bitrix24.Bitrix24RestHook" title="bitrixapp.bitrix24.Bitrix24RestHook"><span class="pre">Bitrix24RestHook</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="#bitrixapp.bitrix24.Bitrix24" title="bitrixapp.bitrix24.Bitrix24"><span class="pre">Bitrix24</span></a></span></span><a class="headerlink" href="#bitrixapp.bitrix24.get_api" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py function">
@@ -1792,12 +1804,12 @@
 <dd><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.config.BitrixappConfig.field_types">
-<span class="sig-name descname"><span class="pre">field_types</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#bitrixapp.config.FieldTypeConfig" title="bitrixapp.config.FieldTypeConfig"><span class="pre">FieldTypeConfig</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#bitrixapp.config.BitrixappConfig.field_types" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">field_types</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.FieldTypeConfig" title="bitrixapp.config.FieldTypeConfig"><span class="pre">FieldTypeConfig</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#bitrixapp.config.BitrixappConfig.field_types" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.config.BitrixappConfig.fields">
-<span class="sig-name descname"><span class="pre">fields</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#bitrixapp.config.FieldConfig" title="bitrixapp.config.FieldConfig"><span class="pre">FieldConfig</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#bitrixapp.config.BitrixappConfig.fields" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">fields</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.FieldConfig" title="bitrixapp.config.FieldConfig"><span class="pre">FieldConfig</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#bitrixapp.config.BitrixappConfig.fields" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
@@ -1807,7 +1819,7 @@
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.config.BitrixappConfig.placements">
-<span class="sig-name descname"><span class="pre">placements</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#bitrixapp.config.PlacementConfig" title="bitrixapp.config.PlacementConfig"><span class="pre">PlacementConfig</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#bitrixapp.config.BitrixappConfig.placements" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">placements</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.PlacementConfig" title="bitrixapp.config.PlacementConfig"><span class="pre">PlacementConfig</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#bitrixapp.config.BitrixappConfig.placements" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
@@ -1822,17 +1834,17 @@
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.config.BitrixappConfig.signals">
-<span class="sig-name descname"><span class="pre">signals</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#bitrixapp.config.SignalConfig" title="bitrixapp.config.SignalConfig"><span class="pre">SignalConfig</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#bitrixapp.config.BitrixappConfig.signals" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">signals</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.SignalConfig" title="bitrixapp.config.SignalConfig"><span class="pre">SignalConfig</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#bitrixapp.config.BitrixappConfig.signals" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.config.BitrixappConfig.sync">
-<span class="sig-name descname"><span class="pre">sync</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#bitrixapp.config.SyncMapping" title="bitrixapp.config.SyncMapping"><span class="pre">SyncMapping</span></a></em><a class="headerlink" href="#bitrixapp.config.BitrixappConfig.sync" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">sync</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.SyncMapping" title="bitrixapp.config.SyncMapping"><span class="pre">SyncMapping</span></a></em><a class="headerlink" href="#bitrixapp.config.BitrixappConfig.sync" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.config.BitrixappConfig.webhooks">
-<span class="sig-name descname"><span class="pre">webhooks</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#bitrixapp.config.WebhookConfig" title="bitrixapp.config.WebhookConfig"><span class="pre">WebhookConfig</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#bitrixapp.config.BitrixappConfig.webhooks" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">webhooks</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.WebhookConfig" title="bitrixapp.config.WebhookConfig"><span class="pre">WebhookConfig</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#bitrixapp.config.BitrixappConfig.webhooks" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 </dd></dl>
@@ -1940,137 +1952,137 @@
 underscores) and must be lowercase</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.config.SyncMapping.crm_activity">
-<span class="sig-name descname"><span class="pre">crm_activity</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_activity" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">crm_activity</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_activity" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.config.SyncMapping.crm_category">
-<span class="sig-name descname"><span class="pre">crm_category</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_category" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">crm_category</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_category" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.config.SyncMapping.crm_company">
-<span class="sig-name descname"><span class="pre">crm_company</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_company" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">crm_company</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_company" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.config.SyncMapping.crm_company_userfield">
-<span class="sig-name descname"><span class="pre">crm_company_userfield</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_company_userfield" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">crm_company_userfield</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_company_userfield" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.config.SyncMapping.crm_contact">
-<span class="sig-name descname"><span class="pre">crm_contact</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_contact" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">crm_contact</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_contact" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.config.SyncMapping.crm_contact_userfield">
-<span class="sig-name descname"><span class="pre">crm_contact_userfield</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_contact_userfield" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">crm_contact_userfield</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_contact_userfield" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.config.SyncMapping.crm_currency">
-<span class="sig-name descname"><span class="pre">crm_currency</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_currency" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">crm_currency</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_currency" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.config.SyncMapping.crm_deal">
-<span class="sig-name descname"><span class="pre">crm_deal</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_deal" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">crm_deal</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_deal" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.config.SyncMapping.crm_deal_userfield">
-<span class="sig-name descname"><span class="pre">crm_deal_userfield</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_deal_userfield" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">crm_deal_userfield</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_deal_userfield" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.config.SyncMapping.crm_dealcategory">
-<span class="sig-name descname"><span class="pre">crm_dealcategory</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_dealcategory" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">crm_dealcategory</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_dealcategory" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.config.SyncMapping.crm_item">
-<span class="sig-name descname"><span class="pre">crm_item</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_item" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">crm_item</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_item" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.config.SyncMapping.crm_item_field">
-<span class="sig-name descname"><span class="pre">crm_item_field</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_item_field" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">crm_item_field</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_item_field" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.config.SyncMapping.crm_item_productrow">
-<span class="sig-name descname"><span class="pre">crm_item_productrow</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_item_productrow" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">crm_item_productrow</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_item_productrow" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.config.SyncMapping.crm_lead">
-<span class="sig-name descname"><span class="pre">crm_lead</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_lead" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">crm_lead</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_lead" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.config.SyncMapping.crm_lead_userfield">
-<span class="sig-name descname"><span class="pre">crm_lead_userfield</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_lead_userfield" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">crm_lead_userfield</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_lead_userfield" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.config.SyncMapping.crm_measure">
-<span class="sig-name descname"><span class="pre">crm_measure</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_measure" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">crm_measure</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_measure" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.config.SyncMapping.crm_product">
-<span class="sig-name descname"><span class="pre">crm_product</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_product" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">crm_product</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_product" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.config.SyncMapping.crm_quote">
-<span class="sig-name descname"><span class="pre">crm_quote</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_quote" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">crm_quote</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_quote" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.config.SyncMapping.crm_quote_userfield">
-<span class="sig-name descname"><span class="pre">crm_quote_userfield</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_quote_userfield" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">crm_quote_userfield</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_quote_userfield" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.config.SyncMapping.crm_requisite">
-<span class="sig-name descname"><span class="pre">crm_requisite</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_requisite" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">crm_requisite</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_requisite" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.config.SyncMapping.crm_smart_invoice">
-<span class="sig-name descname"><span class="pre">crm_smart_invoice</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_smart_invoice" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">crm_smart_invoice</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_smart_invoice" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.config.SyncMapping.crm_status">
-<span class="sig-name descname"><span class="pre">crm_status</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_status" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">crm_status</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_status" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.config.SyncMapping.crm_type">
-<span class="sig-name descname"><span class="pre">crm_type</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_type" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">crm_type</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.crm_type" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.config.SyncMapping.department">
-<span class="sig-name descname"><span class="pre">department</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.department" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">department</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.department" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.config.SyncMapping.task">
-<span class="sig-name descname"><span class="pre">task</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.task" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">task</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.task" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.config.SyncMapping.task_elapsed_item">
-<span class="sig-name descname"><span class="pre">task_elapsed_item</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.task_elapsed_item" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">task_elapsed_item</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.task_elapsed_item" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="bitrixapp.config.SyncMapping.user">
-<span class="sig-name descname"><span class="pre">user</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.user" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">user</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="bitrixapp.config.html#bitrixapp.config.SyncConfig" title="bitrixapp.config.SyncConfig"><span class="pre">SyncConfig</span></a></em><a class="headerlink" href="#bitrixapp.config.SyncMapping.user" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 </dd></dl>

@@ -33,7 +33,7 @@ SECRET_KEY = 'django-insecure-9x=3h1s92xjhm%l9vnlzx8_%t6v)6l(@%ur#k33ji)t$r6o7i1
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', '.ngrok.io'] + \
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', '.ngrok.io', '.ngrok-free.app'] + \
                 os.environ.get('ALLOWED_HOSTS', '').split(';')
 
 
@@ -76,7 +76,7 @@ MIDDLEWARE = [
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
-    'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    # 'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
 ROOT_URLCONF = 'example_project.urls'
