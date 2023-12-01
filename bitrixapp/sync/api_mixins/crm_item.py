@@ -59,6 +59,7 @@ class CrmItemApiMixin(BaseSync):
             result = response.get('result', {}) or {}
             raw_data_list = result.get(self.result_key_list, [])
             for raw_data in raw_data_list:
+                raw_data.setdefault('entityTypeId', kwargs['entity_type_id'])
                 instance, created = self.from_raw_data(
                     integration, raw_data, fast=fast, **kwargs)
                 with suppress(ValueError, AttributeError):
