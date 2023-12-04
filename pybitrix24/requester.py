@@ -1,26 +1,12 @@
 import json
 import os
-import sys
-
 from collections import OrderedDict
 from typing import Optional
+from urllib.error import HTTPError
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
 
 from .exceptions import PBx24RequestError, PyBitrix24Error
-
-try:
-    from urllib.request import Request, urlopen
-    from urllib.parse import urlencode
-    from urllib.error import HTTPError
-except ImportError:
-    from urllib2 import Request, urlopen, HTTPError
-    from urllib import urlencode
-
-
-def decode_response(s):
-    if sys.version_info.major == 2:
-        return json.load(s)
-    else:
-        return json.loads(s.read().decode('utf-8'))
 
 
 def request(url, query=None, data=None, timeout=None):
@@ -40,15 +26,23 @@ def request(url, query=None, data=None, timeout=None):
     try:
         response = urlopen(request_, timeout=timeout)
     except HTTPError as e:
-        return decode_response(e)
+        try:
+            response_text = e.read().decode('utf-8')
+            return json.loads(response_text)
+        except Exception:
+            response_text = locals().get('response_text', '')[:500]
+            raise PBx24RequestError("Error on request", e, response_text) from e
     except Exception as e:
         raise PBx24RequestError("Error on request", e) from e
 
     # Decode response body
     try:
-        return decode_response(response)
+        response_text = response.read().decode('utf-8')
+        return json.loads(response_text)
     except Exception as e:
-        raise PyBitrix24Error("Error decoding of server response", e) from e
+        response_text = locals().get('response_text', '')[:500]
+        raise PyBitrix24Error(
+            "Error decoding of server response", e, response_text) from e
 
 
 def calculate_timeout(data: Optional[bytes] = None) -> int:

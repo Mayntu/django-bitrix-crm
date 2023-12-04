@@ -1,4 +1,3 @@
-from json import JSONDecodeError
 from typing import Optional
 
 from .exceptions import PBx24AttributeError, PBx24ArgumentError
@@ -50,7 +49,6 @@ class Bitrix24(object):
     _webhook_url_template = _method_url_template + '{user_id}/{code}/'
 
     _call_url_template = '{url}{method}.json'
-    _call_url_template_alt = '{url}{method}'
 
     def __init__(self, hostname, client_id=None, client_secret=None,
                  user_id=1, auth_hostname=None):
@@ -203,11 +201,7 @@ class Bitrix24(object):
 
     def _call(self, url, method, query, params, timeout: Optional[int] = None):
         addr = self._call_url_template.format(url=url, method=method)
-        addr_alt = self._call_url_template_alt.format(url=url, method=method)
-        try:
-            data = request(addr, query, params, timeout)
-        except JSONDecodeError:
-            data = request(addr_alt, query, params, timeout)
+        data = request(addr, query, params, timeout)
         return data
 
     def call_batch(self, calls, halt_on_error=False):

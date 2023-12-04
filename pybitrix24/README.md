@@ -2,7 +2,7 @@
 The simplest zero dependency polyversion Python library for Bitrix24 REST API.
 
 ## Features
-- **Polyversion.** Supported Python versions: 2.7, 3.5+.
+- **Supported Python versions: 3.9+**
 - **Zero dependency.** It's fast, lightweight and secure.
 - **Reliable.** Test coverage is more than 80%.
 - **Just simple.** Examples of usage and clear sources.

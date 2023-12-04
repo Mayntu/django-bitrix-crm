@@ -20,6 +20,7 @@ from bitrixapp.exceptions import Bitrix24InitError
 from bitrixapp.models import Logging
 from bitrixapp.utils import report  # noqa
 from oauth_client.models import UserToken, Integration
+from pybitrix24.requester import calculate_timeout
 
 logger = getLogger(__name__)
 
@@ -194,7 +195,8 @@ class RetryMixin:
             if allow_retry and attempt < retry_count:
                 sleep(retry_base_delay + retry_add_delay * attempt)
                 if isinstance(e.__cause__, TimeoutError):
-                    timeout = 300  # TODO подумать над прогрессией
+                    # таймаут будет увеличиваться с каждой попыткой
+                    timeout = (timeout or calculate_timeout(params)) + 10
                 return self._call(url, method, query, params, timeout,
                                   attempt=attempt + 1, **kwargs)
             raise e
