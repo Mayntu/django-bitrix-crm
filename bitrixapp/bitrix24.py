@@ -63,13 +63,13 @@ class UserTokenMixin:
         instance.integration = user_token.integration
         return instance
 
-    def call(self, method, params=None):
-        data = super().call(method, params)
+    def call(self, method, params=None, timeout: Optional[int] = None, **kwargs):
+        data = super().call(method, params, timeout, **kwargs)
 
         if data.get('error', '') == 'expired_token':
             tokens = self.refresh_tokens()
             if tokens.get('access_token'):  # токен обновился, пробуем ещё
-                data = super().call(method, params)
+                data = super().call(method, params, timeout, **kwargs)
 
         self.handle_common_errors(data)
         return data
@@ -150,8 +150,8 @@ class UserTokenMixin:
 class LoggingMixin:
     integration: Optional[Integration] = None
 
-    def call(self, method, params=None):
-        response = super().call(method=method, params=params)
+    def call(self, method, params=None, timeout: Optional[int] = None, **kwargs):
+        response = super().call(method, params, timeout, **kwargs)
 
         error = 'error' in response
 
@@ -180,7 +180,7 @@ class LoggingMixin:
 
 class RetryMixin:
 
-    def _call(self, url, method, query, params, **kwargs):
+    def _call(self, url, method, query, params, timeout: Optional[int] = None, **kwargs):
         allow_retry = getattr(settings, 'B24_ALLOW_RETRY', False)
         retry_base_delay = getattr(settings, 'B24_RETRY_BASE_DELAY', 0)
         retry_count = getattr(settings, 'B24_RETRY_COUNT', 0)
@@ -189,11 +189,13 @@ class RetryMixin:
         attempt = kwargs.pop('attempt', 0)
 
         try:
-            response = super()._call(url, method, query, params)
+            response = super()._call(url, method, query, params, timeout, **kwargs)
         except Exception as e:
             if allow_retry and attempt < retry_count:
                 sleep(retry_base_delay + retry_add_delay * attempt)
-                return self._call(url, method, query, params,
+                if isinstance(e.__cause__, TimeoutError):
+                    timeout = 300  # TODO подумать над прогрессией
+                return self._call(url, method, query, params, timeout,
                                   attempt=attempt + 1, **kwargs)
             raise e
 
@@ -251,11 +253,11 @@ class ReadOnlyMixin:
         'forceCommonScopeForAll', 'kill', 'start', 'terminate'
     ]
 
-    def call(self, method, params=None):
+    def call(self, method, params=None, timeout: Optional[int] = None, **kwargs):
         if self.integration is not None and self.integration.read_only and \
                 method.split('.')[-1] in self.write_methods:
             raise ReadOnlyException()
-        return super().call(method, params)
+        return super().call(method, params, timeout, **kwargs)
 
 
 class WebhookMixin:

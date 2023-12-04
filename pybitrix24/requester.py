@@ -3,6 +3,7 @@ import os
 import sys
 
 from collections import OrderedDict
+from typing import Optional
 
 from .exceptions import PBx24RequestError, PyBitrix24Error
 
@@ -22,7 +23,7 @@ def decode_response(s):
         return json.loads(s.read().decode('utf-8'))
 
 
-def request(url, query=None, data=None):
+def request(url, query=None, data=None, timeout=None):
     if query is not None:
         url += '?' + urlencode(query)
 
@@ -33,6 +34,24 @@ def request(url, query=None, data=None):
     request_ = Request(url, data=data,
                        headers={'Content-Type': 'application/json'})
 
+    if timeout is None:
+        timeout = calculate_timeout(data)
+
+    try:
+        response = urlopen(request_, timeout=timeout)
+    except HTTPError as e:
+        return decode_response(e)
+    except Exception as e:
+        raise PBx24RequestError("Error on request", e) from e
+
+    # Decode response body
+    try:
+        return decode_response(response)
+    except Exception as e:
+        raise PyBitrix24Error("Error decoding of server response", e) from e
+
+
+def calculate_timeout(data: Optional[bytes] = None) -> int:
     # timeout is equal to data length in kilobytes with limits of 2 and 300
     timeout_min = int(os.environ.get('BITRIX_API_REQUEST_TIMEOUT', '2'))
     timeout_max = 300  # 5 минут
@@ -44,19 +63,7 @@ def request(url, query=None, data=None):
             timeout = timeout_max
     else:
         timeout = timeout_min
-
-    try:
-        response = urlopen(request_, timeout=timeout)
-    except HTTPError as e:
-        return decode_response(e)
-    except Exception as e:
-        raise PBx24RequestError("Error on request", e)
-
-    # Decode response body
-    try:
-        return decode_response(response)
-    except Exception as e:
-        raise PyBitrix24Error("Error decoding of server response", e)
+    return timeout
 
 
 def flatten(d):

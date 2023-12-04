@@ -30,7 +30,7 @@ class Bitrix24Test(TransactionTestCase):
         ]
         response = api.call(method='test', params={})
         call_mock.assert_has_calls([
-            call('https://hostname/rest/', 'test', {'auth': None}, {}),
+            call('https://hostname/rest/', 'test', {'auth': None}, {}, None),
         ])
         self.assertEqual(response, {'result': []})
         call_mock.reset_mock(return_value=True, side_effect=True)
@@ -43,8 +43,8 @@ class Bitrix24Test(TransactionTestCase):
         ]
         response = api.call(method='test', params={})
         call_mock.assert_has_calls([
-            call('https://hostname/rest/', 'test', {'auth': None}, {}),
-            call('https://hostname/rest/', 'test', {'auth': None}, {}),
+            call('https://hostname/rest/', 'test', {'auth': None}, {}, None),
+            call('https://hostname/rest/', 'test', {'auth': None}, {}, None),
         ])
         self.assertEqual(response, {'result': []})
         call_mock.reset_mock(return_value=True, side_effect=True)
@@ -60,11 +60,11 @@ class Bitrix24Test(TransactionTestCase):
         ]
         response = api.call(method='test', params={})
         call_mock.assert_has_calls([
-            call('https://hostname/rest/', 'test', {'auth': None}, {}),
-            call('https://hostname/rest/', 'test', {'auth': None}, {}),
-            call('https://hostname/rest/', 'test', {'auth': None}, {}),
-            call('https://hostname/rest/', 'test', {'auth': None}, {}),
-            call('https://hostname/rest/', 'test', {'auth': None}, {}),
+            call('https://hostname/rest/', 'test', {'auth': None}, {}, None),
+            call('https://hostname/rest/', 'test', {'auth': None}, {}, None),
+            call('https://hostname/rest/', 'test', {'auth': None}, {}, None),
+            call('https://hostname/rest/', 'test', {'auth': None}, {}, None),
+            call('https://hostname/rest/', 'test', {'auth': None}, {}, None),
         ])
         self.assertEqual(response, {'error': 'QUERY_LIMIT_EXCEEDED'})
         call_mock.reset_mock(return_value=True, side_effect=True)
@@ -157,7 +157,7 @@ class Bitrix24Test(TransactionTestCase):
         }]
         response = api.call(method='placement.get')
         call_mock.assert_has_calls([
-            call(method='placement.get', params=None),
+            call('placement.get', None, None),
         ])
         last_logging = Logging.objects.last()
         self.assertEqual(None, last_logging.params)
@@ -166,7 +166,7 @@ class Bitrix24Test(TransactionTestCase):
 
         response = api.call(method='crm.contact.userfield.list')
         call_mock.assert_has_calls([
-            call(method='crm.contact.userfield.list', params=None),
+            call('crm.contact.userfield.list', None, None),
         ])
         last_logging = Logging.objects.last()
         self.assertEqual(None, last_logging.params)
@@ -221,7 +221,7 @@ class Bitrix24Test(TransactionTestCase):
         response = api.call(method='user.get', params={'start': 0,
                                                        'ADMIN_MODE': '1'})
         call_mock.assert_has_calls([
-            call(method='user.get', params={'start': 0, 'ADMIN_MODE': '1'}),
+            call('user.get', {'start': 0, 'ADMIN_MODE': '1'}, None),
         ])
         last_logging = Logging.objects.last()
         self.assertEqual(
@@ -237,7 +237,7 @@ class Bitrix24Test(TransactionTestCase):
             'error': 'some_explanation'}]
         response = api.call(method='user.current', params={})
         call_mock.assert_has_calls([
-            call(method='user.current', params={}),
+            call('user.current', {}, None),
         ])
         last_logging = Logging.objects.last()
         self.assertEqual(response['error'], last_logging.response['error'])

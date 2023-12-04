@@ -1,4 +1,5 @@
 from json import JSONDecodeError
+from typing import Optional
 
 from .exceptions import PBx24AttributeError, PBx24ArgumentError
 from .requester import encode_url, request, prepare_batch_command
@@ -179,7 +180,7 @@ class Bitrix24(object):
         data = self._request_tokens(kwargs)
         return data
 
-    def call(self, method, params=None):
+    def call(self, method, params=None, timeout: Optional[int] = None):
         """
         Send a parametrized request to the Bitrix24 REST API endpoint. It's
         required to obtain an access token with appropriate permissions first.
@@ -196,16 +197,17 @@ class Bitrix24(object):
         :return: dict Response data
         """
         url = self._method_url_template.format(hostname=self.hostname)
-        data = self._call(url, method, {'auth': self._access_token}, params)
+        data = self._call(url, method, {'auth': self._access_token}, params,
+                          timeout)
         return data
 
-    def _call(self, url, method, query, params):
+    def _call(self, url, method, query, params, timeout: Optional[int] = None):
         addr = self._call_url_template.format(url=url, method=method)
         addr_alt = self._call_url_template_alt.format(url=url, method=method)
         try:
-            data = request(addr, query, params)
+            data = request(addr, query, params, timeout)
         except JSONDecodeError:
-            data = request(addr_alt, query, params)
+            data = request(addr_alt, query, params, timeout)
         return data
 
     def call_batch(self, calls, halt_on_error=False):
