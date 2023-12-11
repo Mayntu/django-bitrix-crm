@@ -34,4 +34,7 @@ urlpatterns = [
          name='bitrix_entrypoint'),
 
     path('', include('bitrixapp.urls')),
+
+    # см. документацию о том, как правильно переопределять эти вьюхи
+    path('default/', include('bitrixapp.autocomplete.urls')),
 ]

@@ -1,0 +1,9 @@
+.. _bitrixapp.autocomplete:
+
+
+Серверное автодополнение для Select2
+====================================
+
+.. automodule:: bitrixapp.autocomplete.views
+   :members:
+   :undoc-members:

@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" >
+<head>
+  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Серверное автодополнение для Select2 &mdash; документация BitrixApp -</title>
+      <link rel="stylesheet" href="_static/pygments.css" type="text/css" />
+      <link rel="stylesheet" href="_static/css/theme.css" type="text/css" />
+  <!--[if lt IE 9]>
+    <script src="_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="_static/jquery.js?v=5d32c60e"></script>
+        <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="_static/documentation_options.js?v=df64ae9a"></script>
+        <script src="_static/doctools.js?v=888ff710"></script>
+        <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="_static/translations.js?v=29b1f277"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="genindex.html" />
+    <link rel="search" title="Поиск" href="search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            BitrixApp
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <!-- Local TOC -->
+              <div class="local-toc"><ul>
+<li><a class="reference internal" href="#">Серверное автодополнение для Select2</a><ul>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.AutocompleteMixin"><code class="docutils literal notranslate"><span class="pre">AutocompleteMixin</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.AutocompleteMixin.entity"><code class="docutils literal notranslate"><span class="pre">AutocompleteMixin.entity</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.AutocompleteMixin.get_queryset"><code class="docutils literal notranslate"><span class="pre">AutocompleteMixin.get_queryset()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.AutocompleteMixin.get_result_label"><code class="docutils literal notranslate"><span class="pre">AutocompleteMixin.get_result_label()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.AutocompleteMixin.get_search_fields"><code class="docutils literal notranslate"><span class="pre">AutocompleteMixin.get_search_fields()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.AutocompleteMixin.model"><code class="docutils literal notranslate"><span class="pre">AutocompleteMixin.model</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.AutocompleteMixin.ordering"><code class="docutils literal notranslate"><span class="pre">AutocompleteMixin.ordering</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.AutocompleteMixin.search_fields"><code class="docutils literal notranslate"><span class="pre">AutocompleteMixin.search_fields</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.AutocompleteMixin.test_func"><code class="docutils literal notranslate"><span class="pre">AutocompleteMixin.test_func()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.BitrixUserAutocompleteView"><code class="docutils literal notranslate"><span class="pre">BitrixUserAutocompleteView</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.BitrixUserAutocompleteView.entity"><code class="docutils literal notranslate"><span class="pre">BitrixUserAutocompleteView.entity</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.BitrixUserAutocompleteView.search_fields"><code class="docutils literal notranslate"><span class="pre">BitrixUserAutocompleteView.search_fields</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmActivityAutocompleteView"><code class="docutils literal notranslate"><span class="pre">CrmActivityAutocompleteView</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmActivityAutocompleteView.entity"><code class="docutils literal notranslate"><span class="pre">CrmActivityAutocompleteView.entity</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmActivityAutocompleteView.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmActivityAutocompleteView.search_fields</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmCategoryAutocompleteView"><code class="docutils literal notranslate"><span class="pre">CrmCategoryAutocompleteView</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmCategoryAutocompleteView.entity"><code class="docutils literal notranslate"><span class="pre">CrmCategoryAutocompleteView.entity</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmCategoryAutocompleteView.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmCategoryAutocompleteView.search_fields</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmCompanyAutocompleteView"><code class="docutils literal notranslate"><span class="pre">CrmCompanyAutocompleteView</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmCompanyAutocompleteView.entity"><code class="docutils literal notranslate"><span class="pre">CrmCompanyAutocompleteView.entity</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmCompanyAutocompleteView.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmCompanyAutocompleteView.search_fields</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmCompanyUserFieldAutocompleteView"><code class="docutils literal notranslate"><span class="pre">CrmCompanyUserFieldAutocompleteView</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmCompanyUserFieldAutocompleteView.entity"><code class="docutils literal notranslate"><span class="pre">CrmCompanyUserFieldAutocompleteView.entity</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmCompanyUserFieldAutocompleteView.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmCompanyUserFieldAutocompleteView.search_fields</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmContactAutocompleteView"><code class="docutils literal notranslate"><span class="pre">CrmContactAutocompleteView</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmContactAutocompleteView.entity"><code class="docutils literal notranslate"><span class="pre">CrmContactAutocompleteView.entity</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmContactAutocompleteView.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmContactAutocompleteView.search_fields</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmContactUserFieldAutocompleteView"><code class="docutils literal notranslate"><span class="pre">CrmContactUserFieldAutocompleteView</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmContactUserFieldAutocompleteView.entity"><code class="docutils literal notranslate"><span class="pre">CrmContactUserFieldAutocompleteView.entity</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmContactUserFieldAutocompleteView.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmContactUserFieldAutocompleteView.search_fields</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmCurrencyAutocompleteView"><code class="docutils literal notranslate"><span class="pre">CrmCurrencyAutocompleteView</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmCurrencyAutocompleteView.entity"><code class="docutils literal notranslate"><span class="pre">CrmCurrencyAutocompleteView.entity</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmCurrencyAutocompleteView.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmCurrencyAutocompleteView.search_fields</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmDealAutocompleteView"><code class="docutils literal notranslate"><span class="pre">CrmDealAutocompleteView</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmDealAutocompleteView.entity"><code class="docutils literal notranslate"><span class="pre">CrmDealAutocompleteView.entity</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmDealAutocompleteView.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmDealAutocompleteView.search_fields</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmDealCategoryAutocompleteView"><code class="docutils literal notranslate"><span class="pre">CrmDealCategoryAutocompleteView</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmDealCategoryAutocompleteView.entity"><code class="docutils literal notranslate"><span class="pre">CrmDealCategoryAutocompleteView.entity</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmDealCategoryAutocompleteView.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmDealCategoryAutocompleteView.search_fields</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmDealProductRowAutocompleteView"><code class="docutils literal notranslate"><span class="pre">CrmDealProductRowAutocompleteView</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmDealProductRowAutocompleteView.entity"><code class="docutils literal notranslate"><span class="pre">CrmDealProductRowAutocompleteView.entity</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmDealProductRowAutocompleteView.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmDealProductRowAutocompleteView.search_fields</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmDealUserFieldAutocompleteView"><code class="docutils literal notranslate"><span class="pre">CrmDealUserFieldAutocompleteView</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmDealUserFieldAutocompleteView.entity"><code class="docutils literal notranslate"><span class="pre">CrmDealUserFieldAutocompleteView.entity</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmDealUserFieldAutocompleteView.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmDealUserFieldAutocompleteView.search_fields</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmItemAutocompleteView"><code class="docutils literal notranslate"><span class="pre">CrmItemAutocompleteView</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmItemAutocompleteView.entity"><code class="docutils literal notranslate"><span class="pre">CrmItemAutocompleteView.entity</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmItemAutocompleteView.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmItemAutocompleteView.search_fields</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmItemFieldAutocompleteView"><code class="docutils literal notranslate"><span class="pre">CrmItemFieldAutocompleteView</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmItemFieldAutocompleteView.entity"><code class="docutils literal notranslate"><span class="pre">CrmItemFieldAutocompleteView.entity</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmItemFieldAutocompleteView.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmItemFieldAutocompleteView.search_fields</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmItemProductRowAutocompleteView"><code class="docutils literal notranslate"><span class="pre">CrmItemProductRowAutocompleteView</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmItemProductRowAutocompleteView.entity"><code class="docutils literal notranslate"><span class="pre">CrmItemProductRowAutocompleteView.entity</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmItemProductRowAutocompleteView.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmItemProductRowAutocompleteView.search_fields</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmLeadAutocompleteView"><code class="docutils literal notranslate"><span class="pre">CrmLeadAutocompleteView</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmLeadAutocompleteView.entity"><code class="docutils literal notranslate"><span class="pre">CrmLeadAutocompleteView.entity</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmLeadAutocompleteView.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmLeadAutocompleteView.search_fields</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmLeadUserFieldAutocompleteView"><code class="docutils literal notranslate"><span class="pre">CrmLeadUserFieldAutocompleteView</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmLeadUserFieldAutocompleteView.entity"><code class="docutils literal notranslate"><span class="pre">CrmLeadUserFieldAutocompleteView.entity</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmLeadUserFieldAutocompleteView.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmLeadUserFieldAutocompleteView.search_fields</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmMeasureAutocompleteView"><code class="docutils literal notranslate"><span class="pre">CrmMeasureAutocompleteView</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmMeasureAutocompleteView.entity"><code class="docutils literal notranslate"><span class="pre">CrmMeasureAutocompleteView.entity</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmMeasureAutocompleteView.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmMeasureAutocompleteView.search_fields</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmProductAutocompleteView"><code class="docutils literal notranslate"><span class="pre">CrmProductAutocompleteView</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmProductAutocompleteView.entity"><code class="docutils literal notranslate"><span class="pre">CrmProductAutocompleteView.entity</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmProductAutocompleteView.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmProductAutocompleteView.search_fields</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmQuoteAutocompleteView"><code class="docutils literal notranslate"><span class="pre">CrmQuoteAutocompleteView</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmQuoteAutocompleteView.entity"><code class="docutils literal notranslate"><span class="pre">CrmQuoteAutocompleteView.entity</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmQuoteAutocompleteView.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmQuoteAutocompleteView.search_fields</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmQuoteUserFieldAutocompleteView"><code class="docutils literal notranslate"><span class="pre">CrmQuoteUserFieldAutocompleteView</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmQuoteUserFieldAutocompleteView.entity"><code class="docutils literal notranslate"><span class="pre">CrmQuoteUserFieldAutocompleteView.entity</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmQuoteUserFieldAutocompleteView.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmQuoteUserFieldAutocompleteView.search_fields</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmRequisiteAutocompleteView"><code class="docutils literal notranslate"><span class="pre">CrmRequisiteAutocompleteView</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmRequisiteAutocompleteView.entity"><code class="docutils literal notranslate"><span class="pre">CrmRequisiteAutocompleteView.entity</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmRequisiteAutocompleteView.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmRequisiteAutocompleteView.search_fields</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmSmartInvoiceAutocompleteView"><code class="docutils literal notranslate"><span class="pre">CrmSmartInvoiceAutocompleteView</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmSmartInvoiceAutocompleteView.entity"><code class="docutils literal notranslate"><span class="pre">CrmSmartInvoiceAutocompleteView.entity</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmSmartInvoiceAutocompleteView.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmSmartInvoiceAutocompleteView.search_fields</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmStatusAutocompleteView"><code class="docutils literal notranslate"><span class="pre">CrmStatusAutocompleteView</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmStatusAutocompleteView.entity"><code class="docutils literal notranslate"><span class="pre">CrmStatusAutocompleteView.entity</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmStatusAutocompleteView.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmStatusAutocompleteView.search_fields</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmTypeAutocompleteView"><code class="docutils literal notranslate"><span class="pre">CrmTypeAutocompleteView</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmTypeAutocompleteView.entity"><code class="docutils literal notranslate"><span class="pre">CrmTypeAutocompleteView.entity</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.CrmTypeAutocompleteView.search_fields"><code class="docutils literal notranslate"><span class="pre">CrmTypeAutocompleteView.search_fields</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.DepartmentAutocompleteView"><code class="docutils literal notranslate"><span class="pre">DepartmentAutocompleteView</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.DepartmentAutocompleteView.entity"><code class="docutils literal notranslate"><span class="pre">DepartmentAutocompleteView.entity</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.DepartmentAutocompleteView.search_fields"><code class="docutils literal notranslate"><span class="pre">DepartmentAutocompleteView.search_fields</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.TaskAutocompleteView"><code class="docutils literal notranslate"><span class="pre">TaskAutocompleteView</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.TaskAutocompleteView.entity"><code class="docutils literal notranslate"><span class="pre">TaskAutocompleteView.entity</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.TaskAutocompleteView.search_fields"><code class="docutils literal notranslate"><span class="pre">TaskAutocompleteView.search_fields</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">BitrixApp</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Серверное автодополнение для Select2</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/bitrixapp.autocomplete.views.rst.txt" rel="nofollow"> Просмотреть исходный код страницы</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-bitrixapp.autocomplete.views">
+<span id="select2"></span><span id="bitrixapp-autocomplete"></span><h1>Серверное автодополнение для Select2<a class="headerlink" href="#module-bitrixapp.autocomplete.views" title="Link to this heading"></a></h1>
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.AutocompleteMixin">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.autocomplete.views.</span></span><span class="sig-name descname"><span class="pre">AutocompleteMixin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.autocomplete.views.AutocompleteMixin" title="Link to this definition"></a></dt>
+<dd><dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.AutocompleteMixin.entity">
+<span class="sig-name descname"><span class="pre">entity</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.AutocompleteMixin.entity" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.AutocompleteMixin.get_queryset">
+<em class="property"><span class="pre">final</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">get_queryset</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.autocomplete.views.AutocompleteMixin.get_queryset" title="Link to this definition"></a></dt>
+<dd><p>Внимание, переопределять этот метод нельзя!
+Авторы django autocomplete light упростили себе жизнь, добавив в
+<code class="docutils literal notranslate"><span class="pre">dal.views.BaseQuerySetView.get_queryset</span></code> не только получение
+<code class="docutils literal notranslate"><span class="pre">queryset</span></code>, но и его фильтрацию через вызов <code class="docutils literal notranslate"><span class="pre">get_search_results</span></code>.
+Поэтому, если при переопределении <code class="docutils literal notranslate"><span class="pre">get_queryset</span></code> не будет вызван
+<code class="docutils literal notranslate"><span class="pre">super().get_queryset()</span></code>, то и фильтрации не будет. Такое случается
+довольно часто, поэтому отныне переопределять <code class="docutils literal notranslate"><span class="pre">queryset</span></code> нужно в
+методе <code class="docutils literal notranslate"><span class="pre">initialize</span></code>:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">def</span> <span class="nf">initialize</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">HttpResponse</span><span class="p">]:</span>
+<span class="gp">... </span>    <span class="n">response</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">initialize</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="k">if</span> <span class="n">response</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<span class="gp">... </span>        <span class="bp">self</span><span class="o">.</span><span class="n">queryset</span> <span class="o">=</span> <span class="n">get_objects</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="k">return</span> <span class="n">response</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.AutocompleteMixin.get_result_label">
+<span class="sig-name descname"><span class="pre">get_result_label</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">result</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">BitrixModel</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#bitrixapp.autocomplete.views.AutocompleteMixin.get_result_label" title="Link to this definition"></a></dt>
+<dd><p>Return the label of a result.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.AutocompleteMixin.get_search_fields">
+<span class="sig-name descname"><span class="pre">get_search_fields</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.autocomplete.views.AutocompleteMixin.get_search_fields" title="Link to this definition"></a></dt>
+<dd><p>Get the fields to search over.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.AutocompleteMixin.model">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">model</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">BitrixModel</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.AutocompleteMixin.model" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.AutocompleteMixin.ordering">
+<span class="sig-name descname"><span class="pre">ordering</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['id']</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.AutocompleteMixin.ordering" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.AutocompleteMixin.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['bx_id']</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.AutocompleteMixin.search_fields" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.AutocompleteMixin.test_func">
+<span class="sig-name descname"><span class="pre">test_func</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.autocomplete.views.AutocompleteMixin.test_func" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.BitrixUserAutocompleteView">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.autocomplete.views.</span></span><span class="sig-name descname"><span class="pre">BitrixUserAutocompleteView</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.autocomplete.views.BitrixUserAutocompleteView" title="Link to this definition"></a></dt>
+<dd><dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.BitrixUserAutocompleteView.entity">
+<span class="sig-name descname"><span class="pre">entity</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'user'</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.BitrixUserAutocompleteView.entity" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.BitrixUserAutocompleteView.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['bx_id',</span> <span class="pre">'name',</span> <span class="pre">'last_name',</span> <span class="pre">'second_name']</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.BitrixUserAutocompleteView.search_fields" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmActivityAutocompleteView">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.autocomplete.views.</span></span><span class="sig-name descname"><span class="pre">CrmActivityAutocompleteView</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmActivityAutocompleteView" title="Link to this definition"></a></dt>
+<dd><dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmActivityAutocompleteView.entity">
+<span class="sig-name descname"><span class="pre">entity</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'crm_activity'</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmActivityAutocompleteView.entity" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmActivityAutocompleteView.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['bx_id',</span> <span class="pre">'type_id']</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmActivityAutocompleteView.search_fields" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmCategoryAutocompleteView">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.autocomplete.views.</span></span><span class="sig-name descname"><span class="pre">CrmCategoryAutocompleteView</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmCategoryAutocompleteView" title="Link to this definition"></a></dt>
+<dd><dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmCategoryAutocompleteView.entity">
+<span class="sig-name descname"><span class="pre">entity</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'crm_category'</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmCategoryAutocompleteView.entity" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmCategoryAutocompleteView.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['bx_id',</span> <span class="pre">'name']</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmCategoryAutocompleteView.search_fields" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmCompanyAutocompleteView">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.autocomplete.views.</span></span><span class="sig-name descname"><span class="pre">CrmCompanyAutocompleteView</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmCompanyAutocompleteView" title="Link to this definition"></a></dt>
+<dd><dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmCompanyAutocompleteView.entity">
+<span class="sig-name descname"><span class="pre">entity</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'crm_company'</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmCompanyAutocompleteView.entity" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmCompanyAutocompleteView.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['bx_id',</span> <span class="pre">'title']</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmCompanyAutocompleteView.search_fields" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmCompanyUserFieldAutocompleteView">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.autocomplete.views.</span></span><span class="sig-name descname"><span class="pre">CrmCompanyUserFieldAutocompleteView</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmCompanyUserFieldAutocompleteView" title="Link to this definition"></a></dt>
+<dd><dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmCompanyUserFieldAutocompleteView.entity">
+<span class="sig-name descname"><span class="pre">entity</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'crm_company_user_field'</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmCompanyUserFieldAutocompleteView.entity" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmCompanyUserFieldAutocompleteView.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['bx_id',</span> <span class="pre">'field_name']</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmCompanyUserFieldAutocompleteView.search_fields" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmContactAutocompleteView">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.autocomplete.views.</span></span><span class="sig-name descname"><span class="pre">CrmContactAutocompleteView</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmContactAutocompleteView" title="Link to this definition"></a></dt>
+<dd><dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmContactAutocompleteView.entity">
+<span class="sig-name descname"><span class="pre">entity</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'crm_contact'</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmContactAutocompleteView.entity" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmContactAutocompleteView.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['bx_id',</span> <span class="pre">'name',</span> <span class="pre">'last_name']</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmContactAutocompleteView.search_fields" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmContactUserFieldAutocompleteView">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.autocomplete.views.</span></span><span class="sig-name descname"><span class="pre">CrmContactUserFieldAutocompleteView</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmContactUserFieldAutocompleteView" title="Link to this definition"></a></dt>
+<dd><dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmContactUserFieldAutocompleteView.entity">
+<span class="sig-name descname"><span class="pre">entity</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'crm_contact_user_field'</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmContactUserFieldAutocompleteView.entity" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmContactUserFieldAutocompleteView.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['bx_id',</span> <span class="pre">'field_name']</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmContactUserFieldAutocompleteView.search_fields" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmCurrencyAutocompleteView">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.autocomplete.views.</span></span><span class="sig-name descname"><span class="pre">CrmCurrencyAutocompleteView</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmCurrencyAutocompleteView" title="Link to this definition"></a></dt>
+<dd><dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmCurrencyAutocompleteView.entity">
+<span class="sig-name descname"><span class="pre">entity</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'crm_currency'</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmCurrencyAutocompleteView.entity" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmCurrencyAutocompleteView.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['bx_id',</span> <span class="pre">'full_name']</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmCurrencyAutocompleteView.search_fields" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmDealAutocompleteView">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.autocomplete.views.</span></span><span class="sig-name descname"><span class="pre">CrmDealAutocompleteView</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmDealAutocompleteView" title="Link to this definition"></a></dt>
+<dd><dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmDealAutocompleteView.entity">
+<span class="sig-name descname"><span class="pre">entity</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'crm_deal'</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmDealAutocompleteView.entity" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmDealAutocompleteView.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['bx_id',</span> <span class="pre">'title',</span> <span class="pre">'contacts__name',</span> <span class="pre">'contacts__last_name',</span> <span class="pre">'company__title']</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmDealAutocompleteView.search_fields" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmDealCategoryAutocompleteView">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.autocomplete.views.</span></span><span class="sig-name descname"><span class="pre">CrmDealCategoryAutocompleteView</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmDealCategoryAutocompleteView" title="Link to this definition"></a></dt>
+<dd><dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmDealCategoryAutocompleteView.entity">
+<span class="sig-name descname"><span class="pre">entity</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'crm_dealcategory'</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmDealCategoryAutocompleteView.entity" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmDealCategoryAutocompleteView.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['bx_id',</span> <span class="pre">'name']</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmDealCategoryAutocompleteView.search_fields" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmDealProductRowAutocompleteView">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.autocomplete.views.</span></span><span class="sig-name descname"><span class="pre">CrmDealProductRowAutocompleteView</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmDealProductRowAutocompleteView" title="Link to this definition"></a></dt>
+<dd><dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmDealProductRowAutocompleteView.entity">
+<span class="sig-name descname"><span class="pre">entity</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'crm_deal_product_row'</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmDealProductRowAutocompleteView.entity" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmDealProductRowAutocompleteView.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['bx_id']</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmDealProductRowAutocompleteView.search_fields" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmDealUserFieldAutocompleteView">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.autocomplete.views.</span></span><span class="sig-name descname"><span class="pre">CrmDealUserFieldAutocompleteView</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmDealUserFieldAutocompleteView" title="Link to this definition"></a></dt>
+<dd><dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmDealUserFieldAutocompleteView.entity">
+<span class="sig-name descname"><span class="pre">entity</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'crm_deal_user_field'</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmDealUserFieldAutocompleteView.entity" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmDealUserFieldAutocompleteView.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['bx_id',</span> <span class="pre">'field_name']</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmDealUserFieldAutocompleteView.search_fields" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmItemAutocompleteView">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.autocomplete.views.</span></span><span class="sig-name descname"><span class="pre">CrmItemAutocompleteView</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmItemAutocompleteView" title="Link to this definition"></a></dt>
+<dd><dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmItemAutocompleteView.entity">
+<span class="sig-name descname"><span class="pre">entity</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'crm_item'</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmItemAutocompleteView.entity" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmItemAutocompleteView.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['bx_id',</span> <span class="pre">'title']</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmItemAutocompleteView.search_fields" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmItemFieldAutocompleteView">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.autocomplete.views.</span></span><span class="sig-name descname"><span class="pre">CrmItemFieldAutocompleteView</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmItemFieldAutocompleteView" title="Link to this definition"></a></dt>
+<dd><dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmItemFieldAutocompleteView.entity">
+<span class="sig-name descname"><span class="pre">entity</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'crm_item_field'</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmItemFieldAutocompleteView.entity" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmItemFieldAutocompleteView.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['bx_id',</span> <span class="pre">'field_name']</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmItemFieldAutocompleteView.search_fields" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmItemProductRowAutocompleteView">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.autocomplete.views.</span></span><span class="sig-name descname"><span class="pre">CrmItemProductRowAutocompleteView</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmItemProductRowAutocompleteView" title="Link to this definition"></a></dt>
+<dd><dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmItemProductRowAutocompleteView.entity">
+<span class="sig-name descname"><span class="pre">entity</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'crm_item_product_row'</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmItemProductRowAutocompleteView.entity" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmItemProductRowAutocompleteView.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['bx_id',</span> <span class="pre">'productName']</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmItemProductRowAutocompleteView.search_fields" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmLeadAutocompleteView">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.autocomplete.views.</span></span><span class="sig-name descname"><span class="pre">CrmLeadAutocompleteView</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmLeadAutocompleteView" title="Link to this definition"></a></dt>
+<dd><dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmLeadAutocompleteView.entity">
+<span class="sig-name descname"><span class="pre">entity</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'crm_lead'</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmLeadAutocompleteView.entity" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmLeadAutocompleteView.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['bx_id',</span> <span class="pre">'name',</span> <span class="pre">'title']</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmLeadAutocompleteView.search_fields" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmLeadUserFieldAutocompleteView">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.autocomplete.views.</span></span><span class="sig-name descname"><span class="pre">CrmLeadUserFieldAutocompleteView</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmLeadUserFieldAutocompleteView" title="Link to this definition"></a></dt>
+<dd><dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmLeadUserFieldAutocompleteView.entity">
+<span class="sig-name descname"><span class="pre">entity</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'crm_lead_user_field'</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmLeadUserFieldAutocompleteView.entity" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmLeadUserFieldAutocompleteView.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['bx_id',</span> <span class="pre">'field_name']</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmLeadUserFieldAutocompleteView.search_fields" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmMeasureAutocompleteView">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.autocomplete.views.</span></span><span class="sig-name descname"><span class="pre">CrmMeasureAutocompleteView</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmMeasureAutocompleteView" title="Link to this definition"></a></dt>
+<dd><dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmMeasureAutocompleteView.entity">
+<span class="sig-name descname"><span class="pre">entity</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'crm_measure'</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmMeasureAutocompleteView.entity" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmMeasureAutocompleteView.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['bx_id',</span> <span class="pre">'title']</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmMeasureAutocompleteView.search_fields" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmProductAutocompleteView">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.autocomplete.views.</span></span><span class="sig-name descname"><span class="pre">CrmProductAutocompleteView</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmProductAutocompleteView" title="Link to this definition"></a></dt>
+<dd><dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmProductAutocompleteView.entity">
+<span class="sig-name descname"><span class="pre">entity</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'crm_product'</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmProductAutocompleteView.entity" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmProductAutocompleteView.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['bx_id',</span> <span class="pre">'name']</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmProductAutocompleteView.search_fields" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmQuoteAutocompleteView">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.autocomplete.views.</span></span><span class="sig-name descname"><span class="pre">CrmQuoteAutocompleteView</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmQuoteAutocompleteView" title="Link to this definition"></a></dt>
+<dd><dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmQuoteAutocompleteView.entity">
+<span class="sig-name descname"><span class="pre">entity</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'crm_quote'</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmQuoteAutocompleteView.entity" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmQuoteAutocompleteView.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['bx_id',</span> <span class="pre">'title']</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmQuoteAutocompleteView.search_fields" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmQuoteUserFieldAutocompleteView">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.autocomplete.views.</span></span><span class="sig-name descname"><span class="pre">CrmQuoteUserFieldAutocompleteView</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmQuoteUserFieldAutocompleteView" title="Link to this definition"></a></dt>
+<dd><dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmQuoteUserFieldAutocompleteView.entity">
+<span class="sig-name descname"><span class="pre">entity</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'crm_quote_user_field'</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmQuoteUserFieldAutocompleteView.entity" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmQuoteUserFieldAutocompleteView.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['bx_id',</span> <span class="pre">'field_name']</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmQuoteUserFieldAutocompleteView.search_fields" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmRequisiteAutocompleteView">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.autocomplete.views.</span></span><span class="sig-name descname"><span class="pre">CrmRequisiteAutocompleteView</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmRequisiteAutocompleteView" title="Link to this definition"></a></dt>
+<dd><dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmRequisiteAutocompleteView.entity">
+<span class="sig-name descname"><span class="pre">entity</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'crm_requisite'</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmRequisiteAutocompleteView.entity" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmRequisiteAutocompleteView.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['bx_id',</span> <span class="pre">'name']</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmRequisiteAutocompleteView.search_fields" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmSmartInvoiceAutocompleteView">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.autocomplete.views.</span></span><span class="sig-name descname"><span class="pre">CrmSmartInvoiceAutocompleteView</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmSmartInvoiceAutocompleteView" title="Link to this definition"></a></dt>
+<dd><dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmSmartInvoiceAutocompleteView.entity">
+<span class="sig-name descname"><span class="pre">entity</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'crm_smart_invoice'</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmSmartInvoiceAutocompleteView.entity" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmSmartInvoiceAutocompleteView.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['bx_id',</span> <span class="pre">'title']</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmSmartInvoiceAutocompleteView.search_fields" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmStatusAutocompleteView">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.autocomplete.views.</span></span><span class="sig-name descname"><span class="pre">CrmStatusAutocompleteView</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmStatusAutocompleteView" title="Link to this definition"></a></dt>
+<dd><dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmStatusAutocompleteView.entity">
+<span class="sig-name descname"><span class="pre">entity</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'crm_status'</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmStatusAutocompleteView.entity" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmStatusAutocompleteView.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['bx_id',</span> <span class="pre">'name']</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmStatusAutocompleteView.search_fields" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmTypeAutocompleteView">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.autocomplete.views.</span></span><span class="sig-name descname"><span class="pre">CrmTypeAutocompleteView</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmTypeAutocompleteView" title="Link to this definition"></a></dt>
+<dd><dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmTypeAutocompleteView.entity">
+<span class="sig-name descname"><span class="pre">entity</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'crm_type'</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmTypeAutocompleteView.entity" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.CrmTypeAutocompleteView.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['bx_id',</span> <span class="pre">'title']</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.CrmTypeAutocompleteView.search_fields" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.DepartmentAutocompleteView">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.autocomplete.views.</span></span><span class="sig-name descname"><span class="pre">DepartmentAutocompleteView</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.autocomplete.views.DepartmentAutocompleteView" title="Link to this definition"></a></dt>
+<dd><dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.DepartmentAutocompleteView.entity">
+<span class="sig-name descname"><span class="pre">entity</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'department'</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.DepartmentAutocompleteView.entity" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.DepartmentAutocompleteView.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['bx_id',</span> <span class="pre">'name']</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.DepartmentAutocompleteView.search_fields" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.TaskAutocompleteView">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.autocomplete.views.</span></span><span class="sig-name descname"><span class="pre">TaskAutocompleteView</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.autocomplete.views.TaskAutocompleteView" title="Link to this definition"></a></dt>
+<dd><dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.TaskAutocompleteView.entity">
+<span class="sig-name descname"><span class="pre">entity</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'task'</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.TaskAutocompleteView.entity" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.TaskAutocompleteView.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['bx_id',</span> <span class="pre">'title']</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.TaskAutocompleteView.search_fields" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Авторские права 2021, -. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

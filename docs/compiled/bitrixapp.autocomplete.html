@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" >
+<head>
+  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Серверное автодополнение для Select2 &mdash; документация BitrixApp -</title>
+      <link rel="stylesheet" href="_static/pygments.css" type="text/css" />
+      <link rel="stylesheet" href="_static/css/theme.css" type="text/css" />
+  <!--[if lt IE 9]>
+    <script src="_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="_static/jquery.js?v=5d32c60e"></script>
+        <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="_static/documentation_options.js?v=df64ae9a"></script>
+        <script src="_static/doctools.js?v=888ff710"></script>
+        <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="_static/translations.js?v=29b1f277"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="genindex.html" />
+    <link rel="search" title="Поиск" href="search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            BitrixApp
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <!-- Local TOC -->
+              <div class="local-toc"><ul>
+<li><a class="reference internal" href="#">Серверное автодополнение для Select2</a><ul>
+<li><a class="reference internal" href="#id1">Использование без переопределения (фильтрация по умолчанию)</a></li>
+<li><a class="reference internal" href="#c">Использование c переопределением (расширенная фильтрация)</a></li>
+<li><a class="reference internal" href="#id2">Элементы</a><ul>
+<li><a class="reference internal" href="#id3">Поля</a><ul>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.fields.Bitrix24EntityChoiceField"><code class="docutils literal notranslate"><span class="pre">Bitrix24EntityChoiceField</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.fields.Bitrix24EntityMultipleChoiceField"><code class="docutils literal notranslate"><span class="pre">Bitrix24EntityMultipleChoiceField</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#id4">Виджеты</a></li>
+<li><a class="reference internal" href="#id5">Утилиты</a><ul>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.utils.label_from_instance"><code class="docutils literal notranslate"><span class="pre">label_from_instance</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#id6">Вьюхи</a><ul>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.AutocompleteMixin"><code class="docutils literal notranslate"><span class="pre">AutocompleteMixin</span></code></a><ul>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.AutocompleteMixin.entity"><code class="docutils literal notranslate"><span class="pre">AutocompleteMixin.entity</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.AutocompleteMixin.get_queryset"><code class="docutils literal notranslate"><span class="pre">AutocompleteMixin.get_queryset()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.AutocompleteMixin.get_result_label"><code class="docutils literal notranslate"><span class="pre">AutocompleteMixin.get_result_label()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.AutocompleteMixin.get_search_fields"><code class="docutils literal notranslate"><span class="pre">AutocompleteMixin.get_search_fields()</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.AutocompleteMixin.model"><code class="docutils literal notranslate"><span class="pre">AutocompleteMixin.model</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.AutocompleteMixin.ordering"><code class="docutils literal notranslate"><span class="pre">AutocompleteMixin.ordering</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.AutocompleteMixin.search_fields"><code class="docutils literal notranslate"><span class="pre">AutocompleteMixin.search_fields</span></code></a></li>
+<li><a class="reference internal" href="#bitrixapp.autocomplete.views.AutocompleteMixin.test_func"><code class="docutils literal notranslate"><span class="pre">AutocompleteMixin.test_func()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">BitrixApp</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Серверное автодополнение для Select2</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/bitrixapp.autocomplete.rst.txt" rel="nofollow"> Просмотреть исходный код страницы</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="select2">
+<span id="bitrixapp-autocomplete"></span><h1>Серверное автодополнение для Select2<a class="headerlink" href="#select2" title="Link to this heading"></a></h1>
+<p><strong>Содержит поля, утилиты, вьюхи и виджеты для большинства поддерживаемых сущностей Битрикс24.</strong></p>
+<section id="id1">
+<h2>Использование без переопределения (фильтрация по умолчанию)<a class="headerlink" href="#id1" title="Link to this heading"></a></h2>
+<p>Используем в форме специальное поле и виджет:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">CustomForm</span><span class="p">(</span><span class="n">Form</span><span class="p">):</span>
+    <span class="n">crm_deal</span> <span class="o">=</span> <span class="n">Bitrix24EntityChoiceField</span><span class="p">(</span><span class="n">widget</span><span class="o">=</span><span class="n">CrmDealWidget</span><span class="p">())</span>
+</pre></div>
+</div>
+<p>Подключаем модуль в urls.py:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">urlpatterns</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="o">...</span>
+    <span class="n">path</span><span class="p">(</span><span class="s1">&#39;default/&#39;</span><span class="p">,</span> <span class="n">include</span><span class="p">(</span><span class="s1">&#39;bitrixapp.autocomplete.urls&#39;</span><span class="p">)),</span>
+    <span class="o">...</span>
+<span class="p">]</span>
+</pre></div>
+</div>
+</section>
+<section id="c">
+<h2>Использование c переопределением (расширенная фильтрация)<a class="headerlink" href="#c" title="Link to this heading"></a></h2>
+<p>Используем в форме специальное поле и виджет:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">CustomForm</span><span class="p">(</span><span class="n">Form</span><span class="p">):</span>
+    <span class="n">crm_deal</span> <span class="o">=</span> <span class="n">Bitrix24EntityChoiceField</span><span class="p">(</span><span class="n">widget</span><span class="o">=</span><span class="n">CrmDealWidget</span><span class="p">())</span>
+</pre></div>
+</div>
+<p>Делаем вьюху с расширенной фильтрацией</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">CustomCrmDealAutocompleteView</span><span class="p">(</span><span class="n">CrmDealAutocompleteView</span><span class="p">):</span>
+
+    <span class="k">def</span> <span class="nf">initialize</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">HttpResponse</span><span class="p">]:</span>
+        <span class="n">response</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">initialize</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">response</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">queryset</span> <span class="o">=</span> <span class="n">get_deals_qs</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">response</span>
+</pre></div>
+</div>
+<p>Подключаем модуль и вьюху в urls.py:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">urlpatterns</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="o">...</span>
+    <span class="n">path</span><span class="p">(</span><span class="s1">&#39;default/&#39;</span><span class="p">,</span> <span class="n">include</span><span class="p">(</span><span class="s1">&#39;bitrixapp.autocomplete.urls&#39;</span><span class="p">)),</span>
+    <span class="n">path</span><span class="p">(</span><span class="s1">&#39;select2/crm-deal/&#39;</span><span class="p">,</span>
+         <span class="n">CustomCrmDealAutocompleteView</span><span class="o">.</span><span class="n">as_view</span><span class="p">(),</span>
+         <span class="n">name</span><span class="o">=</span><span class="s1">&#39;crm-deal-select2&#39;</span><span class="p">),</span>
+    <span class="o">...</span>
+<span class="p">]</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">name</span></code> используется для получения адреса в виджете, поэтому оно должно
+совпадать с тем, которое используется в <code class="docutils literal notranslate"><span class="pre">bitrixapp.autocomplete.urls</span></code>
+для оригинальной вьюхи (<code class="docutils literal notranslate"><span class="pre">reverse</span></code> обработает тот, который находится ниже).</p>
+<p>При этом адрес обязательно должен отличаться от оригинала (в данном примере
+у него отсутствует префикс <code class="docutils literal notranslate"><span class="pre">default/</span></code>), иначе оригинальная вьюха перехватит
+управление, т.к. при запросе выбирается первый подходящий <code class="docutils literal notranslate"><span class="pre">path</span></code>.</p>
+</section>
+<section id="id2">
+<h2>Элементы<a class="headerlink" href="#id2" title="Link to this heading"></a></h2>
+<section id="id3">
+<h3>Поля<a class="headerlink" href="#id3" title="Link to this heading"></a></h3>
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.fields.Bitrix24EntityChoiceField">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.autocomplete.fields.</span></span><span class="sig-name descname"><span class="pre">Bitrix24EntityChoiceField</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">queryset</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">empty_label</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'---------'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">required</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">widget</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">label</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">initial</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">help_text</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">to_field_name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">limit_choices_to</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">blank</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.autocomplete.fields.Bitrix24EntityChoiceField" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.fields.Bitrix24EntityMultipleChoiceField">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.autocomplete.fields.</span></span><span class="sig-name descname"><span class="pre">Bitrix24EntityMultipleChoiceField</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">queryset</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.autocomplete.fields.Bitrix24EntityMultipleChoiceField" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</section>
+<section id="id4">
+<h3>Виджеты<a class="headerlink" href="#id4" title="Link to this heading"></a></h3>
+<p>См. <code class="docutils literal notranslate"><span class="pre">bitrixapp.autocomplete.widgets</span></code>, сюда нет смысла выводить.</p>
+</section>
+<section id="id5">
+<h3>Утилиты<a class="headerlink" href="#id5" title="Link to this heading"></a></h3>
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.utils.label_from_instance">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.autocomplete.utils.</span></span><span class="sig-name descname"><span class="pre">label_from_instance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">instance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">BitrixModel</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.autocomplete.utils.label_from_instance" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</section>
+<section id="id6">
+<h3>Вьюхи<a class="headerlink" href="#id6" title="Link to this heading"></a></h3>
+<p>См. <code class="docutils literal notranslate"><span class="pre">bitrixapp.autocomplete.views</span></code>, все они построены на базе
+<code class="docutils literal notranslate"><span class="pre">AutocompleteMixin</span></code>.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.AutocompleteMixin">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">bitrixapp.autocomplete.views.</span></span><span class="sig-name descname"><span class="pre">AutocompleteMixin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.autocomplete.views.AutocompleteMixin" title="Link to this definition"></a></dt>
+<dd><dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.AutocompleteMixin.entity">
+<span class="sig-name descname"><span class="pre">entity</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.AutocompleteMixin.entity" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.AutocompleteMixin.get_queryset">
+<em class="property"><span class="pre">final</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">get_queryset</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.autocomplete.views.AutocompleteMixin.get_queryset" title="Link to this definition"></a></dt>
+<dd><p>Внимание, переопределять этот метод нельзя!
+Авторы django autocomplete light упростили себе жизнь, добавив в
+<code class="docutils literal notranslate"><span class="pre">dal.views.BaseQuerySetView.get_queryset</span></code> не только получение
+<code class="docutils literal notranslate"><span class="pre">queryset</span></code>, но и его фильтрацию через вызов <code class="docutils literal notranslate"><span class="pre">get_search_results</span></code>.
+Поэтому, если при переопределении <code class="docutils literal notranslate"><span class="pre">get_queryset</span></code> не будет вызван
+<code class="docutils literal notranslate"><span class="pre">super().get_queryset()</span></code>, то и фильтрации не будет. Такое случается
+довольно часто, поэтому отныне переопределять <code class="docutils literal notranslate"><span class="pre">queryset</span></code> нужно в
+методе <code class="docutils literal notranslate"><span class="pre">initialize</span></code>:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">def</span> <span class="nf">initialize</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">HttpResponse</span><span class="p">]:</span>
+<span class="gp">... </span>    <span class="n">response</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">initialize</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="k">if</span> <span class="n">response</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<span class="gp">... </span>        <span class="bp">self</span><span class="o">.</span><span class="n">queryset</span> <span class="o">=</span> <span class="n">get_objects</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="k">return</span> <span class="n">response</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.AutocompleteMixin.get_result_label">
+<span class="sig-name descname"><span class="pre">get_result_label</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">result</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">BitrixModel</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#bitrixapp.autocomplete.views.AutocompleteMixin.get_result_label" title="Link to this definition"></a></dt>
+<dd><p>Return the label of a result.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.AutocompleteMixin.get_search_fields">
+<span class="sig-name descname"><span class="pre">get_search_fields</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.autocomplete.views.AutocompleteMixin.get_search_fields" title="Link to this definition"></a></dt>
+<dd><p>Get the fields to search over.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.AutocompleteMixin.model">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">model</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">BitrixModel</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.AutocompleteMixin.model" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.AutocompleteMixin.ordering">
+<span class="sig-name descname"><span class="pre">ordering</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['id']</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.AutocompleteMixin.ordering" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.AutocompleteMixin.search_fields">
+<span class="sig-name descname"><span class="pre">search_fields</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['bx_id']</span></em><a class="headerlink" href="#bitrixapp.autocomplete.views.AutocompleteMixin.search_fields" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="bitrixapp.autocomplete.views.AutocompleteMixin.test_func">
+<span class="sig-name descname"><span class="pre">test_func</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#bitrixapp.autocomplete.views.AutocompleteMixin.test_func" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Авторские права 2021, -. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

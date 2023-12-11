@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Optional, final
 
 from dal_select2.views import Select2QuerySetView
 
@@ -22,7 +22,25 @@ class AutocompleteMixin(AuthMixinBase, Select2QuerySetView):
     def test_func(self):
         return self.bitrix_user is not None
 
+    @final
     def get_queryset(self):
+        """
+        Внимание, переопределять этот метод нельзя!
+        Авторы django autocomplete light упростили себе жизнь, добавив в
+        ``dal.views.BaseQuerySetView.get_queryset`` не только получение
+        ``queryset``, но и его фильтрацию через вызов ``get_search_results``.
+        Поэтому, если при переопределении ``get_queryset`` не будет вызван
+        ``super().get_queryset()``, то и фильтрации не будет. Такое случается
+        довольно часто, поэтому отныне переопределять ``queryset`` нужно в
+        методе ``initialize``:
+
+        >>> def initialize(self, request, *args, **kwargs) -> Optional[HttpResponse]:
+        ...     response = super().initialize(request, *args, **kwargs)
+        ...     if response is None:
+        ...         self.queryset = get_objects(request)
+        ...     return response
+
+        """
         return super().get_queryset().filter(integration=self.integration)
 
     def get_search_fields(self):

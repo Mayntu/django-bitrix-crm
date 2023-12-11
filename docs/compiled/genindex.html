@@ -196,6 +196,8 @@
         <li><a href="bitrixapp.html#bitrixapp.admin.WebhookLockAdmin.autocomplete_fields">(атрибут bitrixapp.admin.WebhookLockAdmin)</a>
 </li>
       </ul></li>
+      <li><a href="bitrixapp.autocomplete.html#bitrixapp.autocomplete.views.AutocompleteMixin">AutocompleteMixin (класс в bitrixapp.autocomplete.views)</a>
+</li>
   </ul></td>
 </tr></table>
 
@@ -213,6 +215,10 @@
       <li><a href="bitrixapp.sync.html#bitrixapp.sync.base.BaseSync">BaseSync (класс в bitrixapp.sync.base)</a>
 </li>
       <li><a href="bitrixapp.html#bitrixapp.bitrix24.Bitrix24">Bitrix24 (класс в bitrixapp.bitrix24)</a>
+</li>
+      <li><a href="bitrixapp.autocomplete.html#bitrixapp.autocomplete.fields.Bitrix24EntityChoiceField">Bitrix24EntityChoiceField (класс в bitrixapp.autocomplete.fields)</a>
+</li>
+      <li><a href="bitrixapp.autocomplete.html#bitrixapp.autocomplete.fields.Bitrix24EntityMultipleChoiceField">Bitrix24EntityMultipleChoiceField (класс в bitrixapp.autocomplete.fields)</a>
 </li>
       <li><a href="bitrixapp.html#bitrixapp.bitrix24.Bitrix24RestHook">Bitrix24RestHook (класс в bitrixapp.bitrix24)</a>
 </li>
@@ -619,13 +625,15 @@
 </li>
       <li><a href="bitrixapp.html#bitrixapp.bitrix24.PlacementMixin.ensure_placement_set">ensure_placement_set() (метод bitrixapp.bitrix24.PlacementMixin)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="bitrixapp.html#bitrixapp.bitrix24.WebhookMixin.ensure_webhook_set">ensure_webhook_set() (метод bitrixapp.bitrix24.WebhookMixin)</a>
 </li>
-      <li><a href="bitrixapp.config.html#bitrixapp.config.FieldConfig.entity">entity (атрибут bitrixapp.config.FieldConfig)</a>, <a href="bitrixapp.html#bitrixapp.config.FieldConfig.entity">[1]</a>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="bitrixapp.autocomplete.html#bitrixapp.autocomplete.views.AutocompleteMixin.entity">entity (атрибут bitrixapp.autocomplete.views.AutocompleteMixin)</a>
 
       <ul>
+        <li><a href="bitrixapp.config.html#bitrixapp.config.FieldConfig.entity">(атрибут bitrixapp.config.FieldConfig)</a>, <a href="bitrixapp.html#bitrixapp.config.FieldConfig.entity">[1]</a>
+</li>
         <li><a href="bitrixapp.sync.html#bitrixapp.sync.deal.SyncDeal.entity">(атрибут bitrixapp.sync.deal.SyncDeal)</a>
 </li>
       </ul></li>
@@ -717,8 +725,14 @@
 </li>
       <li><a href="bitrixapp.sync.html#bitrixapp.sync.base.BaseSync.get_fields_to_select">get_fields_to_select() (метод bitrixapp.sync.base.BaseSync)</a>
 </li>
+      <li><a href="bitrixapp.autocomplete.html#bitrixapp.autocomplete.views.AutocompleteMixin.get_queryset">get_queryset() (метод bitrixapp.autocomplete.views.AutocompleteMixin)</a>
+</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="bitrixapp.autocomplete.html#bitrixapp.autocomplete.views.AutocompleteMixin.get_result_label">get_result_label() (метод bitrixapp.autocomplete.views.AutocompleteMixin)</a>
+</li>
+      <li><a href="bitrixapp.autocomplete.html#bitrixapp.autocomplete.views.AutocompleteMixin.get_search_fields">get_search_fields() (метод bitrixapp.autocomplete.views.AutocompleteMixin)</a>
+</li>
       <li><a href="bitrixapp.sync.html#bitrixapp.sync.base.BaseSync.get_unique_data">get_unique_data() (метод bitrixapp.sync.base.BaseSync)</a>
 </li>
       <li><a href="bitrixapp.html#bitrixapp.bitrix24.get_user_token">get_user_token() (в модуле bitrixapp.bitrix24)</a>
@@ -776,6 +790,8 @@
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="bitrixapp.config.html#bitrixapp.config.SignalConfig.label">label (атрибут bitrixapp.config.SignalConfig)</a>, <a href="bitrixapp.html#bitrixapp.config.SignalConfig.label">[1]</a>
+</li>
+      <li><a href="bitrixapp.autocomplete.html#bitrixapp.autocomplete.utils.label_from_instance">label_from_instance (класс в bitrixapp.autocomplete.utils)</a>
 </li>
       <li><a href="bitrixapp.html#bitrixapp.admin.BitrixUserAdmin.list_display">list_display (атрибут bitrixapp.admin.BitrixUserAdmin)</a>
 
@@ -959,9 +975,11 @@
         <li><a href="bitrixapp.html#bitrixapp.forms.TariffPayerForm.media">(bitrixapp.forms.TariffPayerForm property)</a>
 </li>
       </ul></li>
-      <li><a href="bitrixapp.sync.html#bitrixapp.sync.company.SyncCompany.model">model (атрибут bitrixapp.sync.company.SyncCompany)</a>
+      <li><a href="bitrixapp.autocomplete.html#bitrixapp.autocomplete.views.AutocompleteMixin.model">model (bitrixapp.autocomplete.views.AutocompleteMixin property)</a>
 
       <ul>
+        <li><a href="bitrixapp.sync.html#bitrixapp.sync.company.SyncCompany.model">(атрибут bitrixapp.sync.company.SyncCompany)</a>
+</li>
         <li><a href="bitrixapp.sync.html#bitrixapp.sync.company.SyncCompanySerializer.Meta.model">(атрибут bitrixapp.sync.company.SyncCompanySerializer.Meta)</a>
 </li>
         <li><a href="bitrixapp.sync.html#bitrixapp.sync.contact.SyncContact.model">(атрибут bitrixapp.sync.contact.SyncContact)</a>
@@ -1084,12 +1102,16 @@
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="bitrixapp.config.html#bitrixapp.config.WebhookConfig.offline">offline (атрибут bitrixapp.config.WebhookConfig)</a>, <a href="bitrixapp.html#bitrixapp.config.WebhookConfig.offline">[1]</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="bitrixapp.config.html#bitrixapp.config.SyncConfig.order">order (атрибут bitrixapp.config.SyncConfig)</a>, <a href="bitrixapp.html#bitrixapp.config.SyncConfig.order">[1]</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="bitrixapp.html#bitrixapp.admin.NewsletterMessageAdmin.ordering">ordering (атрибут bitrixapp.admin.NewsletterMessageAdmin)</a>
+
+      <ul>
+        <li><a href="bitrixapp.autocomplete.html#bitrixapp.autocomplete.views.AutocompleteMixin.ordering">(атрибут bitrixapp.autocomplete.views.AutocompleteMixin)</a>
 </li>
+      </ul></li>
   </ul></td>
 </tr></table>
 
@@ -1243,6 +1265,8 @@
 </li>
         <li><a href="bitrixapp.html#bitrixapp.admin.WebhookLockOfflineAdmin.search_fields">(атрибут bitrixapp.admin.WebhookLockOfflineAdmin)</a>
 </li>
+        <li><a href="bitrixapp.autocomplete.html#bitrixapp.autocomplete.views.AutocompleteMixin.search_fields">(атрибут bitrixapp.autocomplete.views.AutocompleteMixin)</a>
+</li>
       </ul></li>
       <li><a href="bitrixapp.sync.html#bitrixapp.sync.base.BaseSync.serializer">serializer (атрибут bitrixapp.sync.base.BaseSync)</a>
 
@@ -1370,10 +1394,12 @@
 </li>
       <li><a href="bitrixapp.tests.html#bitrixapp.tests.test_sync.BitrixappSyncTestCase.test_crm_deal_diff">test_crm_deal_diff() (метод bitrixapp.tests.test_sync.BitrixappSyncTestCase)</a>
 </li>
-      <li><a href="bitrixapp.tests.html#bitrixapp.tests.test_sync.BitrixappSyncTestCase.test_money_field">test_money_field() (метод bitrixapp.tests.test_sync.BitrixappSyncTestCase)</a>
+      <li><a href="bitrixapp.autocomplete.html#bitrixapp.autocomplete.views.AutocompleteMixin.test_func">test_func() (метод bitrixapp.autocomplete.views.AutocompleteMixin)</a>
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="bitrixapp.tests.html#bitrixapp.tests.test_sync.BitrixappSyncTestCase.test_money_field">test_money_field() (метод bitrixapp.tests.test_sync.BitrixappSyncTestCase)</a>
+</li>
       <li><a href="bitrixapp.tests.html#bitrixapp.tests.test_sync.BitrixappSyncTestCase.test_sync_contact">test_sync_contact() (метод bitrixapp.tests.test_sync.BitrixappSyncTestCase)</a>
 </li>
       <li><a href="bitrixapp.tests.html#bitrixapp.tests.test_sync.BitrixappSyncTestCase.test_sync_deal">test_sync_deal() (метод bitrixapp.tests.test_sync.BitrixappSyncTestCase)</a>

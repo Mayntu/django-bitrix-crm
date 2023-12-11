@@ -85,7 +85,7 @@ docker-compose-env.yml (postgresql, rabbitmq, redis) находятся в ко�
 Прочий функционал
 -----------------
 
-- :ref:`<bitrixapp.autocomplete>`
+- :ref:`Серверное автодополнение для Select2<bitrixapp.autocomplete>`
 - :ref:`<bitrixapp.services>`
 - :ref:`<bitrixapp.templatetags>`
 - :ref:`<bitrixapp.admin>`
