@@ -14,6 +14,7 @@ class AutocompleteMixin(AuthMixinBase, Select2QuerySetView):
     entity = None
     search_fields = ['bx_id']
     ordering = ['id']
+    filter_by_integration = True
 
     @property
     def model(self) -> Optional[BitrixModel]:
@@ -65,7 +66,10 @@ class AutocompleteMixin(AuthMixinBase, Select2QuerySetView):
         ...     return response
 
         """
-        return super().get_queryset().filter(integration=self.integration)
+        qs = super().get_queryset()
+        if self.filter_by_integration:
+            qs = qs.filter(integration=self.integration)
+        return qs
 
     def get_search_fields(self):
         if self.search_fields and self.model:
