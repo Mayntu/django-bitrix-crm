@@ -1,6 +1,8 @@
+import json
 from typing import Optional, final
 
 from dal_select2.views import Select2QuerySetView
+from django.http import HttpResponse, HttpResponseBadRequest
 
 from bitrixapp.autocomplete.utils import label_from_instance
 from bitrixapp.models import BitrixModel
@@ -18,6 +20,28 @@ class AutocompleteMixin(AuthMixinBase, Select2QuerySetView):
         if self.entity:
             return get_synchronizer(self.entity).model
         return None
+
+    def initialize(self, request, *args, **kwargs) -> Optional[HttpResponse]:
+        """
+        В django autocomplete light заполнение ``forwarded`` происходит в
+        ``dispatch``, поэтому при указании кастомного ``queryset`` в методе
+        ``initialize`` (см. комментарий к ``get_queryset``), параметр будет
+        недоступен. Чтобы это предотвратить заполняем его заранее. Оверхед
+        вроде терпимый.
+        """
+        response = super().initialize(request, *args, **kwargs)
+
+        try:
+            self.forwarded = json.loads(
+                getattr(request, request.method).get('forward', '{}')
+            )
+        except ValueError:
+            return HttpResponseBadRequest('Invalid JSON data')
+
+        if not isinstance(self.forwarded, dict):
+            return HttpResponseBadRequest('Not a JSON object')
+
+        return response
 
     def test_func(self):
         return self.bitrix_user is not None
