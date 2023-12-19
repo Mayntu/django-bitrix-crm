@@ -3,7 +3,7 @@ from typing import Optional
 from django.db.models import QuerySet
 
 from bitrixapp.bitrix24 import get_api
-from bitrixapp.choices import BitrixFieldType
+from bitrixapp.choices import BitrixFieldType, EntityType
 from bitrixapp.models import BaseBitrixField
 
 __all__ = ['sync_bitrix_fields']
@@ -68,10 +68,16 @@ def sync_bitrix_fields(integration, bitrix_type, out=True
 
 
 def _get_data(integration, bitrix_type) -> dict:
-    method = '.'.join(bitrix_type.entity.split('_') + ['fields'])
+    entity = bitrix_type.entity
+    entity_type_id = bitrix_type.entity_type_id
+    if entity == 'crm_smart_invoice':
+        entity = 'crm_item'
+        entity_type_id = EntityType.SMART_INVOICE
+
+    method = '.'.join(entity.split('_') + ['fields'])
     params = {}
-    if bitrix_type.entity_type_id:
-        params['entityTypeId'] = bitrix_type.entity_type_id
+    if entity_type_id:
+        params['entityTypeId'] = entity_type_id
     result = get_api(integration).call(method, params).get('result', {})
     # формат для старых сущностей crm отличается от формата для crm_item
     if 'fields' in result:
