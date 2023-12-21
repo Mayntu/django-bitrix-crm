@@ -4,9 +4,9 @@ from oauth_client.models import Integration
 from rest_framework import serializers
 
 from bitrixapp.choices import EntityType
-from . import sync_from_integration
 from .api_mixins import CrmItemApiMixin as CrmItemBaseSync
 from .base import BitrixModel
+from .base.utils import get_synchronizer
 from .fields import CharField
 from ..models import CrmSmartInvoice
 
@@ -248,7 +248,10 @@ class SyncCrmSmartInvoice(CrmItemBaseSync):
         """
         Дергаем синхронизацию товарных позиций по номеру счета
         """
-        # FIXME а старые зачистить?
-        sync_from_integration(
-            entity='crm_item_productrow', integration=integration,
-            owner_id=smart_invoice.bx_id)
+        synchronizer = get_synchronizer('crm_item_productrow')
+        synced_ids = synchronizer.from_integration(integration=integration,
+            owner_id=smart_invoice.bx_id, return_synced_ids=True)
+        synchronizer.model.objects \
+            .filter(owner_smart_invoice=smart_invoice) \
+            .exclude(id__in=synced_ids) \
+            .delete()

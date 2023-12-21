@@ -1,10 +1,15 @@
+import logging
+
 from oauth_client.models import Integration
 from rest_framework import serializers
 
 from .api_mixins import CrmItemProductRowApiMixin as CrmItemProductRowBaseSync
 from .base import BitrixModel
+from ..bitrix24 import get_api
 from ..choices import EntityTypeAbbr, EntityType
 from ..models import CrmItemProductRow
+
+logger = logging.getLogger(__name__)
 
 
 class SyncCrmItemProductRowSerializer(serializers.ModelSerializer):
@@ -84,14 +89,28 @@ class SyncCrmItemProductRow(CrmItemProductRowBaseSync):
 
     def attach_product(self, integration: Integration,
                        product_row: CrmItemProductRow,
-                       product_external_id: int,
-                       save: bool = True) -> list[str]:
+                       product_external_id: int, save: bool = True
+                       ) -> list[str]:
         """
         product_external_id - это ID не самого товара, а его вариации из
-        каталога, поэтому функционал пока отключен
+        каталога, пробуем получить
         """
-        # return self.attach_related(
-        #     integration=integration, instance=product_row,
-        #     field_name='product', entity='crm_product',
-        #     external_id=product_external_id, save=save)
-        return []
+        try:
+            api = get_api(integration)
+            r = api.call('catalog.product.get', {'id': product_external_id})
+            product_data = r['result']['product']
+            # если родителя нет, значит видимо пришел сам продукт, а не вариация
+            if 'parentId' in product_data:
+                product_external_id = product_data['parentId']['value']
+        except Exception:
+            logger.exception('Не удалось получить ID товара', extra={
+                'integration': integration, 'product_row': product_row,
+                'product_external_id': product_external_id,
+                'response': locals().get('r'),
+            })
+            return []
+
+        return self.attach_related(
+            integration=integration, instance=product_row,
+            field_name='product', entity='crm_product',
+            external_id=product_external_id, save=save)
