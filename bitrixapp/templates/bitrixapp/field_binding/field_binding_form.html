@@ -50,7 +50,8 @@
           <tbody>
             {% for field in form %}
               <tr>
-                <td>{{ field.label }}</td>
+                {# field.field - не ошибка, в данном случае итерация идёт по BoundField, а они не имеют атрибута required #}
+                <td>{{ field.label }} {% if field.field.required %}*{% endif %}</td>
                 <td>{{ field }}</td>
                 <td>
                   {# field.field - не ошибка, здесь ModelChoiceField находится внутри BoundField #}

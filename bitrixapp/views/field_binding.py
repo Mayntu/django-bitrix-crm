@@ -208,7 +208,7 @@ class BaseFieldBindingFormView(AuthMixinBase, UrlNameMixin, FieldQuerysetsMixin,
         local_fields = self.get_local_field_queryset()
         f = {
             local_field.name: forms.ModelChoiceField(
-                queryset=bitrix_fields, required=False,
+                queryset=bitrix_fields, required=local_field.required,
                 widget=ModelSelect2(attrs={'data-width': '100%'}),
                 label=local_field.label)
             for local_field in local_fields

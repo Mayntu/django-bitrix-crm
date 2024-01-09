@@ -75,6 +75,7 @@ class BaseLocalField(models.Model):
         related_name='local_fields')
     name = models.CharField(max_length=255, help_text='my_field')
     label = models.CharField(max_length=255, help_text='Моё поле')
+    required = models.BooleanField(default=False)
     allow_value_binding = models.BooleanField(default='False')
     allow_value_autogeneration = models.BooleanField(default='False')
 
