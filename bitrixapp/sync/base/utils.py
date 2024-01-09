@@ -1,4 +1,6 @@
 import logging
+import math
+from contextlib import suppress
 from typing import Optional, TYPE_CHECKING
 
 from django.conf import settings
@@ -107,8 +109,9 @@ def get_or_sync(entity: str, integration: 'Integration', *args, **kwargs
     else:
         external_id = kwargs.pop('external_id')
 
-    if external_id is None:
-        return None, None
+    with suppress(TypeError):
+        if external_id is None or math.isnan(external_id):
+            return None, None
 
     syncronizer = get_synchronizer(entity)
     instance, created = syncronizer.from_local(
