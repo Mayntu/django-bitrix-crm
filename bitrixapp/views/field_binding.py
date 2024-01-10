@@ -11,9 +11,11 @@ from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.views.generic import ListView, DeleteView, FormView
 
+from bitrixapp.exceptions import SynchronizerNotConfigured
 from bitrixapp.models import BaseFieldBinding, BaseValueBinding, \
     BaseBitrixType, BaseBitrixField, BaseLocalField
 from bitrixapp.services import sync_bitrix_fields
+from bitrixapp.sync import get_synchronizer
 from bitrixapp.views import AuthMixinBase, ModelFormSetView
 
 logger = logging.getLogger(__name__)
@@ -326,8 +328,19 @@ class BaseValueBindingView(AuthMixinBase, UrlNameMixin, ModelFormSetView):
         return ValueBindingForm
 
     def get_bitrix_value_choices(self) -> List[Tuple[str, str]]:
-        return [(i['ID'], i['VALUE'])
-                for i in self.field_binding.bitrix_field.items]
+        bitrix_field = self.field_binding.bitrix_field
+
+        if bitrix_field.type == 'crm_status':
+            try:
+                CrmStatus = get_synchronizer('crm_status').model
+                qs = CrmStatus.objects \
+                    .filter(integration=self.integration,
+                            entity_id=bitrix_field.status_entity_id)
+                return [(i.status_id, i.name) for i in qs]
+            except SynchronizerNotConfigured:
+                return []
+
+        return [(i['ID'], i['VALUE']) for i in bitrix_field.items]
 
     def get_local_value_choices(self) -> List[Tuple[str, str]]:
         local_field = self.field_binding.local_field

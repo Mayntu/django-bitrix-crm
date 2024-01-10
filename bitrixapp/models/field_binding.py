@@ -56,7 +56,7 @@ class BaseBitrixField(models.Model):
         unique_together = ['integration', 'bitrix_type', 'name']
 
     def __str__(self):
-        return f'{self.label}'
+        return f'{self.label} - {self.name}'
 
 
 class BaseLocalField(models.Model):

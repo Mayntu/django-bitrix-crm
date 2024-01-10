@@ -24,6 +24,8 @@ def sync_bitrix_fields(integration, bitrix_type, out=True
     create = []
     update = []
 
+    # TODO удалять отсутствующие
+
     model_fields_for_update = ['type', 'is_multiple', 'label',
                                'status_entity_id', 'items', 'settings']
 
