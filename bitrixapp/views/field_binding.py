@@ -332,8 +332,9 @@ class BaseValueBindingView(AuthMixinBase, UrlNameMixin, ModelFormSetView):
 
         if bitrix_field.type == 'crm_status':
             try:
-                CrmStatus = get_synchronizer('crm_status').model
-                qs = CrmStatus.objects \
+                synchronizer = get_synchronizer('crm_status')
+                synchronizer.from_integration(self.integration)
+                qs = synchronizer.model.objects \
                     .filter(integration=self.integration,
                             entity_id=bitrix_field.status_entity_id)
                 return [(i.status_id, i.name) for i in qs]
