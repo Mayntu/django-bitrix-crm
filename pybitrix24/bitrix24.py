@@ -204,7 +204,7 @@ class Bitrix24(object):
         data = request(addr, query, params, timeout)
         return data
 
-    def call_batch(self, calls, halt_on_error=False):
+    def call_batch(self, calls, halt_on_error=False, timeout: Optional[int] = None):
         """
         Group many calls into a single request. May include macros to reference
         results of the previous calls.
@@ -220,7 +220,7 @@ class Bitrix24(object):
         data = self.call('batch', {
             'cmd': prepare_batch_command(calls),
             'halt': halt_on_error
-        })
+        }, timeout)
         return data
 
     def call_event_bind(self, event, handler, auth_type=None, event_type=None):
