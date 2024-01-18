@@ -21,8 +21,12 @@ class BaseContact(BaseBitrixModel):
 
 class Contact(BaseContact):
     assigned_by = models.ForeignKey(
-        'bitrixapp.BitrixUser', on_delete=models.SET_NULL,
-        related_name='+', blank=True, null=True)
+        'bitrixapp.BitrixUser', on_delete=models.SET_NULL, related_name='+',
+        blank=True, null=True)
+    honorific = models.ForeignKey(
+        'bitrixapp.Status', on_delete=models.SET_NULL, related_name='+',
+        limit_choices_to={'entity_id': 'HONORIFIC'},
+        blank=True, null=True)
 
 
 class BaseContactUserField(BaseUserField):

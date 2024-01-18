@@ -70,10 +70,10 @@ class CrmCompanyUserFieldAdmin(ModelAdmin):
 class CrmContactAdmin(ModelAdmin):
     search_fields = [
         'integration__endpoint', 'bx_id', 'name', 'last_name', 'phone',
+        'assigned_by', 'honorific',
     ]
     list_display = [
         'integration', 'bx_id', 'name', 'last_name', 'phone']
-    raw_id_fields = ['assigned_by']
 
 
 @admin.register(ContactUserField)

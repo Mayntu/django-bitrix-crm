@@ -176,8 +176,15 @@ def get_or_sync_status(entity: str, integration: 'Integration',
     status_qs = status_model.objects.filter(**filter_kwargs).order_by('id')
 
     if len(status_qs) != 1:
-        # TODO дергать статусы только для текущего entity_id
-        syncronizer.from_integration(integration, **kwargs)
+        extra_filter = kwargs.pop('extra_filter', {})
+        extra_filter.setdefault('ENTITY_ID', entity_id)
+        synced_ids = syncronizer.from_integration(
+            integration, extra_filter=extra_filter, return_synced_ids=True,
+            fast=True, **kwargs)
+        status_model.objects \
+            .filter(**filter_kwargs) \
+            .exclude(id__in=synced_ids) \
+            .delete()
         status_qs = status_model.objects.filter(**filter_kwargs).order_by('id')
 
     if len(status_qs) != 1:
