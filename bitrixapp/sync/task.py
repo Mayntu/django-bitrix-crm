@@ -117,6 +117,7 @@ class SyncTask(TasksBaseSync):
             elif entity_codename == 'L':
                 leads.append(external_id)
             elif entity_codename.startswith('T'):
+                # TODO вместо магии явно передавать entity_type_id в kwargs
                 entity_type_id = int(entity_codename.removeprefix('T'), 16)
                 crm_items.append(f'{entity_type_id}_{external_id}')
 

@@ -11,6 +11,7 @@ from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.views.generic import ListView, DeleteView, FormView
 
+from bitrixapp.choices import BitrixFieldType
 from bitrixapp.exceptions import SynchronizerNotConfigured
 from bitrixapp.models import BaseFieldBinding, BaseValueBinding, \
     BaseBitrixType, BaseBitrixField, BaseLocalField
@@ -330,10 +331,11 @@ class BaseValueBindingView(AuthMixinBase, UrlNameMixin, ModelFormSetView):
     def get_bitrix_value_choices(self) -> List[Tuple[str, str]]:
         bitrix_field = self.field_binding.bitrix_field
 
-        if bitrix_field.type == 'crm_status':
+        if bitrix_field.type == BitrixFieldType.CRM_STATUS:
             try:
                 synchronizer = get_synchronizer('crm_status')
-                synchronizer.from_integration(self.integration)
+                synchronizer.from_integration(self.integration, extra_filter={
+                    'ENTITY_ID': bitrix_field.status_entity_id})
                 qs = synchronizer.model.objects \
                     .filter(integration=self.integration,
                             entity_id=bitrix_field.status_entity_id)
