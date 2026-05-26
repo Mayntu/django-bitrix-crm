@@ -17,7 +17,7 @@ from django.contrib import admin
 from django.urls import path, include
 from django.views.generic import TemplateView
 
-from example_app.views import BitrixInstallView, BitrixEntrypointView
+from example_app.views import BitrixInstallView, BitrixEntrypointView, DealsListView
 
 urlpatterns = [
     path('',
@@ -37,4 +37,7 @@ urlpatterns = [
 
     # см. документацию о том, как правильно переопределять эти вьюхи
     path('default/', include('bitrixapp.autocomplete.urls')),
+
+
+    path('deals/', DealsListView.as_view(), name='deals_list'),
 ]

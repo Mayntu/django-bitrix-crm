@@ -11,7 +11,6 @@ ENV LC_ALL=ru_RU.UTF-8 LANG=ru_RU.UTF-8 LANGUAGE=ru_RU:ru
 
 RUN apt -y install gettext
 
-RUN chmod 600 /root/.ssh/id_rsa
 
 ADD requirements.txt /app/src/
 
@@ -23,7 +22,6 @@ ADD . /app/src/
 # don't use cache
 RUN python3 -m pip install -r /app/src/requirements.txt -U --exists-action w
 
-RUN rm /root/.ssh/id_rsa
 
 WORKDIR /app/src
 
